@@ -9,7 +9,7 @@ import { calculateArchitectureRoofFaces } from "./architecture-roofs.mjs";
 import { createArchitectureSolid, createArchitectureWallSolidWithOpenings, moveArchitectureSolidVertex, translateArchitectureSolid, calculateArchitectureSolidMetrics, validateArchitectureSolid, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
 import { createArchitectureSheetSvg } from "./architecture-sheets.mjs";
 import { createBrandIdentity, updateBrandIdentity, validateBrandIdentity, createBrandBoardSvg, createBrandCss } from "./brand-identity-engine.mjs";
-import { createPhotoProject, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments } from "./photo-engine.mjs";
+import { createPhotoProject, createPhotoHistory, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments } from "./photo-engine.mjs";
 import { calculatePlantPopulation, calculateIrrigationVolume, calculateFertilizerRequirement, calculateSeedRate } from "./agriculture-engine.mjs";
 import { addArchitectureBimRelationship, removeArchitectureBimRelationship, validateArchitectureBimRelationships, calculateArchitectureBimGraph } from "./architecture-bim.mjs";
 const $ = id => document.getElementById(id);
@@ -244,7 +244,7 @@ let photoModel=null;
 function showPhotoStudio(){
  const prior=saved("photo").model;
  photoModel=prior||createPhotoProject({id:currentProject?.id||"photo-project"});
- if(!validatePhotoSettings(photoModel.settings).valid)photoModel=createPhotoProject({id:currentProject?.id||"photo-project-recovered"});
+ if(!validatePhotoSettings(photoModel.settings).valid)photoModel=createPhotoProject({id:currentProject?.id||"photo-project-recovered"});\n const history=createPhotoHistory(photoModel.settings,50);
  header("LOVA Photography Studio","حرّر صورك داخل LOVA دون رفعها إلى خدمة خارجية. اختر الصورة، اضبط القص والتعريض والألوان والدوران، ثم صدّر نسخة PNG.");
  const toolbar=node("div",{class:"integrated-editor-controls photo-studio-controls"});
  const file=node("input",{type:"file",accept:"image/*","aria-label":"استيراد صورة"});
@@ -258,11 +258,11 @@ function showPhotoStudio(){
  const canvas=node("canvas",{class:"photo-studio-canvas","aria-label":"معاينة الصورة المعدلة"});canvas.style.width="100%";canvas.style.maxHeight="70vh";
  const preview=node("div",{class:"photo-studio-preview"});preview.append(canvas);
  const status=node("p",{class:"photo-studio-status","aria-live":"polite"},photoModel.imageDataUrl?"الصورة جاهزة للتحرير.":"استورد صورة لبدء التحرير.");
- const reset=btn("إعادة ضبط التعديلات",()=>{photoModel.settings={...createPhotoProject({id:photoModel.id}).settings};syncControls();render();save()});
+ const undo=btn("تراجع",()=>restoreSettings(history.undo()));\n const redo=btn("إعادة",()=>restoreSettings(history.redo()));\n const reset=btn("إعادة ضبط التعديلات",()=>{photoModel.settings={...createPhotoProject({id:photoModel.id}).settings};history.push(photoModel.settings);syncControls();render();save()});
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
- toolbar.append(reset,exportButton);stage.append(toolbar,preview,status);
+ toolbar.append(undo,redo,reset,exportButton);stage.append(toolbar,preview,status);\n function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
  function syncControls(){aspect.value=photoModel.settings.aspect||"free";rotation.value=String(photoModel.settings.rotation||0);flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);for(const key of Object.keys(sliders))sliders[key].value=String(photoModel.settings[key])}
  function drawTo(target,maxDimension=Infinity){
   if(!photoModel.imageDataUrl)return false;
@@ -275,7 +275,7 @@ function showPhotoStudio(){
   };img.onerror=()=>{status.textContent="تعذر قراءة الصورة. اختر ملف صورة صالحاً."};img.src=photoModel.imageDataUrl;return true;
  }
  function render(){if(!photoModel.imageDataUrl){canvas.width=900;canvas.height=520;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,900,520);ctx.fillStyle="#687747";ctx.font="24px Arial";ctx.textAlign="center";ctx.fillText("استورد صورة لعرض أدوات التحرير",450,260);exportButton.disabled=true;return}drawTo(canvas,1800)}
- function updateSettings(){photoModel.settings={...photoModel.settings,aspect:aspect.value,rotation:Number(rotation.value),flipX:flipX.checked,flipY:flipY.checked,...Object.fromEntries(Object.entries(sliders).map(([key,input])=>[key,Number(input.value)]))};const check=validatePhotoSettings(photoModel.settings);if(!check.valid){status.textContent=check.errors.join(" ");return}render();save()}
+ function updateSettings(){photoModel.settings={...photoModel.settings,aspect:aspect.value,rotation:Number(rotation.value),flipX:flipX.checked,flipY:flipY.checked,...Object.fromEntries(Object.entries(sliders).map(([key,input])=>[key,Number(input.value)]))};const check=validatePhotoSettings(photoModel.settings);if(!check.valid){status.textContent=check.errors.join(" ");return}history.push(photoModel.settings);render();save()}
  file.addEventListener("change",()=>{const picked=file.files?.[0];if(!picked)return;if(!picked.type.startsWith("image/")||picked.size>12*1024*1024){status.textContent="اختر صورة مدعومة لا يتجاوز حجمها 12 MB.";return}const reader=new FileReader();reader.onload=()=>{photoModel.imageDataUrl=String(reader.result);photoModel.fileName=picked.name;render();save()};reader.onerror=()=>{status.textContent="تعذر قراءة الملف محلياً."};reader.readAsDataURL(picked)});
  [aspect,rotation,flipX,flipY,...Object.values(sliders)].forEach(input=>input.addEventListener("input",updateSettings));
  function exportPng(){if(!photoModel.imageDataUrl){status.textContent="استورد صورة أولاً.";return}const out=document.createElement("canvas");drawTo(out);const finish=()=>out.toBlob(blob=>{if(blob)download("lova-photo-edit.png",blob,"image/png");else status.textContent="تعذر إنشاء ملف PNG."},"image/png");const img=new Image();img.onload=finish;img.src=photoModel.imageDataUrl}
