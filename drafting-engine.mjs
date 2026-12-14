@@ -237,6 +237,24 @@ export function rotateDraftingEntity(doc,id,degrees,origin=null){
   if(["pencil","polyline","curve"].includes(item.type))patch.path=transformDraftingPath(item.path,turn);
   return updateDraftingEntity(doc,id,patch);
 }
+
+export function scaleDraftingEntity(doc,id,factor,origin=null){
+ if(!finite(factor)||factor<=0)throw new TypeError("Scale factor must be a positive finite number.");
+ const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+ if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+ const center=origin||(item.type==="arc"?{x:item.cx,y:item.cy}:(item.type==="rectangle"||item.type==="ellipse")?{x:item.x+item.width/2,y:item.y+item.height/2}:item.type==="line"||item.type==="dimension"?{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2}:{x:item.x||0,y:item.y||0});
+ if(!finite(center.x)||!finite(center.y))throw new TypeError("Scale origin must be finite.");
+ const transform=p=>({x:center.x+(p.x-center.x)*factor,y:center.y+(p.y-center.y)*factor}),patch={};
+ if(item.type==="arc"){const p=transform({x:item.cx,y:item.cy});patch.cx=p.x;patch.cy=p.y;patch.radius=item.radius*factor}
+ if(finite(item.x)&&finite(item.y)){const p=transform({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
+ if(finite(item.x2)&&finite(item.y2)){const p=transform({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
+ if(finite(item.width))patch.width=item.width*factor;
+ if(finite(item.height))patch.height=item.height*factor;
+ if(finite(item.fontSize))patch.fontSize=item.fontSize*factor;
+ if(typeof item.path==="string")patch.path=transformDraftingPath(item.path,transform);
+ return updateDraftingEntity(doc,id,patch);
+}
+
 export function mirrorDraftingEntity(doc,id,axis="vertical",coordinate=0){
   if(!finite(coordinate)||!["vertical","horizontal"].includes(axis))throw new TypeError("Mirror axis and coordinate are invalid.");
   const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
