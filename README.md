@@ -184,3 +184,15 @@ docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
 - تعرض واجهة API النتائج عبر GET /api/v1/providers دون كشف أسرار أو مفاتيح مزودين.
 - لا تُعد خدمة Oracle أو Google نفسها عاملاً جاهزاً بمجرد امتلاك حساب فيها؛ يجب نشر محوّل LOVA فعلي على الخدمة وأن يجيب بفحص الجاهزية. لا توجد حالياً عناوين عمال حوسبة مهيأة، ولا يعني هذا التغيير أن جلسات سطح المكتب أصبحت متاحة.
 - لا تُفعّل DESKTOP_POOL_ENABLED=true إلا بعد نشر عامل معزول ومراجعته واختباره. تبقى القيمة الافتراضية false.
+
+
+## واجهة API مستضافة على Supabase Edge Functions
+
+تم نشر واجهة API خفيفة باسم `lova-api` داخل مشروع Supabase الحالي. العنوان الأساسي:
+`https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api`
+
+- توفر فحوصات الصحة، سجل التطبيقات الـ16، حالة النظام، والتحقق من هوية المستخدم عبر Supabase Auth.
+- مسار إنشاء جلسة سطح مكتب يرفض الطلب بـ503 إلى أن تتوفر مجموعة حوسبة حقيقية؛ لا ينشئ جلسة شكلية.
+- هذا استضافة Serverless للطلبات القصيرة، وليس خادم Linux دائماً أو مضيف Docker أو بيئة تشغيل Blender/GIMP/FreeCAD.
+- الاستخدام يخضع لحصص خطة مشروع Supabase الحالية؛ لا توجد سعة غير محدودة ولا تم تفعيل خطة مدفوعة.
+- المصدر في `supabase/functions/lova-api/index.ts` والتوثيق في `docs/SUPABASE_EDGE_API.md`.
