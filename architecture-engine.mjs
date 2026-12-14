@@ -19,7 +19,7 @@ export function migrateArchitectureLayers(doc) {
  if(!Array.isArray(next.data.layers))next.data.layers=clone(ARCHITECTURE_LAYERS);
  if(!next.data.site)next.data.site={name:"",northAngle:0};
  if(!Array.isArray(next.data.axes))next.data.axes=[];
- for(const element of next.data.elements)if(!element.layerId)element.layerId=layerForType(element.type);
+ for(const element of next.data.elements){if(!element.layerId)element.layerId=layerForType(element.type);if(!element.properties||typeof element.properties!=="object"||Array.isArray(element.properties))element.properties={};if(!finite(element.properties.zHeight)||element.properties.zHeight<=0)element.properties.zHeight=defaultHeight(element.type);if(typeof element.label!=="string")element.label="";}
  return next;
 }
 export function updateArchitectureLayer(doc,id,patch) {
@@ -232,6 +232,7 @@ export function calculateArchitectureSummary(doc,levelId) {
 }
 
 export function validateArchitectureModel(doc) {
+  doc=migrateArchitectureLayers(doc);
   ensureArchitecture(doc);
   const errors = [], ids = new Set(), levels = new Set(doc.data.levels.map(level => level.id));
   if(!doc.data.levels.length)errors.push("At least one architecture level is required.");
