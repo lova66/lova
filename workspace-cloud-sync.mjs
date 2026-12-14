@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
-import { syncProjectsBidirectional } from "./cloud-sync.mjs";
+import { syncProjectsBidirectional, listProjectVersions, restoreProjectVersion } from "./cloud-sync.mjs";
 import { listSpecializations } from "./catalog-service.mjs";
 import { verifyApiSession, getAccountOverview } from "./api-client.mjs";
 
@@ -97,9 +97,36 @@ export function createWorkspaceCloudSync({ storage, onStatus = () => {} }) {
     if (session?.access_token && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) schedule();
   });
 
+  async function withVerifiedSession(){
+    const {data,error}=await supabase.auth.getSession();
+    if(error)throw error;
+    const session=data?.session;
+    if(!session?.access_token)throw new Error("سجّل الدخول أولاً لعرض النسخ السحابية.");
+    const verified=await verifyApiSession(session.access_token);
+    if(verified?.user?.id!==session.user?.id)throw new Error("تعذر التحقق من هوية الحساب.");
+    return session;
+  }
+
+  async function getVersions(project){
+    const session=await withVerifiedSession();
+    if(!project?.remoteId)throw new Error("زامن المشروع أولاً حتى يحصل على معرّف سحابي.");
+    return listProjectVersions({supabase,remoteId:project.remoteId,limit:20});
+  }
+
+  async function restoreVersion(project,versionId){
+    await withVerifiedSession();
+    if(!project?.remoteId)throw new Error("المشروع غير مرتبط بنسخة سحابية.");
+    const restored=await restoreProjectVersion({
+      supabase,storage,remoteId:project.remoteId,localId:project.id,versionId
+    });
+    return restored;
+  }
+
   return {
     schedule,
     syncNow,
+    getVersions,
+    restoreVersion,
     dispose() {
       disposed = true;
       clearTimeout(timer);
