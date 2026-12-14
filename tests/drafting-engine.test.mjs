@@ -72,7 +72,7 @@ test("metric grid snap precision is stored in the drafting document and validate
 test("DXF preserves standard drafting line types on export and import",()=>{
  let d=createDraftingDocument({id:"line-style-roundtrip"});
  d=addDraftingEntity(d,{id:"center-line",type:"line",x:0,y:0,x2:100,y2:0,lineStyle:"center"});
- const source=exportDraftingDxf(d);assert.ok(source.includes("6\\nCENTER\\n"));assert.ok(source.includes("2\\nLTYPE\\n"));
+ const source=exportDraftingDxf(d);assert.ok(source.includes("6\nCENTER\n"));assert.ok(source.includes("2\nLTYPE\n"));
  const imported=importDraftingDxf(createDraftingDocument({id:"line-style-import"}),source);
  assert.equal(imported.document.data.entities[0].lineStyle,"center");
 });
