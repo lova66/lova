@@ -217,7 +217,7 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/calculateArchitectureBimElementSchedule\(architectureModel\)/);
  assert.match(source,/analyzeArchitectureModel\(architectureModel\)/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
- assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","decor3d","decor"\]/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","site","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-site-landscape-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
