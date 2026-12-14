@@ -89,7 +89,7 @@ $("lovaRemoteDesktopConnect")?.addEventListener("click",async()=>{
     remoteClient=client;client.scaleViewport=true;client.resizeSession=false;client.showDotCursor=true;
     client.addEventListener("connect",()=>setStatus("متصل بسطح المكتب البعيد."));
     client.addEventListener("disconnect",event=>{setStatus(event.detail?.clean?"انقطع الاتصال بسطح المكتب.":"فُقد الاتصال؛ تحقق من خادم VNC والبوابة.");remoteClient=null});
-    client.addEventListener("credentialsrequired",()=>{const next=$("lovaRemoteDesktopPassword").value;if(next)client.sendCredentials({password:next});else setStatus("يتطلب الخادم بيانات اعتماد إضافية؛ أعد إدخال كلمة المرور ثم أعد الاتصال.")});
+    client.addEventListener("credentialsrequired",()=>{if(password)client.sendCredentials({password});else setStatus("يتطلب الخادم بيانات اعتماد؛ أدخل كلمة المرور ثم أعد الاتصال.")});
     client.addEventListener("securityfailure",event=>setStatus("رفض الخادم الاتصال لأسباب أمنية: "+(event.detail?.reason||"تحقق من إعدادات VNC/TLS.")));
     setStatus("تم بدء الاتصال؛ بانتظار استجابة خادم VNC.");
   }catch(error){clearFrame();showFallback({name:"سطح المكتب البعيد",url:endpoint},"تعذر بدء عميل noVNC: "+(error.message||"تحقق من اتصال الإنترنت وإعداد WSS وخادم VNC."))}
