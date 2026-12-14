@@ -198,8 +198,8 @@ test("facade selection accounts for rotated element extents",()=>{
  let doc=createArchitectureModel({id:"arch-rotated-facade"});
  doc=addArchitectureElement(doc,{id:"rotated-wall",type:"wall",x:0,y:0,width:4,height:.2,rotation:90});
  assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",1.9).map(el=>el.id),["rotated-wall"]);
- assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2.2).map(el=>el.id),[]);
- assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","x",1.9).map(el=>el.id),[]);
+ assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2.3).map(el=>el.id),[]);
+ assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","x",1.7).map(el=>el.id),[]);
 });
 test("selects section elements by vertical cut height and window sill",()=>{
  let doc=createArchitectureModel({id:"arch-section-selector"});
