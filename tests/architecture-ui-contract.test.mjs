@@ -9,7 +9,7 @@ test("Architecture Studio exposes all drawing and control groups",async()=>{
  const groups=[...source.matchAll(/controlGroup\("([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(groups,["drawing","view","facade","section","camera","lighting","levels","edit","export"]);
  for(const key of groups)assert.match(source,new RegExp('controlGroup\\("'+key+'"'));
- assert.match(source,/function updateViewControls\(\)\{for\(const group of bar\.querySelectorAll\("\[data-arch-group\]"\)\)group\.hidden=false\}/);
+ assert.match(source,/function updateViewControls\(\)\{\/\* Keep the selected program mode intact when the drawing view changes\. \*\/\}/);
  assert.match(source,/stage\.append\(bar\);updateViewControls\(\)/);
 });
 
