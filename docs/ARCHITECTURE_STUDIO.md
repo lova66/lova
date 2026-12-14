@@ -55,3 +55,8 @@ The toolbar now adapts to the selected display mode: facade direction/position a
 ## Property inspector and layer assignment
 
 The selected-element inspector is divided into named sections: geometric position and dimensions; element label and vertical properties; and element classification/layer. The drawing-layer selector is now visible and writes the selected layer back to the model. Wall thickness is shown only for walls, and window sill height only for windows. This avoids presenting irrelevant properties as if they applied to every object.
+
+
+## Rotated geometry in facade and vertical-section selection
+
+Facade and vertical-section plane selection now uses each element's rotated axis-aligned half-extent rather than its unrotated width/height band. This prevents a rotated long wall or component from disappearing from a section simply because its unrotated narrow side is close to the cutting plane. The selector still uses a small metric tolerance and remains a geometric projection, not a code-certified construction section.
