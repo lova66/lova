@@ -52,6 +52,22 @@
       <button type="button" id="refreshVersions">عرض النسخ المحفوظة</button>
       <div id="versionList" class="version-list" role="list" aria-live="polite"></div>
     </details>
+    <details class="project-tasks-panel" id="projectTasksPanel">
+      <summary>مهام المشروع</summary>
+      <p>قائمة مهام شخصية مرتبطة بهذا المشروع، محفوظة ضمن بياناته ويمكن مزامنتها مع حسابك.</p>
+      <form id="projectTaskForm">
+        <input id="projectTaskTitle" type="text" maxlength="160" placeholder="اكتب مهمة جديدة" required>
+        <div class="project-task-form-row">
+          <select id="projectTaskPriority" aria-label="أولوية المهمة">
+            <option value="normal">عادية</option><option value="high">عالية</option><option value="low">منخفضة</option>
+          </select>
+          <input id="projectTaskDue" type="date" aria-label="تاريخ الاستحقاق">
+          <button type="submit">إضافة</button>
+        </div>
+      </form>
+      <div id="projectTaskStatus" role="status" aria-live="polite"></div>
+      <div id="projectTaskList" class="project-task-list"></div>
+    </details>
     <details class="project-files-panel" id="projectFilesPanel">
       <summary>ملفات المشروع</summary>
       <p>أضف مرفقات المشروع واحتفظ بها مع ملفاته. تُحفظ محلياً أولاً وتدخل ضمن المزامنة عند تسجيل الدخول.</p>
