@@ -32,7 +32,7 @@ export function calculateArchitectureStructuralSchedule(model){
   const level=levelOf(model,item.levelId),width=metric(item.width,"Structural plan width"),depth=metric(item.height,"Structural plan depth"),vertical=metric(item.properties?.zHeight??1,"Structural vertical height");
   if(width<=0||depth<=0||vertical<=0)throw new RangeError("Structural dimensions must be positive.");
   const roof=item.type==="roof"?calculateArchitectureRoofSummary(item):null;
-  return {id:item.id,levelName:level?.name||"—",type:item.type,label:item.label||item.type,width,depth,vertical,footprintArea:width*depth,envelopeVolume:width*depth*vertical,roofProfile:roof?.profile||null,roofRise:roof?.rise??null,roofFaceCount:roof?.faceCount??null,roofSurfaceArea:roof?.slopedSurfaceArea??null};
+  return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",type:item.type,label:item.label||item.type,width,depth,vertical,footprintArea:width*depth,envelopeVolume:width*depth*vertical,roofProfile:roof?.profile||null,roofRise:roof?.rise??null,roofFaceCount:roof?.faceCount??null,roofSurfaceArea:roof?.slopedSurfaceArea??null};
  });
 }
 
@@ -48,7 +48,7 @@ export function calculateArchitectureBimElementSchedule(model){
   const incoming=related.filter(link=>link.targetId===item.id);
   return {
    elementId:item.id,elementType:item.type,label:item.label||item.type,
-   levelName:levels.find(level=>level.id===item.levelId)?.name||"—",
+   levelId:item.levelId,levelName:levels.find(level=>level.id===item.levelId)?.name||"—",
    relationshipCount:related.length,outgoingCount:outgoing.length,incomingCount:incoming.length,
    connectedElementIds:[...new Set(related.map(link=>link.sourceId===item.id?link.targetId:link.sourceId))].join("; "),
    connectedElementNames:[...new Set(related.map(link=>names.get(link.sourceId===item.id?link.targetId:link.sourceId)||"غير معروف"))].join("; "),

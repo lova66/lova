@@ -105,3 +105,6 @@ The Architecture suite also exposes the shared 2D Decor editor and the Three.js-
 ## Standalone LOVA Quantities & Schedules Studio
 
 A dedicated quantity-takeoff workspace reads the shared Architecture model and uses the tested opening, room-finish, structural, BIM-element, and model-diagnostic calculation engines. It filters by level, displays opening areas, floor/wall/ceiling finish areas, structural footprint/envelope quantities, relationship counts, and QA notes, and exports each schedule as CSV. The tool deliberately reports quantities rather than fabricated costs or rates; dimensions are preliminary model takeoffs and require professional verification before procurement or construction.
+
+
+The quantity export action creates one combined UTF-8 CSV file with a section column and padded data columns, avoiding multiple simultaneous browser downloads. Structural and BIM schedule rows include stable level IDs so level filters return the correct records.

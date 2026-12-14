@@ -47,6 +47,7 @@ test("structural schedule reports element dimensions and envelope quantities",()
  const [column]=calculateArchitectureStructuralSchedule(structural);
  assert.ok(Math.abs(column.footprintArea-.16)<1e-9);
  assert.equal(Number(column.envelopeVolume.toFixed(3)),.48);
+  assert.equal(column.levelId,"g");
 });
 test("structural schedule rejects zero-height structural elements",()=>{
  const invalid=structuredClone(model);
@@ -107,6 +108,7 @@ test("BIM element schedule exposes stable element IDs and incoming/outgoing rela
  const door=rows.find(row=>row.elementId==="d1");
  const room=rows.find(row=>row.elementId==="r1");
  assert.equal(door.relationshipCount,2);
+  assert.equal(door.levelId,"g");
  assert.equal(door.outgoingCount,2);
  assert.equal(door.connectedElementIds,"r1; w1");
  assert.equal(room.incomingCount,1);

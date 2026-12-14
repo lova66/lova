@@ -337,7 +337,8 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/function showQuantitiesStudio\(\)/);
  for(const fn of ["calculateArchitectureOpeningSchedule","calculateArchitectureRoomFinishSchedule","calculateArchitectureStructuralSchedule","calculateArchitectureBimElementSchedule","analyzeArchitectureModel"])assert.ok(source.includes(fn+"(architectureModel)"),"Quantity schedule engine missing: "+fn);
  assert.match(source,/تصدير جميع الجداول CSV/);
- assert.match(source,/download\("lova-"\+section\.id\+"-schedule\.csv"/);
+ assert.match(source,/download\("lova-architecture-quantities\.csv"/);
+ assert.match(source,/const width=Math\.max\(\.\.\.sections\.map\(section=>section\.columns\.length\)\)/);
  assert.match(source,/id:"openings",title:"جدول الأبواب والنوافذ"/);
  assert.match(source,/id:"finishes",title:"حصر تشطيبات الغرف"/);
  assert.match(source,/id:"structure",title:"جدول العناصر الإنشائية"/);

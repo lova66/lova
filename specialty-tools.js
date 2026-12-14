@@ -1071,8 +1071,13 @@ function showQuantitiesStudio(){
   const rows=filtered(section);download("lova-"+section.id+"-schedule.csv",csv(section,rows),"text/csv;charset=utf-8");setStatus("تم تصدير "+section.title+" بصيغة CSV.");
  }
  function exportBundle(){
-  sections.forEach(section=>{const rows=filtered(section);download("lova-"+section.id+"-schedule.csv",csv(section,rows),"text/csv;charset=utf-8")});
-  setStatus("تم تجهيز ملفات CSV للجداول الأربعة.");
+  const width=Math.max(...sections.map(section=>section.columns.length));
+  const headers=["القسم",...Array.from({length:width},(_,index)=>"حقل "+(index+1))];
+  const rows=[headers];
+  sections.forEach(section=>filtered(section).forEach(item=>rows.push([section.title,...section.columns.map(([,key])=>cellValue(item[key])),...Array(Math.max(0,width-section.columns.length)).fill("")])));
+  const quote=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  download("lova-architecture-quantities.csv","\\uFEFF"+rows.map(row=>row.map(quote).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
+  setStatus("تم تصدير ملف CSV موحد يحتوي الجداول الأربعة.");
  }
  function cellValue(value){
   if(value===null||value===undefined||value==="")return "—";
