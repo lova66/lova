@@ -224,8 +224,10 @@ export function snapArchitectureOpeningToWall(doc,opening,tolerance=0.6) {
   const cross=horizontal?alongCenterY:alongCenterX,wallCross=horizontal?cy:cx,distance=Math.abs(cross-wallCross);
   if(distance>tolerance+(thickness+(horizontal?opening.height:opening.width))/2)continue;
   const alongCenter=horizontal?alongCenterX:alongCenterY,alongMin=(horizontal?cx:cy)-longSide/2,alongMax=(horizontal?cx:cy)+longSide/2;
-  const requested=horizontal?opening.width:opening.height,span=Math.min(requested,longSide),start=Math.max(alongMin,Math.min(alongMax-span,alongCenter-span/2));
-  if(span<.05||Math.min(alongMax,start+span)-Math.max(alongMin,start)<.05)continue;
+  const requested=horizontal?opening.width:opening.height,rawStart=horizontal?opening.x:opening.y,rawEnd=rawStart+requested;
+  if(Math.min(alongMax,rawEnd)-Math.max(alongMin,rawStart)<.05)continue;
+  const span=Math.min(requested,longSide),start=Math.max(alongMin,Math.min(alongMax-span,alongCenter-span/2));
+  if(span<.05)continue;
   candidates.push({wallId:wall.id,horizontal,distance,thickness,start,span,cx,cy});
  }
  candidates.sort((a,b)=>a.distance-b.distance);
