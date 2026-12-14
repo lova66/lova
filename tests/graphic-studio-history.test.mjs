@@ -40,7 +40,7 @@ test("Graphic alignment actions commit changes to undo history",()=>{
  for(const name of ["alignHorizontal","alignVertical","alignLeftEdge","alignTopEdge"]){
   const start=studio.indexOf("function "+name+"()");
   assert.notEqual(start,-1);
-  const end=studio.indexOf("\\n function ",start+10);
+  const end=studio.indexOf("\n function ",start+10);
   const body=studio.slice(start,end<0?undefined:end);
   assert.match(body,/commit\(\)/,name+" must be undoable");
  }
