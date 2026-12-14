@@ -302,10 +302,8 @@ test("wall opening segmentation and snapping support rotated walls",()=>{
  doc=addArchitectureElement(doc,{id:"wall-45",type:"wall",x:0,y:0,width:6,height:.2,rotation:45});
  const wall=doc.data.elements[0],angle=Math.PI/4,cx=wall.x+wall.width/2,cy=wall.y+wall.height/2;
  const world=(x,y)=>({x:cx+(x-cx)*Math.cos(angle)-(y-cy)*Math.sin(angle),y:cy+(x-cx)*Math.sin(angle)+(y-cy)*Math.cos(angle)});
- const p=world(2.5,.05),openingAngle=Math.PI/4,oc=Math.cos(openingAngle),os=Math.sin(openingAngle);
- const corners=[[-.45,-.08],[.45,-.08],[.45,.08],[-.45,.08]].map(([x,y])=>({x:p.x+x*oc-y*os,y:p.y+x*os+y*oc}));
- const bounds={x:Math.min(...corners.map(q=>q.x)),y:Math.min(...corners.map(q=>q.y)),width:Math.max(...corners.map(q=>q.x))-Math.min(...corners.map(q=>q.x)),height:Math.max(...corners.map(q=>q.y))-Math.min(...corners.map(q=>q.y))};
- const snapped=snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",...bounds,rotation:45});
+ const p=world(2.5,.05);
+ const snapped=snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:p.x-.45,y:p.y-.08,width:.9,height:.16,rotation:45});
  assert.equal(snapped.wallId,"wall-45");
  assert.ok(Math.abs(snapped.rotation-45)<1e-9);
  doc=addArchitectureElement(doc,{id:"door-45",type:"door",levelId:"level-1",...snapped});
