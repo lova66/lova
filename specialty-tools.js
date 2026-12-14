@@ -756,6 +756,31 @@ function showArchitecture(){
  layerSelect.addEventListener("change",()=>{if(selectedId){try{architectureModel=updateArchitectureElement(architectureModel,selectedId,{layerId:layerSelect.value});draw();save();recordHistory()}catch(e){setStatus(e.message);loadFields()}}});
  svg.addEventListener("keydown",ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){ev.preventDefault();restoreHistory(historyIndex-1)}else if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="y"){ev.preventDefault();restoreHistory(historyIndex+1)}else if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="d"&&selectedId){ev.preventDefault();try{architectureModel=duplicateArchitectureElement(architectureModel,selectedId);selectedId=architectureModel.data.elements.at(-1).id;draw();loadFields();save();recordHistory()}catch(e){setStatus(e.message)}}else if((ev.key==="Delete"||ev.key==="Backspace")&&selectedId){ev.preventDefault();try{architectureModel=removeArchitectureElement(architectureModel,selectedId);selectedId="";draw();save();recordHistory()}catch(e){setStatus(e.message)}}else if(ev.key==="Escape"){if(drag?.id){const moving=architectureModel.data.elements.find(item=>item.id===drag.id);if(moving){moving.x=drag.origin.x;moving.y=drag.origin.y}}drag=null;selectedId="";draw()}});svg.addEventListener("pointercancel",()=>{if(drag?.id){const moving=architectureModel.data.elements.find(item=>item.id===drag.id);if(moving){moving.x=drag.origin.x;moving.y=drag.origin.y}}drag=null;draw();save()});svg.setAttribute("tabindex","0");
  refreshLevels();draw();
+ // Compose the native Architecture Studio into a clear three-column workspace.
+ const workspaceShell=node("section",{class:"architecture-workspace-shell","aria-label":"مساحة عمل Architecture Studio"});
+ const workspaceIntro=node("div",{class:"architecture-workspace-intro"});
+ workspaceIntro.append(node("div",{class:"architecture-workspace-kicker"},"LOVA · ARCHITECTURE STUDIO"),node("h2",{},"مساحة التصميم المعماري"),node("p",{},"ارسم وعدّل المخطط، راقب خصائص العناصر، وانتقل بين المساقط والواجهات من مساحة واحدة."));
+ const commandBar=node("div",{class:"architecture-command-bar"});
+ const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"أدوات المشروع"});
+ const centerColumn=node("section",{class:"architecture-center-column","aria-label":"لوحة الرسم"});
+ const bottomDock=node("section",{class:"architecture-bottom-dock","aria-label":"جداول ومخرجات المشروع"});
+ const drawingGroup=bar.querySelector('[data-arch-group="drawing"]');
+ const viewGroup=bar.querySelector('[data-arch-group="view"]');
+ const levelsGroup=bar.querySelector('[data-arch-group="levels"]');
+ if(drawingGroup)leftRail.append(drawingGroup);
+ if(viewGroup)leftRail.append(viewGroup);
+ if(levelsGroup)leftRail.append(levelsGroup);
+ commandBar.append(bar);
+ leftRail.append(quickGuide,siteDetails);
+ centerColumn.append(wrap,summary);
+ const dockItems=[schedulePanel,roomSchedulePanel,finishPanel,quantityPanel,structuralPanel,qaPanel];
+ const dockLabels=["الأبواب والنوافذ","الغرف والمساحات","تشطيبات الغرف","الكميات التقديرية","العناصر الإنشائية","فحص جودة النموذج"];
+ dockItems.forEach((panel,index)=>{const details=node("details",{class:"architecture-dock-section"});details.append(node("summary",{},dockLabels[index]),panel);bottomDock.append(details)});
+ workspaceShell.append(workspaceIntro,commandBar);
+ const bodyGrid=node("div",{class:"architecture-workspace-grid"});
+ bodyGrid.append(leftRail,centerColumn,inspector);
+ workspaceShell.append(bodyGrid,bottomDock);
+ stage.replaceChildren(workspaceShell);
 }
 
 let interiorModel=null;
