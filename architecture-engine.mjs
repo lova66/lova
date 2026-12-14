@@ -15,6 +15,8 @@ export function migrateArchitectureLayers(doc) {
  ensureArchitecture(doc);
  const next=clone(doc);
  if(!Array.isArray(next.data.layers))next.data.layers=clone(ARCHITECTURE_LAYERS);
+ if(!next.data.site)next.data.site={name:"",northAngle:0};
+ if(!Array.isArray(next.data.axes))next.data.axes=[];
  for(const element of next.data.elements)if(!element.layerId)element.layerId=layerForType(element.type);
  return next;
 }
