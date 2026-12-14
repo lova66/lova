@@ -110,3 +110,10 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - Added six print line-weight presets (0.13, 0.18, 0.25, 0.35, 0.50, and 0.70 mm) for newly drawn entities, plus per-entity adjustment in the properties panel.
 - The plotted weight is stored separately from the on-screen stroke width, used when generating scaled print SVG sheets, and exported/imported through DXF group code 370 in hundredths of a millimetre.
 - Existing layer visibility and locking controls remain active; hidden layers are excluded from the drawing and print sheet, while locked layers cannot be edited.
+
+
+## Adjustable architectural print sheet and live preview
+- The sheet composer supports A3/A2 in landscape or portrait orientation, with selectable 8/10/12/15/20 mm page margins and a printable frame.
+- The title block contains project, drawing title, drawing number, designer, issue date, level/elevation, paper size, orientation, and drawing scale.
+- A live inline SVG preview is rendered inside the same Architecture Studio workspace before export. The output remains vector SVG; this update does not claim native PDF generation or certified plotting.
+- The composer validates supported orientation/margin presets and escapes user-entered title-block text. Viewport overflow is rejected rather than silently rescaled.
