@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "../interior-engine.mjs";
+
+test("creates a measured interior project with editable material and lighting data", () => {
+ const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
+ assert.equal(doc.data.domainSchema,"lova.interior-model");
+ assert.equal(doc.data.materials.length,2);
+ assert.equal(validateInteriorModel(doc).valid,true);
+});
+test("places furniture and calculates its floor footprint", () => {
+ let doc=createInteriorModel({id:"int-2",roomWidth:5,roomLength:6});
+ doc=addInteriorObject(doc,{id:"sofa",type:"furniture",name:"أريكة",x:0.5,y:1,width:2,depth:0.9});
+ assert.equal(calculateInteriorAreas(doc).furnitureFootprint,1.8);
+ assert.equal(calculateInteriorAreas(doc).floorArea,30);
+});
+test("rugs are editable geometry with pattern repeat and border", () => {
+ let doc=createInteriorModel({id:"int-3",roomWidth:5,roomLength:6});
+ doc=addInteriorRug(doc,{id:"rug-a",name:"سجادة الصالون",x:1,y:2,width:2,depth:3,pattern:"geometric",repeat:4,borderWidth:0.08});
+ doc=updateInteriorItem(doc,"rugs","rug-a",{color:"#687747",width:2.5});
+ assert.equal(doc.data.rugs[0].color,"#687747");
+ assert.equal(calculateInteriorAreas(doc).rugArea,7.5);
+});
+test("rejects furniture or rugs outside the room", () => {
+ const doc=createInteriorModel({id:"int-4",roomWidth:4,roomLength:4});
+ assert.throws(()=>addInteriorObject(doc,{type:"furniture",x:3,y:3,width:2,depth:2}));
+ assert.throws(()=>addInteriorRug(doc,{name:"كبيرة",x:0,y:0,width:5,depth:2}));
+});
