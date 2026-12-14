@@ -219,7 +219,7 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor","interior"\]\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model3d-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
 
@@ -242,7 +242,7 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  assert.match(source,/تصدير مشهد SVG/);
  assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model3d-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
 });
 
@@ -258,7 +258,7 @@ test("Architecture suite exposes a standalone sheet and documentation studio usi
  assert.match(source,/تصدير اللوحة SVG/);
  assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model3d-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
 });
 
@@ -276,7 +276,7 @@ test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>
  assert.match(source,/تصدير الشبكة JSON/);
  assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model3d-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
 });
 
@@ -301,4 +301,14 @@ test("Interior Design Studio renders actual SVG rug patterns with adjustable rep
  assert.match(source,/rug\.pattern==="geometric"/);
  assert.match(source,/36\/repeat/);
  assert.match(source,/r\.setAttribute\("fill","url\(#"\+patternId\+"\)"\)/);
+});
+
+test("Civil & Structural Studio exposes working engineering calculators and report export",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"civil",name:"LOVA Civil & Structural Studio".*kind:"civil"/);
+ assert.match(source,/else if\(editor\.kind==="civil"\)showCivilStudio\(\)/);
+ assert.match(source,/function showCivilStudio\(\)/);
+ for(const fn of ["calculateSimplySupportedBeam","calculateConcreteVolume","calculateRebarMass","calculateFootingBearingPressure","calculateColumnAxialStress"])assert.ok(source.includes(fn+"("),"Civil calculator missing: "+fn);
+ assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-studio-v1/);
 });
