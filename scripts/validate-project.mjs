@@ -139,6 +139,7 @@ assert.ok(draftingEngine.includes('emit("HATCH",hatch)')&&draftingEngine.include
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
+const architectureUiTests=await read("tests/architecture-ui-contract.test.mjs");
 const architectureSchedules=await read("architecture-schedules.mjs");
 const architectureScheduleTests=await read("tests/architecture-schedules.test.mjs");
 const architectureMesh=await read("architecture-mesh.mjs");
