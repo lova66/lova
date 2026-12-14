@@ -4,7 +4,7 @@
 First native program in the architecture suite. It is implemented as an independent LOVA workspace and uses its own editable document schema in `drafting-engine.mjs`; it does not open or embed third-party CAD software.
 
 ## Implemented
-- A3 landscape sheet model (420 × 297 mm) and selectable drawing scales (1:20, 1:50, 1:100, 1:200).
+- A4, A3, and A2 sheet presets in landscape or portrait orientation, with selectable drawing scales (1:20, 1:50, 1:100, 1:200). Physical SVG export uses the selected paper size and refuses drawings that do not fit at the chosen scale.
 - Independent construction, dimensions, and annotation layers, each with visibility, lock, create, rename, delete, and safe entity-migration controls.
 - Native SVG drafting entities: freehand pencil paths, editable polylines, sampled smooth curves, center/radius quarter-circle arcs, straight construction lines, rectangles, ellipses, linear dimensions, and text annotations. Polyline and curve points remain editable as path geometry; arc center, radius, and angles are editable properties.
 - Pointer/touch drawing on a responsive viewport.
