@@ -374,7 +374,7 @@ test("Interior Design Studio renders editable wall finish patterns in the SVG pl
  const source=await read("specialty-tools.js");
  for(const pattern of ["tiles","wood","stone","wallpaper"])assert.ok(source.includes('"'+pattern+'"'),"Wall finish pattern missing: "+pattern);
  assert.match(source,/wallPatternId="interior-wall-pattern"/);
- assert.match(source,/bg\.setAttribute\("stroke",`url\(#\$\{wallPatternId\}\)`)/);
+  assert.ok(source.includes('bg.setAttribute("stroke",`url(#${wallPatternId})`)'));
  assert.match(source,/wallPattern/);assert.match(source,/wallRepeat/);
  assert.match(source,/updateInteriorItem\(interiorModel,"materials",wall\.id,\{color:wallColor\.value,pattern:wallPattern\.value,repeat:Number\(wallRepeat\.value\)\}\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
