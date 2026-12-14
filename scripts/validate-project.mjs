@@ -86,6 +86,10 @@ assert.ok(cloudSync.includes("summary.conflicts++"),"Concurrent edits must be de
 assert.ok(cloudSync.includes("listProjectVersions")&&cloudSync.includes("restoreProjectVersion"),"Private project version history must support listing and restore.");
 assert.ok(workspaceCloudSync.includes("getVersions")&&workspaceCloudSync.includes("restoreVersion"),"Workspace must expose verified version-history operations.");
 assert.ok(workspaceHtml.includes('id="refreshVersions"')&&workspaceHtml.includes('id="versionList"'),"Workspace must expose project version history UI.");
+assert.ok(workspaceHtml.includes('id="projectFileInput"')&&workspaceHtml.includes('id="projectFileList"'),"Workspace must expose a project file manager.");
+assert.ok(workspaceJs.includes("project.files.push")&&workspaceJs.includes("renderProjectFiles")&&workspaceJs.includes("URL.createObjectURL"),"Project attachments must support upload, listing, preview or download.");
+assert.ok(workspaceJs.includes("file.size>25*1024*1024")&&workspaceJs.includes("await saveProject()"),"Project file uploads must enforce a per-file size limit and persist changes.");
+assert.ok(cloudSync.includes("externalizeAssets(localCopy,context)"),"Project attachments must pass through private cloud asset storage during sync.");
 assert.ok(workspaceJs.includes("استعادة هذه النسخة")&&workspaceJs.includes("cloudSync.restoreVersion"),"Project version restore must be wired to the workspace.");
 assert.ok(!/collaborat|realtime|presence|shared editing/i.test(workspaceCloudSync+cloudSync),"Project version history must not introduce live collaboration.");
 assert.ok(!/service_role|sb_secret_/i.test([specialtyTools,createJs,appJs,workspaceJs,storageJs,accountJs,cloudSync,workspaceCloudSync].join("\n")),"Server-only secrets must never appear in browser files.");
