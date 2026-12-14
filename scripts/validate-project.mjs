@@ -106,7 +106,7 @@ assert.equal((workspaceDesign.match(/^### \d{2}\./gm)||[]).length,24,"All 24 spe
 const draftingEngine=await read("drafting-engine.mjs");
 const draftingTests=await read("tests/drafting-engine.test.mjs");
 assert.ok(draftingEngine.includes("export function createDraftingDocument")&&draftingEngine.includes("export function addDraftingEntity")&&draftingEngine.includes("export function updateDraftingLayer"),"Drafting Studio must use an independent editable document engine.");
-assert.ok(draftingEngine.includes("export function translateDraftingEntity")&&draftingTests.includes("translation moves every entity geometry")&&specialtyTools.includes("translateDraftingEntity(drag.base"),"Drafting Studio must expose translation and geometry-edit tests.");
+assert.ok(draftingEngine.includes("export function translateDraftingEntity")&&draftingTests.includes("translation moves every entity geometry")&&specialtyTools.includes("translateDraftingEntity(drag.base"),"Drafting Studio must expose translation and geometry-edit tests.");assert.ok(draftingEngine.includes("export function findDraftingSnapPoint")&&draftingTests.includes("object snapping finds endpoints, midpoints and shape corners")&&specialtyTools.includes("findDraftingSnapPoint(draftingDocument"),"Drafting Studio must expose tested object snapping.");
 assert.ok(draftingEngine.includes("DRAFTING_SCHEMA")&&draftingEngine.includes("locked")&&draftingTests.includes("locked layers"),"Drafting Studio must validate its schema and enforce layer locks.");
 assert.ok(draftingTests.includes("entities add, update and remove")&&draftingTests.includes("invalid coordinates"),"Drafting Studio regression tests are required.");
 
