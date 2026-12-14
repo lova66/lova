@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: lova-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: CATALOG_URL
+        value: http://127.0.0.1:8081
+      - key: RUNTIME_URL
+        value: http://127.0.0.1:8082
+      - key: SUPABASE_URL
+        value: https://leagipruoiurxmmfjnli.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false
