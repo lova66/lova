@@ -1,6 +1,6 @@
 
 import { listSpecializations } from "./catalog-service.mjs";
-import { createDraftingDocument, addDraftingEntity, removeDraftingEntity, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, validateDraftingDocument } from "./drafting-engine.mjs";
+import { createDraftingDocument, addDraftingEntity, removeDraftingEntity, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, associateDraftingDimension, validateDraftingDocument } from "./drafting-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
 const $ = id => document.getElementById(id);
@@ -264,6 +264,17 @@ function showDrafting(){
   const fields=["x","y","x2","y2","width","height"].filter(k=>Number.isFinite(item[k]));
   fields.forEach(key=>{const label=node("label",{},({x:"X",y:"Y",x2:"X النهاية",y2:"Y النهاية",width:"العرض",height:"الارتفاع"})[key]);const input=node("input",{type:"number",step:"0.1",value:String(Math.round(item[key]*10)/10)});input.addEventListener("change",()=>{try{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{[key]:Number(input.value)});checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}});propFields.append(label,input)});
   if(item.type==="text"){const label=node("label",{},"النص");const input=node("input",{type:"text",value:item.text||""});input.addEventListener("change",()=>{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{text:input.value});checkpoint();render();save()});propFields.append(label,input)}
+  if(item.type==="dimension"){
+   const lines=draftingDocument.data.entities.filter(e=>e.type==="line");
+   const label=node("label",{},"ربط البعد بخط هندسي");
+   const targetSelect=node("select",{"aria-label":"الخط المرتبط بالبعد"});
+   lines.forEach(line=>targetSelect.append(node("option",{value:line.id},line.id)));
+   if(item.targetEntityId&&lines.some(line=>line.id===item.targetEntityId))targetSelect.value=item.targetEntityId;
+   const linkButton=btn("ربط / تحديث البعد",()=>{try{if(!targetSelect.value)throw new Error("أضف خطاً هندسياً أولاً.");draftingDocument=associateDraftingDimension(draftingDocument,item.id,targetSelect.value);checkpoint();render();renderProperties();save();setStatus("أصبح البعد مرتبطاً بالخط ويتحدث عند تعديل هندسته.")}catch(e){setStatus(e.message)}});
+   if(!lines.length)targetSelect.disabled=true;
+   propFields.append(label,targetSelect,linkButton);
+   if(item.targetEntityId)propFields.append(node("p",{class:"drafting-empty"},"هذا البعد مرتبط بالخط "+item.targetEntityId+" ويتتبع نقاطه."));
+  }
   const hint=node("p",{class:"drafting-empty"},"اسحب العنصر لتحريكه. مفاتيح الأسهم تحركه بمقدار 0.1 متر؛ مع Shift بمقدار 1 متر.");propFields.append(hint);
  }
  function renderLayers(){layerList.replaceChildren();draftingDocument.data.layers.forEach(layer=>{const row=node("div",{class:"drafting-layer-row"});const pick=btn((activeLayer===layer.id?"● ":"○ ")+layer.name,()=>{activeLayer=layer.id;draftingDocument.data.activeLayerId=layer.id;renderLayers()});pick.classList.toggle("active",activeLayer===layer.id);const visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name});visible.checked=layer.visible;visible.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{visible:visible.checked});checkpoint();render();save()});const locked=node("input",{type:"checkbox","aria-label":"قفل "+layer.name});locked.checked=layer.locked;locked.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{locked:locked.checked});checkpoint();renderLayers();save()});row.append(pick,visible,locked);layerList.append(row)})}
