@@ -76,16 +76,7 @@ async function syncLocalProjects() {
   try {
     for (const local of projects) {
       const remoteId = local.remoteId || (uuidPattern.test(local.id) ? local.id : crypto.randomUUID());
-      let drawingPath = null;
-      let drawingSize = 0;
-      if (typeof local.drawing === "string" && local.drawing.startsWith("data:image/")) {
-        const blob = await (await fetch(local.drawing)).blob();
-        drawingPath = user.id + "/" + remoteId + "/drawing.png";
-        drawingSize = blob.size;
-        const { error: uploadError } = await supabase.storage.from("lova-user-files")
-          .upload(drawingPath, blob, { contentType: blob.type || "image/png", upsert: true });
-        if (uploadError) throw uploadError;
-      }
+      let drawingStorageKey = local.remoteDrawingKey || null;
       const payload = {
         id: remoteId, user_id: user.id,
         specialization_slug: specialtySlugs.get(local.specialty) || null,
@@ -94,7 +85,7 @@ async function syncLocalProjects() {
         creation_mode: "professional", status: "active",
         workspace_state: {
           version: 1, notes: String(local.notes || ""),
-          drawing_storage_path: drawingPath,
+          drawing_storage_key: drawingStorageKey,
           local_project_id: String(local.id),
           local_updated_at: local.updatedAt || null
         },
@@ -103,14 +94,36 @@ async function syncLocalProjects() {
       };
       const { error: projectError } = await supabase.from("lova_projects").upsert(payload, { onConflict: "id" });
       if (projectError) throw projectError;
-      if (drawingPath) {
-        const { error: fileError } = await supabase.from("lova_project_files").upsert({
-          project_id: remoteId, user_id: user.id, storage_path: drawingPath,
-          file_name: "drawing.png", content_type: "image/png", size_bytes: drawingSize
-        }, { onConflict: "storage_path" });
-        if (fileError) throw fileError;
+
+      if (typeof local.drawing === "string" && local.drawing.startsWith("data:image/")) {
+        const blob = await (await fetch(local.drawing)).blob();
+        const { data: reservationData, error: reservationError } = await supabase.rpc("begin_lova_project_upload", {
+          p_project_id: remoteId, p_name: "drawing.png", p_size: blob.size, p_content_type: blob.type || "image/png"
+        });
+        if (reservationError) throw reservationError;
+        const reservation = Array.isArray(reservationData) ? reservationData[0] : reservationData;
+        if (!reservation?.out_object_id || !reservation?.out_storage_key) throw new Error("لم تُنشأ جلسة رفع صالحة للوحة الرسم");
+        try {
+          const { error: uploadError } = await supabase.storage.from("lova-cloud")
+            .upload(reservation.out_storage_key, blob, { contentType: blob.type || "image/png", upsert: false });
+          if (uploadError) throw uploadError;
+          const { data: completion, error: completionError } = await supabase.rpc("complete_upload", {
+            p_object_id: reservation.out_object_id, p_checksum: null
+          });
+          if (completionError) throw completionError;
+          if (completion?.ok === false) throw new Error(completion.error || "رفض الخادم اعتماد الملف");
+          drawingStorageKey = reservation.out_storage_key;
+        } catch (uploadFailure) {
+          await supabase.rpc("cancel_lova_project_upload", { p_object_id: reservation.out_object_id });
+          throw uploadFailure;
+        }
       }
-      await LOVAStorage.saveProject({ ...local, remoteId });
+
+      const { error: stateError } = await supabase.from("lova_projects")
+        .update({ workspace_state: { ...payload.workspace_state, drawing_storage_key: drawingStorageKey } })
+        .eq("id", remoteId);
+      if (stateError) throw stateError;
+      await LOVAStorage.saveProject({ ...local, remoteId, remoteDrawingKey: drawingStorageKey });
       completed++;
       status("تمت مزامنة " + completed + " من " + projects.length + " مشروعاً…");
     }
