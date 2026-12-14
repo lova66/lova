@@ -259,7 +259,7 @@ function showDrafting(){
   if(item.type==="line"||item.type==="dimension")points=[["start",item.x,item.y],["end",item.x2,item.y2]];
   else if(item.type==="rectangle"||item.type==="ellipse")points=[["nw",item.x,item.y],["ne",item.x+item.width,item.y],["sw",item.x,item.y+item.height],["se",item.x+item.width,item.y+item.height]];
   else if(["pencil","polyline","curve"].includes(item.type))points=parseDraftingPath(item.path).map((p,i)=>["vertex-"+i,p.x,p.y]);
-  else if(item.type==="arc"){const a=item.startAngle*Math.PI/180,b=item.endAngle*Math.PI/180;const middle=(a+b)/2;points=[["arc-center",item.cx,item.cy],["arc-radius",item.cx+item.radius*Math.cos(middle),item.cy+item.radius*Math.sin(middle)],["arc-start",item.cx+item.radius*Math.cos(a),item.cy+item.radius*Math.sin(a)],["arc-end",item.cx+item.radius*Math.cos(b),item.cy+item.radius*Math.sin(b)]]}
+  else if(item.type==="arc"){const a=item.startAngle*Math.PI/180,b=item.endAngle*Math.PI/180,raw=item.endAngle-item.startAngle,delta=Math.abs(raw)>=359.999&&Math.abs(raw%360)<.001?360:((raw%360)+360)%360,middle=a+delta*Math.PI/360;points=[["arc-center",item.cx,item.cy],["arc-radius",item.cx+item.radius*Math.cos(middle),item.cy+item.radius*Math.sin(middle)],["arc-start",item.cx+item.radius*Math.cos(a),item.cy+item.radius*Math.sin(a)],["arc-end",item.cx+item.radius*Math.cos(b),item.cy+item.radius*Math.sin(b)]]}
   else return;
   for(const [handle,x,y] of points)svg.append(el("circle",{cx:x,cy:y,r:7,fill:"#fff",stroke:"#E98235","stroke-width":2,"data-drafting-grip":handle,"data-grip-entity":item.id,"vector-effect":"non-scaling-stroke"}));
  }
