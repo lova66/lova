@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,30,"Expected the 30 currently registered internal editors.");
+assert.equal(editors.length,31,"Expected the 31 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -43,6 +43,7 @@ for(const editor of editors){
   if(editor.kind==="render")assert.ok(specialtyTools.includes("showRenderStudio()")&&specialtyTools.includes("createArchitectureSolid")&&specialtyTools.includes("calculateArchitectureFaceLighting")&&specialtyTools.includes("calculateArchitectureRoofFaces"),"Rendering Studio must render native architecture meshes and roof faces with lighting.");
   if(editor.kind==="sheets")assert.ok(specialtyTools.includes("showSheetsStudio()")&&specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("تصدير اللوحة SVG"),"Sheets Studio must generate and export architectural sheet SVG.");
   if(editor.kind==="model3d")assert.ok(specialtyTools.includes("showModel3DStudio()")&&specialtyTools.includes("moveArchitectureSolidVertex")&&specialtyTools.includes("translateArchitectureSolid")&&specialtyTools.includes("calculateArchitectureSolidMetrics"),"3D Modeling Studio must edit, translate, measure, and validate real mesh geometry.");
+  if(editor.kind==="mechanical")assert.ok(specialtyTools.includes("showMechanicalStudio()")&&specialtyTools.includes("calculateGearDrive")&&specialtyTools.includes("calculateShaftTorsion")&&specialtyTools.includes("calculateHelicalSpring")&&specialtyTools.includes("calculateMotorPower"),"Mechanical Studio must expose tested machine-design calculations.");
   if(editor.kind==="civil")assert.ok(specialtyTools.includes("showCivilStudio()")&&specialtyTools.includes("calculateSimplySupportedBeam")&&specialtyTools.includes("calculateConcreteVolume")&&specialtyTools.includes("calculateRebarMass")&&specialtyTools.includes("calculateFootingBearingPressure")&&specialtyTools.includes("calculateColumnAxialStress")&&specialtyTools.includes("calculateEarthworkAverageEndArea")&&specialtyTools.includes("calculateSurveyCoordinate")&&specialtyTools.includes("calculateRoadCircularCurve"),"Civil Studio must expose its tested engineering calculation functions.");
   if(editor.kind==="graphic")assert.ok(specialtyTools.includes("showGraphicStudio()")&&specialtyTools.includes("function addShape(")&&specialtyTools.includes("function exportAsPng()"),"Graphic Design Studio must provide editable vector creation and export.");
   if(editor.kind==="brand")assert.ok(specialtyTools.includes("showBrandStudio()")&&specialtyTools.includes("createBrandBoardSvg(brandModel)")&&specialtyTools.includes("createBrandCss(brandModel)"),"Brand Identity Studio must generate a validated brand board and CSS tokens.");

@@ -143,3 +143,8 @@ LOVA now includes a dedicated brand identity editor for the brand-identity speci
 ## Local Photography Studio
 
 A dedicated Photography Studio imports a local image through the browser FileReader (12 MB input limit), applies crop aspect ratios, rotation and flips, exposure, brightness, contrast, saturation, temperature and tint using pixel-level canvas processing, and exports PNG. Image pixels are processed in the browser and are not sent to an external image service. Large images are downsampled for preview; export renders at the cropped source resolution.
+
+
+## LOVA Mechanical Engineering Studio
+
+A standalone mechanical engineering calculator workspace covers external gear-drive ratios with efficiency, solid circular-shaft torsion (maximum shear stress and twist), helical spring rate/deflection/Wahl-corrected shear stress, and shaft mechanical power from torque and RPM. Inputs are unit-labelled and exported with assumptions as JSON. These are simplified educational calculations, not full machine-design verification.

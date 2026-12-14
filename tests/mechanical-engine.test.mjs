@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {calculateGearDrive,calculateShaftTorsion,calculateHelicalSpring,calculateMotorPower} from "../mechanical-engine.mjs";
+test("gear drive calculates speed and torque ratios with efficiency",()=>{const r=calculateGearDrive({inputRpm:1500,inputTorqueNm:20,driverTeeth:20,drivenTeeth:60,efficiencyPercent:90});assert.equal(r.ratio,3);assert.equal(r.outputRpm,500);assert.equal(r.outputTorqueNm,54)});
+test("solid shaft torsion returns shear stress and twist",()=>{const r=calculateShaftTorsion({torqueNm:100,diameterMm:20,lengthM:2,shearModulusGPa:80});assert.ok(r.maximumShearStressMPa>0);assert.ok(r.twistDegrees>0);assert.ok(r.polarMomentM4>0)});
+test("helical spring returns stiffness, deflection and corrected shear stress",()=>{const r=calculateHelicalSpring({loadN:100,wireDiameterMm:5,meanCoilDiameterMm:50,activeCoils:8,shearModulusGPa:79});assert.ok(r.springRateNPerMm>0);assert.ok(r.deflectionMm>0);assert.ok(r.wahlFactor>1);assert.ok(r.maximumShearStressMPa>0)});
+test("motor mechanical power converts torque and rpm to watts and kilowatts",()=>{const r=calculateMotorPower({torqueNm:20,rpm:1500});assert.ok(Math.abs(r.powerKW-Math.PI*3)<1e-10);assert.equal(r.powerW,r.powerKW*1000)});
+test("mechanical calculators reject invalid inputs",()=>{assert.throws(()=>calculateGearDrive({inputRpm:100,inputTorqueNm:10,driverTeeth:0,drivenTeeth:4}),/Driver teeth/);assert.throws(()=>calculateShaftTorsion({torqueNm:1,diameterMm:0,lengthM:1}),/Shaft diameter/);assert.throws(()=>calculateHelicalSpring({loadN:1,wireDiameterMm:5,meanCoilDiameterMm:4,activeCoils:5}),/Spring index/);assert.throws(()=>calculateMotorPower({torqueNm:10,rpm:-1}),/Motor speed/)});
