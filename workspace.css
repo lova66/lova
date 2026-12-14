@@ -641,7 +641,7 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .architecture-app-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff}
 .architecture-app-brand strong{font-size:17px;letter-spacing:.5px}.architecture-app-brand span{font-size:10px;font-weight:700;opacity:.9}
 .architecture-app-menu{display:flex;align-items:center;gap:clamp(7px,1.3vw,20px);min-width:0;white-space:nowrap;overflow:auto;color:#fff;font-size:11px}
-.architecture-app-menu span{cursor:default;opacity:.96}
+.architecture-app-menu .architecture-menu-action{appearance:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:5px 2px;background:transparent;color:inherit;font:inherit;font-size:inherit;white-space:nowrap;cursor:pointer;opacity:.96}.architecture-app-menu .architecture-menu-action:hover,.architecture-app-menu .architecture-menu-action:focus-visible{border-bottom-color:#e98235;color:#fff;outline:none}
 .architecture-program-switcher{display:flex;align-items:center;gap:4px;margin-inline-start:auto;min-width:0;overflow:auto}
 .architecture-program-switch{flex:0 0 auto;padding:6px 8px;border:1px solid rgba(255,255,255,.3);border-radius:5px;background:rgba(255,255,255,.1);color:#fff;font-size:9px;white-space:nowrap}
 .architecture-program-switch.is-active{background:#e98235;border-color:#e98235;color:#fff}
