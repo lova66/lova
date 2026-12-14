@@ -17,7 +17,7 @@ export function validateDraftingDocument(doc) {
   else for(const [i,e] of doc.data.entities.entries()){
     if(!e||!DRAFTING_TOOLS.includes(e.type)||e.type==="select"||e.type==="eraser")errors.push("Invalid drafting entity at "+i+".");
     if(![e.x,e.y,e.x2,e.y2,e.width,e.height,e.rotation,e.cx,e.cy,e.radius,e.startAngle,e.endAngle].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates or rotation at "+i+".");
-    if(["pencil","polyline","curve"].includes(e.type)){if(typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");else try{parseDraftingPath(e.path)}catch{errors.push("Invalid editable path geometry at "+i+".")}if(e.closed!==undefined&&typeof e.closed!=="boolean")errors.push("Path closed flag must be boolean at "+i+".")}if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
+    if(["pencil","polyline","curve"].includes(e.type)){if(typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");else try{const points=parseDraftingPath(e.path);if(e.closed&&points.length<3)errors.push("Closed paths require at least three vertices at "+i+".")}catch{errors.push("Invalid editable path geometry at "+i+".")}if(e.closed!==undefined&&typeof e.closed!=="boolean")errors.push("Path closed flag must be boolean at "+i+".")}if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
   }
   return {valid:errors.length===0,errors};
 }
@@ -27,7 +27,7 @@ export function addDraftingEntity(doc,entity) {
   const values=[entity.x,entity.y,entity.x2,entity.y2,entity.width,entity.height,entity.cx,entity.cy,entity.radius,entity.startAngle,entity.endAngle].filter(v=>v!==undefined);
   if(!values.every(finite))throw new TypeError("Drafting coordinates must be finite.");
   if(entity.type==="arc"&&(!(entity.radius>0)||entity.startAngle===entity.endAngle||!finite(entity.startAngle)||!finite(entity.endAngle)))throw new TypeError("Arc radius must be positive and its angles must differ.");
-  if(["pencil","polyline","curve"].includes(entity.type))parseDraftingPath(entity.path);
+  if(["pencil","polyline","curve"].includes(entity.type)){const points=parseDraftingPath(entity.path);if(entity.closed&&points.length<3)throw new TypeError("Closed paths require at least three vertices.");if(entity.closed!==undefined&&typeof entity.closed!=="boolean")throw new TypeError("Path closed flag must be boolean.");}
   const next=clone(doc);const id=entity.id||"draft-"+(next.data.entities.length+1);
   if(next.data.entities.some(e=>e.id===id))throw new Error("Duplicate drafting entity id.");
   const layerId=entity.layerId||next.data.activeLayerId;
@@ -42,7 +42,7 @@ export function updateDraftingEntity(doc,id,patch) {
   if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
   if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation,merged.cx,merged.cy,merged.radius,merged.startAngle,merged.endAngle].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite.");
   if(merged.type==="arc"&&(!(merged.radius>0)||merged.startAngle===merged.endAngle))throw new TypeError("Arc radius must be positive and its angles must differ.");
-  if(["pencil","polyline","curve"].includes(merged.type))parseDraftingPath(merged.path);
+  if(["pencil","polyline","curve"].includes(merged.type)){const points=parseDraftingPath(merged.path);if(merged.closed&&points.length<3)throw new TypeError("Closed paths require at least three vertices.");if(merged.closed!==undefined&&typeof merged.closed!=="boolean")throw new TypeError("Path closed flag must be boolean.");}
   Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function removeDraftingEntity(doc,id) {
@@ -165,15 +165,15 @@ export function insertDraftingPathPoint(doc,id,segmentIndex){
  if(!Number.isInteger(segmentIndex))throw new TypeError("Path segment index must be an integer.");
  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||!["pencil","polyline","curve"].includes(item.type))throw new TypeError("Select an editable path entity.");
  if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
- const points=parseDraftingPath(item.path);if(segmentIndex<0||segmentIndex>=points.length-1)throw new RangeError("Path segment index is outside the path.");
- const a=points[segmentIndex],b=points[segmentIndex+1];points.splice(segmentIndex+1,0,{command:"L",x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const points=parseDraftingPath(item.path),closing=Boolean(item.closed)&&segmentIndex===points.length-1;if(segmentIndex<0||segmentIndex>=(item.closed?points.length:points.length-1))throw new RangeError("Path segment index is outside the path.");
+ const a=points[segmentIndex],b=points[(segmentIndex+1)%points.length];points.splice(segmentIndex+1,0,{command:"L",x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  return updateDraftingEntity(doc,id,{path:serializeDraftingPath(points)});
 }
 export function removeDraftingPathPoint(doc,id,index){
  if(!Number.isInteger(index))throw new TypeError("Path vertex index must be an integer.");
  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||!["pencil","polyline","curve"].includes(item.type))throw new TypeError("Select an editable path entity.");
  if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
- const points=parseDraftingPath(item.path);if(points.length<=2)throw new Error("A path must retain at least two vertices.");if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");
+ const points=parseDraftingPath(item.path),minimum=item.closed?3:2;if(points.length<=minimum)throw new Error("A path must retain at least "+minimum+" vertices.");if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");
  points.splice(index,1);return updateDraftingEntity(doc,id,{path:serializeDraftingPath(points)});
 }
 
@@ -373,7 +373,7 @@ export function importDraftingDxf(doc,source) {
     else if(record.type==="ELLIPSE"){const cx=coord(get(g,10)),cy=coord(get(g,20)),rx=Math.hypot(get(g,11),get(g,21))*unitFactor,ratio=get(g,40);if(rx>0&&ratio>0&&Math.abs(get(g,21))<1e-6)add({type:"ellipse",x:cx-rx,y:cy-rx*ratio,width:2*rx,height:2*rx*ratio,layerId})}
     else if(record.type==="ARC"){const r=coord(get(g,40)),start=get(g,50),end=get(g,51);if(r>0&&start!==end)add({type:"arc",cx:coord(get(g,10)),cy:coord(get(g,20)),radius:r,startAngle:start,endAngle:end,layerId})}
     else if(record.type==="TEXT"){const value=text(g,1);if(value)add({type:"text",x:coord(get(g,10)),y:coord(get(g,20)),text:value,fontSize:coord(get(g,40,250)),layerId})}
-    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>coord(Number(p[1]))),ys=g.filter(p=>p[0]===20).map(p=>coord(Number(p[1]))),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;const closed=(get(g,70)&1)===1;const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2),layerId});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"polyline",x:points[0].x,y:points[0].y,path,closed,layerId})}}
+    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>coord(Number(p[1]))),ys=g.filter(p=>p[0]===20).map(p=>coord(Number(p[1]))),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;let closed=(get(g,70)&1)===1;if(closed&&points.length>2&&Math.hypot(points[0].x-points.at(-1).x,points[0].y-points.at(-1).y)<1e-8)points.pop();const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2),layerId});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"polyline",x:points[0].x,y:points[0].y,path,closed,layerId})}}
   }
   return {document:next,imported};
 }
