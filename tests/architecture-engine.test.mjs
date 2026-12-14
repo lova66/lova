@@ -176,3 +176,10 @@ test("rejects invalid vertical heights and migrates older imported elements",()=
  assert.equal(migrated.data.elements[0].properties.zHeight,2.1);
  assert.equal(validateArchitectureModel(legacy).valid,true);
 });
+
+test("supports editable window sill height for front elevations",()=>{
+ let doc=createArchitectureModel({id:"arch-window-sill"});
+ doc=addArchitectureElement(doc,{id:"window-sill",type:"window",x:0,y:0,width:1.2,height:.1});
+ assert.equal(doc.data.elements[0].properties.sillHeight,.9);
+ assert.throws(()=>updateArchitectureElement(doc,"window-sill",{properties:{...doc.data.elements[0].properties,sillHeight:-.1}}),/sill/i);
+});
