@@ -314,7 +314,7 @@ export function chamferDraftingLines(doc,idA,idB,distance){
 export function filletDraftingLines(doc,idA,idB,radius){
  if(idA===idB||!finite(radius)||radius<=0)throw new TypeError("Fillet needs two different lines and a positive radius.");
  const a=requireDraftingLine(doc,idA),b=requireDraftingLine(doc,idB),hit=draftingLineIntersection(a,b);
- if(!hit)throw new Error("The lines do not intersect.");
+ if(!hit||!onDraftingSegment(hit.t)||!onDraftingSegment(hit.u))throw new Error("The two finite line segments do not intersect.");
  const endA=closestDraftingEndpoint(a,hit),endB=closestDraftingEndpoint(b,hit);
  const direction=(line,end)=>{const current=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},other=end==="start"?{x:line.x2,y:line.y2}:{x:line.x,y:line.y},p=Math.hypot(current.x-hit.x,current.y-hit.y)>1e-8?current:other,dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<1e-8)throw new Error("Fillet requires non-zero line segments.");return{x:dx/len,y:dy/len,len}};
  const u=direction(a,endA),v=direction(b,endB),dot=Math.max(-1,Math.min(1,u.x*v.x+u.y*v.y)),theta=Math.acos(dot);
