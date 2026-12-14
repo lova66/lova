@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read=path=>fs.readFile(new URL("../"+path,import.meta.url),"utf8");
-const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync,universalApps,universalCss]=await Promise.all([
+const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync,workspaceCloudSync,universalApps,universalCss]=await Promise.all([
   read("specialty-tools.js"),read("create.js"),read("app.js"),read("workspace.js"),
-  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs"),read("universal-apps.js"),read("universal-apps.css")
+  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs"),read("workspace-cloud-sync.mjs"),read("universal-apps.js"),read("universal-apps.css")
 ]);
 
 const appManifest=JSON.parse(await read("backend/apps.json"));
@@ -74,11 +74,16 @@ assert.ok(workspaceJs.includes('getElementById("downloadPdf").addEventListener')
 assert.ok(workspaceJs.includes("printWindow.print()")&&workspaceJs.includes("JSZip"),"PDF print and ZIP generation implementations must exist.");
 
 assert.ok(accountJs.includes('from "./cloud-sync.mjs"'),"Account page must use the cloud sync module.");
+assert.ok(workspaceJs.includes('import("./workspace-cloud-sync.mjs")')&&workspaceJs.includes("cloudSync?.schedule()"),"Workspace edits must queue authenticated cloud autosync.");
+assert.ok(specialtyTools.includes("window.LOVACloudSync?.schedule()"),"Specialty editor saves must queue cloud autosync.");
+assert.ok(workspaceCloudSync.includes("verifyApiSession")&&workspaceCloudSync.includes("ensure_my_storage_account")&&workspaceCloudSync.includes("syncProjectsBidirectional"),"Workspace autosync must verify identity, initialize the account, and use bidirectional sync.");
+assert.ok(workspaceCloudSync.includes("getAccountOverview")&&workspaceCloudSync.includes("maxProjects"),"Workspace autosync must respect server-side project quotas.");
+assert.ok(workspaceCloudSync.includes("conflicts")&&workspaceCloudSync.includes("failed"),"Workspace autosync must report conflicts and failures without claiming success.");
 assert.ok(accountJs.includes("syncProjectsBidirectional"),"Account page must expose bidirectional sync.");
 assert.ok(cloudSync.includes("workspace_state:{version:2,project:cloudProject"),"Cloud sync must save the full project state.");
 assert.ok(cloudSync.includes("begin_lova_project_upload")&&cloudSync.includes("complete_upload"),"Large assets must use quota-reserved private uploads.");
 assert.ok(cloudSync.includes("summary.conflicts++"),"Concurrent edits must be detected, not silently overwritten.");
-assert.ok(!/service_role|sb_secret_/i.test([specialtyTools,createJs,appJs,workspaceJs,storageJs,accountJs,cloudSync].join("\n")),"Server-only secrets must never appear in browser files.");
+assert.ok(!/service_role|sb_secret_/i.test([specialtyTools,createJs,appJs,workspaceJs,storageJs,accountJs,cloudSync,workspaceCloudSync].join("\n")),"Server-only secrets must never appear in browser files.");
 
 console.log("LOVA static architecture checks passed.");
 console.log("24 specialties; "+editors.length+" internal editors; every specialty has at least five mapped tools.");
