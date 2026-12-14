@@ -1,0 +1,61 @@
+import fs from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const read=path=>fs.readFile(new URL("../"+path,import.meta.url),"utf8");
+const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync]=await Promise.all([
+  read("specialty-tools.js"),read("create.js"),read("app.js"),read("workspace.js"),
+  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs")
+]);
+
+const allMatch=specialtyTools.match(/const all=\[([^\]]+)\]/);
+assert.ok(allMatch,"Specialty editor registry is missing.");
+const all=allMatch[1].match(/"[^"]+"/g).map(value=>value.slice(1,-1));
+assert.equal(all.length,24,"LOVA must keep exactly 24 specialties.");
+assert.equal(new Set(all).size,24,"Specialty slugs must be unique.");
+assert.ok(!/law|political-science|القانون|علوم سياسية/i.test(specialtyTools+createJs+appJs),"Excluded specialties must not return.");
+
+const editorLines=specialtyTools.split("\n").filter(line=>/^\{id:".+name:/.test(line));
+const editors=editorLines.map(line=>{
+  const id=line.match(/id:"([^"]+)"/)?.[1];
+  const kind=line.match(/kind:"([^"]+)"/)?.[1]||null;
+  const mode=line.match(/mode:"([^"]+)"/)?.[1]||null;
+  const ref=line.match(/specialties:(\w+|\[[^\]]+\])/);
+  assert.ok(id&&ref,"Every editor needs an id and specialty mapping.");
+  let mapped=[];
+  if(ref[1].startsWith("["))mapped=ref[1].match(/"[^"]+"/g)?.map(v=>v.slice(1,-1))||[];
+  else{
+    const list=specialtyTools.match(new RegExp("const "+ref[1]+"=\\[([^\\]]+)\\]"));
+    assert.ok(list,"Editor specialty group "+ref[1]+" is undefined.");
+    mapped=list[1].match(/"[^"]+"/g)?.map(v=>v.slice(1,-1))||[];
+  }
+  return{id,kind,mode,mapped,line};
+});
+assert.equal(editors.length,16,"Expected the 16 currently registered internal editors.");
+assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
+
+for(const editor of editors){
+  assert.ok(editor.kind||editor.mode,"Editor "+editor.id+" needs a render mode.");
+  if(editor.kind)assert.ok(specialtyTools.includes('editor.kind==="'+editor.kind+'"'),"Renderer missing for "+editor.kind);
+  else assert.ok(workspaceHtml.includes('data-mode="'+editor.mode+'"'),"Workspace mode missing for "+editor.mode);
+}
+for(const slug of all){
+  const mapped=editors.filter(editor=>editor.mapped.includes(slug));
+  assert.ok(mapped.length>=5,"Specialty "+slug+" has fewer than five relevant workspace tools.");
+}
+assert.ok(createJs.match(/specialtyNames=\[([^\]]+)\]/)?.[1].match(/"/g)?.length/2===24,"Project creation must offer 24 specialties.");
+assert.ok(appJs.match(/specialties=\[([^\]]+)\]/)?.[1].match(/"/g)?.length/2===24,"Home page must list 24 specialties.");
+
+assert.ok(workspaceJs.includes("LOVAStorage.saveProject"),"Workspace must save to local storage.");
+assert.ok(workspaceJs.includes("project.decor3d=window.LOVADecor3D.serialize()"),"3D state must be saved with the project.");
+assert.ok(specialtyTools.includes("currentProject.specialtyWorkspace[editorId]=snapshot"),"Specialty editor state must be saved inside the project.");
+assert.ok(storageJs.includes("indexedDB.open")&&storageJs.includes("legacy-localstorage-v1"),"IndexedDB and safe legacy migration are required.");
+
+assert.ok(accountJs.includes('from "./cloud-sync.mjs"'),"Account page must use the cloud sync module.");
+assert.ok(accountJs.includes("syncProjectsBidirectional"),"Account page must expose bidirectional sync.");
+assert.ok(cloudSync.includes("workspace_state:{version:2,project:cloudProject"),"Cloud sync must save the full project state.");
+assert.ok(cloudSync.includes("begin_lova_project_upload")&&cloudSync.includes("complete_upload"),"Large assets must use quota-reserved private uploads.");
+assert.ok(cloudSync.includes("summary.conflicts++"),"Concurrent edits must be detected, not silently overwritten.");
+assert.ok(!/service_role|sb_secret_/i.test([specialtyTools,createJs,appJs,workspaceJs,storageJs,accountJs,cloudSync].join("\n")),"Server-only secrets must never appear in browser files.");
+
+console.log("LOVA static architecture checks passed.");
+console.log("24 specialties; "+editors.length+" internal editors; every specialty has at least five mapped tools.");
