@@ -65,7 +65,8 @@ async function initWorkspace(){
     search.addEventListener("input",render);render();
    }catch(error){count.textContent="تعذر التحميل";target.textContent="تعذر تحميل كتالوج الأدوات. تحقق من الاتصال ثم أعد تحميل الصفحة."}
  }
-\n function setStatus(message){if(saveState)saveState.textContent=message}
+
+ function setStatus(message){if(saveState)saveState.textContent=message}
  function setHistoryButtons(){document.getElementById("undoCanvas").disabled=undoStack.length===0;document.getElementById("redoCanvas").disabled=redoStack.length===0}
  function snapshot(){return canvas.toDataURL("image/png")}
  function pushUndo(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift();redoStack.length=0;setHistoryButtons()}
