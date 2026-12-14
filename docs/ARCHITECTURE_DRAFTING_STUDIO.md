@@ -19,7 +19,7 @@ First native program in the architecture suite. It is implemented as an independ
 - Entity selection and drag-to-move are implemented, including translation of freehand path geometry.
 - Direct SVG grip handles resize line/dimension endpoints, rectangle/ellipse corners, arc centers/radii/end angles, and every editable M/L path vertex. Path vertices can also be inserted at segment midpoints or removed while retaining at least two points. Grip edits pass through the drafting engine and respect locked layers.
 - Grid snapping is available at 1 m increments; disabling snapping retains tenths of the internal drawing unit.
-- Line and linear-dimension creation supports free, horizontal, vertical, and 45-degree geometric constraints.
+- Line and linear-dimension creation supports free, horizontal, vertical, 45-degree, and user-defined fixed-angle geometric constraints.
 - Optional object snapping targets visible entity endpoints, line midpoints, rectangle corners, centers, and finite intersections between line segments. A tested geometry service ignores hidden layers and validates snap inputs.
 - A live dashed marker shows the current object-snap target while the pointer moves.
 - Associative dimensions can link to a line entity and follow its endpoint edits, grip resizing, and translation; deleting the line detaches the dimension while retaining its last geometry.
