@@ -252,7 +252,7 @@ function showPhotoStudio(){
  const aspect=node("select",{"aria-label":"نسبة القص"});[["free","قص حر / كامل"],["1:1","مربع 1:1"],["4:5","عمودي 4:5"],["3:2","أفقي 3:2"],["16:9","عريض 16:9"]].forEach(([value,label])=>aspect.append(node("option",{value},label)));aspect.value=photoModel.settings.aspect||"free";
  const rotation=node("select",{"aria-label":"تدوير الصورة"});[[0,"0°"],[90,"90°"],[180,"180°"],[270,"270°"]].forEach(([value,label])=>rotation.append(node("option",{value:String(value)},label)));rotation.value=String(photoModel.settings.rotation||0);
  const flipX=node("input",{type:"checkbox","aria-label":"عكس أفقي"}),flipY=node("input",{type:"checkbox","aria-label":"عكس عمودي"});flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);
- const controls={exposure:["التعريض EV",-4,4,.1],brightness:["السطوع",.25,2,.05],contrast:["التباين",.25,2,.05],saturation:["التشبع",0,2,.05],temperature:["الحرارة اللونية",-100,100,1],tint:["الصبغة",-100,100,1]};
+ const controls={exposure:["التعريض EV",-4,4,.1],brightness:["السطوع",.25,2,.05],contrast:["التباين",.25,2,.05],saturation:["التشبع",0,2,.05],temperature:["الحرارة اللونية",-100,100,1],tint:["الصبغة",-100,100,1],sharpen:["حدة التفاصيل",0,100,1],vignette:["تظليل الحواف",0,100,1]};
  const sliders={};
  for(const [key,[label,min,max,step]] of Object.entries(controls)){const input=node("input",{type:"range",min:String(min),max:String(max),step:String(step),value:String(photoModel.settings[key]),"aria-label":label});sliders[key]=input}
  const field=(label,input)=>{const wrap=node("label",{class:"photo-studio-field"},label);wrap.append(input);return wrap};
