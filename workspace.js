@@ -75,7 +75,7 @@ async function initWorkspace(){
  function decorPointerUp(){if(decorDrag){decorDrag=null;scheduleSave()}}
 
  if(!project){showMissing();return}
- window.LOVA_CURRENT_PROJECT=project;if(project.previewOnly)setStatus("معاينة مؤقتة — التعديلات لا تُحفظ في حسابك.");window.addEventListener("lova:3d-change",event=>{if(project){project.decor3d=event.detail;scheduleSave()}});window.dispatchEvent(new Event("lova:project-ready"));
+ window.LOVA_CURRENT_PROJECT=project;if(project.previewOnly)setStatus("معاينة مؤقتة — التعديلات لا تُحفظ في حسابك.");window.addEventListener("lova:3d-change",event=>{if(project){project.decor3d=event.detail;scheduleSave()}});
  document.getElementById("projectTitle").textContent=project.name;document.getElementById("projectMeta").textContent=project.specialty;document.getElementById("projectNotes").value=project.notes||"";document.title=project.name+" | LOVA";ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);if(project.drawing)drawSnapshot(project.drawing);if(project.imageOriginal)imageOriginal=project.imageOriginal;
  canvas.addEventListener("pointerdown",event=>{const at=point(event);if(decorMode()){decorPointerDown(at);canvas.setPointerCapture(event.pointerId);return}if(tool==="text"){drawText(at);return}drawing=true;startPoint=at;lastPoint=at;canvas.setPointerCapture(event.pointerId);pushUndo();baseImage=snapshot()});
  canvas.addEventListener("pointermove",event=>{const at=point(event);if(decorMode()){if(decorDrag)decorPointerMove(at);return}if(!drawing)return;if(tool==="pen"||tool==="eraser"){ctx.save();ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(at.x,at.y);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=tool==="eraser"?Math.max(12,Number(sizeInput.value)*3):Number(sizeInput.value);ctx.globalCompositeOperation=tool==="eraser"?"destination-out":"source-over";ctx.strokeStyle=colorInput.value;ctx.stroke();ctx.restore();lastPoint=at}else renderPreview(at)});
@@ -326,6 +326,6 @@ async function initWorkspace(){
  document.getElementById("decorLayerDown")?.addEventListener("click",()=>moveDecorLayer(-1));
  document.getElementById("decorDuplicate")?.addEventListener("click",()=>{const o=selectedDecor();if(!o)return;const copy={...o,id:"d-"+Date.now(),x:o.x+24,y:o.y+24};decorObjects.push(copy);selectedDecorId=copy.id;updateDecorControls();renderDecor();scheduleSave()});
 
- document.getElementById("projectNotes").addEventListener("input",scheduleSave);window.addEventListener("beforeunload",()=>{clearTimeout(saveTimer);saveProject()});setHistoryButtons();
+ document.getElementById("projectNotes").addEventListener("input",scheduleSave);window.addEventListener("beforeunload",()=>{clearTimeout(saveTimer);saveProject()});setHistoryButtons();window.dispatchEvent(new Event("lova:project-ready"));
 }
 initWorkspace().catch(error=>{console.error(error);const status=document.getElementById("saveState");if(status)status.textContent="تعذرت تهيئة التخزين"});
