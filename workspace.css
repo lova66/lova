@@ -238,3 +238,5 @@ body.lova-program-focused[data-lova-editor="plan"] #planToolPanel,
 body.lova-program-focused[data-lova-editor="diagram"] #diagramToolPanel,
 body.lova-program-focused[data-lova-editor="decor"] #decorToolPanel,
 body.lova-program-focused[data-lova-editor="decor3d"] #decor3dPanel{margin:0 0 12px}
+
+.specialty-tools-grid[hidden]{display:none!important}
