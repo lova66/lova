@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
 import { syncProjectsBidirectional } from "./cloud-sync.mjs";
-import { getApiHealth, getApiApps, verifyApiSession } from "./api-client.mjs";
+import { getApiHealth, getApiApps, verifyApiSession, getAccountOverview } from "./api-client.mjs";
 
 let serverSessionVerified = false;
 
@@ -56,6 +56,22 @@ async function refreshSession(session) {
       if (!serverSessionVerified) throw new Error("هوية الجلسة لا تطابق الحساب الحالي.");
     } catch (error) {
       status("تم فتح جلسة Supabase، لكن تعذر التحقق منها عبر خادم LOVA: " + (error.message || "فشل التحقق") + ". أعد تسجيل الدخول أو حاول لاحقاً.");
+    }
+    if (serverSessionVerified) {
+      const overviewNode = $("accountOverview");
+      try {
+        const overview = await getAccountOverview(session.access_token);
+        if (overviewNode) {
+          const used = Number(overview.used_bytes || 0);
+          const quota = Number(overview.quota_bytes || 0);
+          const formatBytes = value => value < 1024 * 1024 ? (value / 1024).toFixed(0) + " كيلوبايت" : (value / (1024 * 1024)).toFixed(1) + " ميغابايت";
+          overviewNode.textContent = overview.account_ready
+            ? "الخطة: " + overview.plan + " • المشاريع السحابية النشطة: " + overview.project_count + " من " + overview.max_projects + " • التخزين المستخدم: " + formatBytes(used) + " من " + formatBytes(quota) + (overview.reserved_bytes ? " • محجوز للرفع: " + formatBytes(Number(overview.reserved_bytes)) : "")
+            : "لم تُنشأ مساحة التخزين السحابية لهذا الحساب بعد. أعد المحاولة لاحقاً.";
+        }
+      } catch (error) {
+        if (overviewNode) overviewNode.textContent = "تعذر تحميل ملخص الحساب السحابي: " + (error.message || "خطأ اتصال");
+      }
     }
     await LOVAStorage.init();
     const projects = await LOVAStorage.getProjects();
