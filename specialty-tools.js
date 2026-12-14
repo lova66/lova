@@ -256,12 +256,6 @@ function showDrafting(){
   else return;
   for(const [handle,x,y] of points)svg.append(el("circle",{cx:x,cy:y,r:7,fill:"#fff",stroke:"#E98235","stroke-width":2,"data-drafting-grip":handle,"data-grip-entity":item.id,"vector-effect":"non-scaling-stroke"}));
  }
- function draftingGripPatch(item,handle,p){
-  if(item.type==="line"||item.type==="dimension")return handle==="start"?{x:p.x,y:p.y}:{x2:p.x,y2:p.y};
-  const oppositeX=handle.endsWith("w")?item.x+item.width:item.x;
-  const oppositeY=handle.startsWith("n")?item.y+item.height:item.y;
-  return {x:Math.min(p.x,oppositeX),y:Math.min(p.y,oppositeY),width:Math.abs(p.x-oppositeX),height:Math.abs(p.y-oppositeY)};
- }
  function renderProperties(){
   propFields.replaceChildren();const item=draftingDocument.data.entities.find(e=>e.id===selectedId);
   if(!item){propFields.append(node("p",{class:"drafting-empty"},"حدد عنصراً لعرض إحداثياته وتعديل أبعاده."));return}
