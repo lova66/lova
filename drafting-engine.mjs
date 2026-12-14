@@ -140,15 +140,15 @@ export function rotateDraftingEntity(doc,id,degrees,origin=null){
   if(!finite(degrees))throw new TypeError("Rotation angle must be finite.");
   const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
   const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
-  const center=origin||((item.type==="rectangle"||item.type==="ellipse")?{x:item.x+item.width/2,y:item.y+item.height/2}:item.type==="line"||item.type==="dimension"?{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2}:{x:item.x||0,y:item.y||0});
+  const center=origin||(item.type==="arc"?{x:item.cx,y:item.cy}:(item.type==="rectangle"||item.type==="ellipse")?{x:item.x+item.width/2,y:item.y+item.height/2}:item.type==="line"||item.type==="dimension"?{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2}:{x:item.x||0,y:item.y||0});
   if(!finite(center.x)||!finite(center.y))throw new TypeError("Rotation origin must be finite.");
   const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),turn=p=>({x:center.x+(p.x-center.x)*cos-(p.y-center.y)*sin,y:center.y+(p.x-center.x)*sin+(p.y-center.y)*cos});
-  if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,{rotation:((item.rotation||0)+degrees)%360});if(item.type==="arc")return updateDraftingEntity(doc,id,{startAngle:item.startAngle+degrees,endAngle:item.endAngle+degrees});
+  if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,{rotation:((item.rotation||0)+degrees)%360});
   const patch={};
   if(item.type==="arc"){const p=turn({x:item.cx,y:item.cy});patch.cx=p.x;patch.cy=p.y;patch.startAngle=item.startAngle+degrees;patch.endAngle=item.endAngle+degrees}
   if(finite(item.x)&&finite(item.y)){const p=turn({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
   if(finite(item.x2)&&finite(item.y2)){const p=turn({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
-  if(item.type==="pencil")patch.path=transformDraftingPath(item.path,turn);
+  if(["pencil","polyline","curve"].includes(item.type))patch.path=transformDraftingPath(item.path,turn);
   return updateDraftingEntity(doc,id,patch);
 }
 export function mirrorDraftingEntity(doc,id,axis="vertical",coordinate=0){
@@ -161,7 +161,7 @@ export function mirrorDraftingEntity(doc,id,axis="vertical",coordinate=0){
   if(item.type==="arc"){const p=mirror({x:item.cx,y:item.cy});patch.cx=p.x;patch.cy=p.y;patch.startAngle=axis==="vertical"?180-item.startAngle:-item.startAngle;patch.endAngle=axis==="vertical"?180-item.endAngle:-item.endAngle}
   if(finite(item.x)&&finite(item.y)){const p=mirror({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
   if(finite(item.x2)&&finite(item.y2)){const p=mirror({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
-  if(item.type==="pencil")patch.path=transformDraftingPath(item.path,mirror);
+  if(["pencil","polyline","curve"].includes(item.type))patch.path=transformDraftingPath(item.path,mirror);
   return updateDraftingEntity(doc,id,patch);
 }
 export function duplicateDraftingEntity(doc,id,dx=10,dy=10){
