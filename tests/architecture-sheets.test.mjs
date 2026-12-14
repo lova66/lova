@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createArchitectureSheetSvg} from "../architecture-sheets.mjs";
-import {createArchitectureModel} from "../architecture-engine.mjs";
+import {createArchitectureModel,selectArchitectureSectionElements} from "../architecture-engine.mjs";
 const model=createArchitectureModel({id:"sheet-test",title:"Villa"});
 model.data.elements.push(
 {id:"w1",type:"wall",levelId:"level-1",x:0,y:0,width:8,height:.2,properties:{zHeight:3}},
@@ -18,6 +18,6 @@ test("supports portrait orientation, adjustable margins and drawing metadata",()
 test("escapes user-controlled title-block text",()=>{const svg=createArchitectureSheetSvg(model,{title:"<script>alert(1)</script>",designer:"A&B"});assert.doesNotMatch(svg,/<script>/);assert.match(svg,/&lt;script&gt;/);assert.match(svg,/A&amp;B/);});
 test("rejects invalid orientation and margins",()=>{assert.throws(()=>createArchitectureSheetSvg(model,{orientation:"diagonal"}),/portrait\/landscape/);assert.throws(()=>createArchitectureSheetSvg(model,{margin:7}),/supported margin/);});
 
-test("renders the horizontal cut-level plan from elements intersecting the selected height",()=>{const cut=structuredClone(model);cut.data.elements.push({id:"high-wall",type:"wall",levelId:"level-1",x:9,y:0,width:1,height:.2,properties:{zHeight:1}},{id:"cut-column",type:"column",levelId:"level-1",x:2,y:2,width:.4,height:.4,properties:{zHeight:3}});const svg=createArchitectureSheetSvg(cut,{format:"A3",scale:100,sectionHeight:1.2});assert.match(svg,/المسقط الأفقي عند مستوى القطع · 1.2 م/);assert.match(svg,/#d66f25/);assert.doesNotMatch(svg,/x="9" y="0" width="1" height="0.2"/);});
+test("renders the horizontal cut-level plan from elements intersecting the selected height",()=>{const cut=structuredClone(model);cut.data.elements.push({id:"high-wall",type:"wall",levelId:"level-1",x:9,y:0,width:1,height:.2,properties:{zHeight:1}},{id:"cut-column",type:"column",levelId:"level-1",x:2,y:2,width:.4,height:.4,properties:{zHeight:3}});const svg=createArchitectureSheetSvg(cut,{format:"A3",scale:100,sectionHeight:1.2});assert.match(svg,/المسقط الأفقي عند مستوى القطع · 1.2 م/);assert.match(svg,/#d66f25/);assert.equal(selectArchitectureSectionElements(cut,"level-1",1.2).some(item=>item.id==="high-wall"),false);});
 
 test("supports standard A0 and A1 sheet dimensions",()=>{const a0=createArchitectureSheetSvg(model,{format:"A0",scale:100});assert.match(a0,/width="1189mm" height="841mm"/);const a1=createArchitectureSheetSvg(model,{format:"A1",orientation:"portrait",scale:100});assert.match(a1,/width="594mm" height="841mm"/);});
