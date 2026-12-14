@@ -41,3 +41,15 @@ export function calculateArchitectureSolidMetrics(solid){
  let signedVolume=0;for(const face of solid.faces){const a=solid.vertices[face[0]];for(let i=1;i<face.length-1;i++){const b=solid.vertices[face[i]],c=solid.vertices[face[i+1]];signedVolume+=(a.x*(b.y*c.z-b.z*c.y)+a.y*(b.z*c.x-b.x*c.z)+a.z*(b.x*c.y-b.y*c.x))/6;}}
  return {surfaceArea,volume:Math.abs(signedVolume),bounds};
 }
+
+export function calculateArchitectureFaceLighting(points,{azimuth=315,elevation=35,ambient=.38}={}){
+ if(!Array.isArray(points)||points.length<3||points.some(p=>!p||![p.x,p.y,p.z].every(finite)))throw new TypeError("At least three finite face vertices are required.");
+ if(![azimuth,elevation,ambient].every(finite)||elevation<0||elevation>90||ambient<0||ambient>1)throw new RangeError("Invalid architectural lighting settings.");
+ const a=points[0],b=points[1],c=points[2],u=[b.x-a.x,b.y-a.y,b.z-a.z],v=[c.x-a.x,c.y-a.y,c.z-a.z];
+ let normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+ const length=Math.hypot(...normal);if(length<=1e-10)throw new RangeError("Cannot light a degenerate face.");
+ normal=normal.map(value=>value/length);
+ const az=azimuth*Math.PI/180,el=elevation*Math.PI/180,light=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)];
+ const diffuse=Math.max(0,normal.reduce((sum,value,i)=>sum+value*light[i],0));
+ return Math.max(0,Math.min(1,ambient+(1-ambient)*diffuse));
+}
