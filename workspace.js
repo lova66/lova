@@ -166,6 +166,50 @@ async function initWorkspace(){
 
  document.getElementById("downloadGlb").addEventListener("click",()=>{const active=document.querySelector(".workspace-mode.active")?.dataset.mode;if(active!=="decor3d"){alert("انتقل أولاً إلى استوديو 3D ثم أعد التنزيل.");return}const btn=document.getElementById("decor3dExport");if(!window.LOVADecor3D||!btn){alert("استوديو 3D لم يجهز بعد. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}btn.click()});
 
+ const projectTaskForm=document.getElementById("projectTaskForm"),projectTaskList=document.getElementById("projectTaskList"),projectTaskStatus=document.getElementById("projectTaskStatus");
+ function renderProjectTasks(){
+  if(!projectTaskList)return;
+  projectTaskList.replaceChildren();
+  project.tasks=Array.isArray(project.tasks)?project.tasks:[];
+  if(!project.tasks.length){projectTaskList.textContent="لا توجد مهام بعد. أضف أول مهمة للمشروع.";return}
+  const tasks=[...project.tasks].sort((a,b)=>(a.status==="done")-(b.status==="done")||String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999")));
+  for(const task of tasks){
+   const row=document.createElement("article");row.className="project-task-item"+(task.status==="done"?" done":"");
+   const head=document.createElement("div");head.className="project-task-head";
+   const check=document.createElement("input");check.type="checkbox";check.checked=task.status==="done";check.setAttribute("aria-label","تغيير حالة المهمة");
+   check.addEventListener("change",async()=>{task.status=check.checked?"done":"todo";renderProjectTasks();await saveProject()});
+   const title=document.createElement("strong");title.textContent=task.title||"مهمة دون عنوان";
+   head.append(check,title);
+   const meta=document.createElement("div");meta.className="project-task-meta";
+   const priorities={high:"أولوية عالية",normal:"أولوية عادية",low:"أولوية منخفضة"};
+   meta.textContent=(priorities[task.priority]||priorities.normal)+(task.dueDate?" • الاستحقاق: "+task.dueDate:"")+(task.details?" • "+task.details:"");
+   const actions=document.createElement("div");actions.className="project-task-actions";
+   const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";
+   edit.addEventListener("click",async()=>{
+    const next=prompt("عنوان المهمة:",task.title||"");if(!next||!next.trim())return;
+    task.title=next.trim().slice(0,160);
+    const details=prompt("تفاصيل المهمة:",task.details||"");if(details!==null)task.details=details.trim().slice(0,1200);
+    renderProjectTasks();await saveProject();
+   });
+   const remove=document.createElement("button");remove.type="button";remove.textContent="حذف";
+   remove.addEventListener("click",async()=>{
+    if(!confirm("حذف المهمة من المشروع؟"))return;
+    project.tasks=project.tasks.filter(item=>item.id!==task.id);renderProjectTasks();await saveProject();
+   });
+   actions.append(edit,remove);row.append(head,meta,actions);projectTaskList.append(row);
+  }
+ }
+ renderProjectTasks();
+ projectTaskForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const title=document.getElementById("projectTaskTitle").value.trim();
+  if(!title)return;
+  project.tasks=Array.isArray(project.tasks)?project.tasks:[];
+  project.tasks.push({id:crypto.randomUUID?crypto.randomUUID():"task-"+Date.now(),title:title.slice(0,160),details:"",status:"todo",priority:document.getElementById("projectTaskPriority").value,dueDate:document.getElementById("projectTaskDue").value||null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+  document.getElementById("projectTaskTitle").value="";document.getElementById("projectTaskDue").value="";
+  renderProjectTasks();if(projectTaskStatus)projectTaskStatus.textContent="تمت إضافة المهمة إلى المشروع.";
+  await saveProject();
+ });
  const projectFileInput=document.getElementById("projectFileInput"),projectFileList=document.getElementById("projectFileList"),projectFileStatus=document.getElementById("projectFileStatus");
  const formatProjectFileSize=value=>value<1024?value+" B":value<1024*1024?(value/1024).toFixed(1)+" KB":(value/1024/1024).toFixed(1)+" MB";
  function renderProjectFiles(){
