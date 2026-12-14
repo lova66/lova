@@ -208,6 +208,32 @@ export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
  return segments;
 }
 
+export function selectArchitectureFacadeElements(doc,levelId,axis,position,tolerance=0.15) {
+ ensureArchitecture(doc);
+ if(!doc.data.levels.some(level=>level.id===levelId))throw new Error("Architecture level not found.");
+ if(!["x","y"].includes(axis)||!finite(position)||!finite(tolerance)||tolerance<0)throw new TypeError("Invalid facade axis, position, or tolerance.");
+ return doc.data.elements.filter(el=>{
+  if(el.levelId!==levelId)return false;
+  const layer=doc.data.layers?.find(item=>item.id===el.layerId);if(layer?.visible===false)return false;
+  const center=axis==="y"?el.y+el.height/2:el.x+el.width/2,band=axis==="y"?el.height:el.width;
+  return Math.abs(center-position)<=Math.max(tolerance,band/2);
+ });
+}
+export function selectArchitectureSectionElements(doc,levelId,height) {
+ ensureArchitecture(doc);
+ const level=doc.data.levels.find(item=>item.id===levelId);
+ if(!level)throw new Error("Architecture level not found.");
+ if(!finite(height)||height<0)throw new RangeError("Section height must be zero or greater.");
+ const cut=level.elevation+height;
+ return doc.data.elements.filter(el=>{
+  if(el.levelId!==levelId)return false;
+  const layer=doc.data.layers?.find(item=>item.id===el.layerId);if(layer?.visible===false)return false;
+  const base=level.elevation+(el.type==="window"?(el.properties?.sillHeight??.9):0);
+  const top=level.elevation+(el.properties?.zHeight??defaultHeight(el.type));
+  return cut>=base&&cut<=top;
+ });
+}
+
 export function calculateRoomArea(doc, roomId) {
   ensureArchitecture(doc);
   const room = doc.data.elements.find(item => item.id === roomId && item.type === "room");
