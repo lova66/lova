@@ -804,13 +804,16 @@ function showArchitecture(){
   workspaceShell.dataset.architectureMode=activeArchitectureMode;
   toolProgramSwitcher.dataset.activeMode=activeArchitectureMode;
   for(const [id,button] of modeButtons){const active=id===activeArchitectureMode;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))}
-  for(const group of bar.querySelectorAll("[data-arch-group]"))group.hidden=!config.groups.includes(group.dataset.archGroup);
   for(const [value,button] of toolButtons)button.hidden=!config.tools.includes(value);
-  for(const [value,option] of [...tool.options].map(option=>[option.value,option]))option.disabled=!config.tools.includes(value);
+  for(const option of tool.options)option.disabled=!config.tools.includes(option.value);
   if(!config.tools.includes(tool.value))tool.value="select";
   syncArchitectureToolButtons();
   if(resetView&&viewMode.value!==config.view){viewMode.value=config.view;viewMode.dispatchEvent(new Event("change"))}
   else {draw();updateViewControls()}
+  // The generic view refresh exposes every group; re-apply the selected mode afterwards.
+  for(const group of bar.querySelectorAll("[data-arch-group]"))group.hidden=!config.groups.includes(group.dataset.archGroup);
+  for(const [value,button] of toolButtons)button.hidden=!config.tools.includes(value);
+  svg.dataset.architectureMode=activeArchitectureMode;
   workspaceShell.dataset.architectureView=config.view;
   setStatus("النمط الحالي: "+config.label+" — المشروع نفسه مستمر دون تبديل الصفحة أو إنشاء نسخة منفصلة.");
  }
