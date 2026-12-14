@@ -245,6 +245,23 @@ function showDrafting(){
    if(shape){if(item.id===selectedId){shape.setAttribute("stroke","#E98235");shape.setAttribute("stroke-width",Math.max(3,Number(item.stroke||2)+1))}svg.append(shape)}
   }
  }
+
+ function renderDraftingGrips(){
+  svg.querySelectorAll("[data-drafting-grip]").forEach(n=>n.remove());
+  const item=draftingDocument.data.entities.find(e=>e.id===selectedId);if(!item)return;
+  const layer=draftingDocument.data.layers.find(l=>l.id===item.layerId);if(layer?.locked||!layer?.visible)return;
+  let points=[];
+  if(item.type==="line"||item.type==="dimension")points=[["start",item.x,item.y],["end",item.x2,item.y2]];
+  else if(item.type==="rectangle"||item.type==="ellipse")points=[["nw",item.x,item.y],["ne",item.x+item.width,item.y],["sw",item.x,item.y+item.height],["se",item.x+item.width,item.y+item.height]];
+  else return;
+  for(const [handle,x,y] of points)svg.append(el("circle",{cx:x,cy:y,r:7,fill:"#fff",stroke:"#E98235","stroke-width":2,"data-drafting-grip":handle,"data-grip-entity":item.id,"vector-effect":"non-scaling-stroke"}));
+ }
+ function draftingGripPatch(item,handle,p){
+  if(item.type==="line"||item.type==="dimension")return handle==="start"?{x:p.x,y:p.y}:{x2:p.x,y2:p.y};
+  const oppositeX=handle.endsWith("w")?item.x+item.width:item.x;
+  const oppositeY=handle.startsWith("n")?item.y+item.height:item.y;
+  return {x:Math.min(p.x,oppositeX),y:Math.min(p.y,oppositeY),width:Math.abs(p.x-oppositeX),height:Math.abs(p.y-oppositeY)};
+ }
  function renderProperties(){
   propFields.replaceChildren();const item=draftingDocument.data.entities.find(e=>e.id===selectedId);
   if(!item){propFields.append(node("p",{class:"drafting-empty"},"حدد عنصراً لعرض إحداثياته وتعديل أبعاده."));return}
@@ -273,8 +290,8 @@ function showDrafting(){
   if(!start)return;if(tool.value==="pencil"){preview.push(p);drawPreview()}
  });
  function drawPreview(){svg.querySelectorAll("[data-preview]").forEach(n=>n.remove());if(!preview?.length)return;svg.append(el("path",{d:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:color.value,"stroke-width":Number(stroke.value),"data-preview":"1"}))}
- svg.addEventListener("pointerup",event=>{
-  if(drag){if(JSON.stringify(draftingDocument)!==JSON.stringify(drag.base)){checkpoint();save()}drag=null;renderProperties();return}
+ svg.addEventListener("pointercancel",event=>{if(drag){draftingDocument=structuredClone(drag.base);drag=null;render();renderProperties()}start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())});\n svg.addEventListener("pointerup",event=>{
+  if(drag){if(JSON.stringify(draftingDocument)!==JSON.stringify(drag.base)){checkpoint();save()}drag=null;render();renderProperties();return}
   if(!start)return;const end=objectSnapped(snapped(point(event))),mode=tool.value;let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};
   if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}
   if(mode==="pencil")item={...item,path:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")};
