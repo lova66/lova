@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule } from "../architecture-schedules.mjs";
+import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule } from "../architecture-schedules.mjs";
 
 const model={data:{
  levels:[{id:"g",name:"Ground",elevation:1.2}],
@@ -37,4 +37,19 @@ test("opening schedule rejects negative window sill heights",()=>{
  const invalid=structuredClone(model);
  invalid.data.elements[1].properties.sillHeight=-0.1;
  assert.throws(()=>calculateArchitectureOpeningSchedule(invalid),/non-negative/);
+});
+
+test("structural schedule reports element dimensions and envelope quantities",()=>{
+ const rows=calculateArchitectureStructuralSchedule(model);
+ assert.equal(rows.length,0);
+ const structural=structuredClone(model);
+ structural.data.elements.push({id:"c1",type:"column",levelId:"g",width:.4,height:.4,properties:{zHeight:3}});
+ const [column]=calculateArchitectureStructuralSchedule(structural);
+ assert.equal(column.footprintArea,.16000000000000003);
+ assert.equal(Number(column.envelopeVolume.toFixed(3)),.192);
+});
+test("structural schedule rejects zero-height structural elements",()=>{
+ const invalid=structuredClone(model);
+ invalid.data.elements.push({id:"b1",type:"beam",levelId:"g",width:3,height:.25,properties:{zHeight:0}});
+ assert.throws(()=>calculateArchitectureStructuralSchedule(invalid),/must be positive/);
 });
