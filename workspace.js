@@ -120,6 +120,43 @@ async function initWorkspace(){
  document.getElementById("downloadTxt").addEventListener("click",async()=>{await saveProject();const lines=["LOVA — ملخص المشروع","الاسم: "+(project.name||""),"التخصص: "+(project.specialty||""),"تاريخ الإنشاء: "+(project.createdAt||""),"آخر تحديث: "+(project.updatedAt||""),"","الوصف:",project.description||project.brief||"","ملاحظات المشروع:",document.getElementById("projectNotes")?.value||project.notes||""];downloadFile(exportName("txt"),"\\uFEFF"+lines.join("\\n"),"text/plain;charset=utf-8")});
  document.getElementById("downloadCsv").addEventListener("click",async()=>{await saveProject();const rows=[["الحقل","القيمة"],["اسم المشروع",project.name||""],["التخصص",project.specialty||""],["تاريخ الإنشاء",project.createdAt||""],["آخر تحديث",project.updatedAt||""],["الوصف",project.description||project.brief||""],["الملاحظات",document.getElementById("projectNotes")?.value||project.notes||""],["وضع العمل",project.activeMode||""]];const csv="\\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");downloadFile(exportName("csv"),csv,"text/csv;charset=utf-8")});
  document.getElementById("downloadHtml").addEventListener("click",async()=>{await saveProject();const esc=v=>String(v??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));const html='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+esc(project.name||"LOVA")+'</title><body style="font-family:Arial,sans-serif;max-width:900px;margin:40px auto;padding:20px;line-height:2"><h1>'+esc(project.name||"مشروع LOVA")+'</h1><p><b>التخصص:</b> '+esc(project.specialty||"غير محدد")+'</p><p><b>الوصف:</b> '+esc(project.description||project.brief||"")+'</p><h2>ملاحظات المشروع</h2><p>'+esc(document.getElementById("projectNotes")?.value||project.notes||"").replace(/\\n/g,"<br>")+'</p><hr><small>تم إنشاء هذا التقرير من LOVA.</small></body></html>';downloadFile(exportName("html"),html,"text/html;charset=utf-8")});
+ document.getElementById("downloadPdf").addEventListener("click",async()=>{
+  await saveProject();
+  const esc=v=>String(v??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const notes=esc(document.getElementById("projectNotes")?.value||project.notes||"").replace(/\n/g,"<br>");
+  const preview=canvas?.toDataURL("image/png")||"";
+  const image=preview?'<img alt="معاينة لوحة المشروع" src="'+preview+'" style="max-width:100%;height:auto;border:1px solid #ddd">':"";
+  const html='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+esc(project.name||"LOVA")+'</title><style>body{font-family:Arial,sans-serif;max-width:900px;margin:32px auto;padding:24px;line-height:1.9;color:#222}h1,h2{color:#53643a}img{margin:18px 0}@page{size:A4;margin:16mm}@media print{body{margin:0;padding:0}}</style><body><h1>'+esc(project.name||"مشروع LOVA")+'</h1><p><b>التخصص:</b> '+esc(project.specialty||"غير محدد")+'</p><p><b>الوصف:</b> '+esc(project.description||project.brief||"")+'</p><h2>معاينة اللوحة</h2>'+image+'<h2>ملاحظات المشروع</h2><p>'+notes+'</p><hr><small>تم إنشاء هذا التقرير من LOVA.</small></body></html>';
+  const printWindow=window.open("","_blank");
+  if(!printWindow){downloadFile(exportName("print.html"),html,"text/html;charset=utf-8");alert("منع المتصفح نافذة الطباعة؛ نزّلنا تقرير HTML. افتحه ثم اختر طباعة أو حفظ PDF.");return}
+  printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
+  setTimeout(()=>{try{printWindow.focus();printWindow.print()}catch(error){downloadFile(exportName("print.html"),html,"text/html;charset=utf-8")}},700);
+ });
+ document.getElementById("downloadZip").addEventListener("click",async()=>{
+  const button=document.getElementById("downloadZip");button.disabled=true;
+  try{
+   await saveProject();
+   let JSZip=window.JSZip;
+   if(!JSZip){
+    JSZip=await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+     script.onload=()=>resolve(window.JSZip);script.onerror=()=>reject(new Error("تعذر تحميل مكتبة ZIP المجانية. تحقق من اتصال الإنترنت."));
+     document.head.append(script);
+    });
+   }
+   if(!JSZip)throw new Error("مكتبة ZIP غير متاحة في هذا المتصفح.");
+   const zip=new JSZip();
+   const backup={format:"LOVA-PROJECT",version:1,exportedAt:new Date().toISOString(),project:{...project,drawing:snapshot()}};
+   zip.file("project.lova.json",JSON.stringify(backup,null,2));
+   zip.file("README.txt","حزمة مشروع LOVA\nافتح project.lova.json من خيار استيراد نسخة مشروع داخل مساحة العمل.\nيتضمن ملف المشروع بيانات المحررات والملفات المضمنة القابلة للاستعادة.\n");
+   const preview=await new Promise(resolve=>canvas?.toBlob(resolve,"image/png"));
+   if(preview)zip.file("preview.png",preview);
+   const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});
+   downloadFile(exportName("zip"),blob,"application/zip");
+  }catch(error){alert("تعذر إنشاء حزمة ZIP: "+(error.message||"خطأ غير معروف"))}
+  finally{button.disabled=false}
+ });
+
  document.getElementById("downloadGlb").addEventListener("click",()=>{const active=document.querySelector(".workspace-mode.active")?.dataset.mode;if(active!=="decor3d"){alert("انتقل أولاً إلى استوديو 3D ثم أعد التنزيل.");return}const btn=document.getElementById("decor3dExport");if(!window.LOVADecor3D||!btn){alert("استوديو 3D لم يجهز بعد. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}btn.click()});
 
  document.getElementById("importProject").addEventListener("change",event=>{const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=async()=>{try{const backup=JSON.parse(reader.result);if(backup.format!=="LOVA-PROJECT"||backup.version!==1||!backup.project||typeof backup.project.name!=="string")throw new Error("صيغة الملف غير مدعومة");if(!confirm("سيتم استبدال محتوى هذا المشروع بمحتوى النسخة الاحتياطية. هل تتابع؟"))return;project={...project,...backup.project,id:project.id,updatedAt:new Date().toISOString()};imageOriginal=backup.project.imageOriginal||null;if(backup.project.drawing)await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);resolve()};image.onerror=reject;image.src=backup.project.drawing});await saveProject();setStatus("تم استيراد النسخة وحفظها");document.getElementById("projectTitle").textContent=project.name;document.getElementById("projectMeta").textContent=project.specialty;document.getElementById("projectNotes").value=project.notes||"";undoStack.length=0;redoStack.length=0;setHistoryButtons()}catch(error){alert("تعذّر استيراد الملف: "+error.message)}finally{event.target.value=""}};reader.readAsText(file)});
