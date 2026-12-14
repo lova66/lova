@@ -27,8 +27,22 @@
       <button class="tool-choice" id="redoCanvas" type="button" disabled>↷ <span>إعادة</span></button>
     </div>
     <button class="tool-choice" id="clearCanvas" type="button">↺ <span>مسح اللوحة</span></button>
-    <button class="tool-choice" id="exportCanvas" type="button">⇩ <span>تصدير صورة PNG</span></button>
-    <button class="tool-choice" id="exportProject" type="button">⇩ <span>نسخة مشروع JSON</span></button>
+    <details class="download-center" id="downloadCenter">
+      <summary>⇩ مركز تنزيل الملفات</summary>
+      <p>اختر الصيغة المناسبة. نسخة JSON تحفظ بيانات المشروع القابلة للاستيراد، أما الصور فهي نسخ للوحة الحالية.</p>
+      <div class="download-center-grid">
+        <button type="button" id="exportCanvas">صورة PNG</button>
+        <button type="button" id="downloadJpeg">صورة JPG</button>
+        <button type="button" id="downloadWebp">صورة WebP</button>
+        <button type="button" id="downloadSvg">ملف SVG للوحة</button>
+        <button type="button" id="exportProject">نسخة المشروع JSON</button>
+        <button type="button" id="downloadTxt">ملخص TXT</button>
+        <button type="button" id="downloadCsv">بيانات CSV</button>
+        <button type="button" id="downloadHtml">تقرير HTML</button>
+        <button type="button" id="downloadGlb">مشهد 3D بصيغة GLB</button>
+      </div>
+      <small>GLB يتطلب وجود مشهد ثلاثي الأبعاد. ملف SVG يضم صورة اللوحة الحالية داخله؛ ليس رسماً متجهياً لعناصر اللوحة.</small>
+    </details>
     <label class="tool-choice import-choice" for="importProject">⇧ <span>استيراد نسخة مشروع</span></label><input id="importProject" type="file" accept="application/json,.json" hidden>
     <div class="sidebar-rule"></div><div class="workspace-project-state">أنت تعمل داخل المشروع الحالي. تبديل الأدوات لا يغلق المشروع ولا ينشئ مشروعاً جديداً.</div>
     <p class="local-warning">الحفظ على هذا الجهاز فقط. صدّر نسخة JSON للاحتفاظ بنسخة احتياطية أو نقلها يدوياً إلى جهاز آخر.</p>
