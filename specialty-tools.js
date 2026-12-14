@@ -785,15 +785,38 @@ function showArchitecture(){
  const menu=node("nav",{class:"architecture-app-menu","aria-label":"القوائم الرئيسية"});
  const menuActions=[["ملف","export"],["تحرير","edit"],["عرض","view"],["إدراج","drawing"],["تعليق","comment"],["أنماط","styles"],["أدوات ذكية","smart"],["إظهار","show"],["تصدير","export"]];
  menuActions.forEach(([label,target])=>{const action=btn(label,()=>{if(target==="comment"){tool.value="text";tool.dispatchEvent(new Event("change"));leftRail.scrollIntoView({block:"start",behavior:"smooth"});return}if(target==="styles"){document.querySelector(".architecture-style-presets")?.scrollIntoView({block:"nearest",behavior:"smooth"});return}if(target==="smart"){modelAudit.click();return}const group=bar.querySelector('[data-arch-group="'+target+'"]');if(group){group.hidden=false;group.scrollIntoView({block:"nearest",behavior:"smooth"})}if(target==="show"){bar.querySelectorAll("[data-arch-group]").forEach(item=>item.hidden=false);leftRail.scrollTo({top:0,behavior:"smooth"})}});action.classList.add("architecture-menu-action");menu.append(action)});
- const architecturePrograms=[["architecture","Architecture"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["decor3d","3D Model"],["decor","Visual Design"],["interior","Interior"]];
- const programSwitcher=node("nav",{class:"architecture-program-switcher","aria-label":"التبديل بين برامج العمارة"});
- architecturePrograms.forEach(([id,label])=>{if(!editors.some(editor=>editor.id===id))return;const action=btn(label,()=>showSelected(id));action.classList.add("architecture-program-switch");if(id==="architecture")action.classList.add("is-active");action.dataset.programId=id;programSwitcher.append(action)});
- appHeader.append(brand,menu,programSwitcher);
+ const architecturePrograms=[["architecture","النمط الأساسي"],["drafting","الرسم اليدوي"],["cad","CAD"],["plan","المخططات"],["decor3d","النموذج ثلاثي الأبعاد"],["decor","الإخراج البصري"]];
+ const architectureModeConfig={
+  architecture:{view:"2d",groups:["drawing","view","facade","section","camera","lighting","levels","edit","export"],tools:["select","wall","room","door","window","column","slab","roof","beam","stair","dimension","text"],label:"النمط الأساسي"},
+  drafting:{view:"2d",groups:["drawing","view","levels","edit","export"],tools:["select","wall","room","door","window","dimension","text"],label:"الرسم اليدوي"},
+  cad:{view:"2d",groups:["drawing","view","levels","edit","export"],tools:["select","wall","room","door","window","column","slab","roof","beam","stair","dimension","text"],label:"CAD"},
+  plan:{view:"2d",groups:["drawing","view","levels","edit","export"],tools:["select","wall","room","door","window","column","slab","beam","stair","dimension","text"],label:"المخططات"},
+  decor3d:{view:"3d",groups:["drawing","view","camera","lighting","levels","edit","export"],tools:["select"],label:"النموذج ثلاثي الأبعاد"},
+  decor:{view:"3d",groups:["view","camera","lighting","export"],tools:["select","text"],label:"الإخراج البصري"}
+ };
+ let activeArchitectureMode="architecture";
+ const toolHeading=node("strong",{class:"architecture-sidebar-heading"},"ARCHITECTURE TOOLS");
+ const toolProgramSwitcher=node("nav",{class:"architecture-tools-program-switcher","aria-label":"أنماط العمل داخل Architecture Studio"});
+ const modeButtons=new Map();
+ function setArchitectureMode(mode,{resetView=true}={}){
+  const config=architectureModeConfig[mode]||architectureModeConfig.architecture;
+  activeArchitectureMode=mode in architectureModeConfig?mode:"architecture";
+  workspaceShell.dataset.architectureMode=activeArchitectureMode;
+  toolProgramSwitcher.dataset.activeMode=activeArchitectureMode;
+  for(const [id,button] of modeButtons){const active=id===activeArchitectureMode;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))}
+  for(const group of bar.querySelectorAll("[data-arch-group]"))group.hidden=!config.groups.includes(group.dataset.archGroup);
+  for(const [value,button] of toolButtons)button.hidden=!config.tools.includes(value);
+  for(const [value,option] of [...tool.options].map(option=>[option.value,option]))option.disabled=!config.tools.includes(value);
+  if(!config.tools.includes(tool.value))tool.value="select";
+  syncArchitectureToolButtons();
+  if(resetView&&viewMode.value!==config.view){viewMode.value=config.view;viewMode.dispatchEvent(new Event("change"))}
+  else {draw();updateViewControls()}
+  workspaceShell.dataset.architectureView=config.view;
+  setStatus("النمط الحالي: "+config.label+" — المشروع نفسه مستمر دون تبديل الصفحة أو إنشاء نسخة منفصلة.");
+ }
+ architecturePrograms.forEach(([id,label])=>{const action=btn(label,()=>setArchitectureMode(id));action.classList.add("architecture-tools-program-button");action.dataset.programId=id;action.setAttribute("aria-pressed",String(id==="architecture"));modeButtons.set(id,action);toolProgramSwitcher.append(action)});
  const bodyGrid=node("div",{class:"architecture-workspace-grid"});
  const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"أدوات الهندسة المعمارية"});
- const toolHeading=node("strong",{class:"architecture-sidebar-heading"},"ARCHITECTURE TOOLS");
- const toolProgramSwitcher=node("nav",{class:"architecture-tools-program-switcher","aria-label":"اختيار برنامج العمارة"});
- architecturePrograms.forEach(([id,label])=>{if(!editors.some(editor=>editor.id===id))return;const action=btn(label,()=>showSelected(id));action.classList.add("architecture-tools-program-button");if(id==="architecture")action.classList.add("is-active");toolProgramSwitcher.append(action)});
  leftRail.append(toolHeading,toolProgramSwitcher,bar,quickGuide,siteDetails);
  const centerColumn=node("main",{class:"architecture-center-column","aria-label":"لوحة التصميم"});
  centerColumn.append(wrap);
@@ -807,6 +830,7 @@ function showArchitecture(){
  statusBar.append(node("span",{},"PROJECT: "+(currentProject?.name||architectureModel.title||"Untitled")),node("span",{},"UNITS: Meters"),node("span",{},"Grid: "+grid.value+" m"),node("span",{},"Snap: On"),node("span",{},"Zoom: 100%"),node("span",{class:"architecture-save-indicator"},"● محفوظ محلياً"));
  workspaceShell.append(appHeader,bodyGrid,statusBar);
  stage.replaceChildren(workspaceShell);
+ setArchitectureMode("architecture",{resetView:false});
 }
 
 let interiorModel=null;
