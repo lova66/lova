@@ -73,7 +73,7 @@ These are application database settings, not proof of the actual Supabase provid
 - Confirm Supabase Auth Site URL, email confirmation templates, and allowed redirect URLs for the GitHub Pages path.
 - Enable leaked-password protection in Supabase Auth settings; the security advisor currently reports it disabled.
 - Review the seven authenticated SECURITY DEFINER RPC warnings individually. The upload/account functions inspected check auth.uid() and enforce account ownership/quota, but grants and every function body still require a complete security review.
-- Replace the current fixed-email first-owner bootstrap with a one-time secure owner setup and MFA before building the owner UI.
+- The legacy fixed-email owner bootstrap trigger and function have been removed. The existing single owner record remains and was verified against the sole Auth user. Require MFA/AAL2 for owner access and define a secure recovery/rotation process before exposing owner controls.
 - Test on Android mobile browsers and desktop browsers; syntax, static architecture, and mocked sync tests are not runtime UI tests.
 - Verify the actual Supabase provider storage plan, request limits, database capacity, and egress before estimating supported users or increasing application quotas.
 
