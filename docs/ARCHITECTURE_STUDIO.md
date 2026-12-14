@@ -16,18 +16,20 @@ The architecture workspace is a native LOVA 2D metric drafting editor.
 - Add, rename, and remove building levels with metric elevations.
 - A level containing elements cannot be deleted without choosing a destination level.
 - Six default layers: walls, openings, spaces, structure, dimensions, and annotations.
-- Show/hide and lock/unlock each layer; assign selected elements to a layer.
+- Show/hide and lock/unlock each layer; assign selected elements to a layer. Locked layers are enforced by the model engine for creation, editing, reassignment, and deletion.
+- Site metadata includes a project name and north orientation. Named X/Y grid axes snap to the active metric grid.
 - Existing saved models are migrated to the layer schema when opened.
 
 ### Quantities and output
-- Per-level summary for element count, room count and area, room perimeter, approximate wall length, and slab area.
+- Per-level summary for element count, room count and area, room perimeter, approximate wall length, slab area, and estimated volume.
+- Each element carries an editable vertical height (Z) in metres. The axonometric 3D view previews levels, rotations, visibility, and element heights; it is a visual massing preview rather than a fully navigable or parametric BIM model.
 - Export editable model data as JSON.
-- Export a CSV element schedule with level, layer, type, label, coordinates, dimensions, rotation, and room/slab area.
+- Export a CSV element schedule with level, layer, type, label, coordinates, plan dimensions, vertical height, rotation, room/slab area, and estimated volume.
 - Export the current drawing as SVG and use browser print to save a PDF.
 
 ## Explicit scope limits
 
-This is a 2D drafting and quantity-assistance tool, not a complete commercial CAD/BIM platform. It does not currently provide parametric wall joins, automatic door/window openings cut into walls, dimension constraints, linked elevations/sections, IFC exchange, structural calculations, code compliance, or a coordinated 3D BIM model. Quantity values are geometric estimates based on the drawn rectangles and should be checked by a qualified designer before construction use.
+This is a 2D drafting and quantity-assistance tool, not a complete commercial CAD/BIM platform. It does not currently provide parametric wall joins, automatic door/window openings cut into walls, dimension constraints, linked elevations/sections, IFC exchange, structural calculations, code compliance, a navigable 3D camera, or a coordinated 3D BIM model. Quantity values are geometric estimates based on the drawn rectangles and should be checked by a qualified designer before construction use.
 
 ## Verification
 
