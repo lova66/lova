@@ -466,3 +466,94 @@ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas [data-dr
 .architecture-qa-item p{grid-column:1/-1;margin:0;font-size:12px;line-height:1.7}
 .architecture-qa-clear{padding:12px;border-radius:8px;background:#eef2e7;color:#52633a}
 @media(max-width:640px){.architecture-qa-item{grid-template-columns:1fr;gap:5px}.architecture-qa-item p{grid-column:1}}
+
+
+/* LOVA workspace UX refresh — clear hierarchy, focused studio, responsive navigation */
+.workbench{grid-template-columns:270px minmax(0,1fr);background:#f5f3eb;min-height:calc(100vh - 72px)}
+.work-sidebar{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 72px);overflow:auto;background:#fffdf8;border-left:1px solid #e5e1d5;padding:22px 18px;gap:11px}
+.work-sidebar h2{font-size:20px;letter-spacing:-.3px;color:#30382a}
+.work-sidebar .eyebrow{color:#87916c;font-weight:800;letter-spacing:.08em}
+.work-sidebar details{border:1px solid #e8e5da;border-radius:11px;background:#fff;margin:0;overflow:hidden}
+.work-sidebar details>summary{padding:12px 13px;font-size:12px;font-weight:800;color:#414b32;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.work-sidebar details>summary::-webkit-details-marker{display:none}
+.work-sidebar details>summary:after{content:"＋";color:#e98235;font-size:16px}
+.work-sidebar details[open]>summary:after{content:"−"}
+.work-sidebar details>summary+*{padding:0 12px 12px}
+.work-sidebar .workspace-project-state{background:#f3f4ed;border-color:#e4e8d9;font-size:11px}
+.work-sidebar .local-warning{background:#fbf4e9;border:1px solid #f0e2ce;border-radius:9px;padding:10px;margin-top:0!important}
+.work-main{padding:30px clamp(18px,3vw,42px);background:#f5f3eb;min-width:0}
+.work-title-row{padding:0 0 15px;border-bottom:1px solid #e6e1d5}
+.work-title-row h1{font-size:26px;color:#30382a}
+.workspace-switcher{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:3px 1px 12px;scrollbar-width:thin}
+.workspace-mode{flex:0 0 auto;white-space:nowrap;border-radius:9px;padding:10px 14px;background:#fffdf8}
+.workspace-mode.active{background:#687747;color:#fff;border-color:#687747}
+.specialty-tools-panel{margin:8px 0 24px;padding:24px;background:#fffdf8;border:1px solid #e5e0d4;border-radius:18px;box-shadow:0 12px 35px rgba(58,62,42,.06)}
+.specialty-tools-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:18px;border-bottom:1px solid #ece8de}
+.specialty-tools-heading h2{font-size:23px;color:#30382a;margin:5px 0}
+.specialty-tools-heading p{font-size:12px;line-height:1.8;color:#77796e;margin:4px 0}
+.specialty-tools-count{background:#eef1e6;border:1px solid #e1e7d5;color:#59683d;border-radius:10px;padding:11px 14px;font-weight:800;white-space:nowrap}
+.specialty-view-toggle{display:flex;gap:7px;margin:17px 0}
+.specialty-view-toggle button{border:1px solid #e3dfd3;border-radius:8px;background:#fff;padding:9px 13px;color:#566044;font:inherit;font-size:11px;font-weight:700}
+.specialty-view-toggle button.active{background:#687747;color:#fff;border-color:#687747}
+.specialty-tools-filters{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(220px,1.2fr);gap:12px;margin:15px 0 18px}
+.specialty-tools-filters label{display:grid;gap:7px;font-size:11px;font-weight:800;color:#596044}
+.specialty-tools-filters select,.specialty-tools-filters input{width:100%;min-height:43px;border:1px solid #e4e0d5;border-radius:9px;background:#fff;padding:10px 12px;font:inherit;font-size:12px}
+.specialty-tool-group-title{font-size:14px;color:#687747;margin:8px 0 13px}
+.specialty-tool-group-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.specialty-main-program-card{padding:22px;border:1px solid #dfe5d4;border-radius:15px;background:linear-gradient(135deg,#fff 0%,#f7f8f2 100%);box-shadow:0 8px 24px rgba(60,70,42,.06)}
+.specialty-main-program-card h3{font-size:20px;color:#34402b;margin:0 0 8px}
+.specialty-main-program-card>p{font-size:13px;line-height:1.8;color:#69705f;max-width:760px}
+.specialty-main-program-card>.specialty-tool-meta{margin:12px 0 15px}
+.specialty-main-program-card>.integrated-action{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:220px;padding:12px 24px;border:1px solid #e98235;border-radius:10px;background:#e98235;color:#fff;font-size:14px;font-weight:800;box-shadow:0 5px 14px rgba(233,130,53,.2)}
+.specialty-main-program-card>.integrated-action:hover{background:#d9752d}
+.specialty-subprograms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:21px;padding-top:17px;border-top:1px solid #e6e8dd}
+.specialty-subprograms>strong,.specialty-subprograms>p{grid-column:1/-1}
+.specialty-subprograms>strong{font-size:13px;color:#485537}
+.specialty-subprograms>p{font-size:11px;color:#77796e;margin:0 0 3px;line-height:1.7}
+.specialty-subprogram-action{min-height:42px;border:1px solid #e3e5da;border-radius:9px;background:#fff;color:#4d5b39;padding:9px 12px;text-align:right;font-size:11px;font-weight:700;cursor:pointer}
+.specialty-subprogram-action:hover{border-color:#687747;background:#f1f3eb}
+.specialty-tools-footnote,.specialty-tools-disclaimer{font-size:11px;line-height:1.8;color:#77796e}
+.integrated-editor-stage{margin:0;border:1px solid #e4e0d5;border-radius:14px;background:#fff;padding:18px;min-width:0;overflow:hidden}
+.lova-program-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 16px;border:1px solid #e5e7db;border-radius:11px;background:#f7f8f2}
+.lova-program-toolbar strong{font-size:15px;color:#35402b}
+.lova-program-autosave{font-size:10px;color:#7a806d;margin-inline-start:auto}
+.lova-program-back{border:1px solid #dfe3d5;border-radius:8px;background:#fff;color:#56653d;padding:9px 13px;font:inherit;font-size:11px;font-weight:800}
+.lova-editor-tools{margin:12px 0;padding:10px;border:1px solid #e7e4da;border-radius:10px;background:#faf9f5}
+.lova-editor-tools>summary{font-size:12px;font-weight:800;color:#59683d;cursor:pointer;padding:5px}
+body.lova-program-focused .workbench{display:block;background:#f5f3eb}
+body.lova-program-focused .work-sidebar{display:none}
+body.lova-program-focused .work-main{padding:18px clamp(12px,2.5vw,32px);max-width:1800px;margin:0 auto}
+body.lova-program-focused .work-title-row,
+body.lova-program-focused .workspace-switcher,
+body.lova-program-focused .mode-tool-panel,
+body.lova-program-focused .image-tools,
+body.lova-program-focused .editor-hint,
+body.lova-program-focused .canvas-shell,
+body.lova-program-focused .notes-panel{display:none!important}
+body.lova-program-focused .specialty-tools-panel{display:block!important;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+body.lova-program-focused .specialty-tools-heading,
+body.lova-program-focused .specialty-view-toggle,
+body.lova-program-focused .specialty-tools-filters,
+body.lova-program-focused .specialty-tools-grid,
+body.lova-program-focused .specialty-tools-footnote,
+body.lova-program-focused .specialty-tools-disclaimer{display:none!important}
+body.lova-program-focused .integrated-editor-stage{display:block!important;max-width:1600px;margin:0 auto;padding:18px;border:1px solid #e4e0d5;border-radius:14px;background:#fffdf9;box-shadow:0 12px 34px rgba(50,55,35,.07)}
+@media(max-width:850px){
+ .workbench{grid-template-columns:1fr}
+ .work-sidebar{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}
+ .work-sidebar>.eyebrow,.work-sidebar>h2,.work-sidebar>p,.work-sidebar>.sidebar-rule,.work-sidebar>.workspace-project-state,.work-sidebar>.local-warning{grid-column:1/-1}
+ .work-sidebar details{min-width:0}
+ .work-main{padding:18px 12px}
+ .specialty-tools-panel{padding:15px;border-radius:13px}
+ .specialty-tools-heading{align-items:flex-start;flex-direction:column}
+ .specialty-tools-count{white-space:normal}
+ .specialty-tools-filters{grid-template-columns:1fr}
+ .specialty-subprograms{grid-template-columns:1fr}
+ .specialty-main-program-card>.integrated-action{width:100%}
+}
+@media(max-width:850px){
+ body.lova-program-focused .work-main{padding:8px}
+ body.lova-program-focused .integrated-editor-stage{padding:10px;border-radius:10px}
+ body.lova-program-focused .lova-program-toolbar{gap:7px}
+ body.lova-program-focused .lova-program-autosave{margin-inline-start:0}
+}
