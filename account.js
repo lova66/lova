@@ -75,7 +75,7 @@ async function refreshSession(session) {
     }
     await LOVAStorage.init();
     const projects = await LOVAStorage.getProjects();
-    $("localCount").textContent = "وجدنا " + projects.length + " مشروعاً محفوظاً على هذا الجهاز. لن تتم مزامنتها إلا بعد ضغط الزر أدناه.";
+    $("localCount").textContent = "وجدنا " + projects.length + " مشروعاً محفوظاً على هذا الجهاز. بعد تسجيل الدخول، تُزامن تعديلات مساحة العمل تلقائياً؛ ويمكنك بدء مقارنة شاملة الآن من الزر أدناه.";
     if (serverSessionVerified) status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA.");
     else status("جلسة الحساب موجودة، لكن تحقق الخادم لم يكتمل؛ لن تبدأ المزامنة قبل نجاح التحقق.");
   } else {
