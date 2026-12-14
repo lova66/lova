@@ -7,6 +7,8 @@ on:
       - "api-client.mjs"
       - "account.js"
       - "account.html"
+      - "cloud-sync.mjs"
+      - "tests/cloud-sync.test.mjs"
       - ".github/workflows/edge-api-smoke.yml"
   workflow_dispatch:
 permissions:
