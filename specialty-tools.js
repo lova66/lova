@@ -197,58 +197,61 @@ function showData(){
 }
 
 let architectureModel=null;
+
+let architectureModel=null;
 function showArchitecture(){
  const prior=saved("architecture").model;
  architectureModel=prior||createArchitectureModel({id:currentProject?.id||"architecture-draft",title:currentProject?.name||"مخطط معماري"});
- if(!validateArchitectureModel(architectureModel).valid) architectureModel=createArchitectureModel({id:currentProject?.id||"architecture-recovered"});
- header("LOVA Architecture Studio","مخطط معماري مترّي: ارسم الجدران والغرف والأبواب والنوافذ والأعمدة، ثم عدّل خصائص العنصر.");
+ if(!validateArchitectureModel(architectureModel).valid)architectureModel=createArchitectureModel({id:currentProject?.id||"architecture-recovered"});
+ header("LOVA Architecture Studio","مخطط معماري ثنائي الأبعاد بمقياس متري. أنشئ مستويات، وارسم الجدران والغرف والأبواب والنوافذ والأعمدة، ثم حرّك العناصر وعدّل أبعادها وصدّر الملف.");
+ let selectedId="",activeLevelId=architectureModel.data.levels[0]?.id||"level-1",drag=null;
+ const scale=50,ns="http://www.w3.org/2000/svg";
  const bar=node("div",{class:"integrated-editor-controls"});
  const tool=node("select",{"aria-label":"أداة المعمار"});
- [["select","تحديد"],["wall","جدار"],["room","غرفة"],["door","باب"],["window","نافذة"],["column","عمود"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
+ [["select","تحديد وتحريك"],["wall","جدار"],["room","غرفة"],["door","باب"],["window","نافذة"],["column","عمود"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
  const grid=node("select",{"aria-label":"شبكة القياس"});
  [["0.1","10 سم"],["0.2","20 سم"],["0.5","50 سم"],["1","1 متر"]].forEach(([v,t])=>grid.append(node("option",{value:v},t)));
  grid.value=String(architectureModel.data.grid);
- const del=btn("حذف العنصر",()=>{if(!selectedId)return;architectureModel=removeArchitectureElement(architectureModel,selectedId);selectedId="";render();save()});
- const exp=btn("تصدير SVG",()=>{const out=svg.cloneNode(true);out.setAttribute("xmlns","http://www.w3.org/2000/svg");download("lova-architecture.svg",new XMLSerializer().serializeToString(out),"image/svg+xml")});
- bar.append(tool,grid,del,exp);stage.append(bar);
- const layout=node("div",{class:"architecture-studio-layout"});
- const wrap=node("div",{class:"architecture-studio-canvas"});
- const svg=node("svg",{viewBox:"0 0 1200 760",role:"img","aria-label":"لوحة المخطط المعماري"});
- svg.style.width="100%";svg.style.minHeight="400px";svg.style.background="#fff";svg.style.touchAction="none";
- svg.innerHTML='<defs><pattern id="archGrid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#edf0e9"/></pattern></defs><rect width="1200" height="760" fill="url(#archGrid)"/>';
- wrap.append(svg);
- const inspector=node("aside",{class:"architecture-inspector"});
- inspector.append(node("strong",{},"خصائص العنصر"));
- const fields={};
- for(const [key,label] of [["x","الموضع X (م)"],["y","الموضع Y (م)"],["width","العرض (م)"],["height","الارتفاع (م)"]]){
-  const row=node("label",{class:"architecture-field"},label),input=node("input",{type:"number",step:"0.1",min:"0","aria-label":label});
-  fields[key]=input;row.append(input);inspector.append(row);
- }
- const info=node("p",{class:"integrated-data-summary"},"اختر أداة ثم اسحب على اللوحة. حدد عنصراً لتعديل أبعاده.");
- inspector.append(btn("تطبيق الخصائص",()=>{if(!selectedId)return;const patch={};Object.keys(fields).forEach(k=>patch[k]=Number(fields[k].value));try{architectureModel=updateArchitectureElement(architectureModel,selectedId,patch);render();save()}catch(e){setStatus(e.message)}}),info);
- layout.append(wrap,inspector);stage.append(layout);
- let selectedId="",start=null;const scale=50;
- function render(){
-  svg.querySelectorAll("[data-arch-element]").forEach(el=>el.remove());
-  architectureModel.data.elements.forEach(el=>{
-   const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.archElement=el.id;g.style.cursor="pointer";
-   const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
-   rect.setAttribute("x",el.x*scale);rect.setAttribute("y",el.y*scale);rect.setAttribute("width",el.width*scale);rect.setAttribute("height",el.height*scale);
-   rect.setAttribute("fill",el.type==="wall"?"#687747":el.type==="door"?"#e98235":el.type==="window"?"#9db9c7":el.type==="room"?"#e9eddf":"#596477");
-   rect.setAttribute("fill-opacity",el.type==="wall"?"0.85":"0.4");rect.setAttribute("stroke",selectedId===el.id?"#e98235":"#53613c");rect.setAttribute("stroke-width",selectedId===el.id?"4":"2");g.append(rect);
-   const label=document.createElementNS("http://www.w3.org/2000/svg","text");label.setAttribute("x",el.x*scale+4);label.setAttribute("y",el.y*scale+14);label.setAttribute("font-size","12");label.textContent=el.type;g.append(label);
-   g.addEventListener("pointerdown",ev=>{if(tool.value!=="select")return;ev.stopPropagation();selectedId=el.id;Object.keys(fields).forEach(k=>fields[k].value=el[k]);info.textContent=el.type==="room"?"المساحة: "+(el.width*el.height).toFixed(2)+" م²":"العنصر المحدد: "+el.type;render()});
-   svg.append(g);
-  });
-  const result=validateArchitectureModel(architectureModel);info.textContent="العناصر: "+result.elementCount+" • "+(result.valid?"بيانات سليمة":"خطأ في البيانات");
- }
+ const levels=node("select",{"aria-label":"المستوى المعماري"});
+ const levelName=node("input",{type:"text",placeholder:"اسم المستوى","aria-label":"اسم المستوى"});
+ const levelAdd=btn("إضافة مستوى",()=>{const name=levelName.value.trim()||"مستوى جديد";const id="level-"+(architectureModel.data.levels.length+1)+"-"+Date.now();architectureModel.data.levels.push({id,name,elevation:architectureModel.data.levels.length*3});activeLevelId=id;architectureModel.revision++;refreshLevels();draw();save()});
+ const del=btn("حذف العنصر",()=>{if(!selectedId)return;architectureModel=removeArchitectureElement(architectureModel,selectedId);selectedId="";draw();save()});
+ const duplicate=btn("نسخ العنصر",()=>{const item=architectureModel.data.elements.find(x=>x.id===selectedId);if(!item)return;try{architectureModel=addArchitectureElement(architectureModel,{...item,id:undefined,x:item.x+gridStep(),y:item.y+gridStep()});selectedId=architectureModel.data.elements.at(-1).id;draw();loadFields();save()}catch(e){setStatus(e.message)}});
+ const exp=btn("تصدير SVG",()=>{const out=svg.cloneNode(true);out.setAttribute("xmlns", "http://www.w3.org/2000/svg");download("lova-architecture.svg",new XMLSerializer().serializeToString(out),"image/svg+xml")});
+ const json=btn("تصدير بيانات JSON",()=>download("lova-architecture.json",JSON.stringify(architectureModel,null,2),"application/json"));
+ bar.append(tool,grid,levels,levelName,levelAdd,del,duplicate,exp,json);stage.append(bar);
+ const layout=node("div",{class:"architecture-studio-layout"}),wrap=node("div",{class:"architecture-studio-canvas"});
+ const svg=node("svg",{viewBox:"0 0 1200 760",role:"img","aria-label":"لوحة المخطط المعماري"});svg.style.width="100%";svg.style.minHeight="400px";svg.style.background="#fff";svg.style.touchAction="none";
+ svg.innerHTML='<defs><pattern id="archGrid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#edf0e9"/></pattern></defs><rect width="1200" height="760" fill="url(#archGrid)"/>';wrap.append(svg);
+ const inspector=node("aside",{class:"architecture-inspector"});inspector.append(node("strong",{},"خصائص العنصر"));
+ const fields={};for(const [key,label] of [["x","الموضع X (م)"],["y","الموضع Y (م)"],["width","العرض (م)"],["height","الارتفاع (م)"],["rotation","الدوران (درجة)"]]){const row=node("label",{class:"architecture-field"},label),input=node("input",{type:"number",step:"0.1","aria-label":label});fields[key]=input;row.append(input);inspector.append(row)}
+ const info=node("p",{class:"integrated-data-summary"},"اختر أداة ثم اسحب على اللوحة. حدد عنصراً لتحريكه أو تعديل خصائصه.");
+ inspector.append(btn("تطبيق الخصائص",applyFields),info);layout.append(wrap,inspector);stage.append(layout);
+ const summary=node("div",{class:"integrated-calculator-results"});stage.append(summary);
+ function gridStep(){return Number(grid.value)||.1}
+ function refreshLevels(){levels.replaceChildren();architectureModel.data.levels.forEach(l=>levels.append(node("option",{value:l.id},l.name+" · منسوب "+l.elevation+" م)));levels.value=activeLevelId}
+ function loadFields(){const item=architectureModel.data.elements.find(x=>x.id===selectedId);if(!item)return;for(const k of Object.keys(fields))fields[k].value=item[k]??0}
+ function applyFields(){if(!selectedId)return;const patch={};for(const k of ["x","y","width","height"])patch[k]=Number(fields[k].value);patch.rotation=Number(fields.rotation.value)||0;try{architectureModel=updateArchitectureElement(architectureModel,selectedId,patch);draw();save()}catch(e){setStatus(e.message)}}
  function point(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x/scale,y:q.y/scale}}
- svg.addEventListener("pointerdown",ev=>{if(tool.value==="select")return;start=point(ev);svg.setPointerCapture(ev.pointerId)});
- svg.addEventListener("pointerup",ev=>{if(!start)return;const end=point(ev),x=Math.min(start.x,end.x),y=Math.min(start.y,end.y),width=Math.abs(end.x-start.x),height=Math.abs(end.y-start.y);start=null;if(width<0.05||height<0.05){setStatus("اسحب لتحديد أبعاد العنصر.");return}try{architectureModel=addArchitectureElement(architectureModel,{type:tool.value,x,y,width,height});selectedId=architectureModel.data.elements.at(-1).id;Object.keys(fields).forEach(k=>fields[k].value=architectureModel.data.elements.at(-1)[k]);render();save()}catch(e){setStatus(e.message)}});
- grid.addEventListener("change",()=>{architectureModel.data.grid=Number(grid.value);architectureModel.revision++;render();save()});
- render();
+ function draw(){
+  svg.querySelectorAll("[data-arch-element]").forEach(el=>el.remove());
+  for(const el of architectureModel.data.elements.filter(x=>x.levelId===activeLevelId)){
+   const g=document.createElementNS(ns,"g");g.dataset.archElement=el.id;g.style.cursor="pointer";
+   const rect=document.createElementNS(ns,"rect");rect.setAttribute("x",el.x*scale);rect.setAttribute("y",el.y*scale);rect.setAttribute("width",el.width*scale);rect.setAttribute("height",el.height*scale);
+   const colors={wall:"#687747",door:"#e98235",window:"#9db9c7",room:"#e9eddf",column:"#596477"};rect.setAttribute("fill",colors[el.type]||"#687747");rect.setAttribute("fill-opacity",el.type==="wall"?"0.88":"0.42");rect.setAttribute("stroke",selectedId===el.id?"#e98235":"#53613c");rect.setAttribute("stroke-width",selectedId===el.id?"4":"2");g.append(rect);
+   const label=document.createElementNS(ns,"text");label.setAttribute("x",el.x*scale+4);label.setAttribute("y",el.y*scale+14);label.setAttribute("font-size","12");label.textContent=el.type+" "+el.width.toFixed(2)+"×"+el.height.toFixed(2)+"م";g.append(label);svg.append(g);
+  }
+  const visible=architectureModel.data.elements.filter(x=>x.levelId===activeLevelId),rooms=visible.filter(x=>x.type==="room"),area=rooms.reduce((sum,x)=>sum+x.width*x.height,0);
+  summary.replaceChildren();[["المستوى",architectureModel.data.levels.find(x=>x.id===activeLevelId)?.name||"—"],["عدد العناصر",String(visible.length)],["مساحة الغرف المرسومة",area.toFixed(2)+" م²"],["دقة الشبكة",gridStep()+" م"]].forEach(([k,v])=>{const el=node("div",{class:"integrated-calculator-result"});el.append(node("span",{},k),node("strong",{},v));summary.append(el)});
+  info.textContent="العناصر في هذا المستوى: "+visible.length+" • "+(validateArchitectureModel(architectureModel).valid?"بيانات سليمة":"يوجد خطأ في البيانات");
+ }
+ svg.addEventListener("pointerdown",ev=>{const hit=ev.target.closest("[data-arch-element]");if(tool.value==="select"){if(hit){selectedId=hit.dataset.archElement;loadFields();const p=point(ev),item=architectureModel.data.elements.find(x=>x.id===selectedId);drag={id:selectedId,start:p,origin:{x:item.x,y:item.y}};svg.setPointerCapture(ev.pointerId)}else selectedId="";draw();return}const p=point(ev);drag={drawType:tool.value,start:p};svg.setPointerCapture(ev.pointerId)});
+ svg.addEventListener("pointermove",ev=>{if(!drag)return;const p=point(ev);if(drag.drawType){return}const item=architectureModel.data.elements.find(x=>x.id===drag.id);if(!item)return;item.x=Math.max(0,drag.origin.x+p.x-drag.start.x);item.y=Math.max(0,drag.origin.y+p.y-drag.start.y);draw()});
+ svg.addEventListener("pointerup",ev=>{if(!drag)return;const p=point(ev);if(drag.drawType){const d=drag,x=Math.min(d.start.x,p.x),y=Math.min(d.start.y,p.y),width=Math.abs(p.x-d.start.x),height=Math.abs(p.y-d.start.y);if(width<.05||height<.05){drag=null;setStatus("اسحب لتحديد أبعاد العنصر.");return}try{architectureModel=addArchitectureElement(architectureModel,{type:d.drawType,x,y,width,height,levelId:activeLevelId});selectedId=architectureModel.data.elements.at(-1).id;loadFields()}catch(e){setStatus(e.message)}}else{architectureModel.revision++;architectureModel.updatedAt=new Date().toISOString()}drag=null;draw();save()});
+ grid.addEventListener("change",()=>{architectureModel.data.grid=gridStep();architectureModel.revision++;draw();save()});
+ levels.addEventListener("change",()=>{activeLevelId=levels.value;selectedId="";draw()});
+ refreshLevels();draw();
 }
-
 
 let interiorModel=null;
 function showInterior(){
