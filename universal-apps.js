@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const STORE="lova-universal-apps-v1";
 const dock=$("lovaAppDock"),frameWrap=$("lovaAppFrameWrap"),title=$("lovaAppWindowTitle"),status=$("lovaAppWindowStatus");
-let apps=[],activeId="",loadTimer=null,frame=null;
+let apps=[],activeId="",loadTimer=null,frame=null,remoteClient=null;
 const adapters=new Map();
 const safeUrl=value=>{
   let url;try{url=new URL(String(value).trim())}catch{return null}
@@ -12,7 +12,7 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(apps))}catch{se
 function setStatus(value){if(status)status.textContent=value}
 function current(){return apps.find(app=>app.id===activeId)||null}
 function make(tag,attrs={},text=""){const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs))if(k==="class")el.className=v;else el.setAttribute(k,v);if(text)el.textContent=text;return el}
-function clearFrame(){clearTimeout(loadTimer);frame=null;frameWrap.replaceChildren()}
+function clearFrame(){clearTimeout(loadTimer);frame=null;if(remoteClient){try{remoteClient.disconnect()}catch{}remoteClient=null}frameWrap.replaceChildren()}
 function renderDock(){
   dock.replaceChildren();
   if(!apps.length){dock.append(make("span",{class:"lova-app-empty-dock"},"لم تضف تطبيقات بعد."))}
@@ -71,10 +71,28 @@ $("lovaAppRemove")?.addEventListener("click",()=>{
   apps=apps.filter(item=>item.id!==app.id);activeId=apps[0]?.id||"";persist();
   if(activeId)activate(activeId);else{clearFrame();title.textContent="لم يتم اختيار تطبيق";setStatus("أضف رابطاً للبدء");renderDock()}
 });
-$("lovaRemoteDesktopConnect")?.addEventListener("click",()=>{
-  const url=safeUrl($("lovaRemoteDesktopUrl").value);
-  if(!url){setStatus("أدخل رابط HTTPS صالحاً لبوابة سطح المكتب التي تستضيفها.");return}
-  window.open(url,"_blank","noopener,noreferrer");
+$("lovaRemoteDesktopConnect")?.addEventListener("click",async()=>{
+  const endpoint=$("lovaRemoteDesktopUrl").value.trim();
+  if(!/^wss:\/\//i.test(endpoint)){setStatus("يجب أن يبدأ عنوان خادم VNC بـ wss:// لاتصال آمن.");return}
+  let parsed;try{parsed=new URL(endpoint)}catch{setStatus("عنوان WebSocket غير صالح.");return}
+  if(parsed.username||parsed.password){setStatus("لا تضع بيانات دخول داخل الرابط.");return}
+  const password=$("lovaRemoteDesktopPassword").value;
+  $("lovaRemoteDesktopPassword").value="";
+  clearFrame();title.textContent="سطح المكتب البعيد";setStatus("جارٍ تحميل عميل سطح المكتب…");
+  const viewport=make("div",{class:"lova-remote-viewport"});
+  viewport.style.width="100%";viewport.style.height="100%";viewport.style.minHeight="380px";viewport.style.background="#171717";
+  frameWrap.append(viewport);
+  try{
+    const module=await import("https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js");
+    if(!module.RFB)throw new Error("مكتبة noVNC لم تُحمّل بالشكل المتوقع.");
+    const client=new module.RFB(viewport,endpoint,{credentials:{password}});
+    remoteClient=client;client.scaleViewport=true;client.resizeSession=false;client.showDotCursor=true;
+    client.addEventListener("connect",()=>setStatus("متصل بسطح المكتب البعيد."));
+    client.addEventListener("disconnect",event=>{setStatus(event.detail?.clean?"انقطع الاتصال بسطح المكتب.":"فُقد الاتصال؛ تحقق من خادم VNC والبوابة.");remoteClient=null});
+    client.addEventListener("credentialsrequired",()=>{const next=$("lovaRemoteDesktopPassword").value;if(next)client.sendCredentials({password:next});else setStatus("يتطلب الخادم بيانات اعتماد إضافية؛ أعد إدخال كلمة المرور ثم أعد الاتصال.")});
+    client.addEventListener("securityfailure",event=>setStatus("رفض الخادم الاتصال لأسباب أمنية: "+(event.detail?.reason||"تحقق من إعدادات VNC/TLS.")));
+    setStatus("تم بدء الاتصال؛ بانتظار استجابة خادم VNC.");
+  }catch(error){clearFrame();showFallback({name:"سطح المكتب البعيد",url:endpoint},"تعذر بدء عميل noVNC: "+(error.message||"تحقق من اتصال الإنترنت وإعداد WSS وخادم VNC."))}
 });
 try{const saved=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(saved))apps=saved.filter(app=>app&&typeof app.id==="string"&&typeof app.name==="string"&&safeUrl(app.url)).slice(0,100)}catch{apps=[]}
 activeId=apps[0]?.id||"";renderDock();if(activeId)activate(activeId);
