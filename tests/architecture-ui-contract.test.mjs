@@ -53,7 +53,7 @@ test("mobile architecture workspace does not clip the control rail",async()=>{
  const css=await read("workspace.css");
  assert.ok(css.includes(".architecture-left-rail{max-height:none;height:auto;overflow:visible"));
  assert.ok(!css.includes(".architecture-left-rail{max-height:340px"));
- assert.match(css,/\\.architecture-drawing-tool-palette\\{display:grid/);
+ assert.ok(css.includes(".architecture-drawing-tool-palette{display:grid"));
 });
 
 test("3D view is honestly identified as an explanatory projection, not full BIM editing",async()=>{
