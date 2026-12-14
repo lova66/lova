@@ -439,6 +439,32 @@ function showArchitecture(){
  const info=node("p",{class:"integrated-data-summary"},"حدد عنصراً من المسقط ثنائي الأبعاد لعرض خصائصه. بعض الخصائص لا تنطبق على جميع أنواع العناصر.");
  inspector.append(btn("تطبيق التعديلات على العنصر",applyFields),info);layout.append(wrap,inspector);stage.append(layout);
  const summary=node("div",{class:"integrated-calculator-results"});stage.append(summary);
+ const schedulePanel=node("section",{class:"architecture-opening-schedule"});
+ const scheduleHeading=node("div",{class:"architecture-schedule-heading"});
+ const scheduleTitle=node("strong",{},"جدول الأبواب والنوافذ");
+ const scheduleExport=btn("تصدير جدول الفتحات CSV",exportOpeningSchedule);
+ const scheduleTable=node("table",{class:"architecture-schedule-table"});
+ const scheduleHead=node("thead"),scheduleBody=node("tbody");
+ const headerRow=node("tr");
+ ["المستوى","النوع","التسمية","العرض (م)","الارتفاع (م)","جلسة النافذة (م)"].forEach(label=>headerRow.append(node("th",{},label)));
+ scheduleHead.append(headerRow);scheduleTable.append(scheduleHead,scheduleBody);
+ scheduleHeading.append(scheduleTitle,scheduleExport);
+ schedulePanel.append(scheduleHeading,scheduleTable);
+ stage.append(schedulePanel);
+ function openingRows(){return architectureModel.data.elements.filter(item=>item.type==="door"||item.type==="window").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId)}))}
+ function exportOpeningSchedule(){
+  const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","المنسوب م"]];
+  for(const {item,level} of openingRows())rows.push([level?.name||"",item.type==="door"?"باب":"نافذة",item.label||"",item.width,item.properties?.zHeight??defaultHeightUI(item.type),item.type==="window"?(item.properties?.sillHeight??.9):"",level?.elevation??0]);
+  const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  download("lova-opening-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
+ }
+ function renderOpeningSchedule(){
+  scheduleBody.replaceChildren();
+  const rows=openingRows();
+  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"لا توجد أبواب أو نوافذ في هذا المشروع بعد.");row.append(cell);scheduleBody.append(row);return}
+  for(const {item,level} of rows){const row=node("tr");[level?.name||"—",item.type==="door"?"باب":"نافذة",item.label||"—",item.width.toFixed(2),(item.properties?.zHeight??defaultHeightUI(item.type)).toFixed(2),item.type==="window"?(item.properties?.sillHeight??.9).toFixed(2):"—"].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
+ }
+
  function gridStep(){return Number(grid.value)||.1}
  function updateGrid(){const pattern=svg.querySelector("#archGrid");if(!pattern)return;const size=Math.max(2,gridStep()*scale);pattern.setAttribute("width",size);pattern.setAttribute("height",size);const path=pattern.querySelector("path");if(path)path.setAttribute("d","M"+size+" 0H0V"+size)}
  function rotateSelected(degrees){if(!selectedId)return;const item=architectureModel.data.elements.find(x=>x.id===selectedId);if(!item)return;try{architectureModel=updateArchitectureElement(architectureModel,selectedId,{rotation:((item.rotation+degrees)%360+360)%360});draw();loadFields();save();recordHistory()}catch(e){setStatus(e.message)}}
@@ -487,6 +513,7 @@ function showArchitecture(){
   function drawSummary(){const scope=viewMode.value==="3d"?undefined:activeLevelId,stats=calculateArchitectureSummary(architectureModel,scope),visible=architectureModel.data.elements.filter(x=>!scope||x.levelId===scope),area=stats.roomArea;
   summary.replaceChildren();[["النطاق",scope?(architectureModel.data.levels.find(x=>x.id===scope)?.name||"—"):"المبنى كاملاً"],["عدد العناصر",String(stats.elementCount)],["الغرف ومساحتها",stats.roomCount+" • "+area.toFixed(2)+" م²"],["طول الجدران التقديري",stats.wallLength.toFixed(2)+" م"],["محيط الغرف",stats.roomPerimeter.toFixed(2)+" م"],["مساحة البلاطات",stats.slabArea.toFixed(2)+" م²"],["الحجم التقريبي",stats.approximateVolume.toFixed(2)+" م³"],["دقة الشبكة",gridStep()+" م"]].forEach(([k,v])=>{const el=node("div",{class:"integrated-calculator-result"});el.append(node("span",{},k),node("strong",{},v));summary.append(el)});
   info.textContent="العناصر في النطاق: "+visible.length+" • "+(validateArchitectureModel(architectureModel).valid?"بيانات سليمة":"يوجد خطأ في البيانات");
+  renderOpeningSchedule();
  }
  function drawFrontElevation(){
   const group=document.createElementNS(ns,"g");group.dataset.archElevation="true";
