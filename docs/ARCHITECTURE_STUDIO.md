@@ -50,3 +50,8 @@ Every control retains its own Arabic visible label or descriptive accessible nam
 
 
 The toolbar now adapts to the selected display mode: facade direction/position appears only for front elevation and vertical section; horizontal cut height appears only for the horizontal section plan; camera angle and zoom appear only for the 3D preview. This keeps unrelated controls out of the user's way.
+
+
+## Property inspector and layer assignment
+
+The selected-element inspector is divided into named sections: geometric position and dimensions; element label and vertical properties; and element classification/layer. The drawing-layer selector is now visible and writes the selected layer back to the model. Wall thickness is shown only for walls, and window sill height only for windows. This avoids presenting irrelevant properties as if they applied to every object.
