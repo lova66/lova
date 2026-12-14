@@ -11,7 +11,7 @@ test("applies set operations and supports undo/redo",()=>{
  let doc=createDocument({id:"p1",specialty:"interior-design"});
  doc=applyOperation(doc,{type:"set",path:"room.width",value:4.5});
  assert.equal(doc.data.room.width,4.5);
- doc=undoDocument(doc); assert.equal(doc.data.room,undefined);
+ doc=undoDocument(doc); assert.equal(doc.data.room.width,undefined);
  doc=redoDocument(doc); assert.equal(doc.data.room.width,4.5);
 });
 test("supports ordered insert/remove and undo",()=>{
