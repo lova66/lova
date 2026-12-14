@@ -123,6 +123,9 @@ assert.ok(draftingEngine.includes("export function trimDraftingLine")&&draftingE
 assert.ok(draftingEngine.includes("export function addDraftingLayer")&&draftingEngine.includes("export function removeDraftingLayer")&&draftingTests.includes("drafting layers can be created, renamed, and safely removed")&&specialtyTools.includes("إضافة طبقة"),"Drafting Studio must provide safe editable layer lifecycle management.");
 assert.ok(draftingTests.includes("trim and extend stop or extend line endpoints")&&draftingTests.includes("chamfer and fillet create editable corner geometry")&&draftingTests.includes("rectangular array creates a bounded number"),"CAD modification operations must have regression tests.");
 assert.ok(draftingEngine.includes('"polyline","curve","arc"')&&draftingTests.includes("polyline and arc entities validate, export and import through DXF")&&specialtyTools.includes('["arc","قوس ربع دائري"]'),"Drafting Studio must expose tested editable path and arc tools.");
+assert.ok(draftingEngine.includes("export function parseDraftingPath")&&draftingEngine.includes("export function updateDraftingPathPoint")&&draftingEngine.includes("export function insertDraftingPathPoint")&&draftingEngine.includes("export function removeDraftingPathPoint"),"Drafting Studio must provide editable path vertex operations.");
+assert.ok(draftingTests.includes("path vertices are directly editable, insertable, and removable")&&draftingTests.includes("arc grips edit center, radius, and endpoint angles"),"Path and arc grip operations must have regression tests.");
+assert.ok(specialtyTools.includes("parseDraftingPath(item.path).map")&&specialtyTools.includes("arc-center")&&specialtyTools.includes("إضافة نقطة وسطية"),"Drafting Studio must expose direct path and arc grips in its workspace.");
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
