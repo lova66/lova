@@ -451,6 +451,28 @@ function showArchitecture(){
  scheduleHeading.append(scheduleTitle,scheduleExport);
  schedulePanel.append(scheduleHeading,scheduleTable);
  stage.append(schedulePanel);
+ const roomSchedulePanel=node("section",{class:"architecture-opening-schedule architecture-room-schedule"});
+ const roomScheduleHeading=node("div",{class:"architecture-schedule-heading"});
+ const roomScheduleTitle=node("strong",{},"جدول الغرف والمساحات");
+ const roomScheduleExport=btn("تصدير جدول الغرف CSV",exportRoomSchedule);
+ const roomScheduleTable=node("table",{class:"architecture-schedule-table"});
+ const roomScheduleHead=node("thead"),roomScheduleBody=node("tbody"),roomHeader=node("tr");
+ ["الطابق","اسم الغرفة","العرض (م)","الطول (م)","المساحة (م²)","المحيط (م)"].forEach(label=>roomHeader.append(node("th",{},label)));
+ roomScheduleHead.append(roomHeader);roomScheduleTable.append(roomScheduleHead,roomScheduleBody);
+ roomScheduleHeading.append(roomScheduleTitle,roomScheduleExport);
+ roomSchedulePanel.append(roomScheduleHeading,roomScheduleTable);stage.append(roomSchedulePanel);
+ function roomRows(){return architectureModel.data.elements.filter(item=>item.type==="room").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId),area:item.width*item.height,perimeter:2*(item.width+item.height)}))}
+ function exportRoomSchedule(){
+  const rows=[["الطابق","اسم الغرفة","العرض م","الطول م","المساحة م2","المحيط م"]];
+  for(const {item,level,area,perimeter} of roomRows())rows.push([level?.name||"",item.label||"غرفة",item.width,item.height,area,perimeter]);
+  const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  download("lova-room-area-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
+ }
+ function renderRoomSchedule(){
+  roomScheduleBody.replaceChildren();const rows=roomRows();
+  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر من نوع غرفة ليظهر جدول المساحات هنا.");row.append(cell);roomScheduleBody.append(row);return}
+  for(const {item,level,area,perimeter} of rows){const row=node("tr");[level?.name||"—",item.label||"غرفة",item.width.toFixed(2),item.height.toFixed(2),area.toFixed(2),perimeter.toFixed(2)].forEach(value=>row.append(node("td",{},value)));roomScheduleBody.append(row)}
+ }
  function openingRows(){return architectureModel.data.elements.filter(item=>item.type==="door"||item.type==="window").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId)}))}
  function exportOpeningSchedule(){
   const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","المنسوب م"]];
@@ -514,6 +536,7 @@ function showArchitecture(){
   summary.replaceChildren();[["النطاق",scope?(architectureModel.data.levels.find(x=>x.id===scope)?.name||"—"):"المبنى كاملاً"],["عدد العناصر",String(stats.elementCount)],["الغرف ومساحتها",stats.roomCount+" • "+area.toFixed(2)+" م²"],["طول الجدران التقديري",stats.wallLength.toFixed(2)+" م"],["محيط الغرف",stats.roomPerimeter.toFixed(2)+" م"],["مساحة البلاطات",stats.slabArea.toFixed(2)+" م²"],["الحجم التقريبي",stats.approximateVolume.toFixed(2)+" م³"],["دقة الشبكة",gridStep()+" م"]].forEach(([k,v])=>{const el=node("div",{class:"integrated-calculator-result"});el.append(node("span",{},k),node("strong",{},v));summary.append(el)});
   info.textContent="العناصر في النطاق: "+visible.length+" • "+(validateArchitectureModel(architectureModel).valid?"بيانات سليمة":"يوجد خطأ في البيانات");
   renderOpeningSchedule();
+  renderRoomSchedule();
  }
  function drawFrontElevation(){
   const group=document.createElementNS(ns,"g");group.dataset.archElevation="true";
