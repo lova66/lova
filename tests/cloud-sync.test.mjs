@@ -125,3 +125,26 @@ test("downloads a cloud-only project onto the device",async()=>{
   assert.equal(storage.snapshot()[0].name,"مشروع سحابي");
   assert.equal(storage.snapshot()[0].remoteId,projectId);
 });
+
+
+test("does not upload a new cloud project after the account plan limit is reached",async()=>{
+  const {supabase,calls}=mockSupabase();
+  const storage=mockStorage([{id:"local-project-1",name:"مشروع إضافي",specialty:"الهندسة المعمارية",description:"وصف",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-02T00:00:00.000Z"}]);
+  const result=await syncProjectsBidirectional({supabase,storage,userId:uid,specialtySlugs,maxProjects:0,onProgress:()=>{}});
+  assert.equal(result.uploaded,0);
+  assert.equal(result.skipped,1);
+  assert.equal(calls.inserts,0);
+  assert.equal(storage.snapshot()[0].remoteId,undefined);
+});
+
+test("allows existing cloud projects to update when the plan limit is reached",async()=>{
+  const base="2026-01-01T00:00:00.000Z";
+  const remote={id:projectId,specialization_slug:"architecture",name:"مشروع",description:"وصف",status:"active",created_at:base,updated_at:base,workspace_state:{version:2,project:{id:projectId,name:"مشروع",specialty:"الهندسة المعمارية",updatedAt:base}}};
+  const {supabase,calls}=mockSupabase([remote]);
+  const storage=mockStorage([{id:projectId,remoteId:projectId,remoteSyncedAt:base,remoteSyncedLocalUpdatedAt:base,name:"مشروع معدل",specialty:"الهندسة المعمارية",updatedAt:"2026-01-02T00:00:00.000Z"}]);
+  const result=await syncProjectsBidirectional({supabase,storage,userId:uid,specialtySlugs,maxProjects:1,onProgress:()=>{}});
+  assert.equal(result.uploaded,1);
+  assert.equal(result.skipped,0);
+  assert.equal(calls.inserts,0);
+  assert.equal(calls.updates,1);
+});
