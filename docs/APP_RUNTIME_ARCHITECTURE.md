@@ -22,6 +22,9 @@ For each specialty, identify the essential professional workflows of the relevan
 ## Current implementation truth
 The existing workspace contains a limited set of native browser editors and foundational tools. They are a starting codebase, not proof of professional parity across the 24 specialties. Existing third-party runtime catalog/launcher functionality is deprecated and must not be presented as a required product feature. Preserve useful internal editing code only where it passes the quality gates; rebuild inadequate tools rather than relabeling them.
 
+## Specialty specifications
+The complete 24-specialty native program blueprints, including modules, editable document models, precision requirements, validation, and file-format strategy, are maintained in `SPECIALTY_PROGRAM_BLUEPRINTS_24.md`. These are specifications only; implementation and test evidence must be tracked separately for each tool.
+
 ## Delivery gates
 1. Capability specification and workflow map per tool.
 2. Domain model, precision/unit rules, and file-format strategy.
