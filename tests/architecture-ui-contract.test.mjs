@@ -51,7 +51,8 @@ test("architecture schedules and model diagnostics are wired to downloadable CSV
 
 test("mobile architecture workspace does not clip the control rail",async()=>{
  const css=await read("workspace.css");
- const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^\n]+/g)||[];
+ const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^
+]+/g)||[];
  assert.ok(mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:none;height:auto;overflow:visible")));
  assert.ok(!mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:340px")));
  assert.match(css,/\.architecture-drawing-tool-palette\{display:grid/);
@@ -120,4 +121,13 @@ test("Drafting Studio exposes camera zoom, wheel zoom, fit and reset without cha
  assert.match(source,/btn\("إعادة ضبط العرض"/);
  assert.match(source,/if\(panToggle\.checked&&mode==="select"\)/);
  const css=await read("workspace.css");assert.match(css,/\.drafting-camera-zoom/);
+});
+
+
+test("Drafting Studio exposes selectable metric grid snap precision",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/aria-label":"دقة شبكة الالتقاط"/);
+ assert.match(source,/\[\["1","10 سم"\],\["2","20 سم"\],\["5","50 سم"\],\["10","1 متر"\]/);
+ assert.match(source,/const step=Math\.max\(\.1,Number\(gridSpacing\.value\)\|\|10\)/);
+ assert.match(source,/snapLabel,gridSpacing,objectSnapLabel/);
 });

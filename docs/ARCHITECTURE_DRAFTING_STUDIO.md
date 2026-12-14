@@ -72,3 +72,7 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - The plan viewport includes a north arrow and a one-metre metric scale bar; orientation is currently a fixed north-up symbol and does not yet read the project's site north-angle setting.
 
 - The plan-sheet north arrow now rotates using the project's site north-angle setting rather than assuming north-up. The one-metre scale bar remains metric and is tied to the selected drawing scale.
+
+
+## Adjustable metric grid snapping
+- Added a selectable grid snap interval to the Drafting Studio toolbar: 10 cm, 20 cm, 50 cm, 1 m, 2 m, and 5 m. The selected interval controls both X and Y coordinates during drawing and placement; disabling grid snapping retains 0.1 drawing-unit precision. Object snapping remains an independent option and can be used alongside or separately from grid snapping.
