@@ -315,3 +315,14 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 .architecture-field{display:grid;gap:5px;font-size:10px;color:var(--muted)}
 .architecture-field input{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:#fcfbf8;font:inherit}
 @media(max-width:760px){.architecture-studio-layout{grid-template-columns:1fr}.architecture-inspector{grid-template-columns:repeat(2,minmax(0,1fr))}.architecture-inspector>strong,.architecture-inspector>.integrated-data-summary{grid-column:1/-1}.architecture-studio-canvas svg{min-height:320px!important}}
+
+
+/* Architecture layer manager */
+.architecture-layer-panel{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fbfcf8}
+.architecture-layer-panel>strong{font-size:11px;color:var(--olive-dark)}
+.architecture-layer-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e8eadf}
+.architecture-layer-row:last-child{border-bottom:0}
+.architecture-layer-row>span{font-size:10px;color:var(--ink)}
+.architecture-layer-row label{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);white-space:nowrap}
+.architecture-layer-row input{accent-color:var(--olive)}
+@media(max-width:760px){.architecture-layer-panel{grid-column:1/-1}.architecture-layer-row{grid-template-columns:minmax(0,1fr) auto auto}}
