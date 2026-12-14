@@ -43,7 +43,7 @@ export function addArchitectureElement(doc, element) {
     type: element.type,
     levelId: element.levelId || doc.data.levels[0].id,
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
-    width: snapCoordinate(width, grid), height: snapCoordinate(height, grid),
+    width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
     rotation: finite(element.rotation) ? element.rotation : 0,
     properties: clone(element.properties || {})
   };
