@@ -264,3 +264,12 @@ test("rejects opening host references to missing, non-wall, or different-level e
  assert.throws(()=>addArchitectureElement(doc,{id:"bad-host",type:"door",x:1,y:0,width:1,height:.1,wallId:"missing"}),/host/i);
  assert.throws(()=>addArchitectureElement(doc,{id:"bad-level-host",type:"door",levelId:"upper",x:1,y:0,width:1,height:.1,wallId:"wall-ground"}),/host/i);
 });
+
+
+test("wall segmentation respects explicit BIM host wall ids",()=>{
+ const primary={id:"primary",type:"wall",levelId:"level-1",x:0,y:0,width:8,height:.2};
+ const nearby={id:"nearby",type:"wall",levelId:"level-1",x:0,y:.35,width:8,height:.2};
+ const opening={id:"door-hosted",type:"door",levelId:"level-1",x:2,y:0,width:1,height:.2,wallId:"primary"};
+ assert.deepEqual(calculateWallOpeningSegments(primary,[opening]),[[0,2],[3,8]]);
+ assert.deepEqual(calculateWallOpeningSegments(nearby,[opening]),[[0,8]]);
+});
