@@ -36,6 +36,29 @@ export function calculateArchitectureStructuralSchedule(model){
  });
 }
 
+
+export function calculateArchitectureBimElementSchedule(model){
+ const elements=Array.isArray(model?.data?.elements)?model.data.elements:[];
+ const levels=Array.isArray(model?.data?.levels)?model.data.levels:[];
+ const relationships=Array.isArray(model?.data?.relationships)?model.data.relationships:[];
+ const names=new Map(elements.map(item=>[item.id,item.label||item.type]));
+ return elements.map(item=>{
+  const related=relationships.filter(link=>link.sourceId===item.id||link.targetId===item.id);
+  const outgoing=related.filter(link=>link.sourceId===item.id);
+  const incoming=related.filter(link=>link.targetId===item.id);
+  return {
+   elementId:item.id,elementType:item.type,label:item.label||item.type,
+   levelName:levels.find(level=>level.id===item.levelId)?.name||"—",
+   relationshipCount:related.length,outgoingCount:outgoing.length,incomingCount:incoming.length,
+   connectedElementIds:[...new Set(related.map(link=>link.sourceId===item.id?link.targetId:link.sourceId))].join("; "),
+   connectedElementNames:[...new Set(related.map(link=>names.get(link.sourceId===item.id?link.targetId:link.sourceId)||"غير معروف"))].join("; "),
+   relationshipTypes:[...new Set(related.map(link=>link.type))].join("; "),
+   supportedByIds:incoming.filter(link=>link.type==="supported_by").map(link=>link.sourceId).join("; "),
+   containedInIds:outgoing.filter(link=>link.type==="contained_in").map(link=>link.targetId).join("; ")
+  };
+ });
+}
+
 export function analyzeArchitectureModel(model){
  const elements=Array.isArray(model?.data?.elements)?model.data.elements:[];
  const levels=Array.isArray(model?.data?.levels)?model.data.levels:[];
