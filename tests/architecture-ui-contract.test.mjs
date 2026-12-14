@@ -216,7 +216,7 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/calculateArchitectureBimGraph\(architectureModel\)/);
  assert.match(source,/calculateArchitectureBimElementSchedule\(architectureModel\)/);
  assert.match(source,/analyzeArchitectureModel\(architectureModel\)/);
- assert.match(source,/if\(editorId==="bim"\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/if\(\["bim","render"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-bim-studio-v1/);
