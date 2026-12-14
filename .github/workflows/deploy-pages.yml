@@ -31,6 +31,7 @@ jobs:
           node --check workspace.js
           node --check account.js
           node --check catalog-service.mjs
+          node --input-type=module --check < specialty-tools.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
