@@ -128,3 +128,17 @@ test("stores site north orientation and named snapped grid axes",()=>{
  doc=removeArchitectureAxis(doc,"axis-a");
  assert.equal(doc.data.axes.length,0);
 });
+
+test("enforces target layer and level validity when creating architecture elements",()=>{
+ const doc=createArchitectureModel({id:"arch-invalid-target"});
+ assert.throws(()=>addArchitectureElement(doc,{id:"bad-layer",type:"wall",x:0,y:0,width:2,height:.2,layerId:"missing"}),/layer/i);
+ assert.throws(()=>addArchitectureElement(doc,{id:"bad-level",type:"wall",x:0,y:0,width:2,height:.2,levelId:"missing"}),/level/i);
+});
+test("prevents moving or deleting architecture elements on locked target layers",()=>{
+ let doc=createArchitectureModel({id:"arch-target-layer"});
+ doc=addArchitectureElement(doc,{id:"wall-a",type:"wall",x:0,y:0,width:2,height:.2});
+ doc=updateArchitectureLayer(doc,"structure",{locked:true});
+ assert.throws(()=>updateArchitectureElement(doc,"wall-a",{layerId:"structure"}),/locked/i);
+ doc=updateArchitectureLayer(doc,"walls",{locked:true});
+ assert.throws(()=>removeArchitectureElement(doc,"wall-a"),/locked/i);
+});
