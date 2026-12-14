@@ -64,3 +64,15 @@ test("3D view is honestly identified as an explanatory projection, not full BIM 
  assert.match(source,/createArchitectureSolid\(el,z0\)/);
  assert.match(source,/data-arch3d/);
 });
+
+
+test("3D vertex editor persists validated mesh geometry in the project model",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/moveArchitectureSolidVertex/);
+ assert.match(source,/class:"architecture-mesh-editor"/);
+ assert.match(source,/properties:\{\.\.\.item\.properties,meshData:\{vertices:updated\.vertices,faces:updated\.faces\}\}/);
+ assert.match(source,/el\.properties\?\.meshData\?\.vertices\?\.length/);
+ assert.match(source,/تطبيق تعديل الرأس/);
+ const css=await read("workspace.css");
+ assert.match(css,/\.architecture-mesh-editor/);
+});
