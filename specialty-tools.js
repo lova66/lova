@@ -1,6 +1,6 @@
 
 import { listSpecializations } from "./catalog-service.mjs";
-import { createDraftingDocument, addDraftingEntity, removeDraftingEntity, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, validateDraftingDocument } from "./drafting-engine.mjs";
+import { createDraftingDocument, addDraftingEntity, removeDraftingEntity, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, validateDraftingDocument } from "./drafting-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
 const $ = id => document.getElementById(id);
@@ -229,16 +229,7 @@ function showDrafting(){
  const statusLine=node("p",{class:"drafting-status"},"لوحة A3 مرجعية • 10 وحدات رسم = متر واحد • الالتقاط الشبكي: متر واحد. المقياس المختار محفوظ كبيان؛ إخراج الطباعة بمقياس هندسي حقيقي ما زال قيد التطوير.");stage.append(statusLine);
  function point(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());return{x:q.x,y:q.y}}
  function snapped(p){return snap.checked?{x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10}:{x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10}}
- function objectSnapped(p){
-  if(!objectSnap.checked)return p;let best=null,bestDistance=14;
-  for(const item of draftingDocument.data.entities){const layer=draftingDocument.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
-   const candidates=[];if(Number.isFinite(item.x)&&Number.isFinite(item.y))candidates.push({x:item.x,y:item.y});
-   if(Number.isFinite(item.x2)&&Number.isFinite(item.y2))candidates.push({x:item.x2,y:item.y2});
-   if(Number.isFinite(item.x)&&Number.isFinite(item.y)&&Number.isFinite(item.x2)&&Number.isFinite(item.y2))candidates.push({x:(item.x+item.x2)/2,y:(item.y+item.y2)/2});
-   if(Number.isFinite(item.width)&&Number.isFinite(item.height)){candidates.push({x:item.x+item.width,y:item.y},{x:item.x,y:item.y+item.height},{x:item.x+item.width,y:item.y+item.height},{x:item.x+item.width/2,y:item.y+item.height/2})}
-   for(const q of candidates){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bestDistance){bestDistance=d;best=q}}
-  }return best||p;
- }
+ function objectSnapped(p){if(!objectSnap.checked)return p;const hit=findDraftingSnapPoint(draftingDocument,p,14);return hit?{x:hit.x,y:hit.y}:p}
  function el(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
  function render(){
   svg.querySelectorAll("[data-entity]").forEach(n=>n.remove());
