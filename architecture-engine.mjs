@@ -138,7 +138,7 @@ export function addArchitectureElement(doc, element) {
     ...(hostWallId?{wallId:hostWallId}:{}),
     layerId: selectedLayerId,
     levelId: selectedLevelId,
-    x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
+    x: finite(element.rotation)&&element.rotation!==0?x:snapCoordinate(x,grid), y: finite(element.rotation)&&element.rotation!==0?y:snapCoordinate(y,grid),
     width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
     rotation: finite(element.rotation) ? element.rotation : 0,
     properties,
@@ -237,7 +237,7 @@ export function snapArchitectureOpeningToWall(doc,opening,tolerance=0.6) {
   const center=alongX?{x:start+span/2,y:wallCross}:{x:wallCross,y:start+span/2},world=wallWorldPoint(wall,center);
   candidates.push({wall,alongX,distance,span,thickness,start,world});
  }
- candidates.sort((a,b)=>a.distance-b.distance);const best=candidates[0];
+ candidates.sort((a,b)=>a.distance-b.distance||b.span-a.span);const best=candidates[0];
  if(!best)throw new Error("ضع الباب أو النافذة فوق جدار قريب أولاً؛ لم يتم العثور على جدار مناسب.");
  const angle=best.wall.rotation||0;
  return best.alongX?{x:best.world.x-best.span/2,y:best.world.y-best.thickness/2,width:best.span,height:best.thickness,rotation:angle,wallId:best.wall.id}:{x:best.world.x-best.thickness/2,y:best.world.y-best.span/2,width:best.thickness,height:best.span,rotation:angle,wallId:best.wall.id};
