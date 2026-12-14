@@ -45,3 +45,14 @@ test("rejects invalid cut-sheet geometry", () => {
   const doc = createModelMakingDocument();
   assert.throws(() => layoutModelCutSheet(doc, { sheetWidth: 0, sheetHeight: 20 }), RangeError);
 });
+
+
+test("generated part ids remain unique after removing an earlier part", () => {
+  const doc = createModelMakingDocument();
+  const first = addModelPart(doc, { width: 10, height: 10 });
+  addModelPart(doc, { width: 20, height: 10 });
+  doc.parts = doc.parts.filter(part => part.id !== first.id);
+  const next = addModelPart(doc, { width: 30, height: 10 });
+  assert.equal(new Set(doc.parts.map(part => part.id)).size, 2);
+  assert.equal(next.id, "part-1");
+});
