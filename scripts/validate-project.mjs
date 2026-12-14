@@ -31,11 +31,12 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,18,"Expected the 18 currently registered internal editors.");
+assert.equal(editors.length,19,"Expected the 19 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
   assert.ok(editor.kind||editor.mode,"Editor "+editor.id+" needs a render mode.");
+  if(editor.kind==="architecture")assert.ok(specialtyTools.includes("showArchitecture()")&&specialtyTools.includes("addArchitectureElement"),"Architecture Studio renderer and model operations are required.");
   if(editor.kind)assert.ok(specialtyTools.includes('editor.kind==="'+editor.kind+'"'),"Renderer missing for "+editor.kind);
   else assert.ok(workspaceHtml.includes('data-mode="'+editor.mode+'"'),"Workspace mode missing for "+editor.mode);
 }
