@@ -201,6 +201,11 @@ test("rejects detached architectural openings instead of leaving floating doors 
  const doc=createArchitectureModel({id:"arch-opening-detached"});
  assert.throws(()=>snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:8,y:8,width:1,height:.1}),/جدار/);
 });
+test("does not clamp an opening onto a distant part of a nearby wall",()=>{
+ let doc=createArchitectureModel({id:"arch-opening-outside-span"});
+ doc=addArchitectureElement(doc,{id:"wall-short",type:"wall",x:0,y:2,width:4,height:.2});
+ assert.throws(()=>snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:8,y:2,width:1,height:.1}),/جدار/);
+});
 test("selects visible facade elements by either X or Y projection plane",()=>{
  let doc=createArchitectureModel({id:"arch-facade-selector"});
  doc=addArchitectureElement(doc,{id:"wall-x",type:"wall",x:0,y:2,width:8,height:.2});
