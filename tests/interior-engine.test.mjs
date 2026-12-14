@@ -29,6 +29,8 @@ test("rug pattern direction and physical rotation are editable and validated",()
  assert.equal(doc.data.rugs[0].patternAngle,135);assert.equal(doc.data.rugs[0].rotation,180);
  assert.throws(()=>addInteriorRug(doc,{name:"Bad angle",x:0,y:0,width:1,depth:1,patternAngle:361}),/pattern angle/i);
  assert.throws(()=>updateInteriorItem(doc,"rugs","rug-direction",{patternAngle:-1}),/pattern angle/i);
+ assert.throws(()=>addInteriorRug(doc,{name:"Bad rotation",x:0,y:0,width:1,depth:1,rotation:361}),/physical rotation/i);
+ assert.throws(()=>updateInteriorItem(doc,"rugs","rug-direction",{rotation:-1}),/physical rotation/i);
 });
 test("rejects furniture or rugs outside the room", () => {
  const doc=createInteriorModel({id:"int-4",roomWidth:4,roomLength:4});

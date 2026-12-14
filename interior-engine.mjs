@@ -42,10 +42,13 @@ export function addInteriorRug(doc, rug) {
   const { x, y, width, depth, repeat = 1, patternAngle = 0 } = rug;
   const pattern = rug.pattern || "solid";
   if (!INTERIOR_RUG_PATTERNS.includes(pattern)) throw new TypeError("Unsupported rug pattern.");
-  if (![x, y, width, depth, repeat, patternAngle].every(finite) || patternAngle < 0 || patternAngle > 360 || x < 0 || y < 0 || width <= 0 || depth <= 0 || repeat <= 0 || x + width > doc.data.room.width || y + depth > doc.data.room.length) throw new RangeError("Rug dimensions, position, or pattern repeat are invalid.");
+  if (!finite(patternAngle) || patternAngle < 0 || patternAngle > 360) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
+  const rotation = rug.rotation ?? 0;
+  if (!finite(rotation) || rotation < 0 || rotation > 360) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
+  if (![x, y, width, depth, repeat].every(finite) || x < 0 || y < 0 || width <= 0 || depth <= 0 || repeat <= 0 || x + width > doc.data.room.width || y + depth > doc.data.room.length) throw new RangeError("Rug dimensions, position, or pattern repeat are invalid.");
   const next = clone(doc), id = rug.id || "rug-" + (next.data.rugs.length + 1);
   unique(next.data.rugs, id);
-  next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern, repeat, patternAngle, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation: finite(rug.rotation) ? rug.rotation : 0 });
+  next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern, repeat, patternAngle, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation });
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
 export function updateInteriorItem(doc, collection, id, patch) {
@@ -56,6 +59,7 @@ export function updateInteriorItem(doc, collection, id, patch) {
   const merged = { ...item, ...clone(patch), id };
   if (collection === "rugs" && !INTERIOR_RUG_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported rug pattern.");
   if (collection === "rugs" && (!finite(merged.patternAngle ?? 0) || (merged.patternAngle ?? 0) < 0 || (merged.patternAngle ?? 0) > 360)) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
+  if (collection === "rugs" && (!finite(merged.rotation ?? 0) || (merged.rotation ?? 0) < 0 || (merged.rotation ?? 0) > 360)) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
   if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
   if (collection === "materials" && merged.kind === "floor" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Floor pattern repeat must be between 0 and 20.");
   if (collection === "rugs" && (![merged.x, merged.y, merged.width, merged.depth, merged.repeat].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.repeat <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated rug is outside the room or has invalid dimensions.");
