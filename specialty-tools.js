@@ -1,6 +1,7 @@
 import { createDraftingDocument, updateDraftingSheet, calculateDraftingEntityMetrics, parseDraftingPath, insertDraftingPathPoint, removeDraftingPathPoint, addDraftingEntity, removeDraftingEntity, addDraftingLayer, removeDraftingLayer, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, associateDraftingDimension, constrainDraftingPoint, rotateDraftingEntity, scaleDraftingEntity, mirrorDraftingEntity, duplicateDraftingEntity, offsetDraftingLine, trimDraftingLine, extendDraftingLine, chamferDraftingLines, filletDraftingLines, arrayDraftingEntity, exportDraftingDxf, importDraftingDxf, validateDraftingDocument } from "./drafting-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
+import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule } from "./architecture-schedules.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
 const viewOne=$("specialtyViewOne"),viewAll=$("specialtyViewAll");
@@ -480,17 +481,16 @@ function showArchitecture(){
  const finishName=(kind,value)=>finishOptions[kind].find(option=>option[0]===value)?.[1]||"غير محدد";
  function renderFinishSchedule(){
   finishBody.replaceChildren();
-  const rooms=architectureModel.data.elements.filter(item=>item.type==="room");
+  const rooms=calculateArchitectureRoomFinishSchedule(architectureModel);
   if(!rooms.length){const row=node("tr"),cell=node("td",{colspan:"7"},"أضف غرفاً إلى المسقط لإدارة تشطيباتها.");row.append(cell);finishBody.append(row);return}
-  for(const item of rooms){
-   const level=architectureModel.data.levels.find(entry=>entry.id===item.levelId),props=item.properties||{},row=node("tr");
-   const choose=(kind,label)=>{const key="finish"+kind[0].toUpperCase()+kind.slice(1),select=node("select",{"aria-label":label+" — "+(item.label||"غرفة")});select.append(node("option",{value:""},"غير محدد"));for(const [value,name] of finishOptions[kind])select.append(node("option",{value},name));select.value=props[key]||"";select.addEventListener("change",()=>saveRoomFinish(item.id,{[key]:select.value}));return select};
-   const height=node("input",{type:"number",min:"0.1",max:"20",step:"0.05",value:String(props.finishWallHeight??3),"aria-label":"ارتفاع تشطيب الجدران — "+(item.label||"غرفة")});
-   height.addEventListener("change",()=>{const value=Number(height.value);if(!Number.isFinite(value)||value<=0||value>20){setStatus("ارتفاع التشطيب يجب أن يكون بين 0.1 و20 متراً.");height.value=String(props.finishWallHeight??3);return}saveRoomFinish(item.id,{finishWallHeight:value})});
-   const wallArea=2*(item.width+item.height)*(Number(props.finishWallHeight)||3);
-   row.append(node("td",{},level?.name||"—"),node("td",{},item.label||"غرفة"));
+  for(const room of rooms){
+   const item=architectureModel.data.elements.find(entry=>entry.id===room.id),props=item?.properties||{},row=node("tr");
+   const choose=(kind,label)=>{const key="finish"+kind[0].toUpperCase()+kind.slice(1),select=node("select",{"aria-label":label+" — "+room.roomName});select.append(node("option",{value:""},"غير محدد"));for(const [value,name] of finishOptions[kind])select.append(node("option",{value},name));select.value=props[key]||"";select.addEventListener("change",()=>saveRoomFinish(room.id,{[key]:select.value}));return select};
+   const height=node("input",{type:"number",min:"0.1",max:"20",step:"0.05",value:String(room.wallHeight),"aria-label":"ارتفاع تشطيب الجدران — "+room.roomName});
+   height.addEventListener("change",()=>{const value=Number(height.value);if(!Number.isFinite(value)||value<=0||value>20){setStatus("ارتفاع التشطيب يجب أن يكون بين 0.1 و20 متراً.");height.value=String(room.wallHeight);return}saveRoomFinish(room.id,{finishWallHeight:value})});
+   row.append(node("td",{},room.levelName),node("td",{},room.roomName));
    for(const kind of ["floor","wall","ceiling"]){const cell=node("td");cell.append(choose(kind,"تشطيب "+kind));row.append(cell)}
-   const heightCell=node("td");heightCell.append(height);row.append(heightCell,node("td",{},wallArea.toFixed(2)));finishBody.append(row);
+   const heightCell=node("td");heightCell.append(height);row.append(heightCell,node("td",{},room.wallFinishArea.toFixed(2)));finishBody.append(row);
   }
  }
  function saveRoomFinish(id,patch){
@@ -500,10 +500,7 @@ function showArchitecture(){
  }
  function exportFinishSchedule(){
   const rows=[["الطابق","الغرفة","تشطيب الأرضية","تشطيب الجدران","تشطيب السقف","ارتفاع التشطيب م","مساحة الجدران التقديرية م2"]];
-  for(const item of architectureModel.data.elements.filter(entry=>entry.type==="room")){
-   const level=architectureModel.data.levels.find(entry=>entry.id===item.levelId),p=item.properties||{},height=Number(p.finishWallHeight)||3;
-   rows.push([level?.name||"",item.label||"غرفة",finishName("floor",p.finishFloor),finishName("wall",p.finishWall),finishName("ceiling",p.finishCeiling),height,(2*(item.width+item.height)*height).toFixed(2)]);
-  }
+  for(const room of calculateArchitectureRoomFinishSchedule(architectureModel))rows.push([room.levelName,room.roomName,room.floorFinish,room.wallFinish,room.ceilingFinish,room.wallHeight,room.wallFinishArea.toFixed(2)]);
   const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   download("lova-room-finishes.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
  }
