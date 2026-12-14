@@ -290,3 +290,15 @@ test("Architecture visual composition modes expose editable 2D decor and GLB 3D 
  assert.match(three,/document\.getElementById\("decor3dExport"\)\.addEventListener/);
  assert.match(three,/window\.LOVADecor3D=\{serialize,loadProject,setVisible\}/);
 });
+
+test("Interior Design Studio renders actual SVG rug patterns with adjustable repeat density",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/const rugDefs=document\.createElementNS\(ns,"defs"\)/);
+ assert.match(source,/pattern\.setAttribute\("patternUnits","userSpaceOnUse"\)/);
+ assert.match(source,/rug\.pattern==="stripes"/);
+ assert.match(source,/rug\.pattern==="grid"/);
+ assert.match(source,/rug\.pattern==="dots"/);
+ assert.match(source,/rug\.pattern==="geometric"/);
+ assert.match(source,/36\/repeat/);
+ assert.match(source,/r\.setAttribute\("fill","url\(#"\+patternId\+"\)"\)/);
+});
