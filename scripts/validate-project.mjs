@@ -128,6 +128,7 @@ assert.ok(draftingTests.includes("path vertices are directly editable, insertabl
 assert.ok(specialtyTools.includes("parseDraftingPath(item.path).map")&&specialtyTools.includes("arc-center")&&specialtyTools.includes("إضافة نقطة وسطية"),"Drafting Studio must expose direct path and arc grips in its workspace.");
 assert.ok(draftingEngine.includes("export function calculateDraftingEntityMetrics")&&draftingTests.includes("entity metrics calculate lengths and DXF layer names")&&specialtyTools.includes("calculateDraftingEntityMetrics(item)"),"Drafting Studio must calculate and display entity measurements.");
 assert.ok(draftingEngine.includes("item.closed?1:0")&&draftingEngine.includes("layerFor=groups")&&draftingTests.includes("DXF layer names"),"DXF exchange must preserve closed polylines and layer mapping.");
+assert.ok(draftingEngine.includes("[420,trueColor]")&&draftingEngine.includes("styleFor=groups")&&draftingTests.includes("DXF round trip preserves supported metric drafting entities"),"DXF exchange must preserve supported entity colors and lineweights.");
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
