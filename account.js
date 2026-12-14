@@ -1,5 +1,24 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
 import { syncProjectsBidirectional } from "./cloud-sync.mjs";
+import { getApiHealth, getApiApps, verifyApiSession } from "./api-client.mjs";
+
+let serverSessionVerified = false;
+
+async function refreshApiStatus() {
+  const apiStatus = document.getElementById("apiStatus");
+  const apiCatalog = document.getElementById("apiCatalog");
+  try {
+    const [health, apps] = await Promise.all([getApiHealth(), getApiApps()]);
+    if (apiStatus) apiStatus.textContent = "الخادم متصل ويستجيب. خدمة API: " + health.service + " — استضافة Serverless.";
+    if (apiCatalog) {
+      const ready = apps.filter(app => app.state === "already_in_lova").length;
+      apiCatalog.textContent = "كتالوج التطبيقات: " + apps.length + " تطبيقاً مسجلاً؛ " + ready + " متاح حالياً داخل LOVA، والبقية غير مجهزة للتشغيل.";
+    }
+  } catch (error) {
+    if (apiStatus) apiStatus.textContent = "تعذر الوصول إلى خادم LOVA: " + (error.message || "خطأ اتصال");
+    if (apiCatalog) apiCatalog.textContent = "لم نتمكن من قراءة كتالوج التطبيقات.";
+  }
+}
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
@@ -29,11 +48,20 @@ async function refreshSession(session) {
   $("signedInPanel").hidden = !session;
   $("formTitle").textContent = session ? "تم تسجيل الدخول" : "إنشاء حساب أو تسجيل الدخول";
   $("userEmail").textContent = session?.user?.email || "";
+  serverSessionVerified = false;
   if (session) {
+    try {
+      const verified = await verifyApiSession(session.access_token);
+      serverSessionVerified = verified?.user?.id === session.user.id;
+      if (!serverSessionVerified) throw new Error("هوية الجلسة لا تطابق الحساب الحالي.");
+    } catch (error) {
+      status("تم فتح جلسة Supabase، لكن تعذر التحقق منها عبر خادم LOVA: " + (error.message || "فشل التحقق") + ". أعد تسجيل الدخول أو حاول لاحقاً.");
+    }
     await LOVAStorage.init();
     const projects = await LOVAStorage.getProjects();
     $("localCount").textContent = "وجدنا " + projects.length + " مشروعاً محفوظاً على هذا الجهاز. لن تتم مزامنتها إلا بعد ضغط الزر أدناه.";
-    status("تم تسجيل الدخول. بيانات حسابك محمية بسياسات الوصول في قاعدة البيانات.");
+    if (serverSessionVerified) status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA.");
+    else status("جلسة الحساب موجودة، لكن تحقق الخادم لم يكتمل؛ لن تبدأ المزامنة قبل نجاح التحقق.");
   } else {
     status("أدخل بريدك وكلمة المرور لتسجيل الدخول أو إنشاء حساب جديد.");
   }
@@ -67,6 +95,15 @@ async function syncLocalProjects() {
   if (sessionError) throw sessionError;
   const user = sessionData.session?.user;
   if (!user) { status("سجّل الدخول أولاً."); return; }
+  try {
+    const verified = await verifyApiSession(sessionData.session.access_token);
+    if (verified?.user?.id !== user.id) throw new Error("تعذر مطابقة هوية الحساب.");
+    serverSessionVerified = true;
+  } catch (error) {
+    serverSessionVerified = false;
+    status("أوقفنا المزامنة لأن خادم LOVA لم يتحقق من جلسة الحساب: " + (error.message || "فشل التحقق"));
+    return;
+  }
   await LOVAStorage.init();
   const projects = await LOVAStorage.getProjects();
   const { error: accountError } = await supabase.rpc("ensure_my_storage_account");
@@ -111,3 +148,6 @@ supabase.auth.getSession().then(({ data, error }) => {
   if (error) status("تعذر فحص جلسة الحساب: " + error.message);
   else refreshSession(data.session);
 });
+
+
+refreshApiStatus();
