@@ -80,3 +80,35 @@ These are application database settings, not proof of the actual Supabase provid
 ## Non-goals in this phase
 
 No final redesign of the public homepage, account screen, login form, owner dashboard, or visual identity until the internal contracts and live integration checks are stable.
+
+
+## User-growth and database capacity baseline — 2026-12-14
+
+### Measured in the connected project
+
+- Supabase project status: ACTIVE_HEALTHY; region: eu-central-1.
+- Auth users currently registered: 1; users with a sign-in in the last 30 days: 1.
+- Project database size: approximately 12 MB (12,850,867 bytes) at the time of measurement.
+- LOVA project rows: 0; storage account rows: 1; recorded storage use: 0 bytes.
+- Active specialties: 24; specialty-tool links: 179; unique official destinations: 132.
+- These are current counts only. They are not a concurrency benchmark or a promise of a maximum user count.
+
+### Database performance work completed
+
+- Rewrote 12 RLS policy expressions across lova_activity, lova_project_files, lova_projects, and university_projects to wrap auth.uid() and row-independent is_lova_owner() calls in scalar SELECT expressions. This allows PostgreSQL to evaluate those request-scoped functions once per statement rather than once per candidate row.
+- Added lova_activity_user_created_idx on (user_id, created_at DESC) to support per-user activity history queries.
+- Re-ran the Supabase performance advisor: the auth_rls_initplan findings for these policies no longer appear.
+- Seven multiple-permissive-policy findings remain. They include overlapping owner-management and ordinary-user/public policies. They have not been removed because merging them without a full authorization review could change access rights.
+
+### Free-tier planning reference — provider plan not yet confirmed
+
+Supabase's published Free plan currently lists 50,000 monthly active users, a 500 MB database per project, 1 GB file storage, 5 GB uncached egress plus 5 GB cached egress, 500,000 Edge Function invocations, and 200 peak Realtime connections. Free projects may pause after one week of inactivity. These are provider-published plan limits, not verified entitlements or live usage for this specific project. MAU is a monthly unique-user metric; it is not the number of people who can be online simultaneously.
+
+Reference: https://supabase.com/pricing
+Reference: https://supabase.com/docs/guides/platform/billing-on-supabase
+
+### Capacity claims and next verification gates
+
+- Do not claim that LOVA supports a fixed number of simultaneous users until representative concurrent-load tests have been run against the actual deployed application and database.
+- The next user-growth checks are live signup/login/session tests with multiple test accounts, RLS isolation checks between accounts, query latency under increasing concurrency, and monitoring of database size, egress, Auth MAU, Edge Function invocations, and Realtime connections.
+- Keep the $0 spend cap / no-upgrade constraint. If the free provider limits are reached, stop or degrade the affected feature safely; do not silently enable paid usage or promise unlimited capacity.
