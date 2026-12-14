@@ -91,7 +91,17 @@ assert.ok(!/service_role|sb_secret_/i.test([specialtyTools,createJs,appJs,worksp
 
 console.log("LOVA static architecture checks passed.");
 console.log("24 specialties; "+editors.length+" internal editors; every specialty has at least five mapped tools.");
-\n// Native editable document engine and 24 distinct workspace specifications.\nconst editorCore=await read("editor-core.mjs");\nconst editorTests=await read("tests/editor-core.test.mjs");\nconst workspaceDesign=await read("docs/WORKSPACE_DESIGN_24.md");\nassert.ok(editorCore.includes("export function createDocument")&&editorCore.includes("export function applyOperation"),"Native editable document core is required.");\nassert.ok(editorCore.includes("export function undoDocument")&&editorCore.includes("export function redoDocument"),"Native undo/redo operations are required.");\nassert.ok(editorCore.includes("export function serializeDocument")&&editorCore.includes("export function deserializeDocument"),"Native document import/export serialization is required.");\nassert.ok(editorTests.includes("round-trips editable data")&&editorTests.includes("ordered insert/remove"),"Editor core regression tests are required.");\nassert.equal((workspaceDesign.match(/^### \\d{2}\\./gm)||[]).length,24,"All 24 specialties need a distinct professional workspace specification.");\n
+
+// Native editable document engine and 24 distinct workspace specifications.
+const editorCore=await read("editor-core.mjs");
+const editorTests=await read("tests/editor-core.test.mjs");
+const workspaceDesign=await read("docs/WORKSPACE_DESIGN_24.md");
+assert.ok(editorCore.includes("export function createDocument")&&editorCore.includes("export function applyOperation"),"Native editable document core is required.");
+assert.ok(editorCore.includes("export function undoDocument")&&editorCore.includes("export function redoDocument"),"Native undo/redo operations are required.");
+assert.ok(editorCore.includes("export function serializeDocument")&&editorCore.includes("export function deserializeDocument"),"Native document import/export serialization is required.");
+assert.ok(editorTests.includes("round-trips editable data")&&editorTests.includes("ordered insert/remove"),"Editor core regression tests are required.");
+assert.equal((workspaceDesign.match(/^### \\d{2}\\./gm)||[]).length,24,"All 24 specialties need a distinct professional workspace specification.");
+
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
 assert.ok(architectureEngine.includes("export function createArchitectureModel")&&architectureEngine.includes("export function addArchitectureElement"),"Architecture Studio modeler is required.");
