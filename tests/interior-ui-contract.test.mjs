@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source=readFileSync(new URL("../specialty-tools.js",import.meta.url),"utf8");
+const start=source.indexOf("function showInterior()");
+const end=source.indexOf("\nfunction ",start+20);
+const interior=source.slice(start,end>start?end:undefined);
+
+test("Interior Studio canvas is keyboard accessible",()=>{
+ assert.match(interior,/role:"application"/);
+ assert.match(interior,/tabindex:"0"/);
+});
+test("Interior Studio supports keyboard delete, duplicate and constrained movement",()=>{
+ assert.match(interior,/key==="delete"\|\|key==="backspace"/);
+ assert.match(interior,/key==="d"/);
+ assert.match(interior,/\["arrowup","arrowdown","arrowleft","arrowright"\]/);
+ assert.match(interior,/updateInteriorItem\(interiorModel/);
+});
