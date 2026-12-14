@@ -249,3 +249,15 @@ body.lova-program-focused[data-lova-editor="decor3d"] #decor3dPanel{margin:0 0 1
 .draw-tool-drawer-body .tool-section-title{margin:0 0 3px}
 .draw-tool-drawer-body .tool-choice{min-height:34px}
 body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:start;position:sticky;top:76px;max-height:calc(100vh - 82px);overflow:auto}
+
+.version-history{margin:14px 0;padding:12px;border:1px solid #e6e1d5;border-radius:10px;background:#fff}
+.version-history summary{cursor:pointer;font-weight:700;color:var(--olive-dark);font-size:13px}
+.version-history>p{font-size:11px;line-height:1.8;color:var(--muted)}
+.version-history>button,.version-entry button{border:1px solid #d9ddcb;border-radius:7px;background:#f6f5ef;color:#53643a;padding:9px 12px;font:inherit;font-size:12px;cursor:pointer}
+.version-history>button:disabled,.version-entry button:disabled{opacity:.55;cursor:wait}
+.version-list{display:grid;gap:8px;margin-top:10px}
+.version-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #eee9df;border-radius:8px}
+.version-entry strong{display:block;font-size:12px}
+.version-entry small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.version-entry button{flex-shrink:0}
+@media(max-width:700px){.version-entry{align-items:flex-start;flex-direction:column}.version-entry button{width:100%}}
