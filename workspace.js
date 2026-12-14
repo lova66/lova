@@ -211,6 +211,7 @@ async function initWorkspace(){
   await saveProject();
  });
  const projectFileInput=document.getElementById("projectFileInput"),projectFileList=document.getElementById("projectFileList"),projectFileStatus=document.getElementById("projectFileStatus");
+ const MAX_PROJECT_FILE_BYTES=50*1024*1024;
  const formatProjectFileSize=value=>value<1024?value+" B":value<1024*1024?(value/1024).toFixed(1)+" KB":(value/1024/1024).toFixed(1)+" MB";
  function renderProjectFiles(){
   if(!projectFileList)return;
@@ -259,7 +260,7 @@ async function initWorkspace(){
   project.files=Array.isArray(project.files)?project.files:[];
   let added=0,skipped=0;
   for(const file of selected){
-   if(file.size>25*1024*1024){skipped++;continue}
+   if(file.size>MAX_PROJECT_FILE_BYTES){skipped++;continue}
    try{
     const data=await new Promise((resolve,reject)=>{
      const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("تعذرت قراءة الملف."));reader.readAsDataURL(file);
@@ -269,7 +270,7 @@ async function initWorkspace(){
    }catch(error){skipped++;if(projectFileStatus)projectFileStatus.textContent=error.message||"تعذرت قراءة أحد الملفات."}
   }
   renderProjectFiles();
-  if(projectFileStatus)projectFileStatus.textContent="أُضيف "+added+" ملف"+(skipped?" • تم تجاوز "+skipped+" ملف (الحد الأقصى 25 ميغابايت للملف)":"")+".";
+  if(projectFileStatus)projectFileStatus.textContent="أُضيف "+added+" ملف"+(skipped?" • تم تجاوز "+skipped+" ملف (الحد الأقصى 50 ميغابايت للملف)":"")+".";
   if(added)await saveProject();
  });
  const refreshVersionsButton=document.getElementById("refreshVersions"),versionList=document.getElementById("versionList");
