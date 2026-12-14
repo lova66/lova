@@ -37,6 +37,7 @@ export function updateDraftingEntity(doc,id,patch) {
   const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
   const layer=next.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
   const merged={...item,...clone(patch),id};
+  if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
   if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates must be finite.");
   Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
