@@ -86,6 +86,8 @@ test("migrates legacy architecture documents into editable layers",()=>{
  legacy.data.elements.push({id:"old-wall",type:"wall",levelId:"level-1",x:0,y:0,width:4,height:.2,rotation:0,properties:{},label:""});
  const migrated=migrateArchitectureLayers(legacy);
  assert.equal(migrated.data.layers.length,6);
+ assert.deepEqual(migrated.data.site,{name:"",northAngle:0});
+ assert.deepEqual(migrated.data.axes,[]);
  assert.equal(migrated.data.elements[0].layerId,"walls");
  assert.equal(legacy.data.layers,undefined);
  assert.equal(validateArchitectureModel(migrated).valid,true);
