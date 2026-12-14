@@ -47,6 +47,28 @@ export function removeDraftingEntity(doc,id) {
   if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
   next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id).forEach(e=>{delete e.targetEntityId});next.data.entities=next.data.entities.filter(e=>e.id!==id);next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
+
+export function addDraftingLayer(doc,{id,name}={}){
+ const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ if(typeof name!=="string"||!name.trim())throw new TypeError("Layer name is required.");
+ const next=clone(doc),layerId=id||"layer-"+(next.revision+1);
+ if(next.data.layers.some(layer=>layer.id===layerId))throw new Error("Duplicate drafting layer id.");
+ next.data.layers.push({id:layerId,name:name.trim(),visible:true,locked:false});
+ next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function removeDraftingLayer(doc,id,{moveEntitiesTo=null}={}){
+ const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ if(doc.data.layers.length<=1)throw new Error("At least one drafting layer must remain.");
+ const source=doc.data.layers.find(layer=>layer.id===id);if(!source)throw new Error("Drafting layer not found.");
+ if(source.locked)throw new Error("Unlock the drafting layer before deleting it.");
+ const target=moveEntitiesTo?doc.data.layers.find(layer=>layer.id===moveEntitiesTo):doc.data.layers.find(layer=>layer.id!==id);
+ if(!target||target.id===id||target.locked)throw new Error("Choose an existing unlocked destination layer.");
+ const next=clone(doc);next.data.entities.forEach(entity=>{if(entity.layerId===id)entity.layerId=target.id});
+ next.data.layers=next.data.layers.filter(layer=>layer.id!==id);
+ if(next.data.activeLayerId===id)next.data.activeLayerId=target.id;
+ next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
 export function updateDraftingLayer(doc,id,patch) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
   const next=clone(doc),layer=next.data.layers.find(l=>l.id===id);if(!layer)throw new Error("Drafting layer not found.");
