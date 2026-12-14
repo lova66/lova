@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary} from "../architecture-engine.mjs";
+import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer} from "../architecture-engine.mjs";
 
 test("creates a level-based architecture model",()=>{
  const doc=createArchitectureModel({id:"arch-1",grid:0.5});
@@ -78,4 +78,28 @@ test("reports room perimeter and slab area with metric units",()=>{
  assert.equal(summary.roomArea,20);
  assert.equal(summary.roomPerimeter,18);
  assert.equal(summary.slabArea,20);
+});
+
+test("migrates legacy architecture documents into editable layers",()=>{
+ const legacy=createArchitectureModel({id:"arch-legacy"});
+ delete legacy.data.layers;
+ legacy.data.elements.push({id:"old-wall",type:"wall",levelId:"level-1",x:0,y:0,width:4,height:.2,rotation:0,properties:{},label:""});
+ const migrated=migrateArchitectureLayers(legacy);
+ assert.equal(migrated.data.layers.length,6);
+ assert.equal(migrated.data.elements[0].layerId,"walls");
+ assert.equal(legacy.data.layers,undefined);
+ assert.equal(validateArchitectureModel(migrated).valid,true);
+});
+test("layer visibility and locking metadata update without mutating source",()=>{
+ let doc=createArchitectureModel({id:"arch-layers"});
+ const updated=updateArchitectureLayer(doc,"walls",{visible:false,locked:true});
+ assert.equal(updated.data.layers.find(layer=>layer.id==="walls").visible,false);
+ assert.equal(updated.data.layers.find(layer=>layer.id==="walls").locked,true);
+ assert.equal(doc.data.layers.find(layer=>layer.id==="walls").visible,true);
+});
+test("assigns elements to type-appropriate layers and rejects unknown layers",()=>{
+ let doc=createArchitectureModel({id:"arch-layer-assignment"});
+ doc=addArchitectureElement(doc,{id:"wall-layered",type:"wall",x:0,y:0,width:3,height:.2});
+ assert.equal(doc.data.elements[0].layerId,"walls");
+ assert.throws(()=>updateArchitectureElement(doc,"wall-layered",{layerId:"missing-layer"}));
 });
