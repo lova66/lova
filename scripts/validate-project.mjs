@@ -100,7 +100,7 @@ assert.ok(editorCore.includes("export function createDocument")&&editorCore.incl
 assert.ok(editorCore.includes("export function undoDocument")&&editorCore.includes("export function redoDocument"),"Native undo/redo operations are required.");
 assert.ok(editorCore.includes("export function serializeDocument")&&editorCore.includes("export function deserializeDocument"),"Native document import/export serialization is required.");
 assert.ok(editorTests.includes("round-trips editable data")&&editorTests.includes("ordered insert/remove"),"Editor core regression tests are required.");
-assert.equal((workspaceDesign.match(/^### \\d{2}\\./gm)||[]).length,24,"All 24 specialties need a distinct professional workspace specification.");
+assert.equal((workspaceDesign.match(/^### \d{2}\./gm)||[]).length,24,"All 24 specialties need a distinct professional workspace specification.");
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
