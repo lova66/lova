@@ -19,13 +19,14 @@ First native program in the architecture suite. It is implemented as an independ
 - Entity selection and drag-to-move are implemented, including translation of freehand path geometry.
 - Direct SVG grip handles resize line/dimension endpoints and rectangle/ellipse corners. Grip edits pass through the drafting engine and respect locked layers.
 - Grid snapping is available at 1 m increments; disabling snapping retains tenths of the internal drawing unit.
+- Line and linear-dimension creation supports free, horizontal, vertical, and 45-degree geometric constraints.
 - Optional object snapping targets visible entity endpoints, line midpoints, rectangle corners, centers, and finite intersections between line segments. A tested geometry service ignores hidden layers and validates snap inputs.
 - A live dashed marker shows the current object-snap target while the pointer moves.
 - Associative dimensions can link to a line entity and follow its endpoint edits, grip resizing, and translation; deleting the line detaches the dimension while retaining its last geometry.
 - Dimensions can be associated with a line from the property inspector. Their endpoints follow line edits and retain their last geometry if the source line is deleted.
 - A property inspector edits entity coordinates and dimensions. Arrow keys move a selected entity; Shift increases the movement increment. Delete removes it; Ctrl+Z/Ctrl+Y navigate the current editor history.
-- The scale selector currently stores a declared sheet-scale value only. It does not yet recalibrate geometry or guarantee true-scale printing. SVG export is vector output at the editor viewBox dimensions, not a certified A3 plot.
-- Geometric constraints, calibrated print layout, and DXF exchange remain future work.
+- The scale selector now drives a calibrated A3 SVG sheet export. The exporter maps model units (10 units = 1 m) to physical millimetres at 1:20, 1:50, 1:100, or 1:200, centers the visible drawing, keeps annotation text and line weights physically consistent, and refuses drawings that exceed the printable A3 area rather than silently shrinking them. Print at 100% / Actual size with Fit to page disabled. This is a calibrated vector sheet, not a certified plotter/PDF pipeline.
+- DXF import/export, richer geometric constraint solving, and browser-verified print output remain future work.
 - This is a developing drafting workspace, not a replacement for mature CAD systems and not a certified construction-documentation tool.
 
 ## Verification
