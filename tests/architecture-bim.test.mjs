@@ -12,6 +12,7 @@ function model(){
 test("BIM relationships are persisted as typed links between existing model elements",()=>{
  const doc=addArchitectureBimRelationship(model(),{id:"rel-1",sourceId:"window-a",targetId:"room-a",type:"contained_in"});
  assert.equal(doc.data.relationships.length,1);
+ assert.ok(Array.isArray(model().data.relationships),"new architecture models initialize BIM relationships");
  assert.equal(validateArchitectureBimRelationships(doc).valid,true);
  assert.equal(validateArchitectureModel(doc).valid,true);
  const graph=calculateArchitectureBimGraph(doc);
@@ -34,4 +35,11 @@ test("BIM graph validation reports dangling and duplicate relationship records",
  const doc=model();doc.data.relationships=[{id:"a",sourceId:"wall-a",targetId:"missing",type:"connected_to"},{id:"a",sourceId:"wall-a",targetId:"wall-a",type:"connected_to"}];
  const result=validateArchitectureBimRelationships(doc);
  assert.equal(result.valid,false);assert.ok(result.errors.length>=3);
+});
+
+test("BIM validation rejects support relationships whose target is not structural",()=>{
+ const doc=model();doc.data.relationships=[{id:"bad-support",sourceId:"window-a",targetId:"room-a",type:"supported_by",properties:{}}];
+ const result=validateArchitectureBimRelationships(doc);
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(message=>message.includes("not structural")));
 });
