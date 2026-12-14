@@ -76,3 +76,19 @@ test("3D vertex editor persists validated mesh geometry in the project model",as
  const css=await read("workspace.css");
  assert.match(css,/\.architecture-mesh-editor/);
 });
+
+
+test("Architecture mode switcher stays in the same workspace and changes live tools and view",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/function setArchitectureMode\(mode/);
+ assert.match(source,/setArchitectureMode\(id\)/);
+ assert.match(source,/workspaceShell\.dataset\.architectureMode=activeArchitectureMode/);
+ assert.match(source,/viewMode\.value=config\.view/);
+ assert.match(source,/group\.hidden=!config\.groups\.includes\(group\.dataset\.archGroup\)/);
+ assert.match(source,/button\.hidden=!config\.tools\.includes\(value\)/);
+ assert.doesNotMatch(source,/architecturePrograms\.forEach\(\(\[id,label\]\)=>\{if\(!editors\.some\(editor=>editor\.id===id\)\)return;const action=btn\(label,\(\)=>showSelected\(id\)\)/);
+ assert.match(source,/setArchitectureMode\("architecture"/);
+ const css=await read("workspace.css");
+ assert.match(css,/\.architecture-workspace-shell\[data-architecture-mode="decor3d"\]/);
+ assert.match(css,/\.architecture-tools-program-switcher/);
+});
