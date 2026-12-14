@@ -193,54 +193,54 @@ export function removeArchitectureElement(doc, id) {
   return next;
 }
 
-export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
- if(!wall||wall.type!=="wall"||![wall.x,wall.y,wall.width,wall.height].every(finite))throw new TypeError("A valid wall element is required.");
- if(!Array.isArray(openings)||!finite(tolerance)||tolerance<0)throw new TypeError("Invalid wall opening collection or tolerance.");
- const horizontal=wall.width>=wall.height,start=horizontal?wall.x:wall.y,end=start+(horizontal?wall.width:wall.height),center=horizontal?wall.y+wall.height/2:wall.x+wall.width/2,wallBand=horizontal?wall.height:wall.width;
- const cuts=[];
- for(const opening of openings){
-  if(!opening||![ "door","window" ].includes(opening.type)||opening.levelId!==wall.levelId||(opening.wallId&&opening.wallId!==wall.id))continue;
-  const alongStart=horizontal?opening.x:opening.y,alongEnd=alongStart+(horizontal?opening.width:opening.height),crossCenter=horizontal?opening.y+opening.height/2:opening.x+opening.width/2,crossBand=horizontal?opening.height:opening.width;
-  if(Math.abs(crossCenter-center)>(wallBand+crossBand)/2+tolerance)continue;
-  const a=Math.max(start,alongStart),b=Math.min(end,alongEnd);
-  if(b>a)cuts.push([a,b]);
- }
- cuts.sort((a,b)=>a[0]-b[0]);
- const merged=[];
- for(const cut of cuts){const last=merged.at(-1);if(last&&cut[0]<=last[1])last[1]=Math.max(last[1],cut[1]);else merged.push([...cut]);}
- const segments=[];let cursor=start;
- for(const [a,b] of merged){if(a>cursor)segments.push([cursor,a]);cursor=Math.max(cursor,b)}
- if(cursor<end)segments.push([cursor,end]);
- return segments;
+function wallLocalPoint(wall,point){
+ const angle=-(wall.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),cx=wall.x+wall.width/2,cy=wall.y+wall.height/2,dx=point.x-cx,dy=point.y-cy;
+ return {x:cx+dx*c-dy*s,y:cy+dx*s+dy*c};
 }
-
+function wallWorldPoint(wall,point){
+ const angle=(wall.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),cx=wall.x+wall.width/2,cy=wall.y+wall.height/2,dx=point.x-cx,dy=point.y-cy;
+ return {x:cx+dx*c-dy*s,y:cy+dx*s+dy*c};
+}
+function projectedOpeningOnWall(wall,opening){
+ const points=[[opening.x,opening.y],[opening.x+opening.width,opening.y],[opening.x+opening.width,opening.y+opening.height],[opening.x,opening.y+opening.height]].map(([x,y])=>wallLocalPoint(wall,{x,y}));
+ return {minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y))};
+}
+export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
+ if(!wall||wall.type!=="wall"||![wall.x,wall.y,wall.width,wall.height,wall.rotation||0].every(finite)||wall.width<=0||wall.height<=0)throw new TypeError("A valid wall element is required.");
+ if(!Array.isArray(openings)||!finite(tolerance)||tolerance<0)throw new TypeError("Invalid wall opening collection or tolerance.");
+ const alongX=wall.width>=wall.height,start=alongX?wall.x:wall.y,end=start+(alongX?wall.width:wall.height),cross=alongX?wall.y+wall.height/2:wall.x+wall.width/2,band=alongX?wall.height:wall.width,cuts=[];
+ for(const opening of openings){
+  if(!opening||!["door","window"].includes(opening.type)||opening.levelId!==wall.levelId||(opening.wallId&&opening.wallId!==wall.id))continue;
+  const box=projectedOpeningOnWall(wall,opening),a=alongX?box.minX:box.minY,b=alongX?box.maxX:box.maxY,lo=alongX?box.minY:box.minX,hi=alongX?box.maxY:box.maxX;
+  if(Math.min(hi,cross+band/2+tolerance)-Math.max(lo,cross-band/2-tolerance)<=0)continue;
+  const clippedA=Math.max(start,a),clippedB=Math.min(end,b);if(clippedB>clippedA)cuts.push([clippedA,clippedB]);
+ }
+ cuts.sort((a,b)=>a[0]-b[0]);const merged=[];
+ for(const cut of cuts){const last=merged.at(-1);if(last&&cut[0]<=last[1])last[1]=Math.max(last[1],cut[1]);else merged.push([...cut]);}
+ const segments=[];let cursor=start;for(const [a,b] of merged){if(a>cursor)segments.push([cursor,a]);cursor=Math.max(cursor,b)}if(cursor<end)segments.push([cursor,end]);return segments;
+}
 export function snapArchitectureOpeningToWall(doc,opening,tolerance=0.6) {
  ensureArchitecture(doc);
  if(!opening||!["door","window"].includes(opening.type)||![opening.x,opening.y,opening.width,opening.height].every(finite)||opening.width<=0||opening.height<=0||!finite(tolerance)||tolerance<0)throw new TypeError("A valid door/window and snapping tolerance are required.");
- const levelId=opening.levelId||doc.data.levels[0]?.id;
- const alongCenterX=opening.x+opening.width/2,alongCenterY=opening.y+opening.height/2;
- const candidates=[];
+ const levelId=opening.levelId||doc.data.levels[0]?.id,cx=opening.x+opening.width/2,cy=opening.y+opening.height/2,candidates=[];
  for(const wall of doc.data.elements){
   if(wall.type!=="wall"||wall.levelId!==levelId)continue;
   const layer=doc.data.layers?.find(item=>item.id===wall.layerId);if(layer?.visible===false)continue;
-  const angle=((wall.rotation||0)%180+180)%180,rad=angle*Math.PI/180,longSide=Math.max(wall.width,wall.height),thickness=Math.min(wall.width,wall.height);
-  const localLongAngle=angle+(wall.width>=wall.height?0:90),horizontal=Math.abs(Math.cos(localLongAngle*Math.PI/180))>=Math.abs(Math.sin(localLongAngle*Math.PI/180));
-  if(Math.min(Math.abs(localLongAngle%180),Math.abs(180-localLongAngle%180),Math.abs(90-localLongAngle%180))>10)continue;
-  const cx=wall.x+wall.width/2,cy=wall.y+wall.height/2;
-  const cross=horizontal?alongCenterY:alongCenterX,wallCross=horizontal?cy:cx,distance=Math.abs(cross-wallCross);
-  if(distance>tolerance+(thickness+(horizontal?opening.height:opening.width))/2)continue;
-  const alongCenter=horizontal?alongCenterX:alongCenterY,alongMin=(horizontal?cx:cy)-longSide/2,alongMax=(horizontal?cx:cy)+longSide/2;
-  const requested=horizontal?opening.width:opening.height,rawStart=horizontal?opening.x:opening.y,rawEnd=rawStart+requested;
-  if(Math.min(alongMax,rawEnd)-Math.max(alongMin,rawStart)<.05)continue;
-  const span=Math.min(requested,longSide),start=Math.max(alongMin,Math.min(alongMax-span,alongCenter-span/2));
-  if(span<.05)continue;
-  candidates.push({wallId:wall.id,horizontal,distance,thickness,start,span,cx,cy});
+  const local=wallLocalPoint(wall,{x:cx,y:cy}),alongX=wall.width>=wall.height,longSide=alongX?wall.width:wall.height,thickness=alongX?wall.height:wall.width;
+  const box=projectedOpeningOnWall(wall,opening),a=alongX?box.minX:box.minY,b=alongX?box.maxX:box.maxY,lo=alongX?box.minY:box.minX,hi=alongX?box.maxY:box.maxX;
+  const wallStart=alongX?wall.x:wall.y,wallEnd=wallStart+longSide,wallCross=alongX?wall.y+wall.height/2:wall.x+wall.width/2;
+  const distance=Math.max(0,Math.max(wallCross-thickness/2-hi,lo-(wallCross+thickness/2)));
+  if(distance>tolerance||Math.min(wallEnd,b)-Math.max(wallStart,a)<.05)continue;
+  const span=Math.min(longSide,b-a);if(span<.05)continue;
+  const start=Math.max(wallStart,Math.min(wallEnd-span,(alongX?local.x:local.y)-span/2));
+  const center=alongX?{x:start+span/2,y:wallCross}:{x:wallCross,y:start+span/2},world=wallWorldPoint(wall,center);
+  candidates.push({wall,alongX,distance,span,thickness,start,world});
  }
- candidates.sort((a,b)=>a.distance-b.distance);
- const best=candidates[0];if(!best)throw new Error("ضع الباب أو النافذة فوق جدار قريب أولاً؛ لم يتم العثور على جدار مناسب.");
- return best.horizontal?{x:best.start,y:best.cy-best.thickness/2,width:best.span,height:best.thickness,rotation:0,wallId:best.wallId}:{x:best.cx-best.thickness/2,y:best.start,width:best.thickness,height:best.span,rotation:0,wallId:best.wallId};
+ candidates.sort((a,b)=>a.distance-b.distance);const best=candidates[0];
+ if(!best)throw new Error("ضع الباب أو النافذة فوق جدار قريب أولاً؛ لم يتم العثور على جدار مناسب.");
+ const angle=wall.rotation||0;
+ return best.alongX?{x:best.world.x-best.span/2,y:best.world.y-best.thickness/2,width:best.span,height:best.thickness,rotation:angle,wallId:wall.id}:{x:best.world.x-best.thickness/2,y:best.world.y-best.span/2,width:best.thickness,height:best.span,rotation:angle,wallId:wall.id};
 }
-
 export function selectArchitectureFacadeElements(doc,levelId,axis,position,tolerance=0.15) {
  ensureArchitecture(doc);
  if(!doc.data.levels.some(level=>level.id===levelId))throw new Error("Architecture level not found.");

@@ -296,3 +296,26 @@ test("wall elevation panels support vertical walls and ignore openings hosted el
  assert.equal(panels.length,1);
  assert.deepEqual(panels[0],{start:0,end:5,bottom:0,top:3});
 });
+
+test("wall opening segmentation and snapping support rotated walls",()=>{
+ let doc=createArchitectureModel({id:"arch-rotated-opening",grid:.01});
+ doc=addArchitectureElement(doc,{id:"wall-45",type:"wall",x:0,y:0,width:6,height:.2,rotation:45});
+ const wall=doc.data.elements[0],angle=Math.PI/4,cx=wall.x+wall.width/2,cy=wall.y+wall.height/2;
+ const world=(x,y)=>({x:cx+(x-cx)*Math.cos(angle)-(y-cy)*Math.sin(angle),y:cy+(x-cx)*Math.sin(angle)+(y-cy)*Math.cos(angle)});
+ const p=world(2.5,.05);
+ const snapped=snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:p.x-.45,y:p.y-.08,width:.9,height:.16});
+ assert.equal(snapped.wallId,"wall-45");
+ assert.ok(Math.abs(snapped.rotation-45)<1e-9);
+ doc=addArchitectureElement(doc,{id:"door-45",type:"door",levelId:"level-1",...snapped});
+ assert.deepEqual(calculateWallOpeningSegments(wall,doc.data.elements.filter(item=>item.type==="door")),[[0,2.05],[2.95,6]].map(segment=>segment.map(v=>Number(v.toFixed(2)))));
+});
+test("rotated wall opening segmentation ignores openings away from its local wall band",()=>{
+ const wall={id:"rot-wall",type:"wall",levelId:"g",x:0,y:0,width:5,height:.2,rotation:30};
+ const center={x:2.5,y:.1},a=Math.PI/6;
+ const point=(x,y)=>({x:center.x+(x-center.x)*Math.cos(a)-(y-center.y)*Math.sin(a),y:center.y+(x-center.x)*Math.sin(a)+(y-center.y)*Math.cos(a)});
+ const near=point(1.5,.1),far=point(3,2);
+ const openings=[{type:"door",levelId:"g",wallId:"rot-wall",x:near.x-.4,y:near.y-.05,width:.8,height:.1},{type:"window",levelId:"g",wallId:"rot-wall",x:far.x-.4,y:far.y-.05,width:.8,height:.1}];
+ const segments=calculateWallOpeningSegments(wall,openings);
+ assert.equal(segments.length,2);
+ assert.ok(Math.abs(segments[0][1]-1.1)<.02);
+});
