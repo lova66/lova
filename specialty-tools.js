@@ -299,7 +299,7 @@ function showArchitecture(){
    addRect(x,y,w,h,"#687747");
    const openings=facade.filter(item=>item.type==="door"||item.type==="window");
    for(const opening of openings){
-    const ox=opening.x*scale,ow=opening.width*scale,oh=(opening.properties?.zHeight||defaultHeightUI(opening.type))*scale,sill=opening.type==="window"?(Number(opening.properties?.sillHeight)||.9)*scale:0,oy=baseY-sill-oh;
+    const ox=opening.x*scale,ow=opening.width*scale,oh=(opening.properties?.zHeight||defaultHeightUI(opening.type))*scale,sill=opening.type==="window"?(Number(opening.properties?.sillHeight??.9))*scale:0,oy=baseY-sill-oh;
     const left=Math.max(x,ox),right=Math.min(x+w,ox+ow);if(right<=left)continue;
     addRect(left,oy,right-left,oh,background,"#e98235",2);
     if(opening.type==="window"){const mid=oy+oh/2;const frame=document.createElementNS(ns,"line");frame.setAttribute("x1",left);frame.setAttribute("x2",right);frame.setAttribute("y1",mid);frame.setAttribute("y2",mid);frame.setAttribute("stroke","#9db9c7");frame.setAttribute("stroke-width","3");svg.append(frame)}
