@@ -186,9 +186,29 @@ function showPalette(){
  draw();
 }
 function renderEditor(editor){activeEditorId=editor.id;const token=++renderToken;stage.replaceChildren();stage.hidden=false;if(editor.kind==="code")showCode();else if(editor.kind==="blocks")showBlocks(token);else if(editor.kind==="cad")showCad();else if(editor.kind==="vector")showVector();else if(editor.kind==="data")showData();else if(editor.kind==="calculator")showCalculator();else if(editor.kind==="palette")showPalette();else if(editor.kind==="document")showDocument();else if(editor.kind==="tasks")showTasks();else if(editor.kind==="references")showReferences();if(editor.kind!=="blocks")save()}
-function showSelected(editorId){const editor=editors.find(e=>e.id===editorId);if(!editor){programPanel.hidden=true;stage.hidden=true;return}activeEditorId=editor.id;programButtons.querySelectorAll("button").forEach(b=>{const active=b.dataset.editorId===editor.id;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});programPanel.hidden=false;programName.textContent=editor.name;programDescription.textContent=editor.description;programTools.textContent="أدوات هذا المحرر: "+editor.tools.join(" • ");if(editor.kind){document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor)}else{stage.hidden=true;document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click()}}
+function leaveProgram(){
+ document.body.classList.remove('lova-program-focused','lova-native-editor');document.body.removeAttribute('data-lova-editor');
+ document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
+ document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();
+ stage.hidden=true;grid.hidden=false;programPanel.hidden=true;activeEditorId='';
+}
+function enterProgramChrome(editor,target){
+ const bar=node('div',{class:'lova-program-toolbar'}),back=btn('← كل البرامج',leaveProgram);
+ back.classList.add('lova-program-back');bar.append(back,node('strong',{},editor.name),node('span',{class:'lova-program-autosave'},'حفظ تلقائي داخل المشروع'));target.prepend(bar);
+}
+function compactEditorTools(){
+ const bars=Array.from(stage.querySelectorAll('.integrated-editor-controls'));if(!bars.length)return;
+ const details=node('details',{class:'lova-editor-tools'});details.append(node('summary',{},'أدوات التعديل والتصدير'));bars[0].before(details);bars.forEach(bar=>details.append(bar));
+}
+function showSelected(editorId){
+ const editor=editors.find(e=>e.id===editorId);if(!editor){leaveProgram();return}
+ activeEditorId=editor.id;grid.hidden=true;programPanel.hidden=true;document.body.classList.add('lova-program-focused');document.body.dataset.lovaEditor=editor.id;
+ document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
+ if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);compactEditorTools()}
+ else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
+}
 function populate(){const previous=activeEditorId;programButtons.replaceChildren();const list=specialtyEditors();list.forEach(e=>{const b=node("button",{type:"button",class:"integrated-program-button","data-editor-id":e.id,"aria-pressed":"false"},e.name);b.addEventListener("click",()=>showSelected(e.id));programButtons.append(b)});programCount.textContent=list.length+" محررات مدمجة لهذا التخصص";if(list.some(e=>e.id===previous))showSelected(previous);else{programPanel.hidden=true;stage.hidden=true;activeEditorId=""}}
-function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"يعمل داخل LOVA"));c.append(meta,node("p",{},"الأدوات: "+editor.tools.join("، ")),btn("فتح المحرر",()=>showSelected(editor.id)));return c}
+function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"مساحة عمل مدمجة"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 function render(){const term=(search.value||"").trim().toLowerCase(),list=specialtyEditors().filter(e=>!term||[e.name,e.description,...e.tools].some(v=>v.toLowerCase().includes(term)));grid.replaceChildren();const group=node("section",{class:"specialty-tool-group"});group.append(node("h3",{class:"specialty-tool-group-title"},"المحررات والأدوات المدمجة فعلياً في LOVA"));const cards=node("div",{class:"specialty-tool-group-grid"});list.forEach(e=>cards.append(card(e)));group.append(cards);grid.append(group);count.textContent=list.length+" محررات مدمجة";setStatus("كل عنصر ظاهر هنا يعمل داخل LOVA ولا يفتح موقعاً خارجياً.");if(!list.length)grid.append(node("p",{class:"specialty-tools-empty"},"لا يوجد محرر مدمج مسجل لهذا التخصص حالياً."))}
 async function init(){if(!select||!grid)return;try{specialties=await listSpecializations();select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const match=specialties.find(s=>s.slug===p?.specialty||s.name_ar===p?.specialty||s.name_en===p?.specialty);selectedSlug=match?.slug||specialties[0]?.slug||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});search.addEventListener("input",render);populate();render()}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
 window.addEventListener("lova:project-ready",()=>{currentProject=window.LOVA_CURRENT_PROJECT;const m=specialties.find(s=>s.slug===currentProject?.specialty||s.name_ar===currentProject?.specialty||s.name_en===currentProject?.specialty);if(m&&select){selectedSlug=m.slug;select.value=m.slug;populate();render()}});
