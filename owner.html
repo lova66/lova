@@ -15,6 +15,20 @@
 <div class="eyebrow">إدارة المنصة / OWNER CONSOLE</div>
 <div class="owner-head"><div><h1>لوحة المالك</h1><p>مؤشرات الحسابات والاستخدام الفعلي من قاعدة بيانات LOVA.</p></div><div class="owner-actions"><button class="button button-outline" id="refresh" type="button">تحديث الأرقام</button><button class="button button-outline" id="signout" type="button">تسجيل الخروج</button></div></div>
 <div id="ownerStatus" class="owner-status" role="status">جارٍ التحقق من صلاحية المالك…</div>
+<section id="mfaPanel" class="owner-panel" hidden aria-labelledby="mfaTitle">
+<h2 id="mfaTitle">التحقق بخطوتين للمالك</h2>
+<p id="mfaMessage" class="owner-muted">يلزم التحقق بعامل مصادقة إضافي قبل عرض بيانات المنصة.</p>
+<div id="mfaQrWrap" hidden style="display:grid;justify-items:start;gap:10px">
+<img id="mfaQr" alt="رمز إعداد تطبيق المصادقة" width="190" height="190" style="background:#fff;padding:10px;border:1px solid #e6e1d5;border-radius:10px">
+<p class="owner-muted">امسح الرمز بتطبيق مصادقة، أو أدخل المفتاح اليدوي:</p>
+<code id="mfaSecret" style="direction:ltr;overflow-wrap:anywhere"></code>
+</div>
+<form id="mfaForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+<label for="mfaCode" class="owner-muted" style="width:100%">رمز التحقق المكوّن من 6 أرقام</label>
+<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required style="padding:12px;border:1px solid #d8d1c2;border-radius:8px;max-width:180px">
+<button id="mfaVerify" class="button" type="submit">تأكيد الرمز</button>
+</form>
+</section>
 <section id="dashboard" hidden>
 <div class="owner-grid">
 <article class="owner-card"><small>إجمالي الحسابات المسجلة</small><strong id="users">—</strong><span>من auth.users</span></article>
