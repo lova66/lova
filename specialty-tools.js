@@ -300,7 +300,7 @@ function showArchitecture(){
   for(const wall of walls){
    const start=(alongY?wall.x:wall.y)*scale,span=(alongY?wall.width:wall.height)*scale,h=(wall.properties?.zHeight||defaultHeightUI("wall"))*scale,x=start,w=span,y=baseY-h;
    addRect(x,y,w,h,"#687747");
-   const openings=facade.filter(item=>(item.type==="door"||item.type==="window")&&(alongY?item.width>=item.height:item.height>item.width));
+   const wallCross=alongY?wall.y+wall.height/2:wall.x+wall.width/2,wallBand=alongY?wall.height:wall.width,openings=facade.filter(item=>(item.type==="door"||item.type==="window")&&(alongY?item.width>=item.height:item.height>item.width)&&Math.abs((alongY?item.y+item.height/2:item.x+item.width/2)-wallCross)<=(wallBand+(alongY?item.height:item.width))/2+.15);
    for(const opening of openings){
     const openingStart=(alongY?opening.x:opening.y)*scale,openingSpan=(alongY?opening.width:opening.height)*scale,openingHeight=(opening.properties?.zHeight||defaultHeightUI(opening.type))*scale,sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9)*scale:0;
     const left=Math.max(x,openingStart),right=Math.min(x+w,openingStart+openingSpan),openingBottom=Math.min(baseY-sill,baseY),openingTop=Math.max(y,openingBottom-openingHeight);
@@ -348,7 +348,7 @@ function showArchitecture(){
   for(const wall of walls){
    const start=(alongY?wall.x:wall.y)*scale,span=(alongY?wall.width:wall.height)*scale,height=(wall.properties?.zHeight||defaultHeightUI("wall"))*scale,top=baseY-height;
    addCut(start,top,span,height,"#8d967d");
-   for(const opening of facade.filter(item=>item.type==="door"||item.type==="window")){
+   const wallCross=alongY?wall.y+wall.height/2:wall.x+wall.width/2,wallBand=alongY?wall.height:wall.width;for(const opening of facade.filter(item=>(item.type==="door"||item.type==="window")&&Math.abs((alongY?item.y+item.height/2:item.x+item.width/2)-wallCross)<=(wallBand+(alongY?item.height:item.width))/2+.15)){
     const openStart=(alongY?opening.x:opening.y)*scale,openSpan=(alongY?opening.width:opening.height)*scale,sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9)*scale:0,openHeight=(opening.properties?.zHeight||defaultHeightUI(opening.type))*scale,left=Math.max(start,openStart),right=Math.min(start+span,openStart+openSpan),bottom=baseY-sill,openingTop=Math.max(top,bottom-openHeight);
     if(right<=left||bottom<=openingTop)continue;
     const gap=document.createElementNS(ns,"rect");gap.setAttribute("x",left);gap.setAttribute("y",openingTop);gap.setAttribute("width",right-left);gap.setAttribute("height",bottom-openingTop);gap.setAttribute("fill","#fff");gap.setAttribute("stroke","#e98235");gap.setAttribute("stroke-width","2");group.append(gap);
