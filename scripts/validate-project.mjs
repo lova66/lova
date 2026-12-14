@@ -142,6 +142,8 @@ const architectureSchedules=await read("architecture-schedules.mjs");
 const architectureScheduleTests=await read("tests/architecture-schedules.test.mjs");
 const architectureMesh=await read("architecture-mesh.mjs");
 const architectureMeshTests=await read("tests/architecture-mesh.test.mjs");
+const architectureSheets=await read("architecture-sheets.mjs");
+const architectureSheetTests=await read("tests/architecture-sheets.test.mjs");
 assert.ok(architectureEngine.includes("export function createArchitectureModel")&&architectureEngine.includes("export function addArchitectureElement"),"Architecture Studio modeler is required.");
 assert.ok(architectureEngine.includes('"roof"')&&specialtyTools.includes('["roof","سطح سقف"]')&&architectureTests.includes("supports editable flat roof plate elements"),"Architecture Studio must support editable roof plate elements.");
 assert.ok(architectureEngine.includes("export function calculateRoomArea")&&architectureEngine.includes("export function validateArchitectureModel"),"Architecture geometry and validation operations are required.");
@@ -199,3 +201,7 @@ assert.ok(architectureMesh.includes("export function createArchitectureSolid")&&
 assert.ok(architectureMeshTests.includes("creates a closed editable prism")&&architectureMeshTests.includes("rejects invalid indices"),"Native architecture mesh regression tests are required.");
 assert.ok(specialtyTools.includes('from "./architecture-mesh.mjs"')&&specialtyTools.includes("createArchitectureSolid(el,z0)"),"Architecture axonometric view must render native solid mesh faces.");
 assert.ok(architectureSchedules.includes("opening_outside_explicit_host")&&architectureScheduleTests.includes("explicit BIM host"),"BIM diagnostics must validate explicit host-wall span relationships.");
+
+assert.ok(architectureSheets.includes("export function createArchitectureSheetSvg")&&architectureSheets.includes("Choose A3/A2")&&architectureSheets.includes("exceeds its viewport"),"Native architecture sheet composition must validate paper formats and scale fit.");
+assert.ok(architectureSheetTests.includes("vector A3 architecture sheet")&&architectureSheetTests.includes("does not fit"),"Architecture sheet regression tests are required.");
+assert.ok(specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("إنشاء لوحة معمارية SVG"),"Architecture workspace must expose multi-view sheet export.");
