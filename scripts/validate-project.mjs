@@ -109,3 +109,6 @@ assert.ok(architectureEngine.includes("export function calculateRoomArea")&&arch
 assert.ok(architectureEngine.includes("export function addArchitectureLevel")&&architectureEngine.includes("export function duplicateArchitectureElement")&&architectureEngine.includes("export function calculateArchitectureSummary"),"Architecture level, duplication, and quantity tools are required.");
 assert.ok(specialtyTools.includes("إضافة مستوى")&&specialtyTools.includes("تسمية المستوى")&&specialtyTools.includes("حذف المستوى"),"Architecture workspace must expose level management.");
 assert.ok(architectureTests.includes("adds snapped walls and room geometry"),"Architecture regression tests are required.");
+assert.ok(architectureEngine.includes("dimension")&&architectureEngine.includes("roomPerimeter")&&architectureEngine.includes("slabArea"),"Architecture dimensions and quantity schedules are required.");
+assert.ok(specialtyTools.includes("قياس")&&specialtyTools.includes("تدوير −15°")&&specialtyTools.includes("استيراد مخطط JSON"),"Architecture workspace must expose dimensioning, rotation, and validated import.");
+assert.ok(architectureTests.includes("supports dimension annotations")&&architectureTests.includes("room perimeter and slab area"),"Architecture annotation and quantity regression tests are required.");
