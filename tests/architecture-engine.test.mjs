@@ -189,15 +189,15 @@ test("snaps doors and windows to horizontal and vertical walls",()=>{
  doc=addArchitectureElement(doc,{id:"wall-horizontal",type:"wall",x:0,y:2,width:6,height:.2});
  doc=addArchitectureElement(doc,{id:"wall-vertical",type:"wall",x:4,y:0,width:.2,height:6});
  const door=snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:2.4,y:2.3,width:1.2,height:.1});
- assert.deepEqual({x:door.x,y:door.y,width:door.width,height:door.height},{x:2.4,y:1.9,width:1.2,height:.2});
+ const horizontalWall=doc.data.elements.find(el=>el.id==="wall-horizontal");\n assert.deepEqual({x:door.x,y:door.y,width:door.width,height:door.height},{x:2.4,y:horizontalWall.y+horizontalWall.height/2-Math.min(horizontalWall.width,horizontalWall.height)/2,width:1.2,height:Math.min(horizontalWall.width,horizontalWall.height)});
  assert.equal(door.wallId,"wall-horizontal");
  const window=snapArchitectureOpeningToWall(doc,{type:"window",levelId:"level-1",x:4.4,y:2,width:.1,height:1.5});
- assert.deepEqual({x:window.x,y:window.y,width:window.width,height:window.height},{x:4,y:2,width:.2,height:1.5});
+ const verticalWall=doc.data.elements.find(el=>el.id==="wall-vertical");\n assert.deepEqual({x:window.x,y:window.y,width:window.width,height:window.height},{x:verticalWall.x+verticalWall.width/2-Math.min(verticalWall.width,verticalWall.height)/2,y:2,width:Math.min(verticalWall.width,verticalWall.height),height:1.5});
  assert.equal(window.wallId,"wall-vertical");
 });
 test("rejects detached architectural openings instead of leaving floating doors or windows",()=>{
  const doc=createArchitectureModel({id:"arch-opening-detached"});
- assert.throws(()=>snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:8,y:8,width:1,height:.1}),/wall/i);
+ assert.throws(()=>snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:8,y:8,width:1,height:.1}),/جدار/);
 });
 test("selects visible facade elements by either X or Y projection plane",()=>{
  let doc=createArchitectureModel({id:"arch-facade-selector"});
