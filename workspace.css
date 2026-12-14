@@ -240,3 +240,12 @@ body.lova-program-focused[data-lova-editor="decor"] #decorToolPanel,
 body.lova-program-focused[data-lova-editor="decor3d"] #decor3dPanel{margin:0 0 12px}
 
 .specialty-tools-grid[hidden]{display:none!important}
+
+
+.draw-tool-drawer{border:1px solid #e0e5d7;border-radius:10px;background:#fff;padding:8px;margin:6px 0}
+.draw-tool-drawer>summary{cursor:pointer;color:var(--olive-dark);font-size:12px;font-weight:800;padding:6px}
+.draw-tool-drawer[open]{background:#fbfcf8}
+.draw-tool-drawer-body{display:grid;gap:6px;padding-top:8px}
+.draw-tool-drawer-body .tool-section-title{margin:0 0 3px}
+.draw-tool-drawer-body .tool-choice{min-height:34px}
+body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:start;position:sticky;top:76px;max-height:calc(100vh - 82px);overflow:auto}
