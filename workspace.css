@@ -367,3 +367,18 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 .architecture-inspector .architecture-field{display:grid;gap:5px;font-size:11px;color:#59604f}
 .architecture-inspector .architecture-field input,.architecture-inspector .architecture-field select{width:100%;min-width:0}
 .architecture-inspector [data-arch-property][hidden]{display:none!important}
+
+
+/* Native LOVA Drafting Studio */
+.drafting-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start;margin-top:14px}
+.drafting-layers{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px;display:grid;gap:12px;align-content:start}
+.drafting-layers>strong{font-size:13px;color:var(--olive-dark)}
+.drafting-layer-list{display:grid;gap:8px}
+.drafting-layer-row{display:grid;grid-template-columns:minmax(0,1fr) 22px 22px;gap:5px;align-items:center;font-size:11px}
+.drafting-layer-row .integrated-action{padding:7px 5px;text-align:right;font-size:10px;min-width:0}
+.drafting-layer-row .integrated-action.active{background:#eef0e7;border-color:#dfe4d2}
+.drafting-layer-row input{accent-color:var(--olive);width:16px;height:16px}
+.drafting-canvas-wrap{min-width:0;overflow:auto;background:#ebe9e0;border:1px solid var(--line);border-radius:9px;padding:12px}
+.drafting-canvas{display:block;width:100%;min-width:560px;height:auto;max-height:76vh;background:#fff;touch-action:none;box-shadow:0 4px 20px #30352b12;cursor:crosshair}
+.drafting-status{font-size:11px;color:var(--muted);padding:8px 2px}
+@media(max-width:750px){.drafting-layout{grid-template-columns:1fr}.drafting-layers{order:2}.drafting-layer-list{grid-template-columns:1fr 1fr}.drafting-canvas-wrap{order:1;padding:5px}.drafting-canvas{min-width:520px;max-height:none}}
