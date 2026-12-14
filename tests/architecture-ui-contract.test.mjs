@@ -261,3 +261,21 @@ test("Architecture suite exposes a standalone sheet and documentation studio usi
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-sheets-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
 });
+
+
+test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"model3d",name:"LOVA 3D Modeling Studio".*kind:"model3d"/);
+ assert.match(source,/else if\(editor\.kind==="model3d"\)showModel3DStudio\(\)/);
+ assert.match(source,/function showModel3DStudio\(\)/);
+ assert.match(source,/moveArchitectureSolidVertex\(mesh/);
+ assert.match(source,/translateArchitectureSolid\(mesh/);
+ assert.match(source,/calculateArchitectureSolidMetrics\(mesh\)/);
+ assert.match(source,/validateArchitectureSolid\(updated\)/);
+ assert.match(source,/model3dElement/);assert.match(source,/model3dVertex/);
+ assert.match(source,/تصدير الشبكة JSON/);
+ assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model3d-studio-v1/);
+ const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
+});

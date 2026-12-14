@@ -90,3 +90,8 @@ A dedicated sheet-preparation workspace now uses the shared architecture model a
 ## True wall opening meshes in Rendering Studio
 
 Rendering Studio now generates an actual closed boundary mesh for walls with hosted doors and windows. The mesh is built from the wall footprint and the hosted opening footprints/sill heights, so the door/window areas are omitted from the wall volume rather than merely drawn as overlay rectangles. The mesh engine validates the generated faces, and unit tests verify the remaining volume for door/window combinations and for rotated wall/opening pairs. Door/window inserts are shown translucently in the preview; the opening itself is the real void in the wall mesh. This is a geometric wall mesh, not a general-purpose Boolean engine for arbitrary solids.
+
+
+## Standalone LOVA 3D Modeling Studio
+
+A dedicated mesh-editing workspace now reads and writes the same Architecture model. It can generate closed meshes from supported architectural elements (including walls with hosted openings), edit any mesh vertex in metric X/Y/Z coordinates, translate the whole mesh, validate the resulting geometry, calculate surface area and volume, preview the faces in an isometric SVG view, regenerate from source element dimensions, and export the mesh JSON. Mesh changes are stored in the source element's meshData and synchronized back to the shared architecture model. This is a focused architectural mesh editor, not a general sculpting or arbitrary CAD Boolean package.
