@@ -249,12 +249,22 @@ function showArchitecture(){
  const layout=node("div",{class:"architecture-studio-layout"}),wrap=node("div",{class:"architecture-studio-canvas"});
  const svg=node("svg",{viewBox:"0 0 1200 760",role:"img","aria-label":"لوحة المخطط المعماري"});svg.style.width="100%";svg.style.minHeight="400px";svg.style.background="#fff";svg.style.touchAction="none";
  svg.innerHTML='<defs><pattern id="archGrid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#edf0e9"/></pattern></defs><rect width="1200" height="760" fill="url(#archGrid)"/>';wrap.append(svg);
- const inspector=node("aside",{class:"architecture-inspector"});inspector.append(node("strong",{},"خصائص العنصر"));
- const fields={};for(const [key,label] of [["x","الموضع X (م)"],["y","الموضع Y (م)"],["width","العرض (م)"],["height","الارتفاع (م)"],["rotation","الدوران (درجة)"]]){const row=node("label",{class:"architecture-field"},label),input=node("input",{type:"number",step:"0.1","aria-label":label});fields[key]=input;row.append(input);inspector.append(row)}
- const elementLabel=node("input",{type:"text",placeholder:"اسم العنصر","aria-label":"اسم العنصر"}),wallThicknessInput=node("input",{type:"number",min:"0.05",step:"0.05",value:"0.2","aria-label":"سماكة الجدار بالمتر"}),elementHeightInput=node("input",{type:"number",min:"0.01",step:"0.1",value:"3","aria-label":"ارتفاع العنصر بالمتر"}),elementSillInput=node("input",{type:"number",min:"0",step:"0.1",value:"0.9","aria-label":"ارتفاع جلسة النافذة بالمتر"});inspector.append(node("label",{},"اسم / تسمية العنصر"),elementLabel,node("label",{},"سماكة الجدار (م)"),wallThicknessInput,node("label",{},"ارتفاع العنصر 3D (م)"),elementHeightInput,node("label",{},"ارتفاع جلسة النافذة (م)"),elementSillInput);
- const layerPanel=node("section",{class:"architecture-layer-panel"});layerPanel.append(node("strong",{},"الطبقات — إظهار وقفل"));inspector.append(layerPanel);
- const info=node("p",{class:"integrated-data-summary"},"اختر أداة ثم اسحب على اللوحة. حدد عنصراً لتحريكه أو تعديل خصائصه.");
- inspector.append(btn("تطبيق الخصائص",applyFields),info);layout.append(wrap,inspector);stage.append(layout);
+ const inspector=node("aside",{class:"architecture-inspector"});inspector.append(node("strong",{},"لوحة خصائص العنصر المحدد"));
+ const fields={},geometryGroup=node("section",{class:"architecture-inspector-group"});geometryGroup.append(node("strong",{},"الموضع والأبعاد الهندسية"));
+ for(const [key,label] of [["x","الموضع الأفقي X (م)"],["y","الموضع الرأسي Y (م)"],["width","العرض الأفقي (م)"],["height","العمق الأفقي (م)"],["rotation","زاوية الدوران (درجة)"]]){const row=node("label",{class:"architecture-field"},label),input=node("input",{type:"number",step:"0.1","aria-label":label});fields[key]=input;row.append(input);geometryGroup.append(row)}
+ inspector.append(geometryGroup);
+ const detailGroup=node("section",{class:"architecture-inspector-group"});detailGroup.append(node("strong",{},"التسمية والخصائص الرأسية"));
+ const elementLabel=node("input",{type:"text",placeholder:"مثال: جدار الواجهة الشمالية","aria-label":"اسم العنصر أو وصفه"}),wallThicknessInput=node("input",{type:"number",min:"0.05",step:"0.05",value:"0.2","aria-label":"سماكة الجدار بالمتر"}),elementHeightInput=node("input",{type:"number",min:"0.01",step:"0.1",value:"3","aria-label":"ارتفاع العنصر بالمتر"}),elementSillInput=node("input",{type:"number",min:"0",step:"0.1",value:"0.9","aria-label":"ارتفاع جلسة النافذة بالمتر"});
+ const labelRow=node("label",{class:"architecture-field"},"اسم العنصر / الوصف");labelRow.append(elementLabel);detailGroup.append(labelRow);
+ const thicknessRow=node("label",{class:"architecture-field"},"سماكة الجدار (م)");thicknessRow.append(wallThicknessInput);detailGroup.append(thicknessRow);
+ const heightRow=node("label",{class:"architecture-field"},"ارتفاع العنصر الرأسي (م)");heightRow.append(elementHeightInput);detailGroup.append(heightRow);
+ const sillRow=node("label",{class:"architecture-field"},"ارتفاع جلسة النافذة عن الأرض (م)");sillRow.append(elementSillInput);detailGroup.append(sillRow);
+ inspector.append(detailGroup);
+ const classificationGroup=node("section",{class:"architecture-inspector-group"});classificationGroup.append(node("strong",{},"تصنيف العنصر وطبقة الرسم"));
+ const layerRow=node("label",{class:"architecture-field"},"طبقة العنصر");layerRow.append(layerSelect);classificationGroup.append(layerRow);inspector.append(classificationGroup);
+ const layerPanel=node("section",{class:"architecture-layer-panel"});layerPanel.append(node("strong",{},"إدارة الطبقات — إظهار وقفل"));inspector.append(layerPanel);
+ const info=node("p",{class:"integrated-data-summary"},"حدد عنصراً من المسقط ثنائي الأبعاد لعرض خصائصه. بعض الخصائص لا تنطبق على جميع أنواع العناصر.");
+ inspector.append(btn("تطبيق التعديلات على العنصر",applyFields),info);layout.append(wrap,inspector);stage.append(layout);
  const summary=node("div",{class:"integrated-calculator-results"});stage.append(summary);
  function gridStep(){return Number(grid.value)||.1}
  function updateGrid(){const pattern=svg.querySelector("#archGrid");if(!pattern)return;const size=Math.max(2,gridStep()*scale);pattern.setAttribute("width",size);pattern.setAttribute("height",size);const path=pattern.querySelector("path");if(path)path.setAttribute("d","M"+size+" 0H0V"+size)}
