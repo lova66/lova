@@ -1,7 +1,7 @@
 import { createDraftingDocument, updateDraftingSheet, calculateDraftingEntityMetrics, parseDraftingPath, insertDraftingPathPoint, removeDraftingPathPoint, addDraftingEntity, removeDraftingEntity, addDraftingLayer, removeDraftingLayer, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, associateDraftingDimension, constrainDraftingPoint, rotateDraftingEntity, scaleDraftingEntity, mirrorDraftingEntity, duplicateDraftingEntity, offsetDraftingLine, trimDraftingLine, extendDraftingLine, chamferDraftingLines, filletDraftingLines, arrayDraftingEntity, exportDraftingDxf, importDraftingDxf, validateDraftingDocument } from "./drafting-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
-import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule } from "./architecture-schedules.mjs";
+import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule, analyzeArchitectureModel } from "./architecture-schedules.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
 const viewOne=$("specialtyViewOne"),viewAll=$("specialtyViewAll");
@@ -538,6 +538,29 @@ function showArchitecture(){
  structuralHeading.append(structuralTitle,structuralExport);structuralPanel.append(structuralHeading,structuralTable);
  structuralPanel.append(node("p",{class:"architecture-quantity-note"},"الحجم الصندوقي تقدير هندسي أولي من أبعاد العنصر، وليس تحليلاً إنشائياً أو حجماً صافياً للخرسانة؛ لا يتضمن التسليح أو الوصلات أو الخصومات."));
  stage.append(structuralPanel);
+ const qaPanel=node("section",{class:"architecture-opening-schedule architecture-quantity-schedule"});
+ const qaHeading=node("div",{class:"architecture-schedule-heading"});
+ const qaTitle=node("strong",{},"فحص جودة النموذج المعماري");
+ const qaExport=btn("تصدير تقرير الفحص CSV",exportArchitectureQa);
+ const qaBody=node("div",{class:"architecture-qa-list","aria-live":"polite"});
+ qaHeading.append(qaTitle,qaExport);qaPanel.append(qaHeading,qaBody);
+ qaPanel.append(node("p",{class:"architecture-quantity-note"},"فحص مساعد أولي لاكتشاف بعض الفتحات غير المرتبطة بالجدران، وتجاوز ارتفاع الجدار، وتداخل مستطيلات الغرف، ونقص بيانات التشطيبات. لا يثبت السلامة الإنشائية ولا يغني عن المراجعة الهندسية."));
+ stage.append(qaPanel);
+ function renderArchitectureQa(){
+  qaBody.replaceChildren();
+  const warnings=analyzeArchitectureModel(architectureModel);
+  const summary=node("p",{class:"integrated-data-summary"},"الملاحظات: "+warnings.length+" • تحذيرات: "+warnings.filter(item=>item.severity==="warning").length+" • مراجعة: "+warnings.filter(item=>item.severity==="review").length+" • معلومات: "+warnings.filter(item=>item.severity==="info").length);
+  qaBody.append(summary);
+  if(!warnings.length){qaBody.append(node("p",{class:"architecture-qa-clear"},"لم تُكتشف ملاحظات ضمن نطاق الفحوصات الحالية."));return}
+  for(const item of warnings){const row=node("div",{class:"architecture-qa-item"});row.append(node("strong",{},({warning:"تحذير",review:"مراجعة",info:"معلومة"})[item.severity]||"ملاحظة"),node("span",{},item.levelName+" · "+item.elementId),node("p",{},item.message));qaBody.append(row)}
+ }
+ function exportArchitectureQa(){
+  const rows=[["الخطورة","الرمز","الطابق","معرّف العنصر","معرّف العنصر المرتبط","الملاحظة"]];
+  for(const item of analyzeArchitectureModel(architectureModel))rows.push([item.severity,item.code,item.levelName,item.elementId,item.relatedElementId||"",item.message]);
+  const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  download("lova-architecture-quality-report.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
+ }
+
  function renderStructuralSchedule(){
   structuralBody.replaceChildren();
   const rows=calculateArchitectureStructuralSchedule(architectureModel);
@@ -621,6 +644,7 @@ function showArchitecture(){
   renderQuantitySchedule();
   renderFinishSchedule();
   renderStructuralSchedule();
+  renderArchitectureQa();
  }
  function drawProjectionDimension(group,x1,y1,x2,y2,label,vertical=false){
   const color="#b36b2e",line=(ax,ay,bx,by,width=1.25)=>{const item=document.createElementNS(ns,"line");item.setAttribute("x1",ax);item.setAttribute("y1",ay);item.setAttribute("x2",bx);item.setAttribute("y2",by);item.setAttribute("stroke",color);item.setAttribute("stroke-width",width);group.append(item)};
