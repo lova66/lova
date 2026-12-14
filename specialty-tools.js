@@ -1295,12 +1295,25 @@ function showCivilStudio(){
  }
  function readValues(){return Object.fromEntries(Array.from(fields.querySelectorAll("[data-civil-field]")).map(input=>[input.name,Number(input.value)]))}
  function addResult(label,value,unit){const row=node("div",{class:"civil-studio-result"});row.append(node("span",{},label),node("strong",{},Number(value).toLocaleString("en-US",{maximumFractionDigits:3})+(unit?" "+unit:"")));results.append(row)}
+ function renderBeamDiagrams(result){
+ const wrap=node("section",{class:"civil-beam-diagrams"}),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 900 370");svg.setAttribute("role","img");svg.setAttribute("aria-label","مخططا القص والعزم للكمرة");svg.classList.add("civil-beam-diagram-svg");
+ const line=(x1,y1,x2,y2,dash)=>{const el=document.createElementNS("http://www.w3.org/2000/svg","line");for(const [key,value] of Object.entries({x1,y1,x2,y2}))el.setAttribute(key,value);el.setAttribute("stroke","#9ca58f");el.setAttribute("stroke-width","1");if(dash)el.setAttribute("stroke-dasharray","5 5");svg.append(el)};
+ const label=(x,y,value)=>{const el=document.createElementNS("http://www.w3.org/2000/svg","text");el.setAttribute("x",x);el.setAttribute("y",y);el.setAttribute("fill","#4e5c3c");el.setAttribute("font-size","13");el.textContent=value;svg.append(el)};
+ const maxShear=Math.max(1e-9,...result.stations.map(p=>Math.abs(p.shearKN))),maxMoment=Math.max(1e-9,...result.stations.map(p=>Math.abs(p.momentKNm))),left=65,right=850,width=right-left,span=result.stations.at(-1).xM,xMap=x=>left+x/span*width;
+ label(65,20,"مخطط قوة القص V (kN)");line(left,100,right,100);line(xMap(span/2),32,xMap(span/2),332,true);
+ const shearPoints=result.stations.map(p=>xMap(p.xM)+","+(100-p.shearKN/maxShear*55)).join(" ");
+ const shear=document.createElementNS("http://www.w3.org/2000/svg","polyline");shear.setAttribute("points",shearPoints);shear.setAttribute("fill","none");shear.setAttribute("stroke","#687747");shear.setAttribute("stroke-width","3");svg.append(shear);
+ label(65,190,"مخطط عزم الانحناء M (kN·m)");line(left,300,right,300);
+ const momentPoints=result.stations.map(p=>xMap(p.xM)+","+(300-p.momentKNm/maxMoment*75)).join(" ");
+ const moment=document.createElementNS("http://www.w3.org/2000/svg","polyline");moment.setAttribute("points",momentPoints);moment.setAttribute("fill","none");moment.setAttribute("stroke","#e98235");moment.setAttribute("stroke-width","3");svg.append(moment);
+ label(left,355,"0 m");label(xMap(span/2)-12,355,(span/2).toFixed(2)+" m");label(right-30,355,span+" m");wrap.append(svg);results.append(wrap);
+}
  function runCalculation(){
-  const values=readValues();try{
+  results.replaceChildren();const values=readValues();try{
    let result,assumptions;
    if(calculator.value==="beam"){
     result=calculateSimplySupportedBeam(values);
-    addResult("رد فعل كل مسند",result.reactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط المرن عند المنتصف",result.midspanDeflectionMm,"mm");
+    addResult("رد فعل كل مسند",result.reactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط المرن عند المنتصف",result.midspanDeflectionMm,"mm");renderBeamDiagrams(result);
     assumptions="كمرة بسيطة الارتكاز؛ حمل موزع منتظم على كامل البحر وحمل نقطي في المنتصف؛ تحليل مرن خطي ومقطع ثابت.";
    }else if(calculator.value==="concrete"){
     result=calculateConcreteVolume(values);addResult("حجم العنصر الواحد",result.unitVolumeM3,"m³");addResult("الحجم الإجمالي",result.totalVolumeM3,"m³");

@@ -7,7 +7,13 @@ export function calculateSimplySupportedBeam({spanM,udlKNPerM=0,pointLoadKN=0,el
  const L=spanM,w=udlKNPerM*1000,P=pointLoadKN*1000,E=elasticModulusGPa*1e9,I=inertiaCm4*1e-8;
  const reactionKN=(udlKNPerM*L+pointLoadKN)/2,maximumShearKN=reactionKN,maximumMomentKNm=udlKNPerM*L*L/8+pointLoadKN*L/4;
  const midspanDeflectionMm=((5*w*Math.pow(L,4)/384)+(P*Math.pow(L,3)/48))/(E*I)*1000;
- return {reactionKN,maximumShearKN,maximumMomentKNm,midspanDeflectionMm};
+ const stations=[];
+ for(let i=0;i<=20;i++){
+  const x=L*i/20,uniformShear=reactionKN-udlKNPerM*x,uniformMoment=reactionKN*x-udlKNPerM*x*x/2;
+  if(Math.abs(x-L/2)<1e-10&&P>0)stations.push({xM:x,shearKN:uniformShear,momentKNm:uniformMoment,side:"before-point-load"});
+  stations.push({xM:x,shearKN:uniformShear-(x>=L/2?pointLoadKN:0),momentKNm:uniformMoment-pointLoadKN*Math.max(0,x-L/2),side:x<L/2?"left":x>L/2?"right":"at"});
+ }
+ return {reactionKN,maximumShearKN,maximumMomentKNm,midspanDeflectionMm,stations};
 }
 export function calculateConcreteVolume({lengthM,widthM,heightM,quantity=1}={}){
  for(const [value,name] of [[lengthM,"Length"],[widthM,"Width"],[heightM,"Height"],[quantity,"Quantity"]])positive(value,name);

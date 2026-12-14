@@ -5,6 +5,14 @@ test("simply supported beam returns reactions, shear, moment and elastic deflect
  const r=calculateSimplySupportedBeam({spanM:6,udlKNPerM:5,pointLoadKN:10,elasticModulusGPa:25,inertiaCm4:50000});
  assert.equal(r.reactionKN,20);assert.equal(r.maximumShearKN,20);assert.equal(r.maximumMomentKNm,37.5);assert.ok(r.midspanDeflectionMm>0);
 });
+test("beam analysis returns sampled shear and moment diagrams with the central point-load jump",()=>{
+ const result=calculateSimplySupportedBeam({spanM:6,udlKNPerM:5,pointLoadKN:10});
+ const middle=result.stations.filter(point=>Math.abs(point.xM-3)<1e-9);
+ assert.equal(middle.length,2);assert.equal(middle[0].side,"before-point-load");assert.equal(middle[1].side,"at");
+ assert.equal(middle[0].shearKN-middle[1].shearKN,10);assert.equal(middle[0].momentKNm,middle[1].momentKNm);
+ assert.equal(result.stations[0].shearKN,result.reactionKN);assert.equal(result.stations.at(-1).shearKN,-result.reactionKN);
+ assert.ok(Math.abs(Math.max(...result.stations.map(point=>point.momentKNm))-result.maximumMomentKNm)<1e-9);
+});
 test("concrete quantity calculator multiplies prism volume by count",()=>{
  const r=calculateConcreteVolume({lengthM:5,widthM:4,heightM:.15,quantity:3});assert.equal(r.unitVolumeM3,3);assert.equal(r.totalVolumeM3,9);
 });

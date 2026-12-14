@@ -317,6 +317,8 @@ test("Civil & Structural Studio exposes working engineering calculators and repo
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-rotated-fit-v1/);
 });
 
+test("Civil beam calculator renders sampled shear and moment SVG diagrams",async()=>{const source=await read("specialty-tools.js");assert.match(source,/function renderBeamDiagrams\(result\)/);assert.match(source,/renderBeamDiagrams\(result\)/);assert.match(source,/مخطط قوة القص V/);assert.match(source,/مخطط عزم الانحناء M/);});
+
 
 test("Graphic Design Studio provides editable vector shapes, freehand paths, text, layer ordering and SVG/PNG export",async()=>{
  const source=await read("specialty-tools.js");
