@@ -840,3 +840,13 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .architecture-model3d-preview{margin-top:14px;overflow:hidden;background:linear-gradient(180deg,#f8f5ed,#e6e2d6);border:1px solid #d8d2c2;border-radius:14px}
 .architecture-model3d-preview svg{display:block;width:100%;height:auto;min-height:340px}
 @media(max-width:640px){.architecture-model3d-field{width:100%}.architecture-model3d-preview svg{min-height:260px}}
+
+.graphic-studio-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:12px;background:#f3eedf;border:1px solid #d8d2c2;border-radius:14px}
+.graphic-studio-toolbar select,.graphic-studio-toolbar input{max-width:100%;padding:8px;border:1px solid #c9c3b4;border-radius:8px;background:#fff}
+.graphic-studio-field{display:grid;gap:4px;min-width:90px;color:#52613b;font-size:12px;font-weight:700}
+.graphic-studio-canvas-wrap{margin-top:12px;padding:10px;overflow:auto;background:#d9d6cc;border:1px solid #d1cbbb;border-radius:14px}
+.graphic-studio-canvas{display:block;width:100%;min-width:600px;height:auto;aspect-ratio:3/2;background:#fff;touch-action:none}
+.graphic-studio-canvas [data-item]{cursor:move}
+.graphic-studio-canvas [data-item].is-selected>*{stroke-dasharray:6 4}
+.graphic-studio-status{padding:10px 12px;background:#fffdf8;border-inline-start:3px solid #e98235;border-radius:8px}
+@media(max-width:640px){.graphic-studio-field{min-width:calc(50% - 8px)}}

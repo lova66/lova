@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,26,"Expected the 26 currently registered internal editors.");
+assert.equal(editors.length,27,"Expected the 27 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -43,6 +43,7 @@ for(const editor of editors){
   if(editor.kind==="sheets")assert.ok(specialtyTools.includes("showSheetsStudio()")&&specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("تصدير اللوحة SVG"),"Sheets Studio must generate and export architectural sheet SVG.");
   if(editor.kind==="model3d")assert.ok(specialtyTools.includes("showModel3DStudio()")&&specialtyTools.includes("moveArchitectureSolidVertex")&&specialtyTools.includes("translateArchitectureSolid")&&specialtyTools.includes("calculateArchitectureSolidMetrics"),"3D Modeling Studio must edit, translate, measure, and validate real mesh geometry.");
   if(editor.kind==="civil")assert.ok(specialtyTools.includes("showCivilStudio()")&&specialtyTools.includes("calculateSimplySupportedBeam")&&specialtyTools.includes("calculateConcreteVolume")&&specialtyTools.includes("calculateRebarMass")&&specialtyTools.includes("calculateFootingBearingPressure")&&specialtyTools.includes("calculateColumnAxialStress"),"Civil Studio must expose its tested engineering calculation functions.");
+  if(editor.kind==="graphic")assert.ok(specialtyTools.includes("showGraphicStudio()")&&specialtyTools.includes("function addShape(")&&specialtyTools.includes("function exportAsPng()"),"Graphic Design Studio must provide editable vector creation and export.");
   if(editor.kind==="interior")assert.ok(specialtyTools.includes("showInterior()")&&specialtyTools.includes("addInteriorRug")&&specialtyTools.includes("calculateInteriorAreas"),"Interior Studio renderer, rug editing, and area calculations are required.");
   if(editor.kind)assert.ok(specialtyTools.includes('editor.kind==="'+editor.kind+'"'),"Renderer missing for "+editor.kind);
   else assert.ok(workspaceHtml.includes('data-mode="'+editor.mode+'"'),"Workspace mode missing for "+editor.mode);
