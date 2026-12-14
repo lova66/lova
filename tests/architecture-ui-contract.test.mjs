@@ -25,6 +25,19 @@ test("all twelve architectural drawing buttons dispatch the real tool change",as
  assert.match(source,/toolPalette\.append\(action\)/);
 });
 
+test("top application menu entries are actionable and not decorative labels",async()=>{
+ const source=await read("specialty-tools.js");
+ const menu=source.match(/const menuActions=\[(.*?)\];/s)?.[1];
+ assert.ok(menu,"Top menu actions must be registered.");
+ assert.equal([...menu.matchAll(/\["[^"]+","[^"]+"\]/g)].length,9);
+ assert.match(source,/menu\.append\(action\)/);
+ assert.match(source,/if\(target==="smart"\)\{modelAudit\.click\(\);return\}/);
+ assert.match(source,/tool\.value="text";tool\.dispatchEvent\(new Event\("change"\)\)/);
+ assert.match(source,/group\.scrollIntoView/);
+ const css=await read("workspace.css");
+ assert.match(css,/\.architecture-app-menu \.architecture-menu-action/);
+});
+
 test("architecture schedules and model diagnostics are wired to downloadable CSV actions",async()=>{
  const source=await read("specialty-tools.js");
  for(const name of ["calculateArchitectureOpeningSchedule","calculateArchitectureRoomFinishSchedule","calculateArchitectureStructuralSchedule","analyzeArchitectureModel"]){
