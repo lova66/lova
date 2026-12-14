@@ -803,3 +803,16 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 /* Responsive native SVG print-sheet preview */
 .architecture-sheet-preview{width:100%;min-width:0;max-height:70vh;overflow:auto;background:#fffdf8;border:1px solid #d9dfcf;border-radius:10px;padding:12px;display:grid;place-items:start center}
 .architecture-sheet-preview svg{display:block;width:100%;height:auto;max-height:70vh;min-width:0}
+
+
+.architecture-bim-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:12px;background:#f3eedf;border:1px solid #d8d2c2;border-radius:14px}
+.architecture-bim-toolbar select{min-width:170px;max-width:100%;padding:9px;border:1px solid #c7c2b5;border-radius:9px;background:#fff;color:#30352b}
+.architecture-bim-validation,.architecture-bim-relations,.architecture-bim-schedule,.architecture-bim-qa{margin:14px 0;padding:14px;background:#fffdf8;border:1px solid #e0dacb;border-radius:12px}
+.architecture-bim-relations>strong,.architecture-bim-schedule+strong,.architecture-bim-qa+strong{display:block;margin-bottom:10px;color:#687747}
+.architecture-bim-relation-list{display:grid;gap:8px}
+.architecture-bim-relation-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #e8e2d4;border-radius:9px;flex-wrap:wrap}
+.architecture-bim-valid{color:#526b37;font-weight:600}
+.architecture-bim-error{color:#a3422d}
+.architecture-bim-qa-row{padding:8px;border-bottom:1px solid #eee8db}
+.architecture-bim-schedule{overflow:auto}
+@media(max-width:640px){.architecture-bim-toolbar>*{width:100%;min-width:0}.architecture-bim-relation-row>*{width:100%}}

@@ -70,3 +70,8 @@ When drawing a door or window, LOVA now searches visible walls on the active lev
 ## Rotated BIM quality checks
 
 The model quality checker now evaluates hosted opening footprints in the host wall's local coordinate frame, so rotated doors/windows are checked against the actual rotated wall footprint and wall height. Rotated rooms are checked using oriented rectangular footprints rather than unrotated bounding boxes. These remain geometry QA hints, not construction approval.
+
+
+## Standalone LOVA BIM Studio
+
+A dedicated BIM workspace is now available within the Architecture suite. It edits the same architecture model, creates and removes validated element relationships (connected, supported-by, contained-in-room, and reference links), displays a relationship graph summary and element schedule, runs model QA, and exports relationship JSON and element CSV. BIM edits are synchronized back to the Architecture model record so switching between the two programs does not fork the project model. The relationship graph is a native model-data graph, not a full IFC/BIM coordination server.

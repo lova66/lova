@@ -203,3 +203,21 @@ test("all native program workspaces share immediate local save and portable JSON
  assert.match(css,/\.integrated-editor-header-actions/);
  assert.match(css,/@media\(max-width:640px\)\{\.integrated-editor-header-actions/);
 });
+
+
+test("Architecture suite exposes a standalone BIM Studio using the shared architecture model",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"bim",name:"LOVA BIM Studio".*kind:"bim"/);
+ assert.match(source,/else if\(editor\.kind==="bim"\)showBimStudio\(\)/);
+ assert.match(source,/function showBimStudio\(\)/);
+ assert.match(source,/addArchitectureBimRelationship\(architectureModel/);
+ assert.match(source,/removeArchitectureBimRelationship\(architectureModel/);
+ assert.match(source,/validateArchitectureBimRelationships\(architectureModel\)/);
+ assert.match(source,/calculateArchitectureBimGraph\(architectureModel\)/);
+ assert.match(source,/calculateArchitectureBimElementSchedule\(architectureModel\)/);
+ assert.match(source,/analyzeArchitectureModel\(architectureModel\)/);
+ assert.match(source,/if\(editorId==="bim"\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","decor3d","decor"\]/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-bim-studio-v1/);
+ const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
+});

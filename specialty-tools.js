@@ -39,6 +39,7 @@ const editors=[
 {id:"plan",name:"محرر المخططات والقياسات 2D",description:"رسم الجدران والغرف والأبواب والنوافذ والقياسات التقريبية.",mode:"plan",tools:["جدار","باب","نافذة","غرفة","قياس بالمتر","مقياس الرسم","شبكة"],specialties:technical},
 {id:"drafting",name:"LOVA Drafting Studio",description:"لوحة رسم معماري احترافية بمقياس ورقي، وأدوات قلم وخطوط وأشكال وأبعاد وتسميات وطبقات قابلة للتحرير.",mode:"specialty",kind:"drafting",tools:["قلم حر","خطوط إنشائية","مستطيل وبيضاوي","أبعاد خطية","تسميات","طبقات مستقلة","مقياس ورقي","تصدير SVG وJSON"],specialties:["architecture"]},
 {id:"architecture",name:"LOVA Architecture Studio",description:"استوديو معماري ثنائي الأبعاد بمقياس متري: طوابق وعناصر إنشائية وفتحات ومساحات وخصائص وتصدير.",mode:"specialty",kind:"architecture",tools:["مخطط طابق","إدارة مستوى الطابق","جدران وغرف","أبواب ونوافذ","أعمدة","شبكة مترية","تحديد وتحريك","خصائص وأبعاد","حساب المساحات","تصدير SVG وJSON"],specialties:["architecture"]},
+{id:"bim",name:"LOVA BIM Studio",description:"استوديو مستقل لإدارة علاقات عناصر النموذج المعماري والتحقق منها وعرض شبكة BIM وجداول العناصر.",mode:"specialty",kind:"bim",tools:["ربط العناصر","العلاقات الإنشائية","احتواء العناصر في الغرف","التحقق من العلاقات","شبكة BIM","جدول العناصر CSV","تصدير JSON"],specialties:["architecture"]},
 {id:"interior",name:"LOVA Interior Design Studio",description:"مساحة تصميم داخلي لتخطيط الغرفة والأثاث والتجهيزات والديكور والسجاد والموكيت والخامات والألوان وحساب المساحات.",mode:"specialty",kind:"interior",tools:["مقاسات الغرفة","أثاث وتجهيزات وديكور","سجاد وموكيت قابل للتعديل","نقوش وتكرار الخامة","ألوان وخامات","تحريك العناصر","خصائص وأبعاد","حساب المساحات","تصدير SVG وJSON"],specialties:["interior-design"]},
 {id:"cad",name:"استوديو الرسم الهندسي CAD ثنائي الأبعاد",description:"رسم خطوط ومستطيلات ودوائر ونصوص هندسية على شبكة مع تحريك العناصر وتصدير SVG.",mode:"specialty",kind:"cad",tools:["شبكة رسم","خطوط","مستطيلات","دوائر","تسميات هندسية","تحريك العناصر","ألوان وسماكات خطوط","تصدير SVG"],specialties:["architecture","interior-design","civil-structural","mechanical-engineering","electrical-electronics","industrial-engineering","product-design","landscape","transport-automotive"]},
 {id:"diagram",name:"محرر المخططات الانسيابية",description:"إنشاء صناديق وعقد دائرية وأسهم لتمثيل التدفقات والأنظمة.",mode:"diagram",tools:["صندوق","عقدة دائرية","سهم رابط","تسمية العناصر"],specialties:["software-development","agriculture","electrical-electronics","industrial-engineering","natural-sciences","health-sciences","education","business-marketing","environment-energy","game-development","transport-automotive"]},
@@ -62,8 +63,8 @@ function specialtyEditors(){return editors.filter(e=>e.specialties.includes(sele
 function node(tag,attrs={},txt=""){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==="class")n.className=v;else n.setAttribute(k,v)});if(txt)n.textContent=txt;return n}
 function btn(txt,fn){const b=node("button",{type:"button",class:"integrated-action"},txt);b.addEventListener("click",fn);return b}
 function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=node("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function state(){if(!stage)return{};if(activeEditorId==="architecture")return{model:architectureModel};if(activeEditorId==="drafting")return{model:draftingDocument};if(activeEditorId==="interior")return{model:interiorModel};if(activeEditorId==="blocks")return{workspace:blockWorkspace&&window.Blockly?window.Blockly.serialization.workspaces.save(blockWorkspace):null};if(activeEditorId==="mermaid")return{source:$("mermaidSource")?.value||""};if(activeEditorId==="python")return{source:$("pythonSource")?.value||""};if(activeEditorId==="cad")return{items:Array.from(stage.querySelectorAll("[data-cad-item]")).map(el=>el.outerHTML),tool:$("cadTool")?.value||"select",color:$("cadColor")?.value||"#687747",width:$("cadWidth")?.value||"2"};if(activeEditorId==="code")return{html:$("codeHtml")?.value||"",css:$("codeCss")?.value||"",js:$("codeJs")?.value||""};if(activeEditorId==="vector")return{svg:Array.from($("vectorSvg")?.querySelectorAll("[data-item]")||[]).map(el=>el.outerHTML).join("")};if(activeEditorId==="data")return{headers:Array.from(stage.querySelectorAll("thead th input")).map(i=>i.value),rows:Array.from(stage.querySelectorAll("tbody tr")).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))};if(activeEditorId==="calculator")return{l:$("calcL")?.value||"",w:$("calcW")?.value||"",h:$("calcH")?.value||"",unit:$("calcUnit")?.value||"m"};if(activeEditorId==="references")return{items:Array.from(stage.querySelectorAll("[data-reference-card]")).map(r=>({name:r.querySelector("[data-reference-name]")?.value||"",notes:r.querySelector("[data-reference-notes]")?.value||"",data:r.querySelector("img")?.src||""}))};if(activeEditorId==="tasks")return{tasks:Array.from(stage.querySelectorAll("[data-task-row]")).map(r=>({title:r.querySelector("[data-task-title]")?.value||"",priority:r.querySelector("[data-task-priority]")?.value||"متوسطة",done:r.querySelector("[data-task-done]")?.checked||false}))};if(activeEditorId==="document")return{text:$("documentSource")?.value||""};if(activeEditorId==="palette")return{colors:Array.from(stage.querySelectorAll("[data-palette-row]")).map(r=>({name:r.querySelector("[data-color-name]")?.value||"",hex:r.querySelector("[data-color-value]")?.value||"#687747"}))};return{}}
-function save(){if(!currentProject||!activeEditorId)return;const editorId=activeEditorId;const snapshot=JSON.parse(JSON.stringify(state()));if(currentProject.previewOnly){currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;setStatus("معاينة مؤقتة — أنشئ مشروعاً لحفظ تعديلاتك.");return}if(!window.LOVAStorage)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;currentProject.specialtyWorkspaceActive=editorId;currentProject.updatedAt=new Date().toISOString();await window.LOVAStorage.saveProject(currentProject);window.LOVACloudSync?.schedule();setStatus("تم حفظ تعديلات المحرر محلياً؛ ستتم مزامنتها سحابياً عند تسجيل الدخول.")}catch(e){setStatus("تعذر حفظ التعديلات: "+(e.message||"خطأ"))}},450)}
+function state(){if(!stage)return{};if(activeEditorId==="architecture")return{model:architectureModel};if(activeEditorId==="bim")return{model:architectureModel};if(activeEditorId==="drafting")return{model:draftingDocument};if(activeEditorId==="interior")return{model:interiorModel};if(activeEditorId==="blocks")return{workspace:blockWorkspace&&window.Blockly?window.Blockly.serialization.workspaces.save(blockWorkspace):null};if(activeEditorId==="mermaid")return{source:$("mermaidSource")?.value||""};if(activeEditorId==="python")return{source:$("pythonSource")?.value||""};if(activeEditorId==="cad")return{items:Array.from(stage.querySelectorAll("[data-cad-item]")).map(el=>el.outerHTML),tool:$("cadTool")?.value||"select",color:$("cadColor")?.value||"#687747",width:$("cadWidth")?.value||"2"};if(activeEditorId==="code")return{html:$("codeHtml")?.value||"",css:$("codeCss")?.value||"",js:$("codeJs")?.value||""};if(activeEditorId==="vector")return{svg:Array.from($("vectorSvg")?.querySelectorAll("[data-item]")||[]).map(el=>el.outerHTML).join("")};if(activeEditorId==="data")return{headers:Array.from(stage.querySelectorAll("thead th input")).map(i=>i.value),rows:Array.from(stage.querySelectorAll("tbody tr")).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))};if(activeEditorId==="calculator")return{l:$("calcL")?.value||"",w:$("calcW")?.value||"",h:$("calcH")?.value||"",unit:$("calcUnit")?.value||"m"};if(activeEditorId==="references")return{items:Array.from(stage.querySelectorAll("[data-reference-card]")).map(r=>({name:r.querySelector("[data-reference-name]")?.value||"",notes:r.querySelector("[data-reference-notes]")?.value||"",data:r.querySelector("img")?.src||""}))};if(activeEditorId==="tasks")return{tasks:Array.from(stage.querySelectorAll("[data-task-row]")).map(r=>({title:r.querySelector("[data-task-title]")?.value||"",priority:r.querySelector("[data-task-priority]")?.value||"متوسطة",done:r.querySelector("[data-task-done]")?.checked||false}))};if(activeEditorId==="document")return{text:$("documentSource")?.value||""};if(activeEditorId==="palette")return{colors:Array.from(stage.querySelectorAll("[data-palette-row]")).map(r=>({name:r.querySelector("[data-color-name]")?.value||"",hex:r.querySelector("[data-color-value]")?.value||"#687747"}))};return{}}
+function save(){if(!currentProject||!activeEditorId)return;const editorId=activeEditorId;const snapshot=JSON.parse(JSON.stringify(state()));if(currentProject.previewOnly){currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;if(editorId==="bim")currentProject.specialtyWorkspace.architecture={model:snapshot.model};setStatus("معاينة مؤقتة — أنشئ مشروعاً لحفظ تعديلاتك.");return}if(!window.LOVAStorage)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;if(editorId==="bim")currentProject.specialtyWorkspace.architecture={model:snapshot.model};currentProject.specialtyWorkspaceActive=editorId;currentProject.updatedAt=new Date().toISOString();await window.LOVAStorage.saveProject(currentProject);window.LOVACloudSync?.schedule();setStatus("تم حفظ تعديلات المحرر محلياً؛ ستتم مزامنتها سحابياً عند تسجيل الدخول.")}catch(e){setStatus("تعذر حفظ التعديلات: "+(e.message||"خطأ"))}},450)}
 async function saveNow(){
  if(!currentProject||!activeEditorId){setStatus("لا يوجد مشروع نشط لحفظه.");return false}
  const editorId=activeEditorId,snapshot=JSON.parse(JSON.stringify(state()));
@@ -73,6 +74,7 @@ async function saveNow(){
  try{
   currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};
   currentProject.specialtyWorkspace[editorId]=snapshot;
+  if(editorId==="bim")currentProject.specialtyWorkspace.architecture={model:snapshot.model};
   currentProject.specialtyWorkspaceActive=editorId;
   currentProject.updatedAt=new Date().toISOString();
   await window.LOVAStorage.saveProject(currentProject);
@@ -917,6 +919,60 @@ function showArchitecture(){
 }
 
 let interiorModel=null;
+function showBimStudio(){
+ const prior=saved("architecture").model;
+ architectureModel=prior||createArchitectureModel({id:currentProject?.id||"architecture-bim",title:currentProject?.name||"مشروع معماري"});
+ if(!validateArchitectureModel(architectureModel).valid)architectureModel=createArchitectureModel({id:currentProject?.id||"architecture-bim-recovered"});
+ architectureModel=migrateArchitectureLayers(architectureModel);
+ header("LOVA BIM Studio","إدارة علاقات عناصر النموذج المعماري: اربط العناصر، حدّد علاقات الدعم والاحتواء، راجع سلامة الروابط، واستخرج جدولاً قابلاً للتصدير. يعتمد هذا الاستوديو على عناصر مشروع Architecture نفسه.");
+ const toolbar=node("div",{class:"integrated-editor-controls architecture-bim-toolbar"});
+ const source=node("select",{"aria-label":"العنصر المصدر"}),target=node("select",{"aria-label":"العنصر الهدف"}),type=node("select",{"aria-label":"نوع علاقة BIM"});
+ [["connected_to","متصل بـ"],["supported_by","مدعوم بواسطة"],["contained_in","موجود داخل غرفة"],["references","مرجع إلى"]].forEach(([value,label])=>type.append(node("option",{value},label)));
+ const add=btn("إضافة علاقة BIM",addRelationship),exportGraph=btn("تصدير شبكة العلاقات JSON",()=>{const graph=calculateArchitectureBimGraph(architectureModel);download("lova-bim-graph.json",JSON.stringify(graph,null,2),"application/json;charset=utf-8")});
+ const exportSchedule=btn("تصدير جدول عناصر BIM CSV",()=>{const rows=calculateArchitectureBimElementSchedule(architectureModel),columns=[["معرّف العنصر","elementId"],["النوع","elementType"],["التسمية","label"],["الطابق","levelName"],["عدد العلاقات","relationshipCount"],["العلاقات الصادرة","outgoingCount"],["العلاقات الواردة","incomingCount"],["العناصر المرتبطة","connectedElementIds"],["أنواع العلاقات","relationshipTypes"]],quote=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};download("lova-bim-elements.csv","\uFEFF"+[columns.map(c=>c[0]),...rows.map(row=>columns.map(c=>row[c[1]]))].map(row=>row.map(quote).join(",")).join("\r\n"),"text/csv;charset=utf-8")});
+ toolbar.append(source,target,type,add,exportGraph,exportSchedule);stage.append(toolbar);
+ const summary=node("p",{class:"integrated-data-summary","aria-live":"polite"}),errors=node("div",{class:"architecture-bim-validation"}),relations=node("section",{class:"architecture-bim-relations"}),relationTitle=node("strong",{},"علاقات النموذج"),relationList=node("div",{class:"architecture-bim-relation-list"}),scheduleTitle=node("strong",{},"جدول عناصر BIM"),schedule=node("div",{class:"architecture-bim-schedule"}),qaTitle=node("strong",{},"فحص النموذج المعماري"),qa=node("div",{class:"architecture-bim-qa"});
+ relations.append(relationTitle,relationList);stage.append(summary,errors,relations,scheduleTitle,schedule,qaTitle,qa);
+ const labels=new Map(architectureModel.data.elements.map(item=>[item.id,(item.label||item.type)+" · "+item.id]));
+ function refreshOptions(){
+  const previousSource=source.value,previousTarget=target.value;
+  for(const selectBox of [source,target]){selectBox.replaceChildren();architectureModel.data.elements.forEach(item=>selectBox.append(node("option",{value:item.id},labels.get(item.id)||item.id)))}
+  if(architectureModel.data.elements.some(item=>item.id===previousSource))source.value=previousSource;
+  if(architectureModel.data.elements.some(item=>item.id===previousTarget))target.value=previousTarget;
+  add.disabled=architectureModel.data.elements.length<2;
+ }
+ function render(){
+  refreshOptions();relationList.replaceChildren();const graph=calculateArchitectureBimGraph(architectureModel),validation=validateArchitectureBimRelationships(architectureModel),rows=calculateArchitectureBimElementSchedule(architectureModel);
+  summary.textContent="عناصر النموذج: "+graph.nodes.length+" • العلاقات: "+graph.edges.length+" • حالة العلاقات: "+(validation.valid?"سليمة":"تحتاج مراجعة");
+  errors.replaceChildren();
+  if(validation.valid)errors.append(node("p",{class:"architecture-bim-valid"},"اجتاز فحص علاقات BIM دون أخطاء."));
+  else validation.errors.forEach(message=>errors.append(node("p",{class:"architecture-bim-error"},message)));
+  if(!graph.edges.length)relationList.append(node("p",{},"لا توجد علاقات بعد. اختر عنصرين مختلفين ثم أضف العلاقة المناسبة."));
+  for(const edge of graph.edges){
+   const row=node("div",{class:"architecture-bim-relation-row"}),sourceItem=architectureModel.data.elements.find(item=>item.id===edge.sourceId),targetItem=architectureModel.data.elements.find(item=>item.id===edge.targetId),labelsByType={connected_to:"متصل بـ",supported_by:"مدعوم بواسطة",contained_in:"موجود داخل",references:"مرجع إلى"};
+   row.append(node("span",{},(sourceItem?.label||sourceItem?.type||edge.sourceId)+" → "+(labelsByType[edge.type]||edge.type)+" → "+(targetItem?.label||targetItem?.type||edge.targetId)),btn("حذف العلاقة",()=>removeRelationship(edge.id)));
+   relationList.append(row);
+  }
+  schedule.replaceChildren();
+  const table=node("table",{class:"integrated-data-table"}),thead=node("thead"),headRow=node("tr"),tbody=node("tbody");
+  ["العنصر","النوع","الطابق","واردة","صادرة","العناصر المرتبطة"].forEach(label=>headRow.append(node("th",{},label)));thead.append(headRow);table.append(thead,tbody);
+  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر إلى Architecture Studio أولاً.");row.append(cell);tbody.append(row)}
+  rows.forEach(item=>{const row=node("tr");[item.label,item.elementType,item.levelName,String(item.incomingCount),String(item.outgoingCount),item.connectedElementIds||"—"].forEach(value=>row.append(node("td",{},value)));tbody.append(row)});schedule.append(table);
+  qa.replaceChildren();const warnings=analyzeArchitectureModel(architectureModel);
+  if(!warnings.length)qa.append(node("p",{class:"architecture-bim-valid"},"لم تُكتشف ملاحظات ضمن فحوصات النموذج الحالية."));
+  else warnings.forEach(item=>{const row=node("p",{class:"architecture-bim-qa-row"},item.severity+" · "+item.code+" · "+item.elementId+" — "+item.message);qa.append(row)});
+ }
+ function addRelationship(){
+  if(!source.value||!target.value||source.value===target.value){setStatus("اختر عنصرين مختلفين قبل إضافة العلاقة.");return}
+  try{architectureModel=addArchitectureBimRelationship(architectureModel,{id:"bim-"+crypto.randomUUID(),sourceId:source.value,targetId:target.value,type:type.value});render();save();setStatus("تمت إضافة علاقة BIM وحفظها مع نموذج Architecture.");}
+  catch(error){setStatus("تعذر إضافة العلاقة: "+(error.message||"تحقق من نوع العلاقة والعناصر المحددة."))}
+ }
+ function removeRelationship(id){
+  try{architectureModel=removeArchitectureBimRelationship(architectureModel,id);render();save();setStatus("تم حذف علاقة BIM من النموذج.");}
+  catch(error){setStatus("تعذر حذف العلاقة: "+(error.message||"خطأ غير معروف"))}
+ }
+ render();
+}
 function showInterior(){
  const prior=saved("interior").model;
  interiorModel=prior||createInteriorModel({id:currentProject?.id||"interior-draft",title:currentProject?.name||"تصميم داخلي"});
@@ -1076,7 +1132,7 @@ function showPalette(){
  function draw(){list.replaceChildren();colors.forEach((item,index)=>{const row=node("div",{class:"integrated-palette-row","data-palette-row":"1"}),swatch=node("span",{class:"integrated-palette-swatch"}),color=node("input",{type:"color","data-color-value":"1",value:item.hex}),name=node("input",{type:"text","data-color-name":"1",value:item.name,placeholder:"اسم اللون"}),details=node("span",{class:"integrated-palette-contrast"},"أبيض "+contrast(item.hex,"#FFFFFF")+":1 • أسود "+contrast(item.hex,"#000000")+":1");swatch.style.backgroundColor=item.hex;color.addEventListener("input",()=>{item.hex=color.value;swatch.style.backgroundColor=item.hex;details.textContent="أبيض "+contrast(item.hex,"#FFFFFF")+":1 • أسود "+contrast(item.hex,"#000000")+":1";save()});name.addEventListener("input",()=>{item.name=name.value;save()});row.append(swatch,color,name,details,btn("حذف",()=>{colors.splice(index,1);draw();save()}));list.append(row)});save()}
  draw();
 }
-function renderEditor(editor){activeEditorId=editor.id;const token=++renderToken;stage.replaceChildren();stage.hidden=false;if(editor.kind==="drafting")showDrafting();else if(editor.kind==="architecture")showArchitecture();else if(editor.kind==="interior")showInterior();else if(editor.kind==="code")showCode();else if(editor.kind==="mermaid")showMermaid();else if(editor.kind==="python")showPython();else if(editor.kind==="blocks")showBlocks(token);else if(editor.kind==="cad")showCad();else if(editor.kind==="vector")showVector();else if(editor.kind==="data")showData();else if(editor.kind==="calculator")showCalculator();else if(editor.kind==="palette")showPalette();else if(editor.kind==="document")showDocument();else if(editor.kind==="tasks")showTasks();else if(editor.kind==="references")showReferences();if(editor.kind!=="blocks")save()}
+function renderEditor(editor){activeEditorId=editor.id;const token=++renderToken;stage.replaceChildren();stage.hidden=false;if(editor.kind==="drafting")showDrafting();else if(editor.kind==="architecture")showArchitecture();else if(editor.kind==="bim")showBimStudio();else if(editor.kind==="interior")showInterior();else if(editor.kind==="code")showCode();else if(editor.kind==="mermaid")showMermaid();else if(editor.kind==="python")showPython();else if(editor.kind==="blocks")showBlocks(token);else if(editor.kind==="cad")showCad();else if(editor.kind==="vector")showVector();else if(editor.kind==="data")showData();else if(editor.kind==="calculator")showCalculator();else if(editor.kind==="palette")showPalette();else if(editor.kind==="document")showDocument();else if(editor.kind==="tasks")showTasks();else if(editor.kind==="references")showReferences();if(editor.kind!=="blocks")save()}
 function leaveProgram(){
  document.body.classList.remove('lova-program-focused','lova-native-editor');document.body.removeAttribute('data-lova-editor');
  document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
@@ -1089,7 +1145,7 @@ function enterProgramChrome(editor,target){
  const architectureIds=new Set(["architecture","drafting","cad","plan","decor3d","decor","interior"]);
  if(architectureIds.has(editor.id)&&editor.id!=="architecture"){
   const switcher=node("nav",{class:"lova-architecture-global-switcher","aria-label":"التبديل بين برامج العمارة"});
-  [["architecture","Architecture"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["decor3d","3D"],["decor","Visual Design"],["interior","Interior"]].forEach(([id,label])=>{const action=btn(label,()=>showSelected(id));action.classList.add("lova-architecture-switch-button");if(id===editor.id)action.classList.add("is-active");switcher.append(action)});
+  [["architecture","Architecture"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["bim","BIM"],["decor3d","3D"],["decor","Visual Design"],["interior","Interior"]].forEach(([id,label])=>{const action=btn(label,()=>showSelected(id));action.classList.add("lova-architecture-switch-button");if(id===editor.id)action.classList.add("is-active");switcher.append(action)});
   bar.append(switcher);
  }
  target.prepend(bar);
@@ -1121,7 +1177,7 @@ function architectureProgramCard(editor){
  const suite=node("div",{class:"specialty-subprograms"});
  suite.append(node("strong",{},"أدوات وبرامج داخل Architecture Studio"));
  suite.append(node("p",{},"افتح الأداة المطلوبة من داخل مساحة المشروع نفسها؛ لا توجد بطاقات برامج رئيسية مكررة."));
- const ids=["drafting","cad","plan","decor3d","decor"];
+ const ids=["drafting","cad","plan","bim","decor3d","decor"];
  ids.forEach(id=>{const child=editors.find(item=>item.id===id);if(!child)return;const action=btn(child.name,()=>showSelected(child.id));action.classList.add("specialty-subprogram-action");suite.append(action)});
  c.append(suite);return c;
 }
