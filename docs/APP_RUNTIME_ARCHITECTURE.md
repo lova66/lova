@@ -35,3 +35,7 @@ The complete 24-specialty native program blueprints, including modules, editable
 7. Documented evidence before marking a tool or specialty ready.
 
 No paid infrastructure, external API, or billable provider may be enabled without explicit authorization. Free-tier limits and compute constraints must be disclosed honestly.
+
+
+## دراسة البرامج المرجعية للتخصصات الـ24
+راجع `docs/REFERENCE_SOFTWARE_RESEARCH_24.md` لدراسة سير العمل والأدوات ونماذج البيانات ومعايير التحقق لكل برنامج مرجعي، وتحويلها إلى تصميمات LOVA أصلية. الدراسة مواصفات مرجعية وليست دليلاً على اكتمال تنفيذ البرامج.
