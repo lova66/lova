@@ -13,7 +13,7 @@ async function initWorkspace(){
  async function storeProjects(){await LOVAStorage.saveProject(project);projects=await LOVAStorage.getProjects()}
  async function saveProject(){if(!project)return;try{project.notes=document.getElementById("projectNotes").value;project.drawing=snapshot();if(imageOriginal)project.imageOriginal=imageOriginal;project.updatedAt=new Date().toISOString();await storeProjects();setStatus("تم الحفظ على هذا الجهاز")}catch(error){setStatus(error.message||"تعذّر الحفظ — صدّر نسخة JSON للاحتفاظ بعملك")}}
  function scheduleSave(){setStatus("جارٍ الحفظ…");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveProject()},450)}
- function point(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
+ function point(event){const rect=canvas.getBoundingClientRect();let x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;const snap=document.getElementById("snapToggle"),activeMode=document.querySelector(".workspace-mode.active")?.dataset.mode;if(snap?.checked&&activeMode==="plan"){const step=28*canvas.width/rect.width;x=Math.round(x/step)*step;y=Math.round(y/step)*step}return{x,y}}
  function drawShape(from,to){
   ctx.save();ctx.strokeStyle=colorInput.value;ctx.fillStyle="rgba(104,119,71,.10)";ctx.lineWidth=Number(sizeInput.value);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
   const left=Math.min(from.x,to.x),top=Math.min(from.y,to.y),width=Math.abs(to.x-from.x),height=Math.abs(to.y-from.y),cx=(from.x+to.x)/2,cy=(from.y+to.y)/2;
