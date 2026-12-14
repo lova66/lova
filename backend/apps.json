@@ -1,0 +1,130 @@
+[
+  {
+    "id": "penpot",
+    "name": "Penpot",
+    "category": "design",
+    "execution": "web_app",
+    "state": "not_provisioned",
+    "integration": "requires_verified_web_host_and_embedding_policy"
+  },
+  {
+    "id": "inkscape",
+    "name": "Inkscape",
+    "category": "vector_design",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "desktop_session_or_file_import_export"
+  },
+  {
+    "id": "gimp",
+    "name": "GIMP",
+    "category": "image_editing",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "desktop_session_or_file_import_export"
+  },
+  {
+    "id": "krita",
+    "name": "Krita",
+    "category": "digital_painting",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "desktop_session_or_file_import_export"
+  },
+  {
+    "id": "blender",
+    "name": "Blender",
+    "category": "3d",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "isolated_remote_desktop_session_required"
+  },
+  {
+    "id": "freecad",
+    "name": "FreeCAD",
+    "category": "cad",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "isolated_remote_desktop_session_required"
+  },
+  {
+    "id": "librecad",
+    "name": "LibreCAD",
+    "category": "cad",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "isolated_remote_desktop_session_required"
+  },
+  {
+    "id": "sweet-home-3d",
+    "name": "Sweet Home 3D",
+    "category": "interior_design",
+    "execution": "desktop_or_web",
+    "state": "not_provisioned",
+    "integration": "verified_web_or_remote_desktop_required"
+  },
+  {
+    "id": "openscad",
+    "name": "OpenSCAD",
+    "category": "parametric_cad",
+    "execution": "desktop_or_webassembly",
+    "state": "not_provisioned",
+    "integration": "verified_runtime_required"
+  },
+  {
+    "id": "kicad",
+    "name": "KiCad",
+    "category": "electronics",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "isolated_remote_desktop_session_required"
+  },
+  {
+    "id": "qgis",
+    "name": "QGIS",
+    "category": "geospatial",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "isolated_remote_desktop_session_required"
+  },
+  {
+    "id": "godot",
+    "name": "Godot",
+    "category": "game_development",
+    "execution": "desktop",
+    "state": "not_provisioned",
+    "integration": "isolated_remote_desktop_session_required"
+  },
+  {
+    "id": "blockly",
+    "name": "Blockly",
+    "category": "programming",
+    "execution": "embedded",
+    "state": "already_in_lova",
+    "integration": "existing_workspace_editor"
+  },
+  {
+    "id": "jupyterlite",
+    "name": "JupyterLite",
+    "category": "scientific_computing",
+    "execution": "web_app",
+    "state": "not_provisioned",
+    "integration": "web_runtime_and_storage_validation_required"
+  },
+  {
+    "id": "onlyoffice",
+    "name": "ONLYOFFICE Community",
+    "category": "documents",
+    "execution": "server_application",
+    "state": "not_provisioned",
+    "integration": "document_server_host_required"
+  },
+  {
+    "id": "excalidraw",
+    "name": "Excalidraw",
+    "category": "diagrams",
+    "execution": "web_app",
+    "state": "not_provisioned",
+    "integration": "verified_web_host_or_library_integration_required"
+  }
+]
