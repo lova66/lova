@@ -1,7 +1,7 @@
 import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const DRAFTING_SCHEMA = "lova.architectural-drafting";
-export const DRAFTING_TOOLS = Object.freeze(["select","pencil","line","rectangle","ellipse","dimension","text","eraser"]);
+export const DRAFTING_TOOLS = Object.freeze(["select","pencil","polyline","curve","arc","line","rectangle","ellipse","dimension","text","eraser"]);
 const clone = value => structuredClone(value);
 const finite = value => Number.isFinite(value);
 
@@ -16,15 +16,15 @@ export function validateDraftingDocument(doc) {
   if(!Array.isArray(doc?.data?.entities)) errors.push("Drafting entities must be an array.");
   else for(const [i,e] of doc.data.entities.entries()){
     if(!e||!DRAFTING_TOOLS.includes(e.type)||e.type==="select"||e.type==="eraser")errors.push("Invalid drafting entity at "+i+".");
-    if(![e.x,e.y,e.x2,e.y2,e.width,e.height,e.rotation].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates or rotation at "+i+".");
-    if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
+    if(![e.x,e.y,e.x2,e.y2,e.width,e.height,e.rotation,e.cx,e.cy,e.radius,e.startAngle,e.endAngle].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates or rotation at "+i+".");
+    if(["pencil","polyline","curve"].includes(e.type)&&typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
   }
   return {valid:errors.length===0,errors};
 }
 export function addDraftingEntity(doc,entity) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
   if(!entity||!DRAFTING_TOOLS.includes(entity.type)||["select","eraser"].includes(entity.type))throw new TypeError("Unsupported drafting entity type.");
-  const values=[entity.x,entity.y,entity.x2,entity.y2,entity.width,entity.height].filter(v=>v!==undefined);
+  const values=[entity.x,entity.y,entity.x2,entity.y2,entity.width,entity.height,entity.cx,entity.cy,entity.radius,entity.startAngle,entity.endAngle].filter(v=>v!==undefined);
   if(!values.every(finite))throw new TypeError("Drafting coordinates must be finite.");
   const next=clone(doc);const id=entity.id||"draft-"+(next.data.entities.length+1);
   if(next.data.entities.some(e=>e.id===id))throw new Error("Duplicate drafting entity id.");
@@ -38,7 +38,7 @@ export function updateDraftingEntity(doc,id,patch) {
   const layer=next.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
   const merged={...item,...clone(patch),id};
   if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
-  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite.");
+  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation,merged.cx,merged.cy,merged.radius,merged.startAngle,merged.endAngle].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite.");
   Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function removeDraftingEntity(doc,id) {
@@ -61,7 +61,7 @@ export function translateDraftingEntity(doc,id,dx,dy) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
   const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
   if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
-  for(const key of ["x","y","x2","y2"])if(finite(item[key]))item[key]+=key==="x"||key==="x2"?dx:dy;
+  for(const key of ["x","y","x2","y2","cx","cy"])if(finite(item[key]))item[key]+=key==="x"||key==="x2"||key==="cx"?dx:dy;
   if(typeof item.path==="string")item.path=item.path.replace(/([ML])\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g,(_,command,x,y)=>command+" "+(Number(x)+dx)+" "+(Number(y)+dy));
   for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}
   next.revision++;next.updatedAt=new Date().toISOString();return next;
@@ -75,7 +75,7 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
     if(item.id===excludeEntityId)continue;
     const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
     const candidates=[];
-    if(finite(item.x)&&finite(item.y))candidates.push({x:item.x,y:item.y,kind:"endpoint"});
+    if(finite(item.x)&&finite(item.y))candidates.push({x:item.x,y:item.y,kind:"endpoint"});if(item.type==="arc"){for(const angle of [item.startAngle,item.endAngle]){const radians=angle*Math.PI/180;candidates.push({x:item.cx+item.radius*Math.cos(radians),y:item.cy+item.radius*Math.sin(radians),kind:"endpoint"})}candidates.push({x:item.cx,y:item.cy,kind:"center"})}if(typeof item.path==="string"){for(const match of item.path.matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g))candidates.push({x:Number(match[1]),y:Number(match[2]),kind:"vertex"})}
     if(finite(item.x2)&&finite(item.y2))candidates.push({x:item.x2,y:item.y2,kind:"endpoint"});
     if(finite(item.x)&&finite(item.y)&&finite(item.x2)&&finite(item.y2))candidates.push({x:(item.x+item.x2)/2,y:(item.y+item.y2)/2,kind:"midpoint"});
     if(finite(item.width)&&finite(item.height))candidates.push({x:item.x+item.width,y:item.y,kind:"corner"},{x:item.x,y:item.y+item.height,kind:"corner"},{x:item.x+item.width,y:item.y+item.height,kind:"corner"},{x:item.x+item.width/2,y:item.y+item.height/2,kind:"center"});
@@ -143,8 +143,9 @@ export function rotateDraftingEntity(doc,id,degrees,origin=null){
   const center=origin||((item.type==="rectangle"||item.type==="ellipse")?{x:item.x+item.width/2,y:item.y+item.height/2}:item.type==="line"||item.type==="dimension"?{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2}:{x:item.x||0,y:item.y||0});
   if(!finite(center.x)||!finite(center.y))throw new TypeError("Rotation origin must be finite.");
   const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),turn=p=>({x:center.x+(p.x-center.x)*cos-(p.y-center.y)*sin,y:center.y+(p.x-center.x)*sin+(p.y-center.y)*cos});
-  if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,{rotation:((item.rotation||0)+degrees)%360});
+  if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,{rotation:((item.rotation||0)+degrees)%360});if(item.type==="arc")return updateDraftingEntity(doc,id,{startAngle:item.startAngle+degrees,endAngle:item.endAngle+degrees});
   const patch={};
+  if(item.type==="arc"){const p=turn({x:item.cx,y:item.cy});patch.cx=p.x;patch.cy=p.y;patch.startAngle=item.startAngle+degrees;patch.endAngle=item.endAngle+degrees}
   if(finite(item.x)&&finite(item.y)){const p=turn({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
   if(finite(item.x2)&&finite(item.y2)){const p=turn({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
   if(item.type==="pencil")patch.path=transformDraftingPath(item.path,turn);
@@ -157,6 +158,7 @@ export function mirrorDraftingEntity(doc,id,axis="vertical",coordinate=0){
   const mirror=p=>axis==="vertical"?{x:2*coordinate-p.x,y:p.y}:{x:p.x,y:2*coordinate-p.y};
   if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,axis==="vertical"?{x:2*coordinate-item.x-item.width}:{y:2*coordinate-item.y-item.height});
   const patch={};
+  if(item.type==="arc"){const p=mirror({x:item.cx,y:item.cy});patch.cx=p.x;patch.cy=p.y;patch.startAngle=axis==="vertical"?180-item.startAngle:-item.startAngle;patch.endAngle=axis==="vertical"?180-item.endAngle:-item.endAngle}
   if(finite(item.x)&&finite(item.y)){const p=mirror({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
   if(finite(item.x2)&&finite(item.y2)){const p=mirror({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
   if(item.type==="pencil")patch.path=transformDraftingPath(item.path,mirror);
@@ -167,8 +169,8 @@ export function duplicateDraftingEntity(doc,id,dx=10,dy=10){
   const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
   const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
   const copy=clone(item);copy.id=id+"-copy-"+(doc.revision+1);delete copy.targetEntityId;
-  for(const key of ["x","x2"])if(finite(copy[key]))copy[key]+=dx;
-  for(const key of ["y","y2"])if(finite(copy[key]))copy[key]+=dy;
+  for(const key of ["x","x2","cx"])if(finite(copy[key]))copy[key]+=dx;
+  for(const key of ["y","y2","cy"])if(finite(copy[key]))copy[key]+=dy;
   if(typeof copy.path==="string")copy.path=transformDraftingPath(copy.path,p=>({x:p.x+dx,y:p.y+dy}));
   const next=addDraftingEntity(doc,copy);return next;
 }
@@ -179,6 +181,73 @@ export function offsetDraftingLine(doc,id,distance){
   const dx=item.x2-item.x,dy=item.y2-item.y,length=Math.hypot(dx,dy);if(length<1e-9)throw new Error("A zero-length line cannot be offset.");
   const nx=-dy/length*distance,ny=dx/length*distance;
   return addDraftingEntity(doc,{...clone(item),id:item.id+"-offset-"+(doc.revision+1),x:item.x+nx,y:item.y+ny,x2:item.x2+nx,y2:item.y2+ny});
+}
+
+
+function draftingLineIntersection(a,b){
+ const den=(a.x-a.x2)*(b.y-b.y2)-(a.y-a.y2)*(b.x-b.x2);
+ if(Math.abs(den)<1e-9)return null;
+ const detA=a.x*a.y2-a.y*a.x2,detB=b.x*b.y2-b.y*b.x2;
+ const x=(detA*(b.x-b.x2)-(a.x-a.x2)*detB)/den,y=(detA*(b.y-b.y2)-(a.y-a.y2)*detB)/den;
+ return finite(x)&&finite(y)?{x,y}:null;
+}
+function requireDraftingLine(doc,id){
+ const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||item.type!=="line")throw new TypeError("This command requires a line entity.");
+ if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+ return item;
+}
+function closestDraftingEndpoint(line,point){
+ const start=Math.hypot(line.x-point.x,line.y-point.y),end=Math.hypot(line.x2-point.x,line.y2-point.y);
+ return start<=end?"start":"end";
+}
+export function trimDraftingLine(doc,id,cutterId,keep="start"){
+ if(id===cutterId||!["start","end"].includes(keep))throw new TypeError("Trim target, cutter, or kept side is invalid.");
+ const line=requireDraftingLine(doc,id),cutter=requireDraftingLine(doc,cutterId),hit=draftingLineIntersection(line,cutter);
+ if(!hit)throw new Error("The two lines do not intersect.");
+ return updateDraftingEntity(doc,id,keep==="start"?{x2:hit.x,y2:hit.y}:{x:hit.x,y:hit.y});
+}
+export function extendDraftingLine(doc,id,cutterId,endpoint="end"){
+ if(id===cutterId||!["start","end"].includes(endpoint))throw new TypeError("Extend target, cutter, or endpoint is invalid.");
+ const line=requireDraftingLine(doc,id),cutter=requireDraftingLine(doc,cutterId),hit=draftingLineIntersection(line,cutter);
+ if(!hit)throw new Error("The two lines do not intersect.");
+ const other=endpoint==="start"?{x:line.x2,y:line.y2}:{x:line.x,y:line.y},current=endpoint==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2};
+ if(Math.hypot(hit.x-other.x,hit.y-other.y)<=Math.hypot(current.x-other.x,current.y-other.y)+1e-8)throw new Error("The selected endpoint is not beyond the intersection.");
+ return updateDraftingEntity(doc,id,endpoint==="start"?{x:hit.x,y:hit.y}:{x2:hit.x,y2:hit.y});
+}
+export function chamferDraftingLines(doc,idA,idB,distance){
+ if(idA===idB||!finite(distance)||distance<=0)throw new TypeError("Chamfer needs two different lines and a positive distance.");
+ const a=requireDraftingLine(doc,idA),b=requireDraftingLine(doc,idB),hit=draftingLineIntersection(a,b);
+ if(!hit)throw new Error("The lines do not intersect.");
+ const endA=closestDraftingEndpoint(a,hit),endB=closestDraftingEndpoint(b,hit);
+ const unit=(line,end)=>{const p=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<distance)throw new Error("Chamfer distance exceeds the available line segment.");return{x:dx/len,y:dy/len}};
+ const ua=unit(a,endA),ub=unit(b,endB),pa={x:hit.x+ua.x*distance,y:hit.y+ua.y*distance},pb={x:hit.x+ub.x*distance,y:hit.y+ub.y*distance};
+ let next=updateDraftingEntity(doc,idA,endA==="start"?{x:pa.x,y:pa.y}:{x2:pa.x,y2:pa.y});
+ next=updateDraftingEntity(next,idB,endB==="start"?{x:pb.x,y:pb.y}:{x2:pb.x,y2:pb.y});
+ return addDraftingEntity(next,{id:"chamfer-"+(next.revision+1),type:"line",x:pa.x,y:pa.y,x2:pb.x,y2:pb.y,layerId:a.layerId,color:a.color||"#30352B",stroke:a.stroke||2});
+}
+export function filletDraftingLines(doc,idA,idB,radius){
+ if(idA===idB||!finite(radius)||radius<=0)throw new TypeError("Fillet needs two different lines and a positive radius.");
+ const a=requireDraftingLine(doc,idA),b=requireDraftingLine(doc,idB),hit=draftingLineIntersection(a,b);
+ if(!hit)throw new Error("The lines do not intersect.");
+ const endA=closestDraftingEndpoint(a,hit),endB=closestDraftingEndpoint(b,hit);
+ const direction=(line,end)=>{const p=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<1e-8)throw new Error("Fillet requires non-zero line segments.");return{x:dx/len,y:dy/len,len}};
+ const u=direction(a,endA),v=direction(b,endB),dot=Math.max(-1,Math.min(1,u.x*v.x+u.y*v.y)),theta=Math.acos(dot);
+ if(theta<1e-4||Math.PI-theta<1e-4)throw new Error("Fillet cannot be created for parallel or opposite lines.");
+ const tangent=radius/Math.tan(theta/2),centerDistance=radius/Math.sin(theta/2);
+ if(tangent>u.len||tangent>v.len)throw new Error("Fillet radius exceeds the available line segments.");
+ const bisectorLength=Math.hypot(u.x+v.x,u.y+v.y),bx=(u.x+v.x)/bisectorLength,by=(u.y+v.y)/bisectorLength;
+ const p1={x:hit.x+u.x*tangent,y:hit.y+u.y*tangent},p2={x:hit.x+v.x*tangent,y:hit.y+v.y*tangent},center={x:hit.x+bx*centerDistance,y:hit.y+by*centerDistance};
+ const start=Math.atan2(p1.y-center.y,p1.x-center.x),finish=Math.atan2(p2.y-center.y,p2.x-center.x);
+ let delta=finish-start;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;
+ const points=Array.from({length:17},(_,i)=>{const angle=start+delta*i/16;return{x:center.x+radius*Math.cos(angle),y:center.y+radius*Math.sin(angle)}});
+ let next=updateDraftingEntity(doc,idA,endA==="start"?{x:p1.x,y:p1.y}:{x2:p1.x,y2:p1.y});
+ next=updateDraftingEntity(next,idB,endB==="start"?{x:p2.x,y:p2.y}:{x2:p2.x,y2:p2.y});
+ const path=points.map((p,i)=>(i?"L":"M")+dxfNumber(p.x)+" "+dxfNumber(p.y)).join(" ");
+ return addDraftingEntity(next,{id:"fillet-"+(next.revision+1),type:"curve",path,x:points[0].x,y:points[0].y,layerId:a.layerId,color:a.color||"#30352B",stroke:a.stroke||2});
+}
+export function arrayDraftingEntity(doc,id,count,dx,dy){
+ if(!Number.isInteger(count)||count<1||count>100||!finite(dx)||!finite(dy))throw new TypeError("Array count must be 1–100 and spacing must be finite.");
+ let next=doc;for(let i=1;i<=count;i++)next=duplicateDraftingEntity(next,id,dx*i,dy*i);return next;
 }
 
 const dxfNumber=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):"0";
@@ -193,7 +262,8 @@ export function exportDraftingDxf(doc) {
     if(item.type==="line")emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);
     else if(item.type==="rectangle"){const x=toDxfPoint(item.x),y=toDxfPoint(item.y),x2=toDxfPoint(item.x+item.width),y2=toDxfPoint(item.y+item.height);emit("LWPOLYLINE",[...base,[90,4],[70,1],[10,x],[20,y],[10,x2],[20,y],[10,x2],[20,y2],[10,x],[20,y2]])}
     else if(item.type==="ellipse"){const rx=Math.abs(item.width)/2,ry=Math.abs(item.height)/2;if(rx>0&&ry>0)emit("ELLIPSE",[...base,[10,toDxfPoint(item.x+rx)],[20,toDxfPoint(item.y+ry)],[30,0],[11,toDxfPoint(rx)],[21,0],[31,0],[40,dxfNumber(ry/rx)]])}
-    else if(item.type==="pencil"){const points=Array.from((item.path||"").matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g),m=>[Number(m[1]),Number(m[2])]);if(points.length>1)emit("LWPOLYLINE",[...base,[90,points.length],[70,0],...points.flatMap(([x,y])=>[[10,toDxfPoint(x)],[20,toDxfPoint(y)]])])}
+    else if(["pencil","polyline","curve"].includes(item.type)){const points=Array.from((item.path||"").matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g),m=>[Number(m[1]),Number(m[2])]);if(points.length>1)emit("LWPOLYLINE",[...base,[90,points.length],[70,0],...points.flatMap(([x,y])=>[[10,toDxfPoint(x)],[20,toDxfPoint(y)]])])}
+    else if(item.type==="arc")emit("ARC",[...base,[10,toDxfPoint(item.cx)],[20,toDxfPoint(item.cy)],[30,0],[40,toDxfPoint(item.radius)],[50,dxfNumber(item.startAngle)],[51,dxfNumber(item.endAngle)]]);
     else if(item.type==="text")emit("TEXT",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[40,dxfNumber((item.fontSize||20)*100)],[1,String(item.text||"").replace(/[\r\n]/g," ")]]);
     else if(item.type==="dimension"){emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);emit("TEXT",[...base,[10,toDxfPoint((item.x+item.x2)/2)],[20,toDxfPoint((item.y+item.y2)/2)],[30,0],[40,250],[1,dxfNumber(Math.hypot(item.x2-item.x,item.y2-item.y)*10)+" m"]])}
   }
@@ -215,8 +285,9 @@ export function importDraftingDxf(doc,source) {
     if(record.type==="LINE")add({type:"line",x:coord(get(g,10)),y:coord(get(g,20)),x2:coord(get(g,11)),y2:coord(get(g,21))});
     else if(record.type==="CIRCLE"){const r=coord(get(g,40));if(r>0)add({type:"ellipse",x:coord(get(g,10))-r,y:coord(get(g,20))-r,width:2*r,height:2*r})}
     else if(record.type==="ELLIPSE"){const cx=coord(get(g,10)),cy=coord(get(g,20)),rx=Math.hypot(get(g,11),get(g,21))*unitFactor,ratio=get(g,40);if(rx>0&&ratio>0&&Math.abs(get(g,21))<1e-6)add({type:"ellipse",x:cx-rx,y:cy-rx*ratio,width:2*rx,height:2*rx*ratio})}
+    else if(record.type==="ARC"){const r=coord(get(g,40)),start=get(g,50),end=get(g,51);if(r>0&&start!==end)add({type:"arc",cx:coord(get(g,10)),cy:coord(get(g,20)),radius:r,startAngle:start,endAngle:end})}
     else if(record.type==="TEXT"){const value=text(g,1);if(value)add({type:"text",x:coord(get(g,10)),y:coord(get(g,20)),text:value,fontSize:coord(get(g,40,250))})}
-    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>coord(Number(p[1]))),ys=g.filter(p=>p[0]===20).map(p=>coord(Number(p[1]))),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;const closed=(get(g,70)&1)===1;const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2)});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"pencil",x:points[0].x,y:points[0].y,path})}}
+    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>coord(Number(p[1]))),ys=g.filter(p=>p[0]===20).map(p=>coord(Number(p[1]))),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;const closed=(get(g,70)&1)===1;const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2)});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"polyline",x:points[0].x,y:points[0].y,path})}}
   }
   return {document:next,imported};
 }
