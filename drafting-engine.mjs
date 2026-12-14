@@ -250,7 +250,7 @@ export function scaleDraftingEntity(doc,id,factor,origin=null){
  if(finite(item.x2)&&finite(item.y2)){const p=transform({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
  if(finite(item.width))patch.width=item.width*factor;
  if(finite(item.height))patch.height=item.height*factor;
- if(finite(item.fontSize))patch.fontSize=item.fontSize*factor;
+ if(item.type==="text")patch.fontSize=(item.fontSize||20)*factor;else if(finite(item.fontSize))patch.fontSize=item.fontSize*factor;
  if(typeof item.path==="string")patch.path=transformDraftingPath(item.path,transform);
  return updateDraftingEntity(doc,id,patch);
 }
