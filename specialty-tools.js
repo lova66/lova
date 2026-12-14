@@ -447,7 +447,7 @@ function showArchitecture(){
  const scheduleTable=node("table",{class:"architecture-schedule-table"});
  const scheduleHead=node("thead"),scheduleBody=node("tbody");
  const headerRow=node("tr");
- ["المستوى","النوع","التسمية","العرض (م)","الارتفاع (م)","جلسة النافذة (م)","منسوب الرأس (م)","المساحة (م²)"].forEach(label=>headerRow.append(node("th",{},label)));
+ ["المستوى","النوع","التسمية","الجدار المضيف","العرض (م)","الارتفاع (م)","جلسة النافذة (م)","منسوب الرأس (م)","المساحة (م²)"].forEach(label=>headerRow.append(node("th",{},label)));
  scheduleHead.append(headerRow);scheduleTable.append(scheduleHead,scheduleBody);
  scheduleHeading.append(scheduleTitle,scheduleExport);
  schedulePanel.append(scheduleHeading,scheduleTable);
@@ -579,16 +579,16 @@ function showArchitecture(){
  function renderQuantitySchedule(){quantityBody.replaceChildren();const rows=quantityRows();if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر معمارية ليظهر جدول الكميات.");row.append(cell);quantityBody.append(row);return}for(const entry of rows){const row=node("tr"),length=entry.label.includes("طول"),area=entry.label.includes("مساحة"),volume=entry.label.includes("حجم");[entry.level,entry.label,String(entry.count),length?entry.total.toFixed(2):"—",area?entry.total.toFixed(2):"—",volume?entry.total.toFixed(2):"—"].forEach(value=>row.append(node("td",{},value)));quantityBody.append(row)}}
  function openingRows(){return architectureModel.data.elements.filter(item=>item.type==="door"||item.type==="window").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId)}))}
  function exportOpeningSchedule(){
-  const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","منسوب الرأس م","المساحة م2"]];
-  for(const opening of calculateArchitectureOpeningSchedule(architectureModel))rows.push([opening.levelName,opening.type==="door"?"باب":"نافذة",opening.label,opening.width,opening.height,opening.type==="window"?opening.sillHeight:"",opening.headElevation,opening.area])
+  const rows=[["المستوى","النوع","التسمية","الجدار المضيف","معرف الجدار","العرض م","الارتفاع م","جلسة النافذة م","منسوب الرأس م","المساحة م2"]];
+  for(const opening of calculateArchitectureOpeningSchedule(architectureModel))rows.push([opening.levelName,opening.type==="door"?"باب":"نافذة",opening.label,opening.hostWallLabel,opening.hostWallId,opening.width,opening.height,opening.type==="window"?opening.sillHeight:"",opening.headElevation,opening.area])
   const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   download("lova-opening-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
  }
  function renderOpeningSchedule(){
   scheduleBody.replaceChildren();
   const rows=openingRows();
-  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"8"},"لا توجد أبواب أو نوافذ في هذا المشروع بعد.");row.append(cell);scheduleBody.append(row);return}
-  for(const opening of calculateArchitectureOpeningSchedule(architectureModel)){const row=node("tr");[opening.levelName,opening.type==="door"?"باب":"نافذة",opening.label||"—",opening.width.toFixed(2),opening.height.toFixed(2),opening.type==="window"?opening.sillHeight.toFixed(2):"—",opening.headElevation.toFixed(2),opening.area.toFixed(2)].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
+  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"9"},"لا توجد أبواب أو نوافذ في هذا المشروع بعد.");row.append(cell);scheduleBody.append(row);return}
+  for(const opening of calculateArchitectureOpeningSchedule(architectureModel)){const row=node("tr");[opening.levelName,opening.type==="door"?"باب":"نافذة",opening.label||"—",opening.hostWallLabel||opening.hostWallId||"غير مرتبط",opening.width.toFixed(2),opening.height.toFixed(2),opening.type==="window"?opening.sillHeight.toFixed(2):"—",opening.headElevation.toFixed(2),opening.area.toFixed(2)].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
  }
 
  function gridStep(){return Number(grid.value)||.1}
