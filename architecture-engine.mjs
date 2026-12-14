@@ -198,7 +198,7 @@ export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
  const horizontal=wall.width>=wall.height,start=horizontal?wall.x:wall.y,end=start+(horizontal?wall.width:wall.height),center=horizontal?wall.y+wall.height/2:wall.x+wall.width/2,wallBand=horizontal?wall.height:wall.width;
  const cuts=[];
  for(const opening of openings){
-  if(!opening||![ "door","window" ].includes(opening.type)||opening.levelId!==wall.levelId)continue;
+  if(!opening||![ "door","window" ].includes(opening.type)||opening.levelId!==wall.levelId||(opening.wallId&&opening.wallId!==wall.id))continue;
   const alongStart=horizontal?opening.x:opening.y,alongEnd=alongStart+(horizontal?opening.width:opening.height),crossCenter=horizontal?opening.y+opening.height/2:opening.x+opening.width/2,crossBand=horizontal?opening.height:opening.width;
   if(Math.abs(crossCenter-center)>(wallBand+crossBand)/2+tolerance)continue;
   const a=Math.max(start,alongStart),b=Math.min(end,alongEnd);
