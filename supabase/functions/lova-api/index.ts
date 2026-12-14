@@ -164,7 +164,7 @@ async function accountOverview(req: Request, userId: string) {
   const token = (req.headers.get("Authorization") ?? "").slice(7).trim();
   if (!base || !key || !token) throw new Error("account_service_unavailable");
   const headers = { apikey: key, Authorization: "Bearer " + token, Accept: "application/json" };
-  const root = base.replace(/\\/$/, "");
+  const root = base.endsWith("/") ? base.slice(0, -1) : base;
   const accountUrl = new URL(root + "/rest/v1/storage_accounts");
   accountUrl.search = new URLSearchParams({
     select: "plan,used_bytes,reserved_bytes,quota_override_bytes",
@@ -196,8 +196,8 @@ async function accountOverview(req: Request, userId: string) {
   });
   if (!projectsResponse.ok) throw new Error("project_count_failed");
   const range = projectsResponse.headers.get("Content-Range") ?? "";
-  const countMatch = range.match(/\\/(\\d+)$/);
-  const projectCount = countMatch ? Number(countMatch[1]) : 0;
+  const countText = range.slice(range.lastIndexOf("/") + 1);
+  const projectCount = /^\d+$/.test(countText) ? Number(countText) : 0;
   const used = Number(account.used_bytes ?? 0);
   const reserved = Number(account.reserved_bytes ?? 0);
   const override = account.quota_override_bytes == null ? null : Number(account.quota_override_bytes);
