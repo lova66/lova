@@ -51,8 +51,7 @@ test("architecture schedules and model diagnostics are wired to downloadable CSV
 
 test("mobile architecture workspace does not clip the control rail",async()=>{
  const css=await read("workspace.css");
- const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^
-]+/g)||[];
+ const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^\n]+/g)||[];
  assert.ok(mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:none;height:auto;overflow:visible")));
  assert.ok(!mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:340px")));
  assert.match(css,/\.architecture-drawing-tool-palette\{display:grid/);
