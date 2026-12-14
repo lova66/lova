@@ -230,7 +230,9 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  assert.match(source,/else if\(editor\.kind==="render"\)showRenderStudio\(\)/);
  assert.match(source,/function showRenderStudio\(\)/);
  assert.match(source,/createArchitectureSolid\(item,base\)/);
+ assert.match(source,/createArchitectureWallSolidWithOpenings\(item,hostedOpenings,base\)/);
  assert.match(source,/calculateArchitectureRoofFaces\(item,base\)/);
+ assert.match(source,/createArchitectureWallSolidWithOpenings/);
  assert.match(source,/calculateArchitectureFaceLighting\(points,sun\)/);
  assert.match(source,/renderCameraAzimuth/);
  assert.match(source,/renderCameraElevation/);

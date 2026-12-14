@@ -13,6 +13,50 @@ export function createArchitectureSolid(element,baseElevation=0){
  const vertices=[...corners.map(p=>({...p,z:baseElevation})),...corners.map(p=>({...p,z:baseElevation+z}))];
  return {id:element.id,type:element.type,units:"m",vertices,faces:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]};
 }
+export function createArchitectureWallSolidWithOpenings(wall,openings=[],baseElevation=0){
+ if(!wall||wall.type!=="wall"||![wall.x,wall.y,wall.width,wall.height,wall.rotation||0,baseElevation].every(finite)||wall.width<=0||wall.height<=0)throw new TypeError("A valid architectural wall and finite dimensions are required.");
+ const thickness=wall.height,height=Number(wall.properties?.zHeight??3),angle=(wall.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),cx=wall.x+wall.width/2,cy=wall.y+wall.height/2;
+ if(!finite(height)||height<=0)throw new RangeError("Wall height must be finite and positive.");
+ const toWorld=(x,y,z)=>({x:cx+(x-wall.width/2)*c-(y-thickness/2)*s,y:cy+(x-wall.width/2)*s+(y-thickness/2)*c,z:baseElevation+z});
+ const normalized=[];
+ for(const opening of Array.isArray(openings)?openings:[]){
+  if(!opening||!["door","window"].includes(opening.type)||opening.levelId!==wall.levelId||![opening.x,opening.y,opening.width,opening.height,opening.rotation||0].every(finite)||opening.width<=0||opening.height<=0)continue;
+  const oa=(opening.rotation||0)*Math.PI/180,oc=Math.cos(oa),os=Math.sin(oa),ox=opening.x+opening.width/2,oy=opening.y+opening.height/2;
+  const localCorners=[[-opening.width/2,-opening.height/2],[opening.width/2,-opening.height/2],[opening.width/2,opening.height/2],[-opening.width/2,opening.height/2]].map(([px,py])=>{
+   const wx=ox+px*oc-py*os,wy=oy+px*os+py*oc,dx=wx-cx,dy=wy-cy;
+   return {x:dx*c+dy*s+wall.width/2,y:-dx*s+dy*c+thickness/2};
+  });
+  const minX=Math.max(0,Math.min(...localCorners.map(p=>p.x))),maxX=Math.min(wall.width,Math.max(...localCorners.map(p=>p.x)));
+  const minY=Math.min(...localCorners.map(p=>p.y)),maxY=Math.max(...localCorners.map(p=>p.y));
+  if(maxX-minX<=1e-7||maxY<=1e-7||minY>=thickness)continue;
+  const sill=Math.max(0,Number(opening.properties?.sillHeight??0)),top=Math.min(height,sill+Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2)));
+  if(!finite(sill)||!finite(top)||top-sill<=1e-7)continue;
+  normalized.push({id:opening.id,type:opening.type,minX,maxX,sill,top});
+ }
+ const unique=values=>Array.from(new Set(values.map(value=>Number(value.toFixed(8)))).values()).sort((a,b)=>a-b);
+ const xs=unique([0,wall.width,...normalized.flatMap(o=>[o.minX,o.maxX])]),zs=unique([0,height,...normalized.flatMap(o=>[o.sill,o.top])]);
+ const solid=Array.from({length:xs.length-1},(_,i)=>Array.from({length:zs.length-1},(_,k)=>{
+  const mx=(xs[i]+xs[i+1])/2,mz=(zs[k]+zs[k+1])/2;
+  return !normalized.some(o=>mx>o.minX-1e-8&&mx<o.maxX+1e-8&&mz>o.sill-1e-8&&mz<o.top+1e-8);
+ }));
+ const vertices=[],faces=[],vertexIndex=new Map();
+ const addVertex=(x,y,z)=>{const p=toWorld(x,y,z),key=[p.x,p.y,p.z].map(v=>v.toFixed(8)).join(",");if(!vertexIndex.has(key)){vertexIndex.set(key,vertices.length);vertices.push(p)}return vertexIndex.get(key)};
+ const addFace=points=>{const face=points.map(p=>addVertex(...p));if(new Set(face).size===4)faces.push(face)};
+ for(let i=0;i<xs.length-1;i++)for(let k=0;k<zs.length-1;k++){
+  if(!solid[i][k])continue;
+  const x0=xs[i],x1=xs[i+1],z0=zs[k],z1=zs[k+1],y0=0,y1=thickness;
+  addFace([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]]);
+  addFace([[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]]);
+  if(i===0||!solid[i-1][k])addFace([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]);
+  if(i===xs.length-2||!solid[i+1][k])addFace([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]]);
+  if(k===0||!solid[i][k-1])addFace([[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]]);
+  if(k===zs.length-2||!solid[i][k+1])addFace([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]);
+ }
+ const result={id:wall.id,type:"wall",units:"m",geometry:"wall-with-through-openings",vertices,faces,openingsApplied:normalized.map(o=>o.id)};
+ const validation=validateArchitectureSolid(result);if(!validation.valid)throw new RangeError("Wall opening mesh is invalid: "+validation.errors.join(" "));
+ return result;
+}
+
 export function validateArchitectureSolid(solid){
  const errors=[];
  if(!solid||!Array.isArray(solid.vertices)||!Array.isArray(solid.faces))return {valid:false,errors:["A solid requires vertices and faces."]};

@@ -15,3 +15,40 @@ test("directional lighting responds to face orientation and validates controls",
  assert.ok(light>=.2&&light<=1);
  assert.throws(()=>calculateArchitectureFaceLighting(face,{elevation:100}),/lighting settings/);
 });
+
+test("wall mesh contains real door and window voids with correct remaining volume",async()=>{
+ const {createArchitectureWallSolidWithOpenings}=await import("../architecture-mesh.mjs");
+ const wall={id:"w",type:"wall",levelId:"g",x:0,y:0,width:6,height:.2,rotation:0,properties:{zHeight:3}};
+ const openings=[
+  {id:"d",type:"door",levelId:"g",x:1,y:.05,width:1,height:.1,properties:{zHeight:2.1}},
+  {id:"win",type:"window",levelId:"g",x:3,y:.05,width:1,height:.1,properties:{sillHeight:.9,zHeight:1.2}}
+ ];
+ const mesh=createArchitectureWallSolidWithOpenings(wall,openings,0);
+ assert.equal(validateArchitectureSolid(mesh).valid,true);
+ assert.deepEqual(mesh.openingsApplied,["d","win"]);
+ const metrics=calculateArchitectureSolidMetrics(mesh);
+ assert.ok(Math.abs(metrics.volume-(6*.2*3-.2*(2.1+1.2)))<1e-8);
+ assert.ok(mesh.faces.length>6);
+});
+test("wall opening mesh respects rotated wall and rotated hosted opening footprints",async()=>{
+ const {createArchitectureWallSolidWithOpenings}=await import("../architecture-mesh.mjs");
+ const angle=Math.PI/4,cx=3,cy=2.1,localX=2.5,localY=.1,dx=localX-cx,dy=localY-cy;
+ const center={x:cx+dx*Math.cos(angle)-dy*Math.sin(angle),y:cy+dx*Math.sin(angle)+dy*Math.cos(angle)};
+ const wall={id:"rw",type:"wall",levelId:"g",x:0,y:2,width:6,height:.2,rotation:45,properties:{zHeight:3}};
+ const door={id:"rd",type:"door",levelId:"g",x:center.x-.5,y:center.y-.05,width:1,height:.1,rotation:45,properties:{zHeight:2.1}};
+ const mesh=createArchitectureWallSolidWithOpenings(wall,[door],1);
+ assert.equal(validateArchitectureSolid(mesh).valid,true);
+ assert.deepEqual(mesh.openingsApplied,["rd"]);
+ assert.ok(Math.abs(calculateArchitectureSolidMetrics(mesh).volume-(6*.2*3-.2*2.1))<1e-8);
+});
+test("wall mesh ignores openings outside wall thickness or on another level",async()=>{
+ const {createArchitectureWallSolidWithOpenings}=await import("../architecture-mesh.mjs");
+ const wall={id:"w",type:"wall",levelId:"g",x:0,y:0,width:6,height:.2,properties:{zHeight:3}};
+ const openings=[
+  {id:"far",type:"door",levelId:"g",x:1,y:2,width:1,height:.1,properties:{zHeight:2.1}},
+  {id:"other-level",type:"door",levelId:"l2",x:3,y:.05,width:1,height:.1,properties:{zHeight:2.1}}
+ ];
+ const mesh=createArchitectureWallSolidWithOpenings(wall,openings);
+ assert.deepEqual(mesh.openingsApplied,[]);
+ assert.ok(Math.abs(calculateArchitectureSolidMetrics(mesh).volume-3.6)<1e-8);
+});

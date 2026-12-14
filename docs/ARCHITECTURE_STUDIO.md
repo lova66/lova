@@ -85,3 +85,8 @@ A dedicated rendering-preview workspace now reads the shared Architecture model,
 ## Standalone LOVA Sheets & Documentation Studio
 
 A dedicated sheet-preparation workspace now uses the shared architecture model and the existing SVG sheet generator. It supports A0–A3 paper, portrait/landscape, supported margins and scales, level selection, section cut height, project/title-block metadata, a live four-view SVG sheet preview, and export of the actual SVG at its paper dimensions. It does not claim native PDF generation; SVG is the supported export format.
+
+
+## True wall opening meshes in Rendering Studio
+
+Rendering Studio now generates an actual closed boundary mesh for walls with hosted doors and windows. The mesh is built from the wall footprint and the hosted opening footprints/sill heights, so the door/window areas are omitted from the wall volume rather than merely drawn as overlay rectangles. The mesh engine validates the generated faces, and unit tests verify the remaining volume for door/window combinations and for rotated wall/opening pairs. Door/window inserts are shown translucently in the preview; the opening itself is the real void in the wall mesh. This is a geometric wall mesh, not a general-purpose Boolean engine for arbitrary solids.

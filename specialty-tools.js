@@ -3,7 +3,7 @@ import { createArchitectureModel, addArchitectureElement, updateArchitectureElem
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
 import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule, calculateArchitectureBimElementSchedule, analyzeArchitectureModel } from "./architecture-schedules.mjs";
 import { calculateArchitectureRoofFaces } from "./architecture-roofs.mjs";
-import { createArchitectureSolid, moveArchitectureSolidVertex, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
+import { createArchitectureSolid, createArchitectureWallSolidWithOpenings, moveArchitectureSolidVertex, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
 import { createArchitectureSheetSvg } from "./architecture-sheets.mjs";
 import { addArchitectureBimRelationship, removeArchitectureBimRelationship, validateArchitectureBimRelationships, calculateArchitectureBimGraph } from "./architecture-bim.mjs";
 const $ = id => document.getElementById(id);
@@ -1008,7 +1008,7 @@ function showRenderStudio(){
     if(item.type==="roof"){
      for(const face of calculateArchitectureRoofFaces(item,base)){faces.push({id:item.id,label:item.label||item.type,type:item.type,color,vertices:face.vertices,depth:face.vertices.reduce((sum,p)=>sum+project(p).depth,0)/face.vertices.length})}
     }else if(["wall","column","slab","beam","stair","door","window","room"].includes(item.type)){
-     const solid=item.properties?.meshData?.vertices?.length?item.properties.meshData:createArchitectureSolid(item,base);
+     const hostedOpenings=items.filter(opening=>(opening.type==="door"||opening.type==="window")&&opening.wallId===item.id);const solid=item.type==="wall"?createArchitectureWallSolidWithOpenings(item,hostedOpenings,base):(item.properties?.meshData?.vertices?.length?item.properties.meshData:createArchitectureSolid(item,base));
      for(const face of solid.faces){const vertices=face.map(index=>solid.vertices[index]);faces.push({id:item.id,label:item.label||item.type,type:item.type,color,vertices,depth:vertices.reduce((sum,p)=>sum+project(p).depth,0)/vertices.length})}
     }
    }catch(error){/* Invalid or unsupported elements are excluded from this preview and counted below. */}
@@ -1019,7 +1019,7 @@ function showRenderStudio(){
   faces.sort((a,b)=>a.depth-b.depth);
   for(const face of faces){
    const points=face.vertices,light=calculateArchitectureFaceLighting(points,sun),brightness=.55+light*.65,screen=points.map(p=>{const q=project(p);return (offsetX+q.x*scale)+","+(offsetY-q.y*scale)}).join(" ");
-   const polygon=document.createElementNS("http://www.w3.org/2000/svg","polygon");polygon.setAttribute("points",screen);polygon.setAttribute("fill",shade(face.color,brightness));polygon.setAttribute("stroke","#58614d");polygon.setAttribute("stroke-width","1");polygon.dataset.renderElement=face.id;polygon.style.cursor="pointer";svg.append(polygon);
+   const polygon=document.createElementNS("http://www.w3.org/2000/svg","polygon");polygon.setAttribute("points",screen);polygon.setAttribute("fill",shade(face.color,brightness));if(face.type==="door"||face.type==="window")polygon.setAttribute("fill-opacity","0.22");polygon.setAttribute("stroke","#58614d");polygon.setAttribute("stroke-width","1");polygon.dataset.renderElement=face.id;polygon.style.cursor="pointer";svg.append(polygon);
   }
   summary.textContent="العناصر المعروضة: "+new Set(faces.map(face=>face.id)).size+" • الأسطح: "+faces.length+" • مستوى العرض: "+(activeLevel==="all"?"كل الطوابق":architectureModel.data.levels.find(item=>item.id===activeLevel)?.name||"—")+" • إضاءة محلية محسوبة من اتجاه السطح.";
  }
