@@ -769,7 +769,9 @@ function showArchitecture(){
  const bodyGrid=node("div",{class:"architecture-workspace-grid"});
  const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"أدوات الهندسة المعمارية"});
  const toolHeading=node("strong",{class:"architecture-sidebar-heading"},"ARCHITECTURE TOOLS");
- leftRail.append(toolHeading,bar,quickGuide,siteDetails);
+ const toolProgramSwitcher=node("nav",{class:"architecture-tools-program-switcher","aria-label":"اختيار برنامج العمارة"});
+ architecturePrograms.forEach(([id,label])=>{if(!editors.some(editor=>editor.id===id))return;const action=btn(label,()=>showSelected(id));action.classList.add("architecture-tools-program-button");if(id==="architecture")action.classList.add("is-active");toolProgramSwitcher.append(action)});
+ leftRail.append(toolHeading,toolProgramSwitcher,bar,quickGuide,siteDetails);
  const centerColumn=node("main",{class:"architecture-center-column","aria-label":"لوحة التصميم"});
  centerColumn.append(wrap);
  const rightRail=node("aside",{class:"architecture-right-rail","aria-label":"الأنماط والخصائص والطبقات"});
