@@ -9,7 +9,7 @@ const interior=source.slice(start,end>start?end:undefined);
 
 test("Interior Studio canvas is keyboard accessible",()=>{
  assert.match(interior,/role:"application"/);
- assert.match(interior,/tabindex:"0"/);
+ assert.match(interior,/"tabindex":"0"/);
 });
 test("Interior Studio supports keyboard delete, duplicate and constrained movement",()=>{
  assert.match(interior,/key==="delete"\|\|key==="backspace"/);
