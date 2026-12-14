@@ -209,7 +209,7 @@ function showDrafting(){
  const width=1200,height=850,ns="http://www.w3.org/2000/svg",history=[structuredClone(draftingDocument)];let historyIndex=0;
  const checkpoint=()=>{const snap=JSON.stringify(draftingDocument);if(JSON.stringify(history[historyIndex])===snap)return;history.splice(historyIndex+1);history.push(JSON.parse(snap));if(history.length>80)history.shift();historyIndex=history.length-1};
  const restore=index=>{if(index<0||index>=history.length)return;historyIndex=index;draftingDocument=structuredClone(history[index]);selectedId="";render();renderLayers();renderProperties();save()};
- header("LOVA Drafting Studio","رسم معماري متجهي قابل للتحرير: ارسم، حدّد، اسحب، اضبط الإحداثيات، استخدم الالتقاط الشبكي والطبقات، ثم صدّر اللوحة.");
+ header("LOVA Drafting Studio","رسم معماري متجهي قابل للتحرير: ارسم، حدّد، اسحب، اضبط الإحداثيات، استخدم الالتقاط الشبكي والطبقات، ثم صدّر اللوحة. لرسم القوس: ابدأ من مركزه واسحب باتجاه نصف القطر المطلوب.");
  const controls=node("div",{class:"integrated-editor-controls"});
  const tool=node("select",{"aria-label":"أداة الرسم المعماري",id:"draftingTool"});
  [["select","تحديد وتحريك"],["pencil","قلم حر"],["polyline","خط متعدد النقاط"],["curve","منحنى ناعم"],["arc","قوس ربع دائري"],["line","خط إنشائي"],["rectangle","مستطيل"],["ellipse","دائرة / بيضاوي"],["dimension","بُعد خطي"],["text","تسمية"],["eraser","ممحاة"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
@@ -334,7 +334,7 @@ function showDrafting(){
   if(!start)return;let end=objectSnapped(snapped(point(event)));const mode=tool.value;if((mode==="line"||mode==="dimension")&&constraint.value!=="free")end=constrainDraftingPoint(start,end,constraint.value);let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};
   if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}
   if(["pencil","polyline","curve"].includes(mode))item={...item,path:mode==="curve"?smoothPath(preview||[start,end]):pathFromPoints(preview||[start,end])};
-  if(mode==="arc"){const radius=Math.hypot(end.x-start.x,end.y-start.y);item={type:"arc",cx:start.x,cy:start.y,radius,startAngle:0,endAngle:90,color:color.value,stroke:Number(stroke.value),layerId:activeLayer}}
+  if(mode==="arc"){const radius=Math.hypot(end.x-start.x,end.y-start.y),startAngle=Math.atan2(end.y-start.y,end.x-start.x)*180/Math.PI;item={type:"arc",cx:start.x,cy:start.y,radius,startAngle,endAngle:startAngle+90,color:color.value,stroke:Number(stroke.value),layerId:activeLayer}}
   if(["line","rectangle","ellipse","dimension","pencil","polyline","curve","arc"].includes(mode)){try{draftingDocument=addDraftingEntity(draftingDocument,item);selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}
   start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())
  });
