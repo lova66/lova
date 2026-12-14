@@ -1447,7 +1447,7 @@ function showCivilStudio(){
  [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"],["roadCurve","الهندسة الأفقية للطرق — منحنى دائري"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
  const fields=node("div",{class:"civil-studio-fields"}),results=node("div",{class:"civil-studio-results","aria-live":"polite"}),status=node("p",{class:"civil-studio-status","aria-live":"polite"});
  const definitions={
-  beam:[["spanM","البحر L (م)",6,.1,500,.1],["udlKNPerM","حمل موزع w (كيلو نيوتن/م)",5,0,100000,.1],["pointLoadKN","حمل مركزي P (كيلو نيوتن)",10,0,1000000,.1],["elasticModulusGPa","معامل المرونة E (جيجا باسكال)",25,.1,500,.1],["inertiaCm4","عزم العطالة I (سم⁴)",50000,.001,1e12,1]],
+  beam:[["spanM","البحر L (م)",6,.1,500,.1],["udlKNPerM","حمل موزع w (كيلو نيوتن/م)",5,0,100000,.1],["pointLoadKN","حمل نقطي P (كيلو نيوتن)",10,0,1000000,.1],["pointLoadPositionM","موضع الحمل النقطي a من المسند الأيسر (م)",3,0,500,.1],["elasticModulusGPa","معامل المرونة E (جيجا باسكال)",25,.1,500,.1],["inertiaCm4","عزم العطالة I (سم⁴)",50000,.001,1e12,1]],
   concrete:[["lengthM","الطول (م)",5,.01,10000,.01],["widthM","العرض (م)",4,.01,10000,.01],["heightM","السماكة / الارتفاع (م)",.15,.01,10000,.01],["quantity","عدد العناصر",1,1,100000,1]],
   rebar:[["diameterMm","قطر السيخ (مم)",16,1,100,1],["lengthM","طول السيخ (م)",12,.01,10000,.01],["quantity","عدد الأسياخ",10,1,100000,1]],
   footing:[["axialLoadKN","الحمل المحوري (كيلو نيوتن)",500,0,1e8,1],["lengthM","طول القاعدة (م)",2,.01,1000,.01],["widthM","عرض القاعدة (م)",2,.01,1000,.01],["allowablePressureKPa","ضغط التربة المسموح (كيلو باسكال)",150,.01,1e7,.1]],
@@ -1486,7 +1486,7 @@ function showCivilStudio(){
    let result,assumptions;
    if(calculator.value==="beam"){
     result=calculateSimplySupportedBeam(values);
-    addResult("رد فعل كل مسند",result.reactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط المرن عند المنتصف",result.midspanDeflectionMm,"mm");renderBeamDiagrams(result);
+    addResult("رد الفعل الأيسر",result.leftReactionKN,"kN");addResult("رد الفعل الأيمن",result.rightReactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط عند المنتصف",result.midspanDeflectionMm,"mm");addResult("أقصى هبوط على البحر",result.maximumDeflectionMm,"mm");renderBeamDiagrams(result);
     assumptions="كمرة بسيطة الارتكاز؛ حمل موزع منتظم على كامل البحر وحمل نقطي في المنتصف؛ تحليل مرن خطي ومقطع ثابت.";
    }else if(calculator.value==="concrete"){
     result=calculateConcreteVolume(values);addResult("حجم العنصر الواحد",result.unitVolumeM3,"m³");addResult("الحجم الإجمالي",result.totalVolumeM3,"m³");
