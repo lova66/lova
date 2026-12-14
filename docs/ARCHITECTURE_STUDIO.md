@@ -153,3 +153,8 @@ A standalone mechanical engineering calculator workspace covers external gear-dr
 ## LOVA Electrical & Electronics Studio
 
 A standalone electrical/electronics calculator workspace covers Ohm's law and DC power, series/parallel resistor networks, LED series-resistor sizing with an E12 recommendation, first-order RC time constants, and single-phase AC real/apparent/reactive power. Inputs are unit-labelled and results can be exported with assumptions as JSON. These are simplified educational calculations, not circuit simulation or electrical installation approval.
+
+
+## Agriculture Studio
+
+A dedicated Agriculture Studio includes tested calculations for plant population per hectare, net/gross irrigation volume from area and application depth, nitrogen fertilizer requirement from target nutrient rate and product percentage, and seed-rate correction for germination and purity. It exports a JSON calculation report and labels assumptions and agronomic limitations in the interface.
