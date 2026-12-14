@@ -435,3 +435,16 @@ test("Environmental Analysis Studio calculates and exports solar position and sh
  const engine=await read("architecture-environment.mjs");
  assert.match(engine,/export function calculateSolarPosition/);
 });
+
+
+test("Architecture suite exposes a native Model Making Studio with editable parts, cut list and sheet layout",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"modelmaking",name:"LOVA Model Making Studio".*kind:"modelmaking"/);
+ assert.match(source,/else if\(editor\.kind==="modelmaking"\)showModelMakingStudio\(\)/);
+ assert.match(source,/function showModelMakingStudio\(\)/);
+ for(const fn of ["createModelMakingDocument","addModelPart","createModelCutList","summarizeModelMaterials","layoutModelCutSheet"])assert.ok(source.includes(fn+"("),fn+" must be wired to the UI");
+ for(const label of ["إضافة الجزء إلى المجسم","تصدير قائمة القص CSV","لوح القص","حصر المواد"])assert.ok(source.includes(label),label+" action missing");
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","modelmaking"/);
+ const engine=await read("model-making-engine.mjs");assert.match(engine,/export function layoutModelCutSheet/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\\.js\\?v=20261215-model-making-v1/);
+});
