@@ -30,6 +30,7 @@ export function addArchitectureLevel(doc, { id, name, elevation } = {}) {
   ensureArchitecture(doc);
   const next=clone(doc), levelId=id||"level-"+(next.data.levels.length+1);
   if(next.data.levels.some(level=>level.id===levelId))throw new Error("Duplicate architecture level id.");
+  if(next.data.levels.some(level=>level.name===name?.trim()))throw new Error("Architecture level names must be unique.");
   if(typeof name!=="string"||!name.trim()||!finite(elevation))throw new TypeError("Level name and finite elevation are required.");
   next.data.levels.push({id:levelId,name:name.trim(),elevation});
   next.data.views.push({id:"plan-"+levelId,type:"plan",levelId,name:"مسقط "+name.trim()});
