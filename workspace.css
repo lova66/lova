@@ -398,3 +398,41 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 @media(max-width:750px){.drafting-properties{grid-column:1/-1}.drafting-property-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .drafting-canvas [data-drafting-grip]{cursor:nwse-resize;pointer-events:all;filter:drop-shadow(0 1px 2px #30352b55)}
+
+
+/* Approved LOVA Drafting Studio visual direction: graphite workspace with olive, orange and warm-beige accents. */
+body.lova-program-focused[data-lova-editor="drafting"]{background:#171916;color:#f3ebdd}
+body.lova-program-focused[data-lova-editor="drafting"] .workspace-fixed-header{background:#171916;border-bottom:1px solid #687747;color:#f3ebdd}
+body.lova-program-focused[data-lova-editor="drafting"] .workbench,
+body.lova-program-focused[data-lova-editor="drafting"] .work-main,
+body.lova-program-focused[data-lova-editor="drafting"] #integratedEditorStage{background:#171916;color:#f3ebdd}
+body.lova-program-focused[data-lova-editor="drafting"] .lova-program-toolbar{background:#20231e;color:#f3ebdd;border:1px solid #687747;border-radius:10px;padding:12px 16px}
+body.lova-program-focused[data-lova-editor="drafting"] .lova-program-toolbar strong{color:#f3ebdd}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-layout{grid-template-columns:235px minmax(0,1fr);gap:10px;align-items:stretch}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-layers,
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-properties{background:#20231e;color:#f3ebdd;border:1px solid #41483a;border-radius:9px}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-layers>strong,
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-properties>strong{color:#d7c59f}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-layer-row{color:#f3ebdd}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-layer-row .integrated-action{background:#292e25;color:#f3ebdd;border-color:#687747}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-layer-row .integrated-action.active{background:#687747;color:#fff}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas-wrap{background:#11130f;border:1px solid #687747;border-radius:9px;padding:10px}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas{background:#171916;box-shadow:0 8px 28px #0008;max-height:calc(100vh - 260px)}
+body.lova-program-focused[data-lova-editor="drafting"] .integrated-editor-controls{display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#20231e;border:1px solid #41483a;border-radius:9px;margin:10px 0}
+body.lova-program-focused[data-lova-editor="drafting"] .integrated-editor-controls select,
+body.lova-program-focused[data-lova-editor="drafting"] .integrated-editor-controls input{background:#171916;color:#f3ebdd;border:1px solid #687747;border-radius:6px;padding:7px;min-height:34px}
+body.lova-program-focused[data-lova-editor="drafting"] .integrated-editor-controls .integrated-action{background:#687747;color:#fff;border:1px solid #82945a;border-radius:6px;padding:8px 11px}
+body.lova-program-focused[data-lova-editor="drafting"] .integrated-editor-controls .integrated-action:hover{background:#7d9052}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-property-fields label,
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-empty,
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-status{color:#d8d1c2}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-property-fields input,
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-property-fields select{background:#171916;color:#f3ebdd;border:1px solid #687747}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-status{background:#20231e;border:1px solid #41483a;border-radius:7px;padding:9px}
+body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas [data-drafting-grip]{fill:#f3ebdd;stroke:#e98235}
+@media(max-width:750px){
+ body.lova-program-focused[data-lova-editor="drafting"] .drafting-layout{grid-template-columns:1fr}
+ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas{min-width:520px;max-height:none}
+ body.lova-program-focused[data-lova-editor="drafting"] .drafting-layers{order:2}
+ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas-wrap{order:1}
+}
