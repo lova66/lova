@@ -25,3 +25,23 @@ test("Graphic Design Studio records creation, styling, movement and ordering cha
  assert.match(studio,/function sendBack\(\)/);
  assert.match(studio,/graphicHistory\.push\(historySnapshot\(\)\)/);
 });
+
+test("Graphic Design Studio exposes horizontal, vertical and edge alignment",()=>{
+ assert.match(studio,/function alignHorizontal\(\)/);
+ assert.match(studio,/function alignVertical\(\)/);
+ assert.match(studio,/function alignLeftEdge\(\)/);
+ assert.match(studio,/function alignTopEdge\(\)/);
+ assert.match(studio,/alignH=btn\("توسيط أفقي",alignHorizontal\)/);
+ assert.match(studio,/alignV=btn\("توسيط عمودي",alignVertical\)/);
+ assert.match(studio,/alignLeft=btn\("محاذاة لليسار",alignLeftEdge\)/);
+ assert.match(studio,/alignTop=btn\("محاذاة للأعلى",alignTopEdge\)/);
+});
+test("Graphic alignment actions commit changes to undo history",()=>{
+ for(const name of ["alignHorizontal","alignVertical","alignLeftEdge","alignTopEdge"]){
+  const start=studio.indexOf("function "+name+"()");
+  assert.notEqual(start,-1);
+  const end=studio.indexOf("\\n function ",start+10);
+  const body=studio.slice(start,end<0?undefined:end);
+  assert.match(body,/commit\(\)/,name+" must be undoable");
+ }
+});
