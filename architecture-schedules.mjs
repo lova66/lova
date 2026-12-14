@@ -11,7 +11,8 @@ export function calculateArchitectureOpeningSchedule(model){
  return rowsOf(model,"door").concat(rowsOf(model,"window")).map(item=>{
   const level=levelOf(model,item.levelId),height=metric(item.properties?.zHeight??(item.type==="door"?2.1:1.2),"Opening height"),width=metric(item.width,"Opening width"),sill=item.type==="window"?metric(item.properties?.sillHeight??.9,"Window sill height"):0;
   if(height<=0||width<=0)throw new RangeError("Opening dimensions must be positive.");
-  return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",type:item.type,label:item.label||"",width,height,sillHeight:sill,headElevation:(level?.elevation??0)+sill+height,area:width*height};
+  const host=item.wallId?model.data.elements.find(entry=>entry.id===item.wallId&&entry.type==="wall"):null;
+  return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",type:item.type,label:item.label||"",hostWallId:host?.id||"",hostWallLabel:host?.label||"",width,height,sillHeight:sill,headElevation:(level?.elevation??0)+sill+height,area:width*height};
  });
 }
 export function calculateArchitectureRoomFinishSchedule(model){
