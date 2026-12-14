@@ -215,8 +215,10 @@ export function selectArchitectureFacadeElements(doc,levelId,axis,position,toler
  return doc.data.elements.filter(el=>{
   if(el.levelId!==levelId)return false;
   const layer=doc.data.layers?.find(item=>item.id===el.layerId);if(layer?.visible===false)return false;
-  const center=axis==="y"?el.y+el.height/2:el.x+el.width/2,band=axis==="y"?el.height:el.width;
-  return Math.abs(center-position)<=Math.max(tolerance,band/2);
+  const angle=(el.rotation||0)*Math.PI/180,cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+  const center=axis==="y"?el.y+el.height/2:el.x+el.width/2;
+  const halfExtent=axis==="y"?(sin*el.width+cos*el.height)/2:(cos*el.width+sin*el.height)/2;
+  return Math.abs(center-position)<=halfExtent+tolerance;
  });
 }
 export function selectArchitectureSectionElements(doc,levelId,height) {
