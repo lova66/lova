@@ -80,3 +80,8 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - The chosen grid interval is stored in the Drafting document itself, so it remains with the project when the document is saved and reopened.
 
 - The visible minor and major grid lines update with the selected snap interval, so the visual drafting grid matches the active metric precision.
+
+
+## Two-point measurement ruler
+- Added a dedicated non-destructive ruler tool. Choose two snapped points in the drawing to display a temporary measured segment and its metric length (drawing units are millimetres; 10 units = 1 metre).
+- The measurement overlay is visual-only: it is not inserted into the project entities, does not alter geometry, and is replaced when a new measurement begins.
