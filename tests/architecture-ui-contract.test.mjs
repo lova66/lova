@@ -217,8 +217,8 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/calculateArchitectureBimElementSchedule\(architectureModel\)/);
  assert.match(source,/analyzeArchitectureModel\(architectureModel\)/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
- assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor"\]/);
+ assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
@@ -422,4 +422,16 @@ test("Electrical & Electronics Studio exposes live circuit calculators",async()=
  for(const fn of ["calculateOhmsLaw","calculateResistorNetwork","calculateLedResistor","calculateRcTimeConstant","calculateSinglePhaseAcPower"])assert.ok(source.includes(fn+"("),"Electrical calculator missing: "+fn);
  assert.match(source,/data-electrical-field/);assert.match(source,/تصدير تقرير JSON/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
+});
+
+
+test("Environmental Analysis Studio calculates and exports solar position and shadow results",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"environment",name:"LOVA Environmental Analysis Studio".*kind:"environment"/);
+ assert.match(source,/else if\(editor\.kind==="environment"\)showEnvironmentStudio\(\)/);
+ assert.match(source,/function showEnvironmentStudio\(\)/);
+ assert.match(source,/calculateSolarPosition\(/);
+ assert.match(source,/تصدير تقرير الدراسة JSON/);
+ const engine=await read("architecture-environment.mjs");
+ assert.match(engine,/export function calculateSolarPosition/);
 });
