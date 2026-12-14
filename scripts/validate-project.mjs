@@ -121,6 +121,8 @@ assert.ok(specialtyTools.includes('addEventListener("pointercancel"')&&specialty
 assert.ok(specialtyTools.includes("wallThicknessInput")&&specialtyTools.includes('d.drawType==="wall"'),"Architecture wall drafting must honor the requested metric thickness.");
 assert.ok(architectureTests.includes("migrates legacy architecture documents")&&architectureTests.includes("layer visibility and locking"),"Architecture layer regression tests are required.");
 assert.ok(architectureTests.includes("prevents creating or editing elements on locked architecture layers"),"Locked architecture layers must be enforced by engine tests.");
+assert.ok(architectureTests.includes("enforces target layer and level validity when creating architecture elements")&&architectureTests.includes("prevents moving or deleting architecture elements on locked target layers"),"Architecture target layer and level authorization tests are required.");
+assert.ok(architectureEngine.includes("Target architecture layer is locked")&&architectureEngine.includes("Architecture level does not exist."),"Architecture engine must enforce target layer and level authorization.");
 assert.ok(architectureEngine.includes("export function updateArchitectureSite")&&architectureEngine.includes("export function addArchitectureAxis"),"Architecture site and axis model operations are required.");
 assert.ok(specialtyTools.includes("إعدادات الموقع والمحاور")&&specialtyTools.includes("إضافة محور")&&specialtyTools.includes("data-arch-north"),"Architecture workspace must expose site north orientation and editable grid axes.");
 assert.ok(architectureTests.includes("stores site north orientation and named snapped grid axes"),"Architecture site and axis regression tests are required.");
