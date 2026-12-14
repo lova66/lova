@@ -343,7 +343,8 @@ export function exportDraftingDxf(doc) {
   const emit=(type,groups)=>{rows.push("0",type,...groups.flatMap(([code,value])=>[String(code),String(value)]))};
   for(const item of doc.data.entities){
     const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
-    const base=[[8,(layer?.name||"LOVA").replace(/[<>/\\":;?*|=,]/g,"_")]];
+    const colorMatch=/^#?([0-9a-f]{6})$/i.exec(item.color||""),trueColor=colorMatch?parseInt(colorMatch[1],16):null,lineWeight=({1:13,2:25,4:50,6:100})[item.stroke||2]||25;
+    const base=[[8,(layer?.name||"LOVA").replace(/[<>/\\":;?*|=,]/g,"_")],[62,7],[370,lineWeight],...(trueColor===null?[]:[[420,trueColor]])];
     if(item.type==="line")emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);
     else if(item.type==="rectangle"){const x=toDxfPoint(item.x),y=toDxfPoint(item.y),x2=toDxfPoint(item.x+item.width),y2=toDxfPoint(item.y+item.height);emit("LWPOLYLINE",[...base,[90,4],[70,1],[10,x],[20,y],[10,x2],[20,y],[10,x2],[20,y2],[10,x],[20,y2]])}
     else if(item.type==="ellipse"){const rx=Math.abs(item.width)/2,ry=Math.abs(item.height)/2;if(rx>0&&ry>0)emit("ELLIPSE",[...base,[10,toDxfPoint(item.x+rx)],[20,toDxfPoint(item.y+ry)],[30,0],[11,toDxfPoint(rx)],[21,0],[31,0],[40,dxfNumber(ry/rx)]])}
@@ -362,12 +363,13 @@ export function importDraftingDxf(doc,source) {
   const unitHeader=pairs.findIndex(p=>p[0]===9&&p[1].trim().toUpperCase()==="$INSUNITS"),unitCode=unitHeader>=0?Number(pairs[unitHeader+1]?.[1]):4;const unitFactors={0:.01,1:.254,2:3.048,3:16093.44,4:.01,5:.1,6:10,7:10000,8:.00001,9:.000254,10:9.144,11:1e-8,12:1e-8,13:.00001,14:1,15:100,16:1000,17:10000,18:1.495978707e12,19:9.460730472e16,20:3.085677581e17},unitFactor=unitFactors[unitCode]||.01,coord=value=>value*unitFactor;
   let inEntities=false,records=[],record=null;
   for(const pair of pairs){if(pair[0]===2&&pair[1].trim().toUpperCase()==="ENTITIES"){inEntities=true;continue}if(inEntities&&pair[0]===0&&pair[1].trim().toUpperCase()==="ENDSEC"){if(record)records.push(record);break}if(!inEntities)continue;if(pair[0]===0){if(record)records.push(record);record={type:pair[1].trim().toUpperCase(),groups:[]}}else if(record)record.groups.push(pair)}
-  let next=doc;let imported=0;const importedLayers=new Map();
+  let next=doc;let imported=0;const importedLayers=new Map();let currentGroups=[];
   const get=(groups,code,fallback=0)=>{const pair=groups.find(g=>g[0]===code);const value=pair?Number(pair[1]):fallback;return Number.isFinite(value)?value:fallback};
   const text=(groups,code)=>groups.find(g=>g[0]===code)?.[1]??"";
   const layerFor=groups=>{const raw=text(groups,8).trim().slice(0,80);if(!raw)return next.data.activeLayerId;const key=raw.toLowerCase();if(importedLayers.has(key))return importedLayers.get(key);let layer=next.data.layers.find(item=>item.name.toLowerCase()===key);if(!layer){const slug=raw.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"layer";let id="dxf-"+slug,n=1;while(next.data.layers.some(item=>item.id===id))id="dxf-"+slug+"-"+(++n);next=addDraftingLayer(next,{id,name:raw}) ;layer=next.data.layers.find(item=>item.id===id)}if(layer.locked)throw new Error("DXF source targets a locked layer: "+raw);importedLayers.set(key,layer.id);return layer.id};
-  const add=entity=>{next=addDraftingEntity(next,{...entity,id:"dxf-"+(next.data.entities.length+1),layerId:entity.layerId||next.data.activeLayerId});imported++};
-  for(const record of records){const g=record.groups,layerId=layerFor(g);
+  const styleFor=groups=>{const rgb=groups.find(p=>p[0]===420),weight=get(groups,370,-1),nearest=[[13,1],[25,2],[50,4],[100,6]].sort((a,b)=>Math.abs(a[0]-weight)-Math.abs(b[0]-weight))[0];return{...(rgb?{color:"#"+Math.max(0,Number(rgb[1])||0).toString(16).padStart(6,"0").slice(-6)}:{}),...(weight>=0?{stroke:nearest[1]}:{})}};
+  const add=entity=>{next=addDraftingEntity(next,{...styleFor(currentGroups),...entity,id:"dxf-"+(next.data.entities.length+1),layerId:entity.layerId||next.data.activeLayerId});imported++};
+  for(const record of records){const g=record.groups;currentGroups=g;const layerId=layerFor(g);
     if(record.type==="LINE")add({type:"line",x:coord(get(g,10)),y:coord(get(g,20)),x2:coord(get(g,11)),y2:coord(get(g,21)),layerId});
     else if(record.type==="CIRCLE"){const r=coord(get(g,40));if(r>0)add({type:"ellipse",x:coord(get(g,10))-r,y:coord(get(g,20))-r,width:2*r,height:2*r,layerId})}
     else if(record.type==="ELLIPSE"){const cx=coord(get(g,10)),cy=coord(get(g,20)),rx=Math.hypot(get(g,11),get(g,21))*unitFactor,ratio=get(g,40);if(rx>0&&ratio>0&&Math.abs(get(g,21))<1e-6)add({type:"ellipse",x:cx-rx,y:cy-rx*ratio,width:2*rx,height:2*rx*ratio,layerId})}
