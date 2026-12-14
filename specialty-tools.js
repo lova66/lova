@@ -761,7 +761,13 @@ function showArchitecture(){
  const workspaceIntro=node("div",{class:"architecture-workspace-intro"});
  workspaceIntro.append(node("div",{class:"architecture-workspace-kicker"},"LOVA · ARCHITECTURE STUDIO"),node("h2",{},"مساحة التصميم المعماري"),node("p",{},"ارسم وعدّل المخطط، راقب خصائص العناصر، وانتقل بين المساقط والواجهات من مساحة واحدة."));
  const commandBar=node("div",{class:"architecture-command-bar"});
- const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"أدوات المشروع"});
+ const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"قائمة برامج الهندسة المعمارية"});
+ const programSwitcher=node("section",{class:"architecture-program-switcher"});
+ programSwitcher.append(node("strong",{class:"architecture-panel-title"},"التبديل بين البرامج"));
+ programSwitcher.append(node("p",{class:"architecture-switcher-help"},"انتقل بين أدواتك دون مغادرة المشروع."));
+ const architecturePrograms=[["architecture","Architecture Studio","المخططات المعمارية"],["drafting","Drafting Studio","الرسم اليدوي واللوحات"],["cad","CAD Studio","الرسم الهندسي 2D"],["plan","Plan Studio","المخططات والقياسات"],["decor3d","3D Modeling Studio","النمذجة ثلاثية الأبعاد"],["decor","Visual Design Studio","التكوين والديكور 2D"],["interior","Interior Design Studio","التصميم الداخلي"]];
+ architecturePrograms.forEach(([id,label,description])=>{if(!editors.some(editor=>editor.id===id))return;const action=node("button",{type:"button",class:"architecture-program-switch"+(id==="architecture"?" is-active":""),"data-program-id":id});action.append(node("span",{class:"architecture-program-switch-name"},label),node("small",{},description));action.addEventListener("click",()=>showSelected(id));programSwitcher.append(action)});
+ leftRail.append(programSwitcher);
  const centerColumn=node("section",{class:"architecture-center-column","aria-label":"لوحة الرسم"});
  const bottomDock=node("section",{class:"architecture-bottom-dock","aria-label":"جداول ومخرجات المشروع"});
  // Keep the complete live toolbar together so no existing control is detached or lost.
