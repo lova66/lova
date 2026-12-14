@@ -240,7 +240,7 @@ export function snapArchitectureOpeningToWall(doc,opening,tolerance=0.6) {
  candidates.sort((a,b)=>a.distance-b.distance);const best=candidates[0];
  if(!best)throw new Error("ضع الباب أو النافذة فوق جدار قريب أولاً؛ لم يتم العثور على جدار مناسب.");
  const angle=wall.rotation||0;
- return best.alongX?{x:best.world.x-best.span/2,y:best.world.y-best.thickness/2,width:best.span,height:best.thickness,rotation:angle,wallId:wall.id}:{x:best.world.x-best.thickness/2,y:best.world.y-best.span/2,width:best.thickness,height:best.span,rotation:angle,wallId:wall.id};
+ return best.alongX?{x:best.world.x-best.span/2,y:best.world.y-best.thickness/2,width:best.span,height:best.thickness,rotation:angle,wallId:best.wall.id}:{x:best.world.x-best.thickness/2,y:best.world.y-best.span/2,width:best.thickness,height:best.span,rotation:angle,wallId:best.wall.id};
 }
 export function selectArchitectureFacadeElements(doc,levelId,axis,position,tolerance=0.15) {
  ensureArchitecture(doc);

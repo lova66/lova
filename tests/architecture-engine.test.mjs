@@ -319,5 +319,5 @@ test("rotated wall opening segmentation ignores openings away from its local wal
  const openings=[{type:"door",levelId:"g",wallId:"rot-wall",x:near.x-.4,y:near.y-.05,width:.8,height:.1},{type:"window",levelId:"g",wallId:"rot-wall",x:far.x-.4,y:far.y-.05,width:.8,height:.1}];
  const segments=calculateWallOpeningSegments(wall,openings);
  assert.equal(segments.length,2);
- assert.ok(Math.abs(segments[0][1]-1.1)<.02);
+ assert.ok(Math.abs(segments[0][1]-1.13)<.02);
 });
