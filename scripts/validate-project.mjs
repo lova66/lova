@@ -203,6 +203,7 @@ assert.ok(architectureMesh.includes("export function calculateArchitectureFaceLi
 assert.ok(architectureMesh.includes("export function createArchitectureSolid")&&architectureMesh.includes("export function moveArchitectureSolidVertex")&&architectureMesh.includes("export function validateArchitectureSolid"),"Native architecture solid mesh and validated vertex editing APIs are required.");
 assert.ok(architectureMeshTests.includes("creates a closed editable prism")&&architectureMeshTests.includes("rejects invalid indices"),"Native architecture mesh regression tests are required.");
 assert.ok(specialtyTools.includes("data-arch3d-vertex")&&specialtyTools.includes("unprojectArchitecture3DPoint")&&specialtyTools.includes("moveArchitectureSolidVertex(drag.original")&&architectureUiTests.includes("direct editable 3D mesh vertex grips"),"Architecture Studio must provide tested direct 3D vertex-grip editing.");
+assert.ok(specialtyTools.includes("drag.cameraOrbit")&&specialtyTools.includes("اسحب أفقياً لتدوير الكاميرا")&&architectureUiTests.includes("pointer orbit for the 3D camera"),"Architecture Studio must provide tested direct camera orbit controls.");
 assert.ok(specialtyTools.includes('from "./architecture-mesh.mjs"')&&specialtyTools.includes("createArchitectureSolid(el,z0)"),"Architecture axonometric view must render native solid mesh faces.");
 assert.ok(architectureSchedules.includes("opening_outside_explicit_host")&&architectureScheduleTests.includes("explicit BIM host"),"BIM diagnostics must validate explicit host-wall span relationships.");
 
