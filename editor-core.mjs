@@ -56,7 +56,7 @@ export function applyOperation(doc, operation) {
   }
   const key = parts.at(-1);
   const exists = Object.prototype.hasOwnProperty.call(parent, key);
-  const before = exists ? clone(parent[key]) : undefined;
+  const before = exists ? clone(parent[key]) : undefined;\n  let removed;
   if (operation.type === "set") parent[key] = clone(operation.value);
   else if (operation.type === "delete") delete parent[key];
   else if (operation.type === "insert") {
@@ -67,11 +67,11 @@ export function applyOperation(doc, operation) {
   } else if (operation.type === "remove") {
     if (!Array.isArray(parent[key]) || !Number.isInteger(operation.index) || operation.index < 0 || operation.index >= parent[key].length)
       throw new RangeError("Invalid remove index.");
-    parent[key].splice(operation.index, 1);
+    removed = clone(parent[key][operation.index]);\n    parent[key].splice(operation.index, 1);
   } else throw new TypeError("Unsupported operation type.");
   next.revision += 1;
   next.updatedAt = now();
-  next.history.undo.push({ operation: clone(operation), before, existed: exists });
+  next.history.undo.push({ operation: clone(operation), before, existed: exists, removed });
   if (next.history.undo.length > 100) next.history.undo.shift();
   next.history.redo = [];
   return next;
@@ -84,7 +84,7 @@ export function undoDocument(doc) {
   for (const part of parts.slice(0, -1)) parent = parent?.[part];
   const key = parts.at(-1), op = entry.operation;
   if (op.type === "insert") parent[key].splice(op.index ?? parent[key].length - 1, 1);
-  else if (op.type === "remove") parent[key].splice(op.index, 0, clone(op.value));
+  else if (op.type === "remove") parent[key].splice(op.index, 0, clone(entry.removed));
   else if (entry.existed) parent[key] = clone(entry.before);
   else delete parent[key];
   next.history.redo.push(entry);
