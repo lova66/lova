@@ -265,7 +265,8 @@ function showPhotoStudio(){
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
- toolbar.append(undo,redo,reset,exportButton);stage.append(toolbar,preview,status);\n function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
+ toolbar.append(undo,redo,reset,exportButton);stage.append(toolbar,preview,status);
+ function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
  function syncControls(){aspect.value=photoModel.settings.aspect||"free";rotation.value=String(photoModel.settings.rotation||0);flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);for(const key of Object.keys(sliders))sliders[key].value=String(photoModel.settings[key])}
  function drawTo(target,maxDimension=Infinity){
   if(!photoModel.imageDataUrl)return false;
