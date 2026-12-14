@@ -2,18 +2,39 @@ const finite=Number.isFinite;
 function positive(value,name,{zero=false}={}){
  if(!finite(value)||(zero?value<0:value<=0))throw new RangeError(name+" must be "+(zero?"non-negative":"positive")+" and finite.");
 }
-export function calculateSimplySupportedBeam({spanM,udlKNPerM=0,pointLoadKN=0,elasticModulusGPa=25,inertiaCm4=50000}={}){
+export function calculateSimplySupportedBeam({spanM,udlKNPerM=0,pointLoadKN=0,pointLoadPositionM,pointLoads=[],elasticModulusGPa=25,inertiaCm4=50000}={}){
  positive(spanM,"Span");positive(udlKNPerM,"Uniform load",{zero:true});positive(pointLoadKN,"Point load",{zero:true});positive(elasticModulusGPa,"Elastic modulus");positive(inertiaCm4,"Second moment of area");
- const L=spanM,w=udlKNPerM*1000,P=pointLoadKN*1000,E=elasticModulusGPa*1e9,I=inertiaCm4*1e-8;
- const reactionKN=(udlKNPerM*L+pointLoadKN)/2,maximumShearKN=reactionKN,maximumMomentKNm=udlKNPerM*L*L/8+pointLoadKN*L/4;
- const midspanDeflectionMm=((5*w*Math.pow(L,4)/384)+(P*Math.pow(L,3)/48))/(E*I)*1000;
- const stations=[];
- for(let i=0;i<=20;i++){
-  const x=L*i/20,uniformShear=reactionKN-udlKNPerM*x,uniformMoment=reactionKN*x-udlKNPerM*x*x/2;
-  if(Math.abs(x-L/2)<1e-10&&P>0)stations.push({xM:x,shearKN:uniformShear,momentKNm:uniformMoment,side:"before-point-load"});
-  stations.push({xM:x,shearKN:uniformShear-(x>=L/2?pointLoadKN:0),momentKNm:uniformMoment-pointLoadKN*Math.max(0,x-L/2),side:x<L/2?"left":x>L/2?"right":"at"});
+ const L=spanM,w=udlKNPerM,P=pointLoadKN,E=elasticModulusGPa*1e9,I=inertiaCm4*1e-8;
+ const loads=Array.isArray(pointLoads)?pointLoads.map((load,index)=>{
+  if(!load||!finite(load.positionM)||!finite(load.loadKN)||load.loadKN<0||load.positionM<0||load.positionM>L)throw new RangeError("Point load "+index+" must have a non-negative load and a position within the beam span.");
+  return {positionM:load.positionM,loadKN:load.loadKN};
+ }):(()=>{throw new TypeError("Point loads must be an array.")})();
+ if(P>0)loads.push({positionM:pointLoadPositionM===undefined?L/2:pointLoadPositionM,loadKN:P});
+ if(pointLoadPositionM!==undefined&&(!finite(pointLoadPositionM)||pointLoadPositionM<0||pointLoadPositionM>L))throw new RangeError("Point load position must be within the beam span.");
+ const totalPointLoad=loads.reduce((sum,load)=>sum+load.loadKN,0);
+ const leftReactionKN=(w*L/2+loads.reduce((sum,load)=>sum+load.loadKN*(L-load.positionM)/L,0));
+ const rightReactionKN=w*L+totalPointLoad-leftReactionKN;
+ const momentAt=x=>leftReactionKN*x-w*x*x/2-loads.reduce((sum,load)=>sum+load.loadKN*Math.max(0,x-load.positionM),0);
+ const deflectionAt=x=>{
+  const integral=leftReactionKN*x*x*x/6-w*x*x*x*x/24-loads.reduce((sum,load)=>sum+load.loadKN*Math.pow(Math.max(0,x-load.positionM),3)/6,0);
+  const endIntegral=leftReactionKN*L*L*L/6-w*L*L*L*L/24-loads.reduce((sum,load)=>sum+load.loadKN*Math.pow(L-load.positionM,3)/6,0);
+  return (endIntegral/L*x-integral)/(E*I)*1000;
+ };
+ const sampleXs=new Set(Array.from({length:101},(_,i)=>L*i/100));
+ for(const load of loads)sampleXs.add(load.positionM);
+ const sorted=[...sampleXs].sort((a,b)=>a-b),stations=[];
+ for(const x of sorted){
+  const before=leftReactionKN-w*x-loads.reduce((sum,load)=>sum+(x>load.positionM?load.loadKN:0),0);
+  const at=leftReactionKN-w*x-loads.reduce((sum,load)=>sum+(x>=load.positionM?load.loadKN:0),0);
+  const moment=momentAt(x);
+  if(loads.some(load=>Math.abs(load.positionM-x)<1e-10))stations.push({xM:x,shearKN:before,momentKNm:moment,side:"before-point-load"});
+  stations.push({xM:x,shearKN:at,momentKNm:moment,side:"right"});
  }
- return {reactionKN,maximumShearKN,maximumMomentKNm,midspanDeflectionMm,stations};
+ const maximumShearKN=Math.max(Math.abs(leftReactionKN),Math.abs(rightReactionKN),...stations.map(point=>Math.abs(point.shearKN)));
+ const maximumMomentKNm=Math.max(...stations.map(point=>Math.abs(point.momentKNm)));
+ const deflections=sorted.map(x=>({xM:x,deflectionMm:deflectionAt(x)}));
+ const maximumDeflectionMm=Math.max(...deflections.map(point=>Math.abs(point.deflectionMm)));
+ return {reactionKN:leftReactionKN,leftReactionKN,rightReactionKN,maximumShearKN,maximumMomentKNm,midspanDeflectionMm:deflectionAt(L/2),maximumDeflectionMm,deflections,stations,pointLoads:loads};
 }
 export function calculateConcreteVolume({lengthM,widthM,heightM,quantity=1}={}){
  for(const [value,name] of [[lengthM,"Length"],[widthM,"Width"],[heightM,"Height"],[quantity,"Quantity"]])positive(value,name);
