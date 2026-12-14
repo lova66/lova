@@ -120,6 +120,8 @@ assert.ok(specialtyTools.includes("جدول الكميات CSV")&&specialtyTools
 assert.ok(specialtyTools.includes("الارتفاع الرأسي م")&&specialtyTools.includes("الحجم التقريبي م³")&&specialtyTools.includes("function draw3D()"),"Architecture schedules and axonometric view must include vertical heights and estimated volumes.");
 assert.ok(architectureTests.includes("calculates vertical massing volume from editable element heights"),"Architecture vertical volume regression test is required.");
 assert.ok(specialtyTools.includes('el.type==="door"')&&specialtyTools.includes('el.type==="window"')&&specialtyTools.includes('el.type==="stair"'),"Architecture drafting must render doors, windows, and stairs with dedicated symbols.");
+assert.ok(specialtyTools.includes("calculateWallOpeningSegments(el,openings)")&&architectureEngine.includes("export function calculateWallOpeningSegments"),"Architecture plan view must cut real wall gaps for aligned doors and windows.");
+assert.ok(architectureTests.includes("wall opening segmentation creates real plan-view gaps")&&architectureTests.includes("wall opening segmentation clips and merges overlapping openings"),"Wall opening geometry regression tests are required.");
 assert.ok(specialtyTools.includes('addEventListener("pointercancel"')&&specialtyTools.includes("drag.origin.x"),"Architecture pointer cancellation must restore the original element position.");
 assert.ok(specialtyTools.includes("wallThicknessInput")&&specialtyTools.includes('d.drawType==="wall"'),"Architecture wall drafting must honor the requested metric thickness.");
 assert.ok(architectureTests.includes("migrates legacy architecture documents")&&architectureTests.includes("layer visibility and locking"),"Architecture layer regression tests are required.");
