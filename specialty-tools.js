@@ -935,10 +935,18 @@ function compactEditorTools(){
 }
 function showSelected(editorId){
  const editor=editors.find(e=>e.id===editorId);if(!editor){leaveProgram();return}
- activeEditorId=editor.id;grid.hidden=true;document.body.classList.add('lova-program-focused');document.body.dataset.lovaEditor=editor.id;
- document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
- if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);compactEditorTools()}
- else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
+ try{
+  activeEditorId=editor.id;grid.hidden=true;document.body.classList.add('lova-program-focused');document.body.dataset.lovaEditor=editor.id;
+  document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
+  if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);compactEditorTools()}
+  else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
+  setStatus("تم فتح "+editor.name+" داخل مساحة العمل.");
+ }catch(error){
+  console.error("LOVA editor launch failed:",editor.id,error);
+  document.body.classList.remove("lova-program-focused","lova-native-editor");document.body.removeAttribute("data-lova-editor");
+  stage.hidden=true;grid.hidden=false;activeEditorId="";
+  setStatus("تعذر فتح "+editor.name+": "+(error?.message||"خطأ غير معروف"));
+ }
 }
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
