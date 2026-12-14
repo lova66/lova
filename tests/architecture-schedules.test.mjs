@@ -113,7 +113,7 @@ test("BIM element schedule exposes stable element IDs and incoming/outgoing rela
  assert.equal(room.relationshipTypes,"contained_in");
 });
 
-test("rotated solid spatial conflicts use oriented footprints and vertical overlap",()=>{
+test("rotated solid spatial conflicts use oriented footprints and vertical overlap",async()=>{
  const checked={data:{levels:[{id:"g",name:"Ground",elevation:0}],elements:[
   {id:"column",type:"column",levelId:"g",x:0,y:0,width:.5,height:.5,rotation:0,properties:{zHeight:3}},
   {id:"beam",type:"beam",levelId:"g",x:.2,y:-1,width:.25,height:2,rotation:0,properties:{zHeight:.4}},
