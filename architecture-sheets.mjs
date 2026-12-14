@@ -23,12 +23,13 @@ function view(model,kind,levelId,x,y,w,h,scale,sectionHeight=1.2){
  const title=kind==="plan"?"المسقط الأفقي":kind==="front"?"الواجهة الأمامية":kind==="side"?"الواجهة الجانبية":"المقطع المعماري · ارتفاع القطع "+sectionHeight+" م";
  return '<g transform="translate('+(x+w/2)+' '+(y+h/2)+') scale('+f+' '+(-f)+') translate('+(-cx)+' '+(-cy)+')">'+body+'</g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#aab09f" stroke-width=".25"/><text x="'+(x+3)+'" y="'+(y+6)+'" font-size="3.2">'+title+" · 1:"+scale+"</text>";
 }
-export function createArchitectureSheetSvg(model,{format="A3",scale=100,levelId,title="لوحة معمارية",projectName=model?.title||"مشروع LOVA"}={}){
+export function createArchitectureSheetSvg(model,{format="A3",scale=100,levelId,sectionHeight=1.2,title="لوحة معمارية",projectName=model?.title||"مشروع LOVA"}={}){
  if(!model||model.specialty!=="architecture"||!model.data||!Array.isArray(model.data.elements)||!Array.isArray(model.data.levels))throw new TypeError("A valid architecture model is required.");
+ if(!Number.isFinite(sectionHeight)||sectionHeight<0)throw new RangeError("Section cut height must be zero or greater.");
  if(!["A3","A2"].includes(format)||![20,50,100,200].includes(scale))throw new RangeError("Choose A3/A2 and a supported drawing scale.");
  const level=model.data.levels.find(l=>l.id===levelId)||model.data.levels[0];if(!level)throw new Error("An architecture level is required.");
  const size=format==="A3"?{w:420,h:297}:{w:594,h:420},m=12,header=20,footer=24,gap=8,usable=size.h-m*2-header-footer-gap,pw=(size.w-m*2-gap)/2,ph=(usable-gap)/2,x1=m,x2=m+pw+gap,y1=m+header,y2=y1+ph+gap;
- const views=view(model,"plan",level.id,x1,y1,pw,ph,scale)+view(model,"front",level.id,x2,y1,pw,ph,scale)+view(model,"side",level.id,x1,y2,pw,ph,scale)+view(model,"section",level.id,x2,y2,pw,ph,scale,1.2),by=size.h-m-footer;
+ const views=view(model,"plan",level.id,x1,y1,pw,ph,scale)+view(model,"front",level.id,x2,y1,pw,ph,scale)+view(model,"side",level.id,x1,y2,pw,ph,scale)+view(model,"section",level.id,x2,y2,pw,ph,scale,sectionHeight),by=size.h-m-footer;
  const block='<rect x="'+m+'" y="'+by+'" width="'+(size.w-2*m)+'" height="'+footer+'" fill="#f3eedf" stroke="#687747"/><text x="'+(m+5)+'" y="'+(by+8)+'" font-size="4.2">'+esc(projectName)+'</text><text x="'+(m+5)+'" y="'+(by+16)+'" font-size="3.2">'+esc(title)+" · "+esc(level.name)+" · "+level.elevation+' م</text><text x="'+(size.w-60)+'" y="'+(by+9)+'" font-size="3.5">LOVA Architecture Studio</text><text x="'+(size.w-60)+'" y="'+(by+17)+'" font-size="3.2">'+format+" · 1:"+scale+" · وحدات مترية</text>";
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size.w+'mm" height="'+size.h+'mm" viewBox="0 0 '+size.w+" "+size.h+'"><rect width="100%" height="100%" fill="#fff"/><rect x="'+m+'" y="'+m+'" width="'+(size.w-2*m)+'" height="'+(size.h-2*m)+'" fill="none" stroke="#687747"/><text x="'+m+'" y="'+(m+7)+'" font-size="5">'+esc(title)+'</text><text x="'+(size.w-m)+'" y="'+(m+7)+'" text-anchor="end" font-size="3.4">إخراج متجهي أولي · راجع القياسات قبل الاعتماد</text>'+views+block+"</svg>";
 }
