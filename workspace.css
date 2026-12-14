@@ -22,3 +22,14 @@
 .workspace-mode:hover,.workspace-mode.active{background:#edf0e5;border-color:var(--olive);color:var(--olive-dark)}
 .workspace-mode:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 @media(max-width:600px){.workspace-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-mode{padding:10px 7px;font-size:10px}}
+
+.workspace-fixed-header .brand{cursor:default}
+.workspace-project-state{font-size:12px;line-height:1.8;color:var(--muted);background:#f3f5ed;border:1px solid #e1e6d6;border-radius:10px;padding:12px;margin-top:12px}
+.image-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f8f7f1;border:1px solid #e8e4d8;border-radius:12px;padding:12px;margin:12px 0}
+.image-tools[hidden]{display:none}
+.image-tools label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--olive-dark)}
+.image-tools input[type=range]{width:110px}
+.image-tools button,.inline-upload{border:1px solid var(--olive);background:#fff;color:var(--olive-dark);border-radius:8px;padding:9px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.inline-upload{display:inline-flex}
+.workspace-header-actions .local-pill{white-space:nowrap}
+@media(max-width:600px){.image-tools{display:grid;grid-template-columns:1fr 1fr}.image-tools .inline-upload{grid-column:1/-1}.image-tools button{grid-column:1/-1}}
