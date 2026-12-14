@@ -211,7 +211,28 @@ async function accountOverview(req: Request, userId: string) {
     quota_bytes: override ?? Number(quota?.quota_bytes ?? 104857600)
   };
 }
-Deno.serve(async (req: Request) => {
+
+async function ownerDashboard(req: Request) {
+  const base = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  const token = (req.headers.get("Authorization") ?? "").slice(7).trim();
+  if (!base || !key || !token) throw new Error("owner_auth_unavailable");
+  const response = await fetch(new URL("/rest/v1/rpc/get_lova_owner_dashboard", base), {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: "{}",
+    signal: AbortSignal.timeout(6000)
+  });
+  if (response.status === 401 || response.status === 403) throw new Error("owner_only");
+  if (!response.ok) throw new Error("owner_metrics_unavailable");
+  return await response.json();
+}
+\nDeno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
     "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://zyndawd63-ops.github.io",
@@ -231,6 +252,16 @@ Deno.serve(async (req: Request) => {
   if (route === "/api/v1/auth/me" && req.method === "GET") {
     const user = await getUser(req);
     return user ? respond({ user }, 200, origin) : respond({ error: "unauthorized" }, 401, origin);
+  }
+  if (route === "/api/v1/owner/dashboard" && req.method === "GET") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    try {
+      return respond(await ownerDashboard(req), 200, origin);
+    } catch (error) {
+      const ownerDenied = error instanceof Error && error.message === "owner_only";
+      return respond({ error: ownerDenied ? "owner_only" : "owner_dashboard_unavailable" }, ownerDenied ? 403 : 503, origin);
+    }
   }
   if (route === "/api/v1/account/overview" && req.method === "GET") {
     const user = await getUser(req);
