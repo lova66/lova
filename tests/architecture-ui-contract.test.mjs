@@ -20,8 +20,8 @@ test("all twelve architectural drawing buttons dispatch the real tool change",as
  const options=[...block.matchAll(/\["([a-z]+)","([^"]+)"\]/g)];
  assert.equal(options.length,12);
  assert.deepEqual(options.map(x=>x[1]),["select","wall","room","door","window","column","slab","roof","beam","stair","dimension","text"]);
- assert.match(source,/tool\.value=value;action\.dispatchEvent\(new Event\("change"\)\)/);
- assert.match(source,/tool\.addEventListener\("change",\(\)=>\{syncArchitectureToolButtons\(\);/);
+ assert.match(source,/tool\.value=value;tool\.dispatchEvent\(new Event\("change"\)\)/);
+ assert.match(source,/tool\.addEventListener\("change",syncArchitectureToolButtons/);
  assert.match(source,/toolPalette\.append\(action\)/);
 });
 
