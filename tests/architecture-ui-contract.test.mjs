@@ -333,6 +333,8 @@ test("Graphic Design Studio provides editable vector shapes, freehand paths, tex
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
 });
 
+test("Graphic Design Studio provides resizable artboards and transparent background export",async()=>{const source=await read("specialty-tools.js");assert.match(source,/id:"graphicArtboard"/);assert.match(source,/id:"graphicBackground"/);assert.match(source,/id:"graphicTransparent"/);assert.match(source,/canvas.width=Math.round\(viewBox\[2\]\*2\)/);assert.match(source,/artboard\.addEventListener\("change"/);});
+
 
 test("Architecture suite exposes a live quantities and schedules program using shared calculation engines",async()=>{
  const source=await read("specialty-tools.js");
