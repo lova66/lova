@@ -68,6 +68,7 @@ async function loadDashboard(){
     if(error)throw error;
     const response=await fetch(API+"/api/v1/owner/dashboard",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
     const data=await response.json();
+    if(response.status===403 && data.error==="mfa_required"){$("ownerStatus").textContent="يتطلب الخادم إكمال التحقق بخطوتين قبل عرض بيانات المالك.";return;}
     if(response.status===403 || data.error==="owner_only"){$("ownerStatus").textContent="تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.";return;}
     if(response.status===401){$("ownerStatus").textContent="انتهت الجلسة. سجّل الدخول مجدداً من صفحة الحساب.";return;}
     if(!response.ok) throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
