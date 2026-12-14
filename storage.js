@@ -80,12 +80,12 @@
   async function getProject(id){await init();if(mode==="IndexedDB"){try{return await get("projects",id)||null}catch(error){mode="localStorage"}}return fallbackRead().find(p=>p.id===id)||null}
   async function saveProject(project){
     await init();
-    if(mode==="IndexedDB"){try{await put("projects",project);return project}catch(error){if(error?.name==="QuotaExceededError")throw new Error("امتلأت مساحة التخزين المحلية. صدّر نسخة احتياطية قبل المتابعة.");mode="localStorage"}}
+    if(mode==="IndexedDB"){try{await put("projects",project);return project}catch(error){if(error?.name==="QuotaExceededError")throw new Error("امتلأت مساحة التخزين المحلية. صدّر نسخة احتياطية قبل المتابعة.");throw error}}
     const items=fallbackRead(),index=items.findIndex(p=>p.id===project.id);if(index<0)items.unshift(project);else items[index]=project;fallbackWrite(items);return project;
   }
   async function deleteProject(id){
     await init();
-    if(mode==="IndexedDB"){try{await remove("projects",id);return}catch(error){mode="localStorage"}}
+    if(mode==="IndexedDB"){await remove("projects",id);return}
     fallbackWrite(fallbackRead().filter(p=>p.id!==id));
   }
   async function saveAsset(asset){await init();if(mode!=="IndexedDB")throw new Error("مكتبة الملفات الكبيرة تتطلب IndexedDB");return put("assets",asset)}
