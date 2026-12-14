@@ -300,7 +300,7 @@ function showArchitecture(){
   for(const wall of walls){
    const start=(alongY?wall.x:wall.y)*scale,span=(alongY?wall.width:wall.height)*scale,h=(wall.properties?.zHeight||defaultHeightUI("wall"))*scale,x=start,w=span,y=baseY-h;
    addRect(x,y,w,h,"#687747");
-   const openings=facade.filter(item=>item.type==="door"||item.type==="window");
+   const openings=facade.filter(item=>(item.type==="door"||item.type==="window")&&(alongY?item.width>=item.height:item.height>item.width));
    for(const opening of openings){
     const openingStart=(alongY?opening.x:opening.y)*scale,openingSpan=(alongY?opening.width:opening.height)*scale,openingHeight=(opening.properties?.zHeight||defaultHeightUI(opening.type))*scale,sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9)*scale:0;
     const left=Math.max(x,openingStart),right=Math.min(x+w,openingStart+openingSpan),openingBottom=Math.min(baseY-sill,baseY),openingTop=Math.max(y,openingBottom-openingHeight);
