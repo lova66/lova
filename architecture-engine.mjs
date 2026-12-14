@@ -128,6 +128,8 @@ export function addArchitectureElement(doc, element) {
   if(!selectedLayer)throw new Error("Architecture layer does not exist.");
   if(selectedLayer.locked)throw new Error("Architecture layer is locked.");
   if(!doc.data.levels.some(level=>level.id===selectedLevelId))throw new Error("Architecture level does not exist.");
+  const properties={zHeight:defaultHeight(element.type),...clone(element.properties||{})};
+  if(!finite(properties.zHeight)||properties.zHeight<=0)throw new RangeError("Element 3D height must be positive.");
   const normalized = {
     id: element.id || globalThis.crypto?.randomUUID?.() || "element-" + (doc.data.elements.length + 1),
     type: element.type,
@@ -136,7 +138,7 @@ export function addArchitectureElement(doc, element) {
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
     width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
     rotation: finite(element.rotation) ? element.rotation : 0,
-    properties: {zHeight:defaultHeight(element.type),...clone(element.properties || {})},
+    properties,
     label: typeof element.label==="string"?element.label:""
   };
   if (normalized.width <= 0 || normalized.height <= 0) throw new RangeError("Element is smaller than the active grid.");
@@ -162,7 +164,9 @@ export function updateArchitectureElement(doc, id, patch) {
   if(!doc.data.levels.some(level=>level.id===merged.levelId))throw new Error("Element level does not exist.");
   if(Array.isArray(doc.data.layers)&&!doc.data.layers.some(layer=>layer.id===merged.layerId))throw new Error("Element layer does not exist.");
   if(!finite(merged.rotation))throw new TypeError("Element rotation must be finite.");
-  if(merged.properties?.zHeight!==undefined&&(!finite(merged.properties.zHeight)||merged.properties.zHeight<=0))throw new RangeError("Element 3D height must be positive.");
+  if(!merged.properties||typeof merged.properties!=="object"||Array.isArray(merged.properties))throw new TypeError("Element properties must be an object.");
+  if(!finite(merged.properties.zHeight)||merged.properties.zHeight<=0)throw new RangeError("Element 3D height must be positive.");
+  if(typeof merged.label!=="string")throw new TypeError("Element label must be text.");
   for (const key of ["x", "y", "width", "height"]) merged[key] = snapCoordinate(merged[key], next.data.grid);
   next.data.elements[index] = merged;
   next.revision += 1; next.updatedAt = new Date().toISOString();
@@ -240,6 +244,8 @@ export function validateArchitectureModel(doc) {
     if(Array.isArray(doc.data.layers)&&!doc.data.layers.some(layer=>layer.id===element.layerId))errors.push("Unknown layer for element: "+element.id);
     if (!ARCHITECTURE_ELEMENT_TYPES.includes(element.type)||![element.x, element.y, element.width, element.height,element.rotation].every(finite) || element.width <= 0 || element.height <= 0)
       errors.push("Invalid geometry: " + element.id);
+    if(!element.properties||typeof element.properties!=="object"||!finite(element.properties.zHeight)||element.properties.zHeight<=0)errors.push("Invalid vertical height: "+element.id);
+    if(typeof element.label!=="string")errors.push("Invalid element label: "+element.id);
   }
   return { valid: errors.length === 0, errors, elementCount: doc.data.elements.length };
 }
