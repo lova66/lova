@@ -448,3 +448,13 @@ test("Architecture suite exposes a native Model Making Studio with editable part
  const engine=await read("model-making-engine.mjs");assert.match(engine,/export function layoutModelCutSheet/);
  const html=await read("workspace.html");assert.ok(html.includes("specialty-tools.js?v=20261215-model-making-v1"));
 });
+
+
+test("Architecture Studio 3D renderer builds wall meshes with real hosted door and window voids",async()=>{
+ const source=await read("specialty-tools.js");
+ const draw3d=source.slice(source.indexOf("function draw3D(){"),source.indexOf("svg.addEventListener(\"pointerdown\"",source.indexOf("function draw3D(){")));
+ assert.ok(draw3d.includes("createArchitectureWallSolidWithOpenings(el,openings,z0)"),"3D walls must use the solid opening mesh, not only elevation panels");
+ assert.ok(draw3d.includes("solid.faces"),"3D renderer must draw the faces of the cut wall mesh");
+ const mesh=await read("architecture-mesh.mjs");
+ assert.match(mesh,/geometry:"wall-with-through-openings"/);
+});
