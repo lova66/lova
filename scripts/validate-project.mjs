@@ -115,6 +115,7 @@ assert.ok(specialtyTools.includes("تراجع")&&specialtyTools.includes("إعا
 assert.ok(architectureTests.includes("supports dimension annotations")&&architectureTests.includes("room perimeter and slab area"),"Architecture annotation and quantity regression tests are required.");
 assert.ok(architectureEngine.includes("export function migrateArchitectureLayers")&&architectureEngine.includes("export function updateArchitectureLayer"),"Architecture layer migration and management are required.");
 assert.ok(specialtyTools.includes("refreshLayerPanel")&&specialtyTools.includes("hitLayer?.locked")&&specialtyTools.includes("layerSelect"),"Architecture workspace must expose layer visibility, locking, and assignment.");
+assert.ok(specialtyTools.includes('try{architectureModel=removeArchitectureElement(architectureModel,selectedId)'),"Architecture deletion UI must gracefully handle locked layer errors.");
 assert.ok(specialtyTools.includes("جدول الكميات CSV")&&specialtyTools.includes("طباعة / PDF")&&specialtyTools.includes("مقياس التكبير"),"Architecture workspace must provide quantity export, print, and viewport zoom.");
 assert.ok(specialtyTools.includes("الارتفاع الرأسي م")&&specialtyTools.includes("الحجم التقريبي م³")&&specialtyTools.includes("function draw3D()"),"Architecture schedules and axonometric view must include vertical heights and estimated volumes.");
 assert.ok(architectureTests.includes("calculates vertical massing volume from editable element heights"),"Architecture vertical volume regression test is required.");
