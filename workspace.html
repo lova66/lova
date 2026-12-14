@@ -52,6 +52,14 @@
       <button type="button" id="refreshVersions">عرض النسخ المحفوظة</button>
       <div id="versionList" class="version-list" role="list" aria-live="polite"></div>
     </details>
+    <details class="project-files-panel" id="projectFilesPanel">
+      <summary>ملفات المشروع</summary>
+      <p>أضف مرفقات المشروع واحتفظ بها مع ملفاته. تُحفظ محلياً أولاً وتدخل ضمن المزامنة عند تسجيل الدخول.</p>
+      <label class="project-files-upload" for="projectFileInput">إضافة ملفات إلى المشروع</label>
+      <input id="projectFileInput" type="file" multiple hidden>
+      <div id="projectFileStatus" role="status" aria-live="polite"></div>
+      <div id="projectFileList" class="project-file-list"></div>
+    </details>
     <label class="tool-choice import-choice" for="importProject">⇧ <span>استيراد نسخة مشروع</span></label><input id="importProject" type="file" accept="application/json,.json" hidden>
     <div class="sidebar-rule"></div><div class="workspace-project-state">أنت تعمل داخل المشروع الحالي. تبديل الأدوات لا يغلق المشروع ولا ينشئ مشروعاً جديداً.</div>
     <p class="local-warning">يحفظ LOVA عملك على هذا الجهاز أولاً. عند تسجيل الدخول، تُزامن التعديلات تلقائياً مع حسابك؛ احتفظ أيضاً بنسخة JSON احتياطية للنقل اليدوي.</p>
