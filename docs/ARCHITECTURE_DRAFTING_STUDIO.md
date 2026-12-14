@@ -15,6 +15,7 @@ First native program in the architecture suite. It is implemented as an independ
 - Automated engine tests cover document creation, edit lifecycle, layer locking, invalid input, snapping, grips, associative dimensions, DXF exchange, arc/path geometry, and CAD modification commands.
 
 ## Deliberate limitations
+- Architecture elements can store a selectable material preset (concrete, brick, glass, timber, stone, metal, plaster/paint, or exterior finish); the axonometric view uses the selected preset color and the value is saved with the element. This is a material-class preview, not physically based rendering or a texture/UV system.
 - The axonometric preview supports selecting visible 3D-projected building elements and editing their existing properties through the shared inspector; geometry creation and repositioning remain in the 2D plan view. This is an editable projected massing preview, not a full solid-modeling or BIM kernel.
 - The quality review panel checks unhosted openings, openings exceeding a plausible host-wall height, axis-aligned room bounding-box overlaps, and incomplete room finish metadata; it exports a CSV report. These are targeted model hygiene checks, not a full geometric clash detector, code compliance review, or structural analysis.
 - A structural element schedule lists columns, beams, slabs, and stairs per level with plan dimensions, vertical height, footprint area, and a clearly labelled bounding-envelope volume; it supports CSV export. The envelope is not a net material takeoff or structural calculation.
