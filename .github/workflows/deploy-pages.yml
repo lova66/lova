@@ -39,6 +39,7 @@ jobs:
           node --input-type=module --check < architecture-schedules.mjs
           node --input-type=module --check < architecture-roofs.mjs
           node --input-type=module --check < architecture-mesh.mjs
+          node --input-type=module --check < architecture-bim.mjs
           node --input-type=module --check < architecture-sheets.mjs
           node --input-type=module --check < interior-engine.mjs
           node --check catalog-service.mjs
@@ -56,6 +57,7 @@ jobs:
           node --test tests/architecture-schedules.test.mjs
           node --test tests/architecture-roofs.test.mjs
           node --test tests/architecture-mesh.test.mjs
+          node --test tests/architecture-bim.test.mjs
           node --test tests/architecture-sheets.test.mjs
           node --test tests/interior-engine.test.mjs
       - name: Test Architecture Studio UI contracts
