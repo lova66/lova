@@ -271,7 +271,7 @@ function showArchitecture(){
      rect.setAttribute("fill",colors[el.type]||"#687747");rect.setAttribute("fill-opacity",el.type==="wall"?"0.88":"0.42");rect.setAttribute("stroke",stroke);rect.setAttribute("stroke-width",selectedId===el.id?"4":"2");g.append(rect);
      if(el.type==="wall"&&el.properties?.thickness){const inner=document.createElementNS(ns,"rect");inner.setAttribute("x",x+2);inner.setAttribute("y",y+2);inner.setAttribute("width",Math.max(0,w-4));inner.setAttribute("height",Math.max(0,h-4));inner.setAttribute("fill","none");inner.setAttribute("stroke","#fff");inner.setAttribute("stroke-width","1");g.append(inner)}
     }
-    const label=document.createElementNS(ns,"text");label.setAttribute("x",x+4);label.setAttribute("y",y+14);label.setAttribute("font-size","12");label.setAttribute("fill","#263238");label.textContent=(el.label||el.type)+" "+el.width.toFixed(2)+"×"+el.height.toFixed(2)+"م";g.append(label);
+    const label=document.createElementNS(ns,"text");label.setAttribute("x",x+4);label.setAttribute("y",y+14);label.setAttribute("font-size","12");label.setAttribute("fill","#263238");const names={wall:"جدار",door:"باب",window:"نافذة",room:"غرفة",column:"عمود",slab:"بلاطة",beam:"كمرة",stair:"درج"};label.textContent=(el.label||names[el.type]||el.type)+" "+el.width.toFixed(2)+"×"+el.height.toFixed(2)+"م"+(el.type==="room"?" · "+(el.width*el.height).toFixed(2)+" م²":"");g.append(label);
    }svg.append(g);
   }
   const stats=calculateArchitectureSummary(architectureModel,activeLevelId),visible=architectureModel.data.elements.filter(x=>x.levelId===activeLevelId),area=stats.roomArea;
