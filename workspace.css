@@ -458,3 +458,11 @@ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas [data-dr
 .architecture-quantity-schedule{margin-top:14px}
 .architecture-quantity-schedule .architecture-schedule-table{min-width:680px}
 .architecture-quantity-note{margin:10px 0 0;color:var(--muted,#667085);font-size:.85rem;line-height:1.6}
+
+.architecture-qa-list{display:grid;gap:8px;margin-top:12px}
+.architecture-qa-item{display:grid;grid-template-columns:auto auto 1fr;align-items:start;gap:8px;padding:10px 12px;border:1px solid var(--line,#dedfd5);border-radius:9px;background:#fff}
+.architecture-qa-item strong{color:var(--olive,#687747);white-space:nowrap}
+.architecture-qa-item span{font-size:11px;color:var(--muted,#707568)}
+.architecture-qa-item p{grid-column:1/-1;margin:0;font-size:12px;line-height:1.7}
+.architecture-qa-clear{padding:12px;border-radius:8px;background:#eef2e7;color:#52633a}
+@media(max-width:640px){.architecture-qa-item{grid-template-columns:1fr;gap:5px}.architecture-qa-item p{grid-column:1}}
