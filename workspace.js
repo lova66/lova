@@ -1,7 +1,7 @@
 async function initWorkspace(){
  const params=new URLSearchParams(location.search),id=params.get("id");await LOVAStorage.init();let projects=await LOVAStorage.getProjects();let project=projects.find(item=>item.id===id);
  const main=document.querySelector(".work-main"),canvas=document.getElementById("drawingCanvas"),ctx=canvas?.getContext("2d"),saveState=document.getElementById("saveState"),hint=document.getElementById("toolHint"),colorInput=document.getElementById("brushColor"),sizeInput=document.getElementById("brushSize"),textInput=document.getElementById("textInput");
- let tool="pen",drawing=false,startPoint=null,lastPoint=null,baseImage=null,saveTimer=null;const undoStack=[],redoStack=[];
+ let tool="pen",drawing=false,startPoint=null,lastPoint=null,baseImage=null,saveTimer=null,imageOriginal=null;const undoStack=[],redoStack=[];
  const toolHints={pen:"القلم الحر: اسحب بإصبعك أو الفأرة للرسم.",eraser:"الممحاة: اسحب فوق العناصر لإزالتها.",line:"الخط المستقيم: اسحب من نقطة البداية إلى النهاية.",rect:"المستطيل: اسحب لتحديد العرض والارتفاع.",ellipse:"الدائرة والبيضاوي: اسحب لتحديد حدود الشكل.",text:"النص: اكتب في خانة النص ثم انقر على موضعه في اللوحة.",wall:"الجدار: اسحب لتحديد مسار الجدار.",door:"الباب: اسحب لتحديد فتحة الباب واتجاه فتحه.",window:"النافذة: اسحب لتحديد عرض النافذة.",room:"الغرفة: اسحب لرسم حدود الغرفة.",dimension:"القياس: اسحب بين نقطتين لإظهار قياس تقريبي بالمتر.",node:"الصندوق: اسحب لإنشاء عقدة مخطط.",circleNode:"العقدة الدائرية: اسحب لإنشاء دائرة.",connector:"السهم الرابط: اسحب من نقطة إلى أخرى."};
 
 
@@ -11,7 +11,7 @@ async function initWorkspace(){
  function pushUndo(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift();redoStack.length=0;setHistoryButtons()}
  function drawSnapshot(data,callback){const image=new Image();image.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);if(callback)callback()};image.onerror=()=>setStatus("تعذر تحميل صورة اللوحة المحفوظة");image.src=data}
  async function storeProjects(){await LOVAStorage.saveProject(project);projects=await LOVAStorage.getProjects()}
- async function saveProject(){if(!project)return;try{project.notes=document.getElementById("projectNotes").value;project.drawing=snapshot();project.updatedAt=new Date().toISOString();await storeProjects();setStatus("تم الحفظ على هذا الجهاز")}catch(error){setStatus(error.message||"تعذّر الحفظ — صدّر نسخة JSON للاحتفاظ بعملك")}}
+ async function saveProject(){if(!project)return;try{project.notes=document.getElementById("projectNotes").value;project.drawing=snapshot();if(imageOriginal)project.imageOriginal=imageOriginal;project.updatedAt=new Date().toISOString();await storeProjects();setStatus("تم الحفظ على هذا الجهاز")}catch(error){setStatus(error.message||"تعذّر الحفظ — صدّر نسخة JSON للاحتفاظ بعملك")}}
  function scheduleSave(){setStatus("جارٍ الحفظ…");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveProject()},450)}
  function point(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
  function drawShape(from,to){
@@ -31,7 +31,7 @@ async function initWorkspace(){
  function drawText(at){const value=textInput.value.trim();if(!value){hint.textContent="اكتب النص أولاً في خانة «النص المراد إضافته».";return}pushUndo();ctx.save();ctx.fillStyle=colorInput.value;ctx.font="600 "+Math.max(18,Number(sizeInput.value)*5)+"px IBM Plex Sans Arabic, sans-serif";ctx.textBaseline="top";ctx.direction="rtl";ctx.fillText(value,at.x,at.y,canvas.width-at.x);ctx.restore();scheduleSave()}
  function showMissing(){if(main)main.innerHTML="<h1>لم نعثر على المشروع</h1><p>قد تكون بياناته حُذفت من هذا المتصفح أو لم يتم فتح معرّف المشروع الصحيح. لم نغادر مساحة العمل.</p>"}
  if(!project){showMissing();return}
- document.getElementById("projectTitle").textContent=project.name;document.getElementById("projectMeta").textContent=project.specialty;document.getElementById("projectNotes").value=project.notes||"";document.title=project.name+" | LOVA";ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);if(project.drawing)drawSnapshot(project.drawing);
+ document.getElementById("projectTitle").textContent=project.name;document.getElementById("projectMeta").textContent=project.specialty;document.getElementById("projectNotes").value=project.notes||"";document.title=project.name+" | LOVA";ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);if(project.drawing)drawSnapshot(project.drawing);if(project.imageOriginal)imageOriginal=project.imageOriginal;
  canvas.addEventListener("pointerdown",event=>{const at=point(event);if(tool==="text"){drawText(at);return}drawing=true;startPoint=at;lastPoint=at;canvas.setPointerCapture(event.pointerId);pushUndo();baseImage=snapshot()});
  canvas.addEventListener("pointermove",event=>{if(!drawing)return;const at=point(event);if(tool==="pen"||tool==="eraser"){ctx.save();ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(at.x,at.y);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=tool==="eraser"?Math.max(12,Number(sizeInput.value)*3):Number(sizeInput.value);ctx.globalCompositeOperation=tool==="eraser"?"destination-out":"source-over";ctx.strokeStyle=colorInput.value;ctx.stroke();ctx.restore();lastPoint=at}else renderPreview(at)});
  function stopDrawing(event){if(!drawing)return;drawing=false;const at=point(event);if(["line","rect","ellipse","wall","door","window","room","dimension","node","circleNode","connector"].includes(tool))drawShape(startPoint,at);startPoint=null;lastPoint=null;baseImage=null;scheduleSave()}
@@ -52,18 +52,21 @@ async function initWorkspace(){
    const image=new Image();image.onload=()=>{
     pushUndo();ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
     const scale=Math.min(canvas.width/image.width,canvas.height/image.height),w=image.width*scale,h=image.height*scale;
-    ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);scheduleSave();setWorkspaceMode("image");setStatus("أُضيفت الصورة إلى المشروع")
+    ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);imageOriginal=snapshot();project.imageOriginal=imageOriginal;scheduleSave();setWorkspaceMode("image");setStatus("أُضيفت الصورة إلى المشروع")
    };image.onerror=()=>setStatus("تعذر فتح الصورة");image.src=reader.result
   };reader.readAsDataURL(file);event.target.value=""
  });
  const adjustButton=document.getElementById("applyImageAdjust");
  if(adjustButton)adjustButton.addEventListener("click",()=>{
   pushUndo();const brightness=Number(document.getElementById("imageBrightness").value)/100,contrast=Number(document.getElementById("imageContrast").value)/100;
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
-  for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++){let value=data[i+c]*brightness;value=(value-128)*contrast+128;data[i+c]=Math.max(0,Math.min(255,value))}}
+  const saturation=Number(document.getElementById("imageSaturation").value)/100,pixels=ctx.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
+  for(let i=0;i<data.length;i+=4){let r=data[i]*brightness,g=data[i+1]*brightness,b=data[i+2]*brightness;r=(r-128)*contrast+128;g=(g-128)*contrast+128;b=(b-128)*contrast+128;const gray=.2126*r+.7152*g+.0722*b;data[i]=Math.max(0,Math.min(255,gray+(r-gray)*saturation));data[i+1]=Math.max(0,Math.min(255,gray+(g-gray)*saturation));data[i+2]=Math.max(0,Math.min(255,gray+(b-gray)*saturation))}
   ctx.putImageData(pixels,0,0);scheduleSave();setStatus("تم تطبيق تعديل الصورة وحفظه")
  });
 
+ function transformCanvas(kind){pushUndo();const temp=document.createElement("canvas"),tctx=temp.getContext("2d");temp.width=canvas.width;temp.height=canvas.height;tctx.translate(temp.width/2,temp.height/2);if(kind==="left")tctx.rotate(-Math.PI/2);if(kind==="right")tctx.rotate(Math.PI/2);if(kind==="flip")tctx.scale(-1,1);tctx.drawImage(canvas,-canvas.width/2,-canvas.height/2);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(temp,0,0);scheduleSave();setStatus("تم تحويل الصورة داخل المشروع")}
+ document.getElementById("rotateImageLeft").addEventListener("click",()=>transformCanvas("left"));document.getElementById("rotateImageRight").addEventListener("click",()=>transformCanvas("right"));document.getElementById("flipImage").addEventListener("click",()=>transformCanvas("flip"));
+ document.getElementById("resetImage").addEventListener("click",()=>{if(!imageOriginal){setStatus("أضف صورة أولاً لتتمكن من استعادتها");return}pushUndo();drawSnapshot(imageOriginal,()=>{scheduleSave();setStatus("استُعيدت الصورة الأصلية")})});
  document.getElementById("undoCanvas").addEventListener("click",()=>restoreHistory(undoStack,redoStack));document.getElementById("redoCanvas").addEventListener("click",()=>restoreHistory(redoStack,undoStack));
  function restoreHistory(from,to){if(!from.length)return;to.push(snapshot());const previous=from.pop();drawSnapshot(previous,()=>{setHistoryButtons();scheduleSave()})}
  document.getElementById("clearCanvas").addEventListener("click",()=>{if(confirm("هل تريد مسح لوحة الرسم؟")){pushUndo();ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);scheduleSave()}});
