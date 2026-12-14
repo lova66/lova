@@ -65,11 +65,12 @@ export function translateDraftingEntity(doc,id,dx,dy) {
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
-export function findDraftingSnapPoint(doc,point,tolerance=14) {
+export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=null) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
   if(!finite(point?.x)||!finite(point?.y)||!finite(tolerance)||tolerance<0)throw new TypeError("Snap point and tolerance must be finite.");
   let nearest=null,best=tolerance;
   for(const item of doc.data.entities){
+    if(item.id===excludeEntityId)continue;
     const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
     const candidates=[];
     if(finite(item.x)&&finite(item.y))candidates.push({x:item.x,y:item.y,kind:"endpoint"});
