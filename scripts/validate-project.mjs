@@ -51,7 +51,6 @@ assert.ok(workspaceJs.includes("LOVAStorage.saveProject"),"Workspace must save t
 assert.ok(!workspaceHtml.includes('data-mode="apps"')&&!workspaceHtml.includes('id="lovaAppsPanel"'),"Third-party app launcher must remain removed; LOVA tools are native.");
 assert.ok(!workspaceHtml.includes("universal-apps.js")&&!workspaceHtml.includes("universal-apps.css"),"Deprecated external app runtime assets must not be loaded.");
 assert.ok(!workspaceJs.includes('apps:"سطح تطبيقات LOVA'),"External app desktop mode must not be exposed.");
-assert.ok(workspaceJs.includes('apps:"سطح تطبيقات LOVA')&&workspaceJs.includes('"apps"].includes(project.activeMode)'),"Workspace mode controller must recognize and restore app desktop mode.");
 
 assert.ok(specialtyTools.includes('kind:"python"')&&specialtyTools.includes("loadPyodide()"),"An isolated Pyodide Python runtime must be available in the workspace.");
 assert.ok(specialtyTools.includes('kind:"mermaid"')&&specialtyTools.includes("mermaid.render"),"The Mermaid diagram editor must be available in the workspace.");
