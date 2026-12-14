@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
+import { syncProjectsBidirectional } from "./cloud-sync.mjs";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
@@ -8,7 +9,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 const $ = (id) => document.getElementById(id);
 const status = (message) => { $("authStatus").textContent = message; };
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const specialtySlugs = new Map([
  ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],
  ["الهندسة المدنية والإنشائية","civil-structural"],["التصميم الجرافيكي","graphic-design"],
@@ -69,69 +69,28 @@ async function syncLocalProjects() {
   if (!user) { status("سجّل الدخول أولاً."); return; }
   await LOVAStorage.init();
   const projects = await LOVAStorage.getProjects();
-  if (!projects.length) { status("لا توجد مشاريع محلية لمزامنتها."); return; }
   const { error: accountError } = await supabase.rpc("ensure_my_storage_account");
   if (accountError) { status("تعذر تهيئة مساحة الحساب: " + accountError.message); return; }
-  if (!confirm("سيتم إنشاء/تحديث نسخ سحابية لمشاريعك الـ" + projects.length + ". لن تُحذف النسخ المحلية. هل تتابع؟")) return;
+  if (!confirm("ستتم مقارنة مشاريع هذا الجهاز بمشاريع حسابك السحابية، ورفع التغييرات المحلية وتنزيل التغييرات السحابية. لن تُحذف النسخ المحلية. عند وجود تعديلين متعارضين سيُترك المشروع دون استبدال. هل تتابع؟")) return;
   $("syncProjects").disabled = true;
-  let completed = 0;
   try {
-    for (const local of projects) {
-      const remoteId = local.remoteId || (uuidPattern.test(local.id) ? local.id : crypto.randomUUID());
-      let drawingStorageKey = local.remoteDrawingKey || null;
-      const payload = {
-        id: remoteId, user_id: user.id,
-        specialization_slug: specialtySlugs.get(local.specialty) || null,
-        name: String(local.name || "مشروع دون اسم").slice(0, 120),
-        description: String(local.description || "").slice(0, 12000),
-        creation_mode: "professional", status: "active",
-        workspace_state: {
-          version: 1, notes: String(local.notes || ""),
-          drawing_storage_key: drawingStorageKey,
-          local_project_id: String(local.id),
-          local_updated_at: local.updatedAt || null
-        },
-        created_at: local.createdAt || new Date().toISOString(),
-        updated_at: local.updatedAt || new Date().toISOString()
-      };
-      const { error: projectError } = await supabase.from("lova_projects").upsert(payload, { onConflict: "id" });
-      if (projectError) throw projectError;
-
-      if (typeof local.drawing === "string" && local.drawing.startsWith("data:image/")) {
-        const blob = await (await fetch(local.drawing)).blob();
-        const { data: reservationData, error: reservationError } = await supabase.rpc("begin_lova_project_upload", {
-          p_project_id: remoteId, p_name: "drawing.png", p_size: blob.size, p_content_type: blob.type || "image/png"
-        });
-        if (reservationError) throw reservationError;
-        const reservation = Array.isArray(reservationData) ? reservationData[0] : reservationData;
-        if (!reservation?.out_object_id || !reservation?.out_storage_key) throw new Error("لم تُنشأ جلسة رفع صالحة للوحة الرسم");
-        try {
-          const { error: uploadError } = await supabase.storage.from("lova-cloud")
-            .upload(reservation.out_storage_key, blob, { contentType: blob.type || "image/png", upsert: false });
-          if (uploadError) throw uploadError;
-          const { data: completion, error: completionError } = await supabase.rpc("complete_upload", {
-            p_object_id: reservation.out_object_id, p_checksum: null
-          });
-          if (completionError) throw completionError;
-          if (completion?.ok === false) throw new Error(completion.error || "رفض الخادم اعتماد الملف");
-          drawingStorageKey = reservation.out_storage_key;
-        } catch (uploadFailure) {
-          await supabase.rpc("cancel_lova_project_upload", { p_object_id: reservation.out_object_id });
-          throw uploadFailure;
-        }
-      }
-
-      const { error: stateError } = await supabase.from("lova_projects")
-        .update({ workspace_state: { ...payload.workspace_state, drawing_storage_key: drawingStorageKey } })
-        .eq("id", remoteId);
-      if (stateError) throw stateError;
-      await LOVAStorage.saveProject({ ...local, remoteId, remoteDrawingKey: drawingStorageKey });
-      completed++;
-      status("تمت مزامنة " + completed + " من " + projects.length + " مشروعاً…");
-    }
-    status("اكتملت مزامنة " + completed + " مشروعاً. النسخ المحلية ما زالت محفوظة.");
+    status("جارٍ فحص المشاريع المحلية والسحابية…");
+    const summary = await syncProjectsBidirectional({
+      supabase, storage: LOVAStorage, userId: user.id, specialtySlugs,
+      onProgress: message => status(message)
+    });
+    const parts = [
+      "رُفع: " + summary.uploaded,
+      "نُزّل: " + summary.downloaded,
+      "دون تغيير: " + summary.unchanged,
+      "تعارضات تحتاج مراجعة: " + summary.conflicts,
+      "تجاوز بسبب حد الجهاز: " + summary.skipped,
+      "إخفاقات: " + summary.failed
+    ];
+    status("انتهت المزامنة. " + parts.join(" • "));
+    await refreshSession(sessionData.session);
   } catch (error) {
-    status("توقفت المزامنة بعد " + completed + " مشروعاً. لم تُحذف النسخ المحلية. السبب: " + (error.message || "خطأ غير معروف"));
+    status("تعذرت المزامنة: " + (error.message || "خطأ غير معروف") + ". النسخ المحلية لم تُحذف.");
   } finally {
     $("syncProjects").disabled = false;
   }
