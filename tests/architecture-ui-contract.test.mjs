@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+
+const read=path=>fs.readFile(new URL("../"+path,import.meta.url),"utf8");
+
+test("Architecture Studio exposes all drawing and control groups",async()=>{
+ const source=await read("specialty-tools.js");
+ const groups=[...source.matchAll(/controlGroup\("([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(groups,["drawing","view","facade","section","camera","lighting","levels","edit","export"]);
+ for(const key of groups)assert.match(source,new RegExp('controlGroup\\("'+key+'"'));
+ assert.match(source,/function updateViewControls\(\)\{for\(const group of bar\.querySelectorAll\("\[data-arch-group\]"\)\)group\.hidden=false\}/);
+ assert.match(source,/stage\.append\(bar\);updateViewControls\(\)/);
+});
+
+test("all twelve architectural drawing buttons dispatch the real tool change",async()=>{
+ const source=await read("specialty-tools.js");
+ const block=source.match(/const architectureToolOptions=\[(.*?)\];/s)?.[1];
+ assert.ok(block,"Drawing tool options must exist.");
+ const options=[...block.matchAll(/\["([a-z]+)","([^"]+)"\]/g)];
+ assert.equal(options.length,12);
+ assert.deepEqual(options.map(x=>x[1]),["select","wall","room","door","window","column","slab","roof","beam","stair","dimension","text"]);
+ assert.match(source,/tool\.value=value;action\.dispatchEvent\(new Event\("change"\)\)/);
+ assert.match(source,/tool\.addEventListener\("change",\(\)=>\{syncArchitectureToolButtons\(\);/);
+ assert.match(source,/toolPalette\.append\(action\)/);
+});
+
+test("architecture schedules and model diagnostics are wired to downloadable CSV actions",async()=>{
+ const source=await read("specialty-tools.js");
+ for(const name of ["calculateArchitectureOpeningSchedule","calculateArchitectureRoomFinishSchedule","calculateArchitectureStructuralSchedule","analyzeArchitectureModel"]){
+  assert.ok(source.includes(name),name+" must be imported and used.");
+ }
+ for(const label of ["جدول الأبواب والنوافذ CSV","جدول تشطيبات الغرف CSV","جدول العناصر الإنشائية CSV","فحص النموذج المعماري"]){
+  assert.ok(source.includes(label),"Missing action: "+label);
+ }
+ assert.match(source,/download\(filename,/);
+});
+
+test("mobile architecture workspace does not clip the control rail",async()=>{
+ const css=await read("workspace.css");
+ const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^\n]+/g)||[];
+ assert.ok(mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:none;height:auto;overflow:visible")));
+ assert.ok(!mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:340px")));
+ assert.match(css,/\.architecture-drawing-tool-palette\{display:grid/);
+});
+
+test("3D view is honestly identified as an explanatory projection, not full BIM editing",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/منظور أكسونومتري توضيحي/);
+ assert.match(source,/ليس نموذج BIM تنفيذياً/);
+ assert.match(source,/createArchitectureSolid\(el,z0\)/);
+ assert.match(source,/data-arch3d/);
+});
