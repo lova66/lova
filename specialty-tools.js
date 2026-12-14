@@ -258,6 +258,8 @@ function showDrafting(){
   let points=[];
   if(item.type==="line"||item.type==="dimension")points=[["start",item.x,item.y],["end",item.x2,item.y2]];
   else if(item.type==="rectangle"||item.type==="ellipse")points=[["nw",item.x,item.y],["ne",item.x+item.width,item.y],["sw",item.x,item.y+item.height],["se",item.x+item.width,item.y+item.height]];
+  else if(["pencil","polyline","curve"].includes(item.type))points=parseDraftingPath(item.path).map((p,i)=>["vertex-"+i,p.x,p.y]);
+  else if(item.type==="arc"){const a=item.startAngle*Math.PI/180,b=item.endAngle*Math.PI/180;points=[["arc-center",item.cx,item.cy],["arc-radius",item.cx+item.radius*Math.cos(a),item.cy+item.radius*Math.sin(a)],["arc-start",item.cx+item.radius*Math.cos(a),item.cy+item.radius*Math.sin(a)],["arc-end",item.cx+item.radius*Math.cos(b),item.cy+item.radius*Math.sin(b)]]}
   else return;
   for(const [handle,x,y] of points)svg.append(el("circle",{cx:x,cy:y,r:7,fill:"#fff",stroke:"#E98235","stroke-width":2,"data-drafting-grip":handle,"data-grip-entity":item.id,"vector-effect":"non-scaling-stroke"}));
  }
@@ -269,6 +271,12 @@ function showDrafting(){
   const layerLabel=node("label",{},"طبقة العنصر"),layerSelect=node("select",{"aria-label":"نقل العنصر إلى طبقة"});draftingDocument.data.layers.forEach(layer=>{const option=node("option",{value:layer.id},layer.name);option.disabled=layer.locked&&layer.id!==item.layerId;layerSelect.append(option)});layerSelect.value=item.layerId;layerSelect.addEventListener("change",()=>{try{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{layerId:layerSelect.value});checkpoint();render();renderLayers();renderProperties();save()}catch(e){setStatus(e.message)}});propFields.append(layerLabel,layerSelect);
   const fields=["x","y","x2","y2","width","height","cx","cy","radius","startAngle","endAngle"].filter(k=>Number.isFinite(item[k]));
   fields.forEach(key=>{const label=node("label",{},({x:"X",y:"Y",x2:"X النهاية",y2:"Y النهاية",width:"العرض",height:"الارتفاع",cx:"مركز القوس X",cy:"مركز القوس Y",radius:"نصف القطر",startAngle:"زاوية البداية",endAngle:"زاوية النهاية"})[key]);const input=node("input",{type:"number",step:"0.1",value:String(Math.round(item[key]*10)/10)});input.addEventListener("change",()=>{try{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{[key]:Number(input.value)});checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}});propFields.append(label,input)});
+  if(["pencil","polyline","curve"].includes(item.type)){
+   const pathTools=node("div",{class:"drafting-path-tools"});
+   pathTools.append(btn("إضافة نقطة وسطية",()=>{try{const points=parseDraftingPath(item.path);if(points.length<2)return;const segment=Number(prompt("رقم المقطع بين النقاط (يبدأ من 1):","1"))-1;draftingDocument=insertDraftingPathPoint(draftingDocument,item.id,segment);checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}),btn("حذف نقطة",()=>{try{const points=parseDraftingPath(item.path);const index=Number(prompt("رقم النقطة للحذف (يبدأ من 1):",String(points.length)))-1;draftingDocument=removeDraftingPathPoint(draftingDocument,item.id,index);checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}));
+   propFields.append(node("p",{class:"drafting-empty"},"اسحب مقابض النقاط البرتقالية لتعديل المسار مباشرة."),pathTools);
+  }
+  if(item.type==="arc")propFields.append(node("p",{class:"drafting-empty"},"اسحب مركز القوس أو مقبض نصف القطر أو طرفي القوس لتعديل هندسته."));
   if(item.type==="text"){const label=node("label",{},"النص");const input=node("input",{type:"text",value:item.text||""});input.addEventListener("change",()=>{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{text:input.value});checkpoint();render();save()});propFields.append(label,input)}
   if(item.type==="dimension"){
    const lines=draftingDocument.data.entities.filter(e=>e.type==="line");
