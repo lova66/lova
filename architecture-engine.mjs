@@ -2,6 +2,30 @@ import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const ARCHITECTURE_SCHEMA = "lova.architecture-model";
 export const ARCHITECTURE_ELEMENT_TYPES = Object.freeze(["wall","door","window","column","room","slab","beam","stair","dimension","text"]);
+export const ARCHITECTURE_LAYERS = Object.freeze([
+ {id:"walls",name:"الجدران",visible:true,locked:false},
+ {id:"openings",name:"الأبواب والنوافذ",visible:true,locked:false},
+ {id:"spaces",name:"الغرف والمساحات",visible:true,locked:false},
+ {id:"structure",name:"العناصر الإنشائية",visible:true,locked:false},
+ {id:"dimensions",name:"الأبعاد",visible:true,locked:false},
+ {id:"annotations",name:"التسميات",visible:true,locked:false}
+]);
+const layerForType = type => ({wall:"walls",door:"openings",window:"openings",room:"spaces",column:"structure",slab:"structure",beam:"structure",stair:"structure",dimension:"dimensions",text:"annotations"})[type] || "annotations";
+export function migrateArchitectureLayers(doc) {
+ ensureArchitecture(doc);
+ const next=clone(doc);
+ if(!Array.isArray(next.data.layers))next.data.layers=clone(ARCHITECTURE_LAYERS);
+ for(const element of next.data.elements)if(!element.layerId)element.layerId=layerForType(element.type);
+ return next;
+}
+export function updateArchitectureLayer(doc,id,patch) {
+ const next=migrateArchitectureLayers(doc),layer=next.data.layers.find(item=>item.id===id);
+ if(!layer)throw new Error("Architecture layer not found.");
+ if(patch.name!==undefined){if(typeof patch.name!=="string"||!patch.name.trim())throw new TypeError("Layer name is required.");layer.name=patch.name.trim()}
+ if(patch.visible!==undefined)layer.visible=Boolean(patch.visible);
+ if(patch.locked!==undefined)layer.locked=Boolean(patch.locked);
+ next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
 const finite = n => Number.isFinite(n);
 const clone = v => structuredClone(v);
 
@@ -101,6 +125,7 @@ export function updateArchitectureElement(doc, id, patch) {
   if (merged.width <= 0 || merged.height <= 0) throw new RangeError("Element dimensions must be positive.");
   if(!ARCHITECTURE_ELEMENT_TYPES.includes(merged.type))throw new TypeError("Unsupported architecture element type.");
   if(!doc.data.levels.some(level=>level.id===merged.levelId))throw new Error("Element level does not exist.");
+  if(Array.isArray(doc.data.layers)&&!doc.data.layers.some(layer=>layer.id===merged.layerId))throw new Error("Element layer does not exist.");
   if(!finite(merged.rotation))throw new TypeError("Element rotation must be finite.");
   for (const key of ["x", "y", "width", "height"]) merged[key] = snapCoordinate(merged[key], next.data.grid);
   next.data.elements[index] = merged;
@@ -151,6 +176,7 @@ export function validateArchitectureModel(doc) {
     if (ids.has(element.id)) errors.push("Duplicate element id: " + element.id);
     ids.add(element.id);
     if (!levels.has(element.levelId)) errors.push("Unknown level for element: " + element.id);
+    if(Array.isArray(doc.data.layers)&&!doc.data.layers.some(layer=>layer.id===element.layerId))errors.push("Unknown layer for element: "+element.id);
     if (!ARCHITECTURE_ELEMENT_TYPES.includes(element.type)||![element.x, element.y, element.width, element.height,element.rotation].every(finite) || element.width <= 0 || element.height <= 0)
       errors.push("Invalid geometry: " + element.id);
   }
