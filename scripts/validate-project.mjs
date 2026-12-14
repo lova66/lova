@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,35,"Expected the 35 currently registered internal editors.");
+assert.equal(editors.length,36,"Expected the 36 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -151,6 +151,11 @@ assert.ok(draftingEngine.includes("item.closed?1:0")&&draftingEngine.includes("l
 assert.ok(draftingEngine.includes("[420,trueColor]")&&draftingEngine.includes("styleFor=groups")&&draftingTests.includes("DXF round trip preserves supported metric drafting entities"),"DXF exchange must preserve supported entity colors and lineweights.");
 assert.ok(draftingEngine.includes('emit("HATCH",hatch)')&&draftingEngine.includes('record.type==="HATCH"')&&draftingTests.includes("DXF HATCH exports and round-trips SOLID, ANSI31 and CROSS fills on closed boundaries"),"Drafting Studio must round-trip standard single-loop DXF HATCH fills.");
 
+const siteLandscapeEngine=await read("architecture-site-engine.mjs");
+const siteLandscapeTests=await read("tests/architecture-site-engine.test.mjs");
+assert.ok(siteLandscapeEngine.includes("export function createSiteLandscapeDocument")&&siteLandscapeEngine.includes("export function addSiteFeature")&&siteLandscapeEngine.includes("export function calculatePlantingLayout")&&siteLandscapeEngine.includes("export function calculateSurfaceRunoff")&&siteLandscapeEngine.includes("export function createSiteLandscapeSvg"),"Site & Landscape engine must expose validated editing, planting, runoff and SVG operations.");
+assert.ok(siteLandscapeTests.includes("planting layout respects spacing")&&siteLandscapeTests.includes("rainfall runoff uses feature-specific coefficients"),"Site & Landscape engine regression tests are required.");
+assert.ok(specialtyTools.includes("showSiteLandscapeStudio()")&&specialtyTools.includes("calculateSiteLandscapeSummary")&&specialtyTools.includes("تصدير مخطط الموقع SVG"),"Site & Landscape Studio UI must edit, summarize and export site plans.");
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
 const architectureUiTests=await read("tests/architecture-ui-contract.test.mjs");
