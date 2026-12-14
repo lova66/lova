@@ -737,3 +737,17 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
  .architecture-left-rail,.architecture-right-rail{padding:6px!important;gap:5px!important}
  .architecture-preset-button{min-height:36px!important}
 }
+
+/* Visible program selector directly above the active program's drawing tools */
+.architecture-tools-program-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px;border:1px solid #d6dccb;border-radius:6px;background:#eeefe7}
+.architecture-tools-program-button{min-width:0;min-height:31px;padding:5px 6px;border:1px solid #d7ddcd;border-radius:4px;background:#fff;color:#4f6035;font-size:9px;font-weight:700;white-space:normal}
+.architecture-tools-program-button.is-active{background:#687747;color:#fff;border-color:#687747}
+.architecture-left-rail .integrated-editor-controls{display:flex!important;flex-direction:column!important;gap:6px!important;visibility:visible!important;opacity:1!important}
+.architecture-left-rail .integrated-editor-controls [data-arch-group]{display:block!important;visibility:visible!important;opacity:1!important}
+.architecture-left-rail .integrated-editor-controls [data-arch-group][hidden]{display:none!important}
+.architecture-left-rail .architecture-control-group-items{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+.architecture-left-rail .architecture-control-group-items>*{max-width:100%;min-width:0}
+.architecture-left-rail .architecture-control-group-title{font-size:10px!important;font-weight:800!important;color:#53643a!important}
+.architecture-left-rail .architecture-control-group-help{font-size:9px!important;line-height:1.45}
+@media(min-width:761px){.architecture-left-rail{overflow-y:auto!important;scrollbar-width:thin}.architecture-tools-program-switcher{position:sticky;top:0;z-index:2}}
+@media(max-width:760px){.architecture-tools-program-switcher{grid-template-columns:repeat(3,minmax(0,1fr))}}
