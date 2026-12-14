@@ -268,21 +268,21 @@ function showPhotoStudio(){
  toolbar.append(undo,redo,reset,exportButton);stage.append(toolbar,preview,status);
  function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
  function syncControls(){aspect.value=photoModel.settings.aspect||"free";rotation.value=String(photoModel.settings.rotation||0);flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);for(const key of Object.keys(sliders))sliders[key].value=String(photoModel.settings[key])}
- function drawTo(target,maxDimension=Infinity){
+ function drawTo(target,maxDimension=Infinity,onReady=null){
   if(!photoModel.imageDataUrl)return false;
   const img=new Image();img.onload=()=>{
    const crop=calculatePhotoCropRect(img.naturalWidth,img.naturalHeight,photoModel.settings.aspect||"free"),rot=Number(photoModel.settings.rotation)||0,swap=rot%180!==0,rawW=Math.max(1,Math.round(crop.width)),rawH=Math.max(1,Math.round(crop.height)),scale=Math.min(1,maxDimension/Math.max(rawW,rawH)),w=Math.max(1,Math.round(rawW*scale)),h=Math.max(1,Math.round(rawH*scale));
    target.width=swap?h:w;target.height=swap?w:h;
    const ctx=target.getContext("2d",{willReadFrequently:true});ctx.clearRect(0,0,target.width,target.height);ctx.save();ctx.translate(target.width/2,target.height/2);ctx.rotate(rot*Math.PI/180);ctx.scale(photoModel.settings.flipX?-1:1,photoModel.settings.flipY?-1:1);ctx.drawImage(img,crop.x,crop.y,crop.width,crop.height,-w/2,-h/2,w,h);ctx.restore();
    const pixels=ctx.getImageData(0,0,target.width,target.height),adjusted=applyPhotoAdjustments(pixels,photoModel.settings);ctx.putImageData(adjusted,0,0);
-   if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}
+   if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}if(typeof onReady==="function")onReady(target);
   };img.onerror=()=>{status.textContent="تعذر قراءة الصورة. اختر ملف صورة صالحاً."};img.src=photoModel.imageDataUrl;return true;
  }
  function render(){if(!photoModel.imageDataUrl){canvas.width=900;canvas.height=520;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,900,520);ctx.fillStyle="#687747";ctx.font="24px Arial";ctx.textAlign="center";ctx.fillText("استورد صورة لعرض أدوات التحرير",450,260);exportButton.disabled=true;return}drawTo(canvas,1800)}
  function updateSettings(){photoModel.settings={...photoModel.settings,aspect:aspect.value,rotation:Number(rotation.value),flipX:flipX.checked,flipY:flipY.checked,...Object.fromEntries(Object.entries(sliders).map(([key,input])=>[key,Number(input.value)]))};const check=validatePhotoSettings(photoModel.settings);if(!check.valid){status.textContent=check.errors.join(" ");return}history.push(photoModel.settings);render();save()}
  file.addEventListener("change",()=>{const picked=file.files?.[0];if(!picked)return;if(!picked.type.startsWith("image/")||picked.size>12*1024*1024){status.textContent="اختر صورة مدعومة لا يتجاوز حجمها 12 MB.";return}const reader=new FileReader();reader.onload=()=>{photoModel.imageDataUrl=String(reader.result);photoModel.fileName=picked.name;render();save()};reader.onerror=()=>{status.textContent="تعذر قراءة الملف محلياً."};reader.readAsDataURL(picked)});
  [aspect,rotation,flipX,flipY,...Object.values(sliders)].forEach(input=>input.addEventListener("input",updateSettings));
- function exportPng(){if(!photoModel.imageDataUrl){status.textContent="استورد صورة أولاً.";return}const out=document.createElement("canvas");drawTo(out);const finish=()=>out.toBlob(blob=>{if(blob)download("lova-photo-edit.png",blob,"image/png");else status.textContent="تعذر إنشاء ملف PNG."},"image/png");const img=new Image();img.onload=finish;img.src=photoModel.imageDataUrl}
+ function exportPng(){if(!photoModel.imageDataUrl){status.textContent="استورد صورة أولاً.";return}const out=document.createElement("canvas");drawTo(out,Infinity,()=>out.toBlob(blob=>{if(blob)download("lova-photo-edit.png",blob,"image/png");else status.textContent="تعذر إنشاء ملف PNG."},"image/png"))}
  render();
 }
 let brandModel=null;
