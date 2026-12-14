@@ -133,3 +133,32 @@ test("spatial conflict checker ignores solids separated vertically and on other 
  const conflicts=(await import("../architecture-schedules.mjs")).calculateArchitectureSpatialConflicts(checked);
  assert.equal(conflicts.length,0);
 });
+
+
+test("rotated hosted openings are recognized by BIM quality checks without axis-aligned false warnings",()=>{
+ const checked={data:{levels:[{id:"g",name:"Ground",elevation:0}],elements:[]}};
+ const angle=Math.PI/4,cx=3,cy=2.1,localX=2.5,localY=2.1,dx=localX-cx,dy=localY-cy;
+ const center={x:cx+dx*Math.cos(angle)-dy*Math.sin(angle),y:cy+dx*Math.sin(angle)+dy*Math.cos(angle)};
+ checked.data.elements.push(
+  {id:"rot-wall",type:"wall",levelId:"g",x:0,y:2,width:6,height:.2,rotation:45,properties:{zHeight:3}},
+  {id:"rot-door",type:"door",levelId:"g",x:center.x-.5,y:center.y-.1,width:1,height:.2,rotation:45,wallId:"rot-wall",properties:{zHeight:2.1}}
+ );
+ const warnings=analyzeArchitectureModel(checked);
+ assert.equal(warnings.some(item=>item.elementId==="rot-door"&&["opening_without_wall","opening_outside_explicit_host","rotated_host_preview_limited"].includes(item.code)),false);
+});
+test("rotated hosted opening outside the wall local footprint is flagged",()=>{
+ const checked={data:{levels:[{id:"g",name:"Ground",elevation:0}],elements:[
+  {id:"rot-wall",type:"wall",levelId:"g",x:0,y:2,width:6,height:.2,rotation:45,properties:{zHeight:3}},
+  {id:"far-door",type:"door",levelId:"g",x:5,y:5,width:1,height:.2,rotation:45,wallId:"rot-wall",properties:{zHeight:2.1}}
+ ]}};
+ const warnings=analyzeArchitectureModel(checked);
+ assert.ok(warnings.some(item=>item.code==="opening_outside_explicit_host"&&item.relatedElementId==="rot-wall"));
+});
+test("rotated room overlap diagnostics use oriented footprints rather than unrotated boxes",()=>{
+ const checked={data:{levels:[{id:"g",name:"Ground",elevation:0}],elements:[
+  {id:"room-a",type:"room",levelId:"g",x:0,y:0,width:4,height:1,rotation:45,properties:{finishFloor:"tile",finishWall:"paint",finishCeiling:"gypsum"}},
+  {id:"room-b",type:"room",levelId:"g",x:0,y:2,width:4,height:1,rotation:45,properties:{finishFloor:"tile",finishWall:"paint",finishCeiling:"gypsum"}}
+ ]}};
+ const warnings=analyzeArchitectureModel(checked);
+ assert.equal(warnings.some(item=>item.code==="overlapping_rooms"),false);
+});

@@ -97,6 +97,22 @@ export function calculateArchitectureSpatialConflicts(model){
  return conflicts;
 }
 
+function openingBoundsInWallLocal(wall,opening){
+ const wallAngle=-(wall.rotation||0)*Math.PI/180,wc=Math.cos(wallAngle),ws=Math.sin(wallAngle),wx=wall.x+wall.width/2,wy=wall.y+wall.height/2;
+ const openAngle=(opening.rotation||0)*Math.PI/180,oc=Math.cos(openAngle),os=Math.sin(openAngle),ox=opening.x+opening.width/2,oy=opening.y+opening.height/2;
+ const points=[[-opening.width/2,-opening.height/2],[opening.width/2,-opening.height/2],[opening.width/2,opening.height/2],[-opening.width/2,opening.height/2]].map(([x,y])=>{
+  const worldX=ox+x*oc-y*os,worldY=oy+x*os+y*oc,dx=worldX-wx,dy=worldY-wy;
+  return {x:wx+dx*wc-dy*ws,y:wy+dx*ws+dy*wc};
+ });
+ return {minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y))};
+}
+function openingWallFit(wall,opening,tolerance=.05){
+ if(wall.type!=="wall"||wall.levelId!==opening.levelId)return {fits:false,inside:false};
+ const alongX=wall.width>=wall.height,start=alongX?wall.x:wall.y,end=start+(alongX?wall.width:wall.height),cross=alongX?wall.y+wall.height/2:wall.x+wall.width/2,band=alongX?wall.height:wall.width;
+ const box=openingBoundsInWallLocal(wall,opening),a=alongX?box.minX:box.minY,b=alongX?box.maxX:box.maxY,lo=alongX?box.minY:box.minX,hi=alongX?box.maxY:box.maxX;
+ const alongOverlap=Math.min(end,b)-Math.max(start,a),crossOverlap=Math.min(hi,cross+band/2+tolerance)-Math.max(lo,cross-band/2-tolerance);
+ return {fits:alongOverlap>=.05&&crossOverlap>0,inside:a>=start-tolerance&&b<=end+tolerance&&lo>=cross-band/2-tolerance&&hi<=cross+band/2+tolerance,alongX,start,end,cross,band,a,b,lo,hi};
+}
 export function analyzeArchitectureModel(model){
  const elements=Array.isArray(model?.data?.elements)?model.data.elements:[];
  const levels=Array.isArray(model?.data?.levels)?model.data.levels:[];
@@ -104,56 +120,29 @@ export function analyzeArchitectureModel(model){
  const levelName=id=>levels.find(level=>level.id===id)?.name||"—";
  const walls=elements.filter(item=>item.type==="wall");
  for(const opening of elements.filter(item=>item.type==="door"||item.type==="window")){
-  const alongHorizontal=opening.width>=opening.height;
-  const crossCenter=alongHorizontal?opening.y+opening.height/2:opening.x+opening.width/2;
-  const start=alongHorizontal?opening.x:opening.y,end=start+(alongHorizontal?opening.width:opening.height);
-  const supported=walls.some(wall=>{
-   if(wall.levelId!==opening.levelId)return false;
-   const wallHorizontal=wall.width>=wall.height;
-   if(wallHorizontal!==alongHorizontal)return false;
-   const wallCross=wallHorizontal?wall.y+wall.height/2:wall.x+wall.width/2;
-   const band=wallHorizontal?wall.height:wall.width;
-   const wallStart=wallHorizontal?wall.x:wall.y,wallEnd=wallStart+(wallHorizontal?wall.width:wall.height);
-   const crossSize=alongHorizontal?opening.height:opening.width;
-   const crossMatch=Math.abs(crossCenter-wallCross)<=(band+crossSize)/2+.15;
-   const alongOverlap=Math.min(end,wallEnd)-Math.max(start,wallStart)>=.05;
-   return crossMatch&&alongOverlap;
-  });
-  if(!supported)warnings.push({code:"opening_without_wall",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,message:"فتحة غير متصلة بجدار مطابق في هذا الطابق."});
+  const candidates=walls.filter(wall=>wall.levelId===opening.levelId).map(wall=>({wall,fit:openingWallFit(wall,opening)})).filter(item=>item.fit.fits);
+  const explicitHost=opening.wallId?elements.find(item=>item.id===opening.wallId):null;
+  const validExplicit=explicitHost?.type==="wall"&&explicitHost.levelId===opening.levelId;
+  if(!candidates.length)warnings.push({code:"opening_without_wall",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,message:"فتحة غير متصلة بجدار مطابق في هذا الطابق."});
   if(opening.wallId){
-   const explicitHost=elements.find(item=>item.id===opening.wallId);
-   if(!explicitHost||explicitHost.type!=="wall"||explicitHost.levelId!==opening.levelId){
+   if(!validExplicit){
     warnings.push({code:"invalid_explicit_opening_host",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:opening.wallId,message:"مرجع الجدار المضيف غير صالح أو ينتمي إلى طابق آخر."});
    }else{
-    const hostHorizontal=explicitHost.width>=explicitHost.height;
-    const openingCross=alongHorizontal?opening.y+opening.height/2:opening.x+opening.width/2;
-    const hostCross=hostHorizontal?explicitHost.y+explicitHost.height/2:explicitHost.x+explicitHost.width/2;
-    const hostBand=hostHorizontal?explicitHost.height:explicitHost.width;
-    const hostStart=hostHorizontal?explicitHost.x:explicitHost.y;
-    const hostEnd=hostStart+(hostHorizontal?explicitHost.width:explicitHost.height);
-    const openStart=alongHorizontal?opening.x:opening.y;
-    const openEnd=openStart+(alongHorizontal?opening.width:opening.height);
-    const crossOk=hostHorizontal===alongHorizontal&&Math.abs(openingCross-hostCross)<=(hostBand+(alongHorizontal?opening.height:opening.width))/2+.05;
-    const spanOk=openStart>=hostStart-.01&&openEnd<=hostEnd+.01;
-    if(!crossOk||!spanOk)warnings.push({code:"opening_outside_explicit_host",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:explicitHost.id,message:"الفتحة لا تقع بالكامل ضمن محور وامتداد الجدار المضيف المحدد."});
-    if(Math.abs(((explicitHost.rotation||0)%180+180)%180)>1e-6)warnings.push({code:"rotated_host_preview_limited",severity:"review",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:explicitHost.id,message:"الجدار المضيف مدوّر؛ معاينة القص ثلاثي الأبعاد الحالية لا تنفذ قصاً هندسياً كاملاً لهذه الحالة."});
+    const fit=openingWallFit(explicitHost,opening);
+    if(!fit.inside)warnings.push({code:"opening_outside_explicit_host",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:explicitHost.id,message:"الفتحة لا تقع بالكامل ضمن امتداد وسماكة الجدار المضيف المحدد."});
    }
   }
-  const sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9):0;
-  const top=sill+Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2));
-  const host=walls.find(wall=>{
-   if(wall.levelId!==opening.levelId||(wall.width>=wall.height)!==alongHorizontal)return false;
-   const wallCross=alongHorizontal?wall.y+wall.height/2:wall.x+wall.width/2,band=Math.min(wall.width,wall.height),wallStart=alongHorizontal?wall.x:wall.y,wallEnd=wallStart+(alongHorizontal?wall.width:wall.height);
-   return Math.abs(wallCross-crossCenter)<=(band+(alongHorizontal?opening.height:opening.width))/2+.15&&Math.min(end,wallEnd)-Math.max(start,wallStart)>=.05;
-  });
-  if(host&&top>Number(host.properties?.zHeight??3)+1e-8)warnings.push({code:"opening_exceeds_wall_height",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,message:"ارتفاع الفتحة أو جلسة النافذة يتجاوز ارتفاع الجدار المحتمل."});
+  const host=validExplicit?explicitHost:candidates[0]?.wall;
+  if(host){
+   const sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9):0;
+   const top=sill+Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2));
+   if(top>Number(host.properties?.zHeight??3)+1e-8)warnings.push({code:"opening_exceeds_wall_height",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:host.id,message:"ارتفاع الفتحة أو جلسة النافذة يتجاوز ارتفاع الجدار المضيف."});
+  }
  }
  const rooms=elements.filter(item=>item.type==="room");
  for(let i=0;i<rooms.length;i++)for(let j=i+1;j<rooms.length;j++){
   const a=rooms[i],b=rooms[j];if(a.levelId!==b.levelId)continue;
-  const overlapX=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x);
-  const overlapY=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);
-  if(overlapX>.01&&overlapY>.01)warnings.push({code:"overlapping_rooms",severity:"review",levelName:levelName(a.levelId),elementId:a.id,relatedElementId:b.id,message:"حدود غرفتين متداخلة وفق فحص مستطيلات تقريبي؛ راجع المسقط يدوياً."});
+  if(footprintsOverlap(a,b))warnings.push({code:"overlapping_rooms",severity:"review",levelName:levelName(a.levelId),elementId:a.id,relatedElementId:b.id,message:"حدود غرفتين متداخلة وفق فحص حدود هندسية مستطيلة؛ راجع المسقط يدوياً."});
  }
  for(const room of rooms){
   const p=room.properties||{};

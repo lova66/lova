@@ -65,3 +65,8 @@ Facade and vertical-section plane selection now uses each element's rotated axis
 ## Door and window placement on walls
 
 When drawing a door or window, LOVA now searches visible walls on the active level, chooses the closest compatible wall within the snapping tolerance, aligns the opening to the wall centerline, and clamps its along-wall length to the wall span. If no suitable wall is found, the opening is not created and the user receives a clear instruction to draw/place the wall first. Snapping and front-face opening previews now support rotated wall runs by projecting opening footprints into the host wall's local coordinate frame. This remains a face-panel preview, not a watertight Boolean solid or automatic wall-join solver.
+
+
+## Rotated BIM quality checks
+
+The model quality checker now evaluates hosted opening footprints in the host wall's local coordinate frame, so rotated doors/windows are checked against the actual rotated wall footprint and wall height. Rotated rooms are checked using oriented rectangular footprints rather than unrotated bounding boxes. These remain geometry QA hints, not construction approval.
