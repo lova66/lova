@@ -42,8 +42,9 @@ for(const slug of all){
   const mapped=editors.filter(editor=>editor.mapped.includes(slug));
   assert.ok(mapped.length>=5,"Specialty "+slug+" has fewer than five relevant workspace tools.");
 }
-assert.ok(createJs.match(/specialtyNames=\[([^\]]+)\]/)?.[1].match(/"/g)?.length/2===24,"Project creation must offer 24 specialties.");
-assert.ok(appJs.match(/specialties=\[([^\]]+)\]/)?.[1].match(/"/g)?.length/2===24,"Home page must list 24 specialties.");
+assert.equal((createJs.match(/\{slug:"[^"]+"/g)||[]).length,24,"Project creation fallback must offer 24 specialties.");
+assert.equal((appJs.match(/\{slug:"[^"]+"/g)||[]).length,24,"Home page fallback must list 24 specialties.");
+assert.ok(createJs.includes("listSpecializations()")&&appJs.includes("listSpecializations()"),"Home and project creation must load the canonical database specialty catalog.");
 
 assert.ok(workspaceJs.includes("LOVAStorage.saveProject"),"Workspace must save to local storage.");
 assert.ok(workspaceJs.includes("project.decor3d=window.LOVADecor3D.serialize()"),"3D state must be saved with the project.");
