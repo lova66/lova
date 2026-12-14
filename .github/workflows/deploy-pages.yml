@@ -35,6 +35,7 @@ jobs:
           node --check workspace-cloud-sync.mjs
           node --input-type=module --check < editor-core.mjs
           node --input-type=module --check < architecture-engine.mjs
+          node --input-type=module --check < interior-engine.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
           node --input-type=module --check < decor3d.js
@@ -44,6 +45,7 @@ jobs:
         run: node --test tests/editor-core.test.mjs
       - name: Test architecture engine
         run: node --test tests/architecture-engine.test.mjs
+          node --test tests/interior-engine.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
       - name: Configure Pages
