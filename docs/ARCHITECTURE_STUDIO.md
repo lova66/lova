@@ -75,3 +75,8 @@ The model quality checker now evaluates hosted opening footprints in the host wa
 ## Standalone LOVA BIM Studio
 
 A dedicated BIM workspace is now available within the Architecture suite. It edits the same architecture model, creates and removes validated element relationships (connected, supported-by, contained-in-room, and reference links), displays a relationship graph summary and element schedule, runs model QA, and exports relationship JSON and element CSV. BIM edits are synchronized back to the Architecture model record so switching between the two programs does not fork the project model. The relationship graph is a native model-data graph, not a full IFC/BIM coordination server.
+
+
+## Standalone LOVA Rendering Studio
+
+A dedicated rendering-preview workspace now reads the shared Architecture model, renders native prism mesh faces and roof profile faces, applies editable material presets and face-normal directional/ambient lighting, supports camera azimuth/elevation and level filtering, and exports the current vector scene as SVG. This is a lightweight geometric rendering preview, not a photorealistic path tracer; hosted wall openings are still face-panel previews rather than Boolean solid cuts.

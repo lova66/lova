@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,22,"Expected the 22 currently registered internal editors.");
+assert.equal(editors.length,23,"Expected the 23 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -39,6 +39,7 @@ for(const editor of editors){
   if(editor.kind==="drafting")assert.ok(specialtyTools.includes("showDrafting()")&&specialtyTools.includes("addDraftingEntity")&&specialtyTools.includes("validateDraftingDocument"),"Drafting Studio renderer and document operations are required.");
   if(editor.kind==="architecture")assert.ok(specialtyTools.includes("showArchitecture()")&&specialtyTools.includes("addArchitectureElement"),"Architecture Studio renderer and model operations are required.");
   if(editor.kind==="bim")assert.ok(specialtyTools.includes("showBimStudio()")&&specialtyTools.includes("addArchitectureBimRelationship")&&specialtyTools.includes("validateArchitectureBimRelationships")&&specialtyTools.includes("calculateArchitectureBimGraph"),"BIM Studio renderer, relationship editing, and validation are required.");
+  if(editor.kind==="render")assert.ok(specialtyTools.includes("showRenderStudio()")&&specialtyTools.includes("createArchitectureSolid")&&specialtyTools.includes("calculateArchitectureFaceLighting")&&specialtyTools.includes("calculateArchitectureRoofFaces"),"Rendering Studio must render native architecture meshes and roof faces with lighting.");
   if(editor.kind==="interior")assert.ok(specialtyTools.includes("showInterior()")&&specialtyTools.includes("addInteriorRug")&&specialtyTools.includes("calculateInteriorAreas"),"Interior Studio renderer, rug editing, and area calculations are required.");
   if(editor.kind)assert.ok(specialtyTools.includes('editor.kind==="'+editor.kind+'"'),"Renderer missing for "+editor.kind);
   else assert.ok(workspaceHtml.includes('data-mode="'+editor.mode+'"'),"Workspace mode missing for "+editor.mode);

@@ -222,3 +222,24 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-bim-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
+
+
+test("Architecture suite exposes a native Rendering Studio with live camera, lighting, material and SVG export",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"render",name:"LOVA Rendering Studio".*kind:"render"/);
+ assert.match(source,/else if\(editor\.kind==="render"\)showRenderStudio\(\)/);
+ assert.match(source,/function showRenderStudio\(\)/);
+ assert.match(source,/createArchitectureSolid\(item,base\)/);
+ assert.match(source,/calculateArchitectureRoofFaces\(item,base\)/);
+ assert.match(source,/calculateArchitectureFaceLighting\(points,sun\)/);
+ assert.match(source,/renderCameraAzimuth/);
+ assert.match(source,/renderCameraElevation/);
+ assert.match(source,/renderSunAzimuth/);
+ assert.match(source,/renderSunElevation/);
+ assert.match(source,/renderAmbient/);
+ assert.match(source,/تصدير مشهد SVG/);
+ assert.match(source,/if\(\["bim","render"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","render","decor3d","decor"\]/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-render-studio-v1/);
+ const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
+});
