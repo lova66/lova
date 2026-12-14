@@ -32,7 +32,7 @@ test("wall mesh contains real door and window voids with correct remaining volum
 });
 test("wall opening mesh respects rotated wall and rotated hosted opening footprints",async()=>{
  const {createArchitectureWallSolidWithOpenings}=await import("../architecture-mesh.mjs");
- const angle=Math.PI/4,cx=3,cy=2.1,localX=2.5,localY=.1,dx=localX-cx,dy=localY-cy;
+ const angle=Math.PI/4,cx=3,cy=2.1,localX=2.5,localY=.1,dx=localX-cx,dy=localY-.1;
  const center={x:cx+dx*Math.cos(angle)-dy*Math.sin(angle),y:cy+dx*Math.sin(angle)+dy*Math.cos(angle)};
  const wall={id:"rw",type:"wall",levelId:"g",x:0,y:2,width:6,height:.2,rotation:45,properties:{zHeight:3}};
  const door={id:"rd",type:"door",levelId:"g",x:center.x-.5,y:center.y-.05,width:1,height:.1,rotation:45,properties:{zHeight:2.1}};
