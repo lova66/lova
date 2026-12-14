@@ -10,7 +10,7 @@ test("Architecture Studio exposes all drawing and control groups",async()=>{
  assert.deepEqual(groups,["drawing","view","facade","section","camera","lighting","levels","edit","export"]);
  for(const key of groups)assert.match(source,new RegExp('controlGroup\\("'+key+'"'));
  assert.match(source,/function updateViewControls\(\)\{\/\* Keep the selected program mode intact when the drawing view changes\. \*\/\}/);
- assert.match(source,/stage\.append\(bar\);updateViewControls\(\)/);
+ assert.match(source,/stage\\.append\\(bar(?:,sheetPreview)?\\);updateViewControls\\(\\)/);
 });
 
 test("all twelve architectural drawing buttons dispatch the real tool change",async()=>{
