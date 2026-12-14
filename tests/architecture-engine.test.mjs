@@ -89,6 +89,7 @@ test("migrates legacy architecture documents into editable layers",()=>{
  assert.deepEqual(migrated.data.site,{name:"",northAngle:0});
  assert.deepEqual(migrated.data.axes,[]);
  assert.equal(migrated.data.elements[0].layerId,"walls");
+ assert.equal(migrated.data.elements[0].properties.zHeight,3);
  assert.equal(legacy.data.layers,undefined);
  assert.equal(validateArchitectureModel(migrated).valid,true);
 });
@@ -164,4 +165,14 @@ test("wall opening segmentation clips and merges overlapping openings and suppor
  const a={id:"d1",type:"door",levelId:"ground",x:3.02,y:1,width:.1,height:2};
  const b={id:"win1",type:"window",levelId:"ground",x:3.01,y:2.5,width:.1,height:2};
  assert.deepEqual(calculateWallOpeningSegments(wall,[a,b]),[[0,1],[4.5,8]]);
+});
+
+test("rejects invalid vertical heights and migrates older imported elements",()=>{
+ const doc=createArchitectureModel({id:"arch-invalid-height"});
+ assert.throws(()=>addArchitectureElement(doc,{id:"bad-z",type:"wall",x:0,y:0,width:2,height:.2,properties:{zHeight:0}}),/height/i);
+ const legacy=createArchitectureModel({id:"arch-old-height"});
+ legacy.data.elements.push({id:"old",type:"door",levelId:"level-1",x:0,y:0,width:.9,height:.1,rotation:0,properties:{},label:""});
+ const migrated=migrateArchitectureLayers(legacy);
+ assert.equal(migrated.data.elements[0].properties.zHeight,2.1);
+ assert.equal(validateArchitectureModel(legacy).valid,true);
 });
