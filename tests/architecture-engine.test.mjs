@@ -190,7 +190,7 @@ test("selects visible facade elements by either X or Y projection plane",()=>{
  doc=addArchitectureElement(doc,{id:"wall-y",type:"wall",x:4,y:0,width:.2,height:8});
  doc=addArchitectureElement(doc,{id:"hidden",type:"column",x:4,y:2,width:.3,height:.3});
  doc=updateArchitectureLayer(doc,"structure",{visible:false});
- assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2).map(el=>el.id),["wall-x"]);
+ assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2).map(el=>el.id).sort(),["wall-x","wall-y"]);
  assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","x",4).map(el=>el.id).sort(),["wall-x","wall-y"]);
  assert.throws(()=>selectArchitectureFacadeElements(doc,"level-1","z",0),/facade/i);
 });
@@ -200,7 +200,7 @@ test("selects section elements by vertical cut height and window sill",()=>{
  doc=addArchitectureElement(doc,{id:"wall-cut",type:"wall",x:0,y:0,width:5,height:.2,properties:{zHeight:3}});
  doc=addArchitectureElement(doc,{id:"door-cut",type:"door",x:1,y:0,width:1,height:.1,properties:{zHeight:2.1}});
  doc=addArchitectureElement(doc,{id:"window-cut",type:"window",x:3,y:0,width:1,height:.1,properties:{zHeight:1.2,sillHeight:.9}});
- assert.deepEqual(selectArchitectureSectionElements(doc,"level-1",1).map(el=>el.id).sort(),["door-cut","wall-cut"]);
+ assert.deepEqual(selectArchitectureSectionElements(doc,"level-1",1).map(el=>el.id).sort(),["door-cut","wall-cut","window-cut"]);
  assert.deepEqual(selectArchitectureSectionElements(doc,"level-1",2.5).map(el=>el.id),["wall-cut"]);
  assert.throws(()=>selectArchitectureSectionElements(doc,"level-1",-1),/height/i);
 });
