@@ -557,3 +557,46 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
  body.lova-program-focused .lova-program-toolbar{gap:7px}
  body.lova-program-focused .lova-program-autosave{margin-inline-start:0}
 }
+
+
+/* LOVA Architecture Studio — structured professional workspace */
+.architecture-workspace-shell{display:grid;gap:14px;min-width:0;color:#30382a}
+.architecture-workspace-intro{padding:5px 2px 12px;border-bottom:1px solid #e6e1d5}
+.architecture-workspace-kicker{font-size:10px;font-weight:900;letter-spacing:.13em;color:#87916c}
+.architecture-workspace-intro h2{margin:5px 0;font-size:23px;color:#30382a}
+.architecture-workspace-intro p{margin:0;color:#74796b;font-size:12px;line-height:1.7}
+.architecture-command-bar{position:sticky;top:66px;z-index:5;padding:10px;border:1px solid #e3e1d7;border-radius:12px;background:#fffdf8;box-shadow:0 5px 18px rgba(48,53,43,.06)}
+.architecture-command-bar>.integrated-editor-controls{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;background:transparent}
+.architecture-command-bar .architecture-control-group{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px 9px;margin:0;border:1px solid #ebe8de;border-radius:9px;background:#fff}
+.architecture-command-bar .architecture-control-group[hidden]{display:none}
+.architecture-command-bar .architecture-control-group-title{font-size:10px;color:#687747}
+.architecture-command-bar .architecture-control-group-help{display:none}
+.architecture-command-bar .architecture-control-group-items{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.architecture-command-bar button,.architecture-left-rail button{min-height:34px;border-radius:7px}
+.architecture-workspace-grid{display:grid;grid-template-columns:220px minmax(0,1fr) 285px;gap:12px;align-items:start;min-width:0}
+.architecture-left-rail,.architecture-inspector{display:grid;gap:11px;align-content:start;min-width:0;padding:12px;border:1px solid #e4e1d7;border-radius:12px;background:#fffdf8}
+.architecture-left-rail{position:sticky;top:142px;max-height:calc(100vh - 155px);overflow:auto}
+.architecture-left-rail .architecture-control-group{display:grid;gap:8px;padding:10px;border:1px solid #e9e6dc;border-radius:9px;background:#fff}
+.architecture-left-rail .architecture-control-group-title{font-size:12px;color:#53643a}
+.architecture-left-rail .architecture-control-group-help{font-size:10px;line-height:1.6;color:#858879}
+.architecture-left-rail .architecture-control-group-items{display:grid;gap:7px}
+.architecture-left-rail select,.architecture-left-rail input:not([type=checkbox]){width:100%;min-width:0;min-height:38px}
+.architecture-left-rail .architecture-quick-guide,.architecture-left-rail .architecture-site-settings{margin:0}
+.architecture-center-column{display:grid;gap:12px;min-width:0}
+.architecture-studio-canvas{min-width:0;overflow:auto;padding:12px;border:1px solid #dedfd5;border-radius:12px;background:#e9e8df;box-shadow:inset 0 1px 3px rgba(30,35,25,.04)}
+.architecture-studio-canvas svg{display:block;min-width:650px;min-height:480px;background:#fffdf9!important;box-shadow:0 8px 26px rgba(39,44,31,.1)}
+.architecture-inspector{position:sticky;top:142px;max-height:calc(100vh - 155px);overflow:auto}
+.architecture-inspector>strong{font-size:14px;color:#4e6038}
+.architecture-inspector-group{margin:0;padding:10px;background:#fff}
+.architecture-inspector .architecture-field{font-size:11px}
+.architecture-inspector .architecture-field input,.architecture-inspector .architecture-field select{min-height:36px}
+.architecture-bottom-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:3px}
+.architecture-dock-section{min-width:0;border:1px solid #e4e1d7;border-radius:10px;background:#fffdf8;overflow:hidden}
+.architecture-dock-section>summary{padding:12px 14px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:#52633a;display:flex;align-items:center;justify-content:space-between}
+.architecture-dock-section>summary::-webkit-details-marker{display:none}
+.architecture-dock-section>summary:after{content:"＋";color:#e98235;font-size:16px}
+.architecture-dock-section[open]>summary:after{content:"−"}
+.architecture-dock-section>[class*=architecture-]{margin:0;padding:12px;border-top:1px solid #ece9df}
+.architecture-dock-section .architecture-schedule-table{min-width:650px}
+@media(max-width:1180px){.architecture-workspace-grid{grid-template-columns:190px minmax(0,1fr)}.architecture-inspector{position:static;grid-column:1/-1;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}.architecture-inspector>strong,.architecture-inspector>button,.architecture-inspector>.integrated-data-summary{grid-column:1/-1}}
+@media(max-width:760px){.architecture-command-bar{position:static}.architecture-workspace-grid{grid-template-columns:1fr}.architecture-left-rail{position:static;max-height:none;grid-template-columns:1fr 1fr}.architecture-left-rail .architecture-quick-guide,.architecture-left-rail .architecture-site-settings{grid-column:1/-1}.architecture-inspector{grid-column:auto;grid-template-columns:1fr;position:static}.architecture-inspector>strong,.architecture-inspector>button,.architecture-inspector>.integrated-data-summary{grid-column:auto}.architecture-bottom-dock{grid-template-columns:1fr}.architecture-workspace-intro h2{font-size:20px}.architecture-studio-canvas{padding:5px}.architecture-studio-canvas svg{min-width:620px;min-height:440px}}
