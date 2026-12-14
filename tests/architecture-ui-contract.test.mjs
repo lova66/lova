@@ -243,3 +243,19 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-render-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
 });
+
+
+test("Architecture suite exposes a standalone sheet and documentation studio using the shared model",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"sheets",name:"LOVA Sheets & Documentation Studio".*kind:"sheets"/);
+ assert.match(source,/else if\(editor\.kind==="sheets"\)showSheetsStudio\(\)/);
+ assert.match(source,/function showSheetsStudio\(\)/);
+ assert.match(source,/createArchitectureSheetSvg\(architectureModel/);
+ assert.match(source,/sheetFormat/);assert.match(source,/sheetOrientation/);assert.match(source,/sheetMargin/);
+ assert.match(source,/sheetScale/);assert.match(source,/sheetSectionHeight/);
+ assert.match(source,/تصدير اللوحة SVG/);
+ assert.match(source,/if\(\["bim","render","sheets"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","render","sheets","decor3d","decor"\]/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-sheets-studio-v1/);
+ const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
+});

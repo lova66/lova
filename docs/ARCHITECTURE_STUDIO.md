@@ -80,3 +80,8 @@ A dedicated BIM workspace is now available within the Architecture suite. It edi
 ## Standalone LOVA Rendering Studio
 
 A dedicated rendering-preview workspace now reads the shared Architecture model, renders native prism mesh faces and roof profile faces, applies editable material presets and face-normal directional/ambient lighting, supports camera azimuth/elevation and level filtering, and exports the current vector scene as SVG. This is a lightweight geometric rendering preview, not a photorealistic path tracer; hosted wall openings are still face-panel previews rather than Boolean solid cuts.
+
+
+## Standalone LOVA Sheets & Documentation Studio
+
+A dedicated sheet-preparation workspace now uses the shared architecture model and the existing SVG sheet generator. It supports A0–A3 paper, portrait/landscape, supported margins and scales, level selection, section cut height, project/title-block metadata, a live four-view SVG sheet preview, and export of the actual SVG at its paper dimensions. It does not claim native PDF generation; SVG is the supported export format.

@@ -824,3 +824,11 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .architecture-render-canvas{display:block;width:100%;height:auto;min-height:420px}
 .architecture-render-selection{padding:9px 12px;background:#fffdf8;border-inline-start:3px solid #e98235;border-radius:8px}
 @media(max-width:640px){.architecture-render-field{width:100%}.architecture-render-preview,.architecture-render-canvas{min-height:300px}}
+
+.architecture-sheets-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:12px;background:#f3eedf;border:1px solid #d8d2c2;border-radius:14px}
+.architecture-sheets-field{display:grid;gap:5px;min-width:145px;color:#52613b;font-size:12px;font-weight:700}
+.architecture-sheets-field input,.architecture-sheets-field select{min-width:0;width:100%;padding:9px;border:1px solid #c9c3b4;border-radius:8px;background:#fff;color:#30352b}
+.architecture-sheets-preview{margin-top:14px;padding:12px;overflow:auto;background:#d8d5cb;border:1px solid #c8c2b5;border-radius:12px}
+.architecture-sheets-preview svg{display:block;width:100%;height:auto;max-height:75vh;background:#fff;box-shadow:0 3px 14px #0002}
+.architecture-sheets-status{padding:10px 12px;background:#fffdf8;border-inline-start:3px solid #e98235;border-radius:8px}
+@media(max-width:640px){.architecture-sheets-field{width:100%}.architecture-sheets-preview{padding:5px}}
