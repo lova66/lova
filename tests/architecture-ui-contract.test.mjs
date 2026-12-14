@@ -303,6 +303,8 @@ test("Interior Design Studio renders actual SVG rug patterns with adjustable rep
  assert.match(source,/r\.setAttribute\("fill","url\(#"\+patternId\+"\)"\)/);
 });
 
+test("Interior rug editor applies editable pattern direction and rug rotation",async()=>{const source=await read("specialty-tools.js");assert.match(source,/pattern\.setAttribute\("patternTransform","rotate\("/);assert.match(source,/اتجاه النقشة بالدرجات/);assert.match(source,/g\.setAttribute\("transform",`rotate\(/);});
+
 test("Civil & Structural Studio exposes working engineering calculators and report export",async()=>{
  const source=await read("specialty-tools.js");
  assert.match(source,/id:"civil",name:"LOVA Civil & Structural Studio".*kind:"civil"/);

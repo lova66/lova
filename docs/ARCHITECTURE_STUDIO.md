@@ -113,3 +113,8 @@ The quantity export action creates one combined UTF-8 CSV file with a section co
 ## Interior floor material editing
 
 The Interior Design Studio now supports editable floor material patterns (solid, tile grid, wood planks, herringbone, terrazzo), color, and repeat density. Pattern and density are stored in the project's interior material record and rendered as SVG patterns in the plan preview; unsupported pattern identifiers and invalid repeat values are rejected by the engine.
+
+
+## Interior rug orientation
+
+Rugs support independent pattern direction and physical rug rotation. Both values are stored in the interior project model, validated from 0 to 360 degrees for the pattern direction, and rendered in the SVG floor plan. The inspector's rotation field rotates the rug footprint; the pattern-angle control rotates the repeat motif without changing the rug boundary.

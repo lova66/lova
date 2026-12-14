@@ -21,6 +21,15 @@ test("rugs are editable geometry with pattern repeat and border", () => {
  assert.equal(doc.data.rugs[0].color,"#687747");
  assert.equal(calculateInteriorAreas(doc).rugArea,7.5);
 });
+test("rug pattern direction and physical rotation are editable and validated",()=>{
+ let doc=createInteriorModel({id:"int-rug-direction",roomWidth:5,roomLength:6});
+ doc=addInteriorRug(doc,{id:"rug-direction",name:"Rug",x:1,y:1,width:2,depth:3,pattern:"stripes",patternAngle:45,rotation:90});
+ assert.equal(doc.data.rugs[0].patternAngle,45);assert.equal(doc.data.rugs[0].rotation,90);
+ doc=updateInteriorItem(doc,"rugs","rug-direction",{patternAngle:135,rotation:180});
+ assert.equal(doc.data.rugs[0].patternAngle,135);assert.equal(doc.data.rugs[0].rotation,180);
+ assert.throws(()=>addInteriorRug(doc,{name:"Bad angle",x:0,y:0,width:1,depth:1,patternAngle:361}),/pattern angle/i);
+ assert.throws(()=>updateInteriorItem(doc,"rugs","rug-direction",{patternAngle:-1}),/pattern angle/i);
+});
 test("rejects furniture or rugs outside the room", () => {
  const doc=createInteriorModel({id:"int-4",roomWidth:4,roomLength:4});
  assert.throws(()=>addInteriorObject(doc,{type:"furniture",x:3,y:3,width:2,depth:2}));
