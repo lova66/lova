@@ -99,4 +99,12 @@ test("interior edit history supports undo, redo, branch replacement and immutabl
  assert.equal(history.canRedo,false);
  assert.throws(()=>createInteriorHistory(initial,1),/History limit/);
 });
-\ntest("rug and moquette material, weave, pile and edge finish are editable and validated",()=>{\n let doc=createInteriorModel({id:"interior-moquette"});\n doc=addInteriorRug(doc,{id:"moquette-1",name:"موكيت غرفة",x:.5,y:.5,width:2,depth:3,material:"moquette",pattern:"carpet-tile",edgeStyle:"serged",pileHeight:1.2,patternAngle:45,repeat:2});\n const rug=doc.data.rugs[0];assert.equal(rug.material,"moquette");assert.equal(rug.pattern,"carpet-tile");assert.equal(rug.edgeStyle,"serged");assert.equal(rug.pileHeight,1.2);\n doc=updateInteriorItem(doc,"rugs",rug.id,{material:"sisal",pattern:"sisal",edgeStyle:"fringe",pileHeight:2.1});\n assert.equal(doc.data.rugs[0].material,"sisal");assert.equal(doc.data.rugs[0].edgeStyle,"fringe");assert.throws(()=>addInteriorRug(doc,{name:"Bad",x:0,y:0,width:1,depth:1,material:"unknown"}),/Unsupported rug material/);\n assert.throws(()=>updateInteriorItem(doc,"rugs",rug.id,{edgeStyle:"glued"}),/Unsupported rug edge style/);assert.throws(()=>updateInteriorItem(doc,"rugs",rug.id,{pileHeight:8}),/pile height/);\n});\n
+
+test("rug and moquette material, weave, pile and edge finish are editable and validated",()=>{
+ let doc=createInteriorModel({id:"interior-moquette"});
+ doc=addInteriorRug(doc,{id:"moquette-1",name:"موكيت غرفة",x:.5,y:.5,width:2,depth:3,material:"moquette",pattern:"carpet-tile",edgeStyle:"serged",pileHeight:1.2,patternAngle:45,repeat:2});
+ const rug=doc.data.rugs[0];assert.equal(rug.material,"moquette");assert.equal(rug.pattern,"carpet-tile");assert.equal(rug.edgeStyle,"serged");assert.equal(rug.pileHeight,1.2);
+ doc=updateInteriorItem(doc,"rugs",rug.id,{material:"sisal",pattern:"sisal",edgeStyle:"fringe",pileHeight:2.1});
+ assert.equal(doc.data.rugs[0].material,"sisal");assert.equal(doc.data.rugs[0].edgeStyle,"fringe");assert.throws(()=>addInteriorRug(doc,{name:"Bad",x:0,y:0,width:1,depth:1,material:"unknown"}),/Unsupported rug material/);
+ assert.throws(()=>updateInteriorItem(doc,"rugs",rug.id,{edgeStyle:"glued"}),/Unsupported rug edge style/);assert.throws(()=>updateInteriorItem(doc,"rugs",rug.id,{pileHeight:8}),/pile height/);
+});

@@ -101,4 +101,7 @@ test("interior edit history supports undo, redo, branch replacement and immutabl
 });
 
 
-test("Interior Studio exposes carpet and moquette materials, weave patterns and editable edge finishes",()=>{\n for(const token of ["موكيت","خامة السجاد والموكيت","تشطيب حافة السجادة","ارتفاع الوبرة بالسنتيمتر","carpet-tile","sisal-rug","pileHeight","edgeStyle"])assert.ok(interior.includes(token),"missing carpet control "+token);\n assert.match(interior,/material:rugMaterial\.value/);assert.match(interior,/patch\.edgeStyle=edgeStyle\.value/);assert.match(interior,/rug\.edgeStyle\|\|"bound"/);\n});\n
+test("Interior Studio exposes carpet and moquette materials, weave patterns and editable edge finishes",()=>{
+ for(const token of ["موكيت","خامة السجاد والموكيت","تشطيب حافة السجادة","ارتفاع الوبرة بالسنتيمتر","carpet-tile","sisal-rug","pileHeight","edgeStyle"])assert.ok(interior.includes(token),"missing carpet control "+token);
+ assert.match(interior,/material:rugMaterial\.value/);assert.match(interior,/patch\.edgeStyle=edgeStyle\.value/);assert.match(interior,/rug\.edgeStyle\|\|"bound"/);
+});
