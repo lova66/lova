@@ -2,19 +2,11 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read=path=>fs.readFile(new URL("../"+path,import.meta.url),"utf8");
-const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync,workspaceCloudSync,universalApps,universalCss]=await Promise.all([
+const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync,workspaceCloudSync]=await Promise.all([
   read("specialty-tools.js"),read("create.js"),read("app.js"),read("workspace.js"),
-  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs"),read("workspace-cloud-sync.mjs"),read("universal-apps.js"),read("universal-apps.css")
+  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs"),read("workspace-cloud-sync.mjs")
 ]);
 
-const appManifest=JSON.parse(await read("backend/apps.json"));
-assert.equal(appManifest.length,18,"The runtime catalog must contain 18 applications and browser engines.");
-assert.equal(new Set(appManifest.map(app=>app.id)).size,appManifest.length,"Runtime catalog IDs must be unique.");
-for(const app of appManifest){
-  assert.ok(app.launch_mode&&app.runtime_status,"Every runtime catalog item must declare launch mode and truthful runtime status.");
-  assert.ok(["ready","awaiting_isolated_desktop_host","awaiting_verified_web_deployment","not_provisioned"].includes(app.runtime_status),"Runtime status must be explicit.");
-}
-assert.ok(universalApps.includes("lovaRuntimeGrid")&&universalApps.includes("renderRuntimeHub"),"Workspace must expose the unified application runtime hub.");
 
 const allMatch=specialtyTools.match(/const all=\[([^\]]+)\]/);
 assert.ok(allMatch,"Specialty editor registry is missing.");
@@ -56,11 +48,9 @@ assert.equal((appJs.match(/\{slug:"[^"]+"/g)||[]).length,24,"Home page fallback 
 assert.ok(createJs.includes("listSpecializations()")&&appJs.includes("listSpecializations()"),"Home and project creation must load the canonical database specialty catalog.");
 
 assert.ok(workspaceJs.includes("LOVAStorage.saveProject"),"Workspace must save to local storage.");
-assert.ok(workspaceHtml.includes('data-mode="apps"')&&workspaceHtml.includes('id="lovaAppsPanel"'),"Universal app desktop mode must be available in the workspace.");
-assert.ok(workspaceHtml.includes('src="./universal-apps.js"')&&workspaceHtml.includes('href="./universal-apps.css"'),"Universal app runtime and styles must be loaded.");
-assert.ok(universalApps.includes("registerAdapter")&&universalApps.includes("addApp")&&universalApps.includes("wss:"),"Universal app runtime must expose adapters and secure remote connection support.");
-assert.ok(universalApps.includes('protocol!=="https:"'),"Custom web app URLs must be HTTPS only.");
-assert.ok(universalCss.includes(".lova-app-window")&&universalCss.includes(".lova-app-dock"),"Universal app desktop styling is required.");
+assert.ok(!workspaceHtml.includes('data-mode="apps"')&&!workspaceHtml.includes('id="lovaAppsPanel"'),"Third-party app launcher must remain removed; LOVA tools are native.");
+assert.ok(!workspaceHtml.includes("universal-apps.js")&&!workspaceHtml.includes("universal-apps.css"),"Deprecated external app runtime assets must not be loaded.");
+assert.ok(!workspaceJs.includes('apps:"سطح تطبيقات LOVA'),"External app desktop mode must not be exposed.");
 assert.ok(workspaceJs.includes('apps:"سطح تطبيقات LOVA')&&workspaceJs.includes('"apps"].includes(project.activeMode)'),"Workspace mode controller must recognize and restore app desktop mode.");
 
 assert.ok(specialtyTools.includes('kind:"python"')&&specialtyTools.includes("loadPyodide()"),"An isolated Pyodide Python runtime must be available in the workspace.");
