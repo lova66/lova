@@ -39,6 +39,7 @@ const app=server(async(req,res)=>{
   }
   if(req.method==="GET"&&req.url==="/api/v1/apps") return proxy(res,catalog+"/v1/apps");
   if(req.method==="GET"&&req.url==="/api/v1/runtime") return proxy(res,runtime+"/v1/capabilities");
+  if(req.method==="GET"&&req.url==="/api/v1/providers") return proxy(res,runtime+"/v1/providers");
   if(req.url==="/api/v1/auth/me"&&req.method==="GET") {
     if(!supabaseUrl||!supabaseAnonKey) return send(res,503,{error:"auth_not_configured",message:"Server-side Supabase Auth verification is not configured."});
     const user=await authenticate(req);
