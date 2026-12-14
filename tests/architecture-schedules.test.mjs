@@ -55,7 +55,9 @@ test("structural schedule rejects zero-height structural elements",()=>{
 });
 
 test("model diagnostics flag unhosted openings and missing room finishes",()=>{
- const warnings=analyzeArchitectureModel(model);
+ const incomplete=structuredClone(model);
+ incomplete.data.elements[2].properties.finishFloor="";
+ const warnings=analyzeArchitectureModel(incomplete);
  assert.ok(warnings.some(item=>item.code==="opening_without_wall"));
  assert.ok(warnings.some(item=>item.code==="room_finishes_incomplete"));
 });
