@@ -191,7 +191,7 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
   const localRows=await storage.getProjects();
   const remoteById=new Map((remoteRows||[]).map(row=>[row.id,row]));
   const projectLimit=Number.isFinite(Number(maxProjects))?Math.max(0,Number(maxProjects)):2;
-  let activeCloudProjects=(remoteRows||[]).filter(row=>row.status==="active").length;
+  let cloudProjectCount=(remoteRows||[]).filter(row=>row.status!=="deleted").length;
   const matchedRemote=new Set(),summary={uploaded:0,downloaded:0,unchanged:0,conflicts:0,skipped:0,failed:0};
   for(let index=0;index<localRows.length;index++){
     const local=localRows[index];
@@ -200,10 +200,10 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
     if(remote)matchedRemote.add(remote.id);
     try{
       if(!remote){
-        if(activeCloudProjects>=projectLimit){summary.skipped++;onProgress("تم إيقاف رفع مشروع جديد لأن حد الخطة السحابية ("+projectLimit+") قد اكتمل.");continue;}
+        if(cloudProjectCount>=projectLimit){summary.skipped++;onProgress("تم إيقاف رفع مشروع جديد لأن حد الخطة السحابية ("+projectLimit+") قد اكتمل.");continue;}
         onProgress("رفع المشروع "+(index+1)+" من "+localRows.length+"…");
         const saved=await pushProject(local,null,userId,supabase,storage,specialtySlugs,onProgress);
-        matchedRemote.add(saved.remoteId);summary.uploaded++;activeCloudProjects++;continue;
+        matchedRemote.add(saved.remoteId);summary.uploaded++;cloudProjectCount++;continue;
       }
       const state=remote.workspace_state||{};
       if(state.pending===true||(state.version===2&&!state.project)){
