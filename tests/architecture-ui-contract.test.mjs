@@ -311,7 +311,7 @@ test("Civil & Structural Studio exposes working engineering calculators and repo
  assert.match(source,/else if\(editor\.kind==="civil"\)showCivilStudio\(\)/);
  assert.match(source,/function showCivilStudio\(\)/);
  for(const fn of ["calculateSimplySupportedBeam","calculateConcreteVolume","calculateRebarMass","calculateFootingBearingPressure","calculateColumnAxialStress"])assert.ok(source.includes(fn+"("),"Civil calculator missing: "+fn);
- assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);
+ assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);assert.match(source,/calculateEarthworkAverageEndArea\(values\)/);assert.match(source,/calculateSurveyCoordinate\(values\)/);
  assert.match(source,/priorInputs\[calculator\.value\]=values/);
  assert.match(source,/lastReport=null;renderFields\(\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-rotated-fit-v1/);

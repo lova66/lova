@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateSimplySupportedBeam,calculateConcreteVolume,calculateRebarMass,calculateFootingBearingPressure,calculateColumnAxialStress} from "../civil-engine.mjs";
+import {calculateSimplySupportedBeam,calculateConcreteVolume,calculateRebarMass,calculateFootingBearingPressure,calculateColumnAxialStress,calculateEarthworkAverageEndArea,calculateSurveyCoordinate} from "../civil-engine.mjs";
 test("simply supported beam returns reactions, shear, moment and elastic deflection",()=>{
  const r=calculateSimplySupportedBeam({spanM:6,udlKNPerM:5,pointLoadKN:10,elasticModulusGPa:25,inertiaCm4:50000});
  assert.equal(r.reactionKN,20);assert.equal(r.maximumShearKN,20);assert.equal(r.maximumMomentKNm,37.5);assert.ok(r.midspanDeflectionMm>0);
@@ -27,4 +27,17 @@ test("column axial stress uses load divided by gross rectangular section area",(
 });
 test("engineering calculators reject non-finite and non-positive dimensions",()=>{
  assert.throws(()=>calculateSimplySupportedBeam({spanM:0}),/Span/);assert.throws(()=>calculateConcreteVolume({lengthM:1,widthM:1,heightM:-1}),/Height/);assert.throws(()=>calculateRebarMass({diameterMm:16,lengthM:0}),/Length/);assert.throws(()=>calculateFootingBearingPressure({axialLoadKN:5,lengthM:1,widthM:1,allowablePressureKPa:0}),/Allowable pressure/);assert.throws(()=>calculateColumnAxialStress({axialLoadKN:5,widthMm:0,depthMm:1}),/Column width/);
+});
+
+test("earthwork average end area calculator returns segment and total volume",()=>{
+ const r=calculateEarthworkAverageEndArea({areaStartM2:12,areaEndM2:18,lengthM:20,segments:3});
+ assert.equal(r.volumePerSegmentM3,300);assert.equal(r.totalVolumeM3,900);
+ assert.throws(()=>calculateEarthworkAverageEndArea({areaStartM2:-1,areaEndM2:2,lengthM:5}),/Start cross-sectional area/);
+});
+test("survey coordinate calculator converts bearing and distance to east/north coordinates",()=>{
+ const north=calculateSurveyCoordinate({startEastingM:100,startNorthingM:200,distanceM:10,azimuthDeg:0});
+ assert.ok(Math.abs(north.endEastingM-100)<1e-10);assert.equal(north.endNorthingM,210);
+ const east=calculateSurveyCoordinate({startEastingM:100,startNorthingM:200,distanceM:10,azimuthDeg:90});
+ assert.ok(Math.abs(east.endEastingM-110)<1e-10);assert.ok(Math.abs(east.endNorthingM-200)<1e-10);
+ assert.throws(()=>calculateSurveyCoordinate({startEastingM:0,startNorthingM:0,distanceM:5,azimuthDeg:361}),/Azimuth/);
 });

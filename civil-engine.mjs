@@ -28,6 +28,19 @@ export function calculateFootingBearingPressure({axialLoadKN,lengthM,widthM,allo
  const areaM2=lengthM*widthM,actualPressureKPa=axialLoadKN/areaM2,utilizationRatio=actualPressureKPa/allowablePressureKPa;
  return {areaM2,actualPressureKPa,allowablePressureKPa,utilizationRatio,withinAllowable:utilizationRatio<=1};
 }
+
+export function calculateEarthworkAverageEndArea({areaStartM2,areaEndM2,lengthM,segments=1}={}){
+ positive(areaStartM2,"Start cross-sectional area",{zero:true});positive(areaEndM2,"End cross-sectional area",{zero:true});positive(lengthM,"Section length");positive(segments,"Segment count");
+ const volumePerSegmentM3=(areaStartM2+areaEndM2)*lengthM/2;
+ return {volumePerSegmentM3,totalVolumeM3:volumePerSegmentM3*segments,segments};
+}
+export function calculateSurveyCoordinate({startEastingM,startNorthingM,distanceM,azimuthDeg}={}){
+ for(const [value,name] of [[startEastingM,"Start easting"],[startNorthingM,"Start northing"],[distanceM,"Distance"],[azimuthDeg,"Azimuth"]])if(!finite(value))throw new RangeError(name+" must be finite.");
+ if(distanceM<0)throw new RangeError("Distance must be non-negative.");
+ if(azimuthDeg<0||azimuthDeg>360)throw new RangeError("Azimuth must be between 0 and 360 degrees.");
+ const radians=azimuthDeg*Math.PI/180,deltaEastingM=distanceM*Math.sin(radians),deltaNorthingM=distanceM*Math.cos(radians);
+ return {deltaEastingM,deltaNorthingM,endEastingM:startEastingM+deltaEastingM,endNorthingM:startNorthingM+deltaNorthingM};
+}
 export function calculateColumnAxialStress({axialLoadKN,widthMm,depthMm}={}){
  positive(axialLoadKN,"Axial load",{zero:true});positive(widthMm,"Column width");positive(depthMm,"Column depth");
  const areaMm2=widthMm*depthMm,axialStressMPa=axialLoadKN*1000/areaMm2;return {areaMm2,axialStressMPa};

@@ -1274,14 +1274,16 @@ function showCivilStudio(){
  header("LOVA Civil & Structural Studio","حاسبات مدنية وإنشائية تعليمية بوحدات واضحة وافتراضات معلنة. النتائج تقديرية للمراجعة الأكاديمية الأولية وليست تصميماً تنفيذياً أو اعتماداً لسلامة المنشآت.");
  const toolbar=node("div",{class:"integrated-editor-controls civil-studio-controls"});
  const calculator=node("select",{id:"civilCalculator","aria-label":"نوع الحساب"});
- [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
+ [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
  const fields=node("div",{class:"civil-studio-fields"}),results=node("div",{class:"civil-studio-results","aria-live":"polite"}),status=node("p",{class:"civil-studio-status","aria-live":"polite"});
  const definitions={
   beam:[["spanM","البحر L (م)",6,.1,500,.1],["udlKNPerM","حمل موزع w (كيلو نيوتن/م)",5,0,100000,.1],["pointLoadKN","حمل مركزي P (كيلو نيوتن)",10,0,1000000,.1],["elasticModulusGPa","معامل المرونة E (جيجا باسكال)",25,.1,500,.1],["inertiaCm4","عزم العطالة I (سم⁴)",50000,.001,1e12,1]],
   concrete:[["lengthM","الطول (م)",5,.01,10000,.01],["widthM","العرض (م)",4,.01,10000,.01],["heightM","السماكة / الارتفاع (م)",.15,.01,10000,.01],["quantity","عدد العناصر",1,1,100000,1]],
   rebar:[["diameterMm","قطر السيخ (مم)",16,1,100,1],["lengthM","طول السيخ (م)",12,.01,10000,.01],["quantity","عدد الأسياخ",10,1,100000,1]],
   footing:[["axialLoadKN","الحمل المحوري (كيلو نيوتن)",500,0,1e8,1],["lengthM","طول القاعدة (م)",2,.01,1000,.01],["widthM","عرض القاعدة (م)",2,.01,1000,.01],["allowablePressureKPa","ضغط التربة المسموح (كيلو باسكال)",150,.01,1e7,.1]],
-  column:[["axialLoadKN","الحمل المحوري (كيلو نيوتن)",500,0,1e8,1],["widthMm","عرض المقطع (مم)",300,.1,10000,1],["depthMm","عمق المقطع (مم)",300,.1,10000,1]]
+  column:[["axialLoadKN","الحمل المحوري (كيلو نيوتن)",500,0,1e8,1],["widthMm","عرض المقطع (مم)",300,.1,10000,1],["depthMm","عمق المقطع (مم)",300,.1,10000,1]],
+  earthwork:[["areaStartM2","مساحة المقطع الأول (م²)",12,0,1e7,.1],["areaEndM2","مساحة المقطع الثاني (م²)",18,0,1e7,.1],["lengthM","المسافة بين المقطعين (م)",20,.01,1e7,.1],["segments","عدد المقاطع",1,1,100000,1]],
+  survey:[["startEastingM","الإحداثي الشرقي الابتدائي (م)",100,-1e9,1e9,.01],["startNorthingM","الإحداثي الشمالي الابتدائي (م)",200,-1e9,1e9,.01],["distanceM","المسافة (م)",10,0,1e7,.01],["azimuthDeg","السمت من الشمال باتجاه عقارب الساعة (°)",45,0,360,.1]]
  };
  let lastReport=null;
  const calculate=btn("احسب النتائج",runCalculation),exportButton=btn("تصدير تقرير JSON",()=>{if(!lastReport){setStatus("احسب النتائج أولاً.");return}download("lova-civil-report.json",JSON.stringify(lastReport,null,2),"application/json;charset=utf-8")});
@@ -1325,6 +1327,12 @@ function showCivilStudio(){
     result=calculateFootingBearingPressure(values);addResult("مساحة القاعدة",result.areaM2,"m²");addResult("ضغط التلامس المتوسط",result.actualPressureKPa,"kPa");addResult("نسبة الاستغلال",result.utilizationRatio*100,"%");addResult("الضغط المسموح",result.allowablePressureKPa,"kPa");
     assumptions="حمل محوري مركزي وتوزيع ضغط منتظم على قاعدة مستطيلة؛ لا يشمل اللامركزية أو الانقلاب أو الانزلاق أو الهبوط.";
     results.append(node("p",{class:result.withinAllowable?"civil-studio-pass":"civil-studio-review"},result.withinAllowable?"الضغط المتوسط أقل من القيمة المسموحة المدخلة.":"الضغط المتوسط يتجاوز القيمة المسموحة المدخلة."));
+   }else if(calculator.value==="earthwork"){
+    result=calculateEarthworkAverageEndArea(values);addResult("حجم المقطع الواحد",result.volumePerSegmentM3,"m³");addResult("الحجم الإجمالي",result.totalVolumeM3,"m³");
+    assumptions="طريقة متوسط مساحتي الطرفين؛ لا تشمل الانتفاش أو الانكماش أو الهدر أو خصم المنشآت.";
+   }else if(calculator.value==="survey"){
+    result=calculateSurveyCoordinate(values);addResult("فرق الإحداثي الشرقي",result.deltaEastingM,"m");addResult("فرق الإحداثي الشمالي",result.deltaNorthingM,"m");addResult("الإحداثي الشرقي النهائي",result.endEastingM,"m");addResult("الإحداثي الشمالي النهائي",result.endNorthingM,"m");
+    assumptions="حساب مسطح ثنائي الأبعاد؛ السمت من الشمال باتجاه عقارب الساعة دون تصحيح إسقاط أو ارتفاع.";
    }else{
     result=calculateColumnAxialStress(values);addResult("مساحة المقطع",result.areaMm2,"mm²");addResult("الإجهاد المحوري المتوسط",result.axialStressMPa,"MPa");
     assumptions="إجهاد ضغط محوري متوسط لمقطع مستطيل منتظم؛ لا يشمل النحافة أو الانبعاج أو العزوم أو تصميم التسليح.";
