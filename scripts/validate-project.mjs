@@ -87,6 +87,9 @@ assert.ok(cloudSync.includes("listProjectVersions")&&cloudSync.includes("restore
 assert.ok(workspaceCloudSync.includes("getVersions")&&workspaceCloudSync.includes("restoreVersion"),"Workspace must expose verified version-history operations.");
 assert.ok(workspaceHtml.includes('id="refreshVersions"')&&workspaceHtml.includes('id="versionList"'),"Workspace must expose project version history UI.");
 assert.ok(workspaceHtml.includes('id="projectFileInput"')&&workspaceHtml.includes('id="projectFileList"'),"Workspace must expose a project file manager.");
+assert.ok(workspaceHtml.includes('id="projectTaskForm"')&&workspaceHtml.includes('id="projectTaskList"'),"Workspace must expose a project task manager.");
+assert.ok(workspaceJs.includes("project.tasks.push")&&workspaceJs.includes("renderProjectTasks")&&workspaceJs.includes('task.status=check.checked?"done":"todo"'),"Project tasks must support create, status changes, and rendering.");
+assert.ok(workspaceJs.includes("task.priority")&&workspaceJs.includes("task.dueDate")&&workspaceJs.includes("await saveProject()"),"Project tasks must persist priority and due date in project state.");
 assert.ok(workspaceJs.includes("project.files.push")&&workspaceJs.includes("renderProjectFiles")&&workspaceJs.includes("URL.createObjectURL"),"Project attachments must support upload, listing, preview or download.");
 assert.ok(workspaceJs.includes("file.size>25*1024*1024")&&workspaceJs.includes("await saveProject()"),"Project file uploads must enforce a per-file size limit and persist changes.");
 assert.ok(cloudSync.includes("externalizeAssets(localCopy,context)"),"Project attachments must pass through private cloud asset storage during sync.");
