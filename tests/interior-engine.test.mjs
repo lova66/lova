@@ -65,3 +65,13 @@ test("rotated furniture and rugs must fit the room by their actual rotated footp
  assert.throws(()=>addInteriorObject(doc,{type:"furniture",x:0,y:0,width:2,depth:1,rotation:45}),/rotated footprint/i);
  assert.throws(()=>updateInteriorItem(rug,"rugs","rug-rotated",{x:0,y:0}),/rotated footprint/i);
 });
+
+test("wall material patterns are editable and reject unsupported patterns or invalid repeat density",()=>{
+ let doc=createInteriorModel({id:"int-wall-patterns"});
+ const wall=doc.data.materials.find(item=>item.kind==="wall");
+ doc=updateInteriorItem(doc,"materials",wall.id,{pattern:"stone",repeat:3,color:"#d5cbb9"});
+ assert.equal(doc.data.materials.find(item=>item.kind==="wall").pattern,"stone");
+ assert.equal(doc.data.materials.find(item=>item.kind==="wall").repeat,3);
+ assert.throws(()=>updateInteriorItem(doc,"materials",wall.id,{pattern:"noise"}),/Unsupported wall pattern/);
+ assert.throws(()=>updateInteriorItem(doc,"materials",wall.id,{repeat:0}),/Wall pattern repeat/);
+});

@@ -3,6 +3,7 @@ import { createDocument, validateDocument } from "./editor-core.mjs";
 export const INTERIOR_SCHEMA = "lova.interior-model";
 export const INTERIOR_RUG_PATTERNS = Object.freeze(["solid","stripes","grid","dots","geometric"]);
 export const INTERIOR_FLOOR_PATTERNS = Object.freeze(["solid","tiles","wood","herringbone","terrazzo"]);
+export const INTERIOR_WALL_PATTERNS = Object.freeze(["solid","tiles","wood","stone","wallpaper"]);
 const finite = Number.isFinite;
 const clone = value => structuredClone(value);
 
@@ -14,7 +15,7 @@ export function createInteriorModel({ id, title = "مشروع تصميم داخ�
     room: { width: roomWidth, length: roomLength, wallHeight: 2.8, floorMaterialId: "material-floor-default" },
     materials: [
       { id: "material-floor-default", name: "أرضية افتراضية", kind: "floor", color: "#d8c8ad", pattern: "solid", roughness: 0.75, repeat: 1 },
-      { id: "material-wall-default", name: "طلاء الجدران", kind: "wall", color: "#eee9df", roughness: 0.9, repeat: 1 }
+      { id: "material-wall-default", name: "طلاء الجدران", kind: "wall", color: "#eee9df", pattern: "solid", roughness: 0.9, repeat: 1 }
     ],
     objects: [], rugs: [], lights: [{ id: "light-main", type: "ambient", intensity: 0.65, x: 2.5, y: 2.8, z: 3 }],
     cameras: [{ id: "camera-plan", type: "plan", name: "المسقط العلوي" }]
@@ -68,7 +69,9 @@ export function updateInteriorItem(doc, collection, id, patch) {
   if (collection === "rugs" && (!finite(merged.patternAngle ?? 0) || (merged.patternAngle ?? 0) < 0 || (merged.patternAngle ?? 0) > 360)) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
   if (collection === "rugs" && (!finite(merged.rotation ?? 0) || (merged.rotation ?? 0) < 0 || (merged.rotation ?? 0) > 360)) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
   if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
+  if (collection === "materials" && merged.kind === "wall" && !INTERIOR_WALL_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported wall pattern.");
   if (collection === "materials" && merged.kind === "floor" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Floor pattern repeat must be between 0 and 20.");
+  if (collection === "materials" && merged.kind === "wall" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Wall pattern repeat must be between 0 and 20.");
   if (collection === "rugs" && (![merged.x,merged.y,merged.width,merged.depth,merged.repeat,merged.rotation??0].every(finite)||merged.width<=0||merged.depth<=0||merged.repeat<=0||!interiorItemFitsRoom(merged,next.data.room))) throw new RangeError("Updated rug rotated footprint is outside the room or has invalid dimensions.");
   if (collection === "objects" && (![merged.x,merged.y,merged.width,merged.depth,merged.rotation??0].every(finite)||merged.width<=0||merged.depth<=0||!interiorItemFitsRoom(merged,next.data.room))) throw new RangeError("Updated object rotated footprint is outside the room or has invalid dimensions.");
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;

@@ -123,3 +123,8 @@ Rugs support independent pattern direction and physical rug rotation. Both value
 ## Rotated interior object bounds
 
 Interior furniture and rugs are now checked using their rotated rectangular footprints, not only their unrotated width/depth boxes. Adding or editing an item outside the room is rejected; dragging clamps the full rotated footprint inside the room; shrinking the room is blocked if any rotated item would extend beyond the new boundary.
+
+
+## Interior wall finish editing
+
+The Interior Design Studio also supports editable wall finish patterns (paint, tile cladding, wood cladding, stone, and wallpaper) with color and repeat density. The wall material data is validated and rendered as a patterned SVG wall boundary in the plan preview.

@@ -866,3 +866,5 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 @media(max-width:640px){.architecture-quantities-controls>*{width:100%}.architecture-quantities-heading{align-items:flex-start;flex-direction:column}}
 
 .interior-floor-pattern-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.interior-floor-pattern-controls select,.interior-floor-pattern-controls input{max-width:150px}
+
+.interior-wall-pattern-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.interior-wall-pattern-controls select,.interior-wall-pattern-controls input{max-width:150px}
