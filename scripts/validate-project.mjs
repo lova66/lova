@@ -31,11 +31,12 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,20,"Expected the 20 currently registered internal editors.");
+assert.equal(editors.length,21,"Expected the 21 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
   assert.ok(editor.kind||editor.mode,"Editor "+editor.id+" needs a render mode.");
+  if(editor.kind==="drafting")assert.ok(specialtyTools.includes("showDrafting()")&&specialtyTools.includes("addDraftingEntity")&&specialtyTools.includes("validateDraftingDocument"),"Drafting Studio renderer and document operations are required.");
   if(editor.kind==="architecture")assert.ok(specialtyTools.includes("showArchitecture()")&&specialtyTools.includes("addArchitectureElement"),"Architecture Studio renderer and model operations are required.");
   if(editor.kind==="interior")assert.ok(specialtyTools.includes("showInterior()")&&specialtyTools.includes("addInteriorRug")&&specialtyTools.includes("calculateInteriorAreas"),"Interior Studio renderer, rug editing, and area calculations are required.");
   if(editor.kind)assert.ok(specialtyTools.includes('editor.kind==="'+editor.kind+'"'),"Renderer missing for "+editor.kind);
