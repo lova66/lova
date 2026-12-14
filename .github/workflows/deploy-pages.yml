@@ -55,6 +55,8 @@ jobs:
         run: node --test tests/cloud-sync.test.mjs
       - name: Test native editor document core
         run: node --test tests/editor-core.test.mjs
+      - name: Test shared specialty studio shell
+        run: node --test tests/studio-shell.test.mjs
       - name: Test architectural drafting studio
         run: node --test tests/drafting-engine.test.mjs
       - name: Test architecture and interior engines
