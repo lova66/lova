@@ -8,7 +8,7 @@ const finite = value => Number.isFinite(value);
 export function createDraftingDocument({id,title="لوحة رسم معماري",width=420,height=297,scale="1:100"}={}) {
   if(!id) throw new TypeError("Drafting document id is required.");
   if(!finite(width)||width<=0||!finite(height)||height<=0) throw new RangeError("Sheet dimensions must be positive.");
-  return createDocument({id,specialty:"architecture",title,units:"mm",data:{domainSchema:DRAFTING_SCHEMA,sheet:{width,height,scale,orientation:width>=height?"landscape":"portrait"},layers:[{id:"construction",name:"خطوط الإنشاء",visible:true,locked:false},{id:"dimensions",name:"الأبعاد",visible:true,locked:false},{id:"annotations",name:"التسميات",visible:true,locked:false}],activeLayerId:"construction",entities:[]}});
+  return createDocument({id,specialty:"architecture",title,units:"mm",data:{domainSchema:DRAFTING_SCHEMA,sheet:{width,height,scale,orientation:width>=height?"landscape":"portrait",paperSize:"A3"},layers:[{id:"construction",name:"خطوط الإنشاء",visible:true,locked:false},{id:"dimensions",name:"الأبعاد",visible:true,locked:false},{id:"annotations",name:"التسميات",visible:true,locked:false}],activeLayerId:"construction",entities:[]}});
 }
 export function validateDraftingDocument(doc) {
   const base=validateDocument(doc);const errors=[...base.errors];
@@ -46,6 +46,18 @@ export function removeDraftingEntity(doc,id) {
   const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)return next;
   if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
   next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id).forEach(e=>{delete e.targetEntityId});next.data.entities=next.data.entities.filter(e=>e.id!==id);next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
+
+export function updateDraftingSheet(doc,patch={}){
+ const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ const paperSizes={A4:[297,210],A3:[420,297],A2:[594,420]},next=clone(doc),sheet=next.data.sheet;
+ const paperSize=patch.paperSize??sheet.paperSize??"A3",orientation=patch.orientation??sheet.orientation??"landscape",scale=patch.scale??sheet.scale??"1:100";
+ if(!paperSizes[paperSize])throw new TypeError("Unsupported architectural paper size.");
+ if(!["landscape","portrait"].includes(orientation))throw new TypeError("Unsupported paper orientation.");
+ if(!["1:20","1:50","1:100","1:200"].includes(scale))throw new TypeError("Unsupported drafting scale.");
+ let [width,height]=paperSizes[paperSize];if(orientation==="portrait")[width,height]=[height,width];
+ Object.assign(sheet,{paperSize,orientation,scale,width,height});next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
 export function addDraftingLayer(doc,{id,name}={}){
