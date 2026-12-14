@@ -40,3 +40,10 @@ First native program in the architecture suite. It is implemented as an independ
 
 ## Verification
 The GitHub Actions workflow includes JavaScript syntax validation, a dedicated drafting-engine test suite, and static architecture gates for these capabilities. A program is not considered production-complete until the resulting workflow run succeeds and its browser interaction is manually checked on desktop and mobile.
+
+
+## BIM hosted-opening elevation update
+- Door and window objects retain an explicit `wallId` host relationship; removing a host wall is rejected until hosted openings are reassigned or removed.
+- The native architecture engine now derives wall-elevation solid panels from explicit hosted opening spans and sill/head heights. The axonometric preview uses these panels to leave visible voids for doors and windows on unrotated walls.
+- The panel generator is unit-tested for horizontal and vertical walls, hosted versus unhosted openings, and window sill/head zones.
+- Limitation: this is a front-face elevation cutout preview for axis-aligned walls, not a watertight Boolean solid operation. Rotated walls retain the simplified face preview; full BIM topology, wall joins, and clash detection remain future work.
