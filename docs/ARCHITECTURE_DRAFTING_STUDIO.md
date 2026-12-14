@@ -98,3 +98,9 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - Added a drag-defined triangular drafting stencil. It creates a closed native editable polyline (three vertices), not a static symbol.
 - Added continuous, dashed, centerline, and dotted line styles for new drafting entities. SVG rendering reflects the selected convention.
 - DXF export writes standard linetype names (CONTINUOUS, DASHED, CENTER, DOT); DXF import maps those names back into editable LOVA line-style properties. Receiving CAD applications may apply their own linetype scale.
+
+
+## Closed-shape fill and architectural hatch patterns
+- Added a fill-style selector to the Drafting Studio toolbar: no fill, solid fill, diagonal hatch, and cross hatch.
+- New rectangles, ellipses, compass circles, and closed triangle/polygon paths store the selected fill style in the editable entity. The SVG workspace renders the fill as vector patterns; JSON project saves preserve the fill property.
+- Open paths and line entities reject hatch fills. The fill is currently an LOVA SVG rendering property; DXF HATCH entity export/import is not implemented, so DXF exchange does not preserve this fill style yet.

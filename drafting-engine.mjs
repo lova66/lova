@@ -2,6 +2,7 @@ import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const DRAFTING_SCHEMA = "lova.architectural-drafting";
 export const DRAFTING_TOOLS = Object.freeze(["select","pencil","polyline","curve","arc","line","rectangle","ellipse","dimension","text","eraser"]);
+export const DRAFTING_FILL_PATTERNS = Object.freeze(["none","solid","diagonal","cross"]);
 const clone = value => structuredClone(value);
 const finite = value => Number.isFinite(value);
 
@@ -17,7 +18,7 @@ export function validateDraftingDocument(doc) {
   else for(const [i,e] of doc.data.entities.entries()){
     if(!e||!DRAFTING_TOOLS.includes(e.type)||e.type==="select"||e.type==="eraser")errors.push("Invalid drafting entity at "+i+".");
     if(![e.x,e.y,e.x2,e.y2,e.width,e.height,e.rotation,e.cx,e.cy,e.radius,e.startAngle,e.endAngle].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates or rotation at "+i+".");
-    if(["pencil","polyline","curve"].includes(e.type)){if(typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");else try{const points=parseDraftingPath(e.path);if(e.closed&&points.length<3)errors.push("Closed paths require at least three vertices at "+i+".")}catch{errors.push("Invalid editable path geometry at "+i+".")}if(e.closed!==undefined&&typeof e.closed!=="boolean")errors.push("Path closed flag must be boolean at "+i+".")}if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
+    if(["pencil","polyline","curve"].includes(e.type)){if(typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");else try{const points=parseDraftingPath(e.path);if(e.closed&&points.length<3)errors.push("Closed paths require at least three vertices at "+i+".")}catch{errors.push("Invalid editable path geometry at "+i+".")}if(e.closed!==undefined&&typeof e.closed!=="boolean")errors.push("Path closed flag must be boolean at "+i+".")}if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(e.fillPattern!==undefined&&!DRAFTING_FILL_PATTERNS.includes(e.fillPattern))errors.push("Unsupported drafting fill pattern at "+i+".");if(e.fillPattern&&e.fillPattern!=="none"&&!((e.type==="rectangle"||e.type==="ellipse")||(["pencil","polyline","curve"].includes(e.type)&&e.closed)))errors.push("Fill patterns require a closed drafting shape at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
   }
   return {valid:errors.length===0,errors};
 }
@@ -27,6 +28,8 @@ export function addDraftingEntity(doc,entity) {
   const values=[entity.x,entity.y,entity.x2,entity.y2,entity.width,entity.height,entity.cx,entity.cy,entity.radius,entity.startAngle,entity.endAngle].filter(v=>v!==undefined);
   if(!values.every(finite))throw new TypeError("Drafting coordinates must be finite.");
   if(entity.type==="arc"&&(!(entity.radius>0)||entity.startAngle===entity.endAngle||!finite(entity.startAngle)||!finite(entity.endAngle)))throw new TypeError("Arc radius must be positive and its angles must differ.");
+  if(entity.fillPattern!==undefined&&!DRAFTING_FILL_PATTERNS.includes(entity.fillPattern))throw new TypeError("Unsupported drafting fill pattern.");
+  if(entity.fillPattern&&entity.fillPattern!=="none"&&!((entity.type==="rectangle"||entity.type==="ellipse")||(["pencil","polyline","curve"].includes(entity.type)&&entity.closed)))throw new TypeError("Fill patterns require a closed drafting shape.");
   if(["pencil","polyline","curve"].includes(entity.type)){const points=parseDraftingPath(entity.path);if(entity.closed&&points.length<3)throw new TypeError("Closed paths require at least three vertices.");if(entity.closed!==undefined&&typeof entity.closed!=="boolean")throw new TypeError("Path closed flag must be boolean.");}
   const next=clone(doc);const id=entity.id||"draft-"+(next.data.entities.length+1);
   if(next.data.entities.some(e=>e.id===id))throw new Error("Duplicate drafting entity id.");
@@ -42,6 +45,8 @@ export function updateDraftingEntity(doc,id,patch) {
   if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
   if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation,merged.cx,merged.cy,merged.radius,merged.startAngle,merged.endAngle].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite.");
   if(merged.type==="arc"&&(!(merged.radius>0)||merged.startAngle===merged.endAngle))throw new TypeError("Arc radius must be positive and its angles must differ.");
+  if(merged.fillPattern!==undefined&&!DRAFTING_FILL_PATTERNS.includes(merged.fillPattern))throw new TypeError("Unsupported drafting fill pattern.");
+  if(merged.fillPattern&&merged.fillPattern!=="none"&&!((merged.type==="rectangle"||merged.type==="ellipse")||(["pencil","polyline","curve"].includes(merged.type)&&merged.closed)))throw new TypeError("Fill patterns require a closed drafting shape.");
   if(["pencil","polyline","curve"].includes(merged.type)){const points=parseDraftingPath(merged.path);if(merged.closed&&points.length<3)throw new TypeError("Closed paths require at least three vertices.");if(merged.closed!==undefined&&typeof merged.closed!=="boolean")throw new TypeError("Path closed flag must be boolean.");}
   Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
