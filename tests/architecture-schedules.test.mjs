@@ -81,3 +81,9 @@ test("opening schedule exposes the real BIM host wall identity",()=>{
  assert.equal(door.hostWallId,"host-wall");
  assert.equal(door.hostWallLabel,"واجهة شمالية");
 });
+
+test("structural schedule reports roof profile and sloped surface area",()=>{
+ const roofModel={data:{levels:[{id:"g",name:"Ground",elevation:0}],elements:[{id:"roof",type:"roof",levelId:"g",x:0,y:0,width:12,height:8,properties:{zHeight:.25,roofType:"gable",roofRise:2}}]}};
+ const [row]=calculateArchitectureStructuralSchedule(roofModel);
+ assert.equal(row.roofProfile,"gable");assert.equal(row.roofRise,2);assert.equal(row.roofFaceCount,4);assert.ok(row.roofSurfaceArea>row.footprintArea);
+});
