@@ -269,6 +269,17 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     return user ? respond({ user }, 200, origin) : respond({ error: "unauthorized" }, 401, origin);
   }
+  if (route === "/api/v1/owner/mfa-check" && req.method === "GET") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    try {
+      await ownerDashboard(req);
+      return respond({ owner: true, mfa_required: user.aal !== "aal2" }, 200, origin);
+    } catch (error) {
+      const ownerDenied = error instanceof Error && error.message === "owner_only";
+      return respond({ error: ownerDenied ? "owner_only" : "owner_check_unavailable" }, ownerDenied ? 403 : 503, origin);
+    }
+  }
   if (route === "/api/v1/owner/dashboard" && req.method === "GET") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
