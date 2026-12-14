@@ -3,8 +3,7 @@ import { listSpecializations } from "./catalog-service.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
 const viewOne=$("specialtyViewOne"),viewAll=$("specialtyViewAll");
-const programButtons=$("integratedProgramButtons"), programCount=$("integratedProgramCount"), programPanel=$("integratedProgramPanel");
-const programName=$("integratedProgramName"), programDescription=$("integratedProgramDescription"), programTools=$("integratedProgramTools"), stage=$("integratedEditorStage");
+const stage=$("integratedEditorStage");
 let specialties=[], selectedSlug="", specialtyView="one", activeEditorId="", currentProject=null, saveTimer=null, blockWorkspace=null, renderToken=0;
 const all=["architecture","interior-design","civil-structural","landscape","graphic-design","brand-identity","software-development","agriculture","health-sciences","natural-sciences","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","fashion-design","photography","arts-drawing","film-production","education","game-development","business-marketing","transport-automotive","geography-urban-planning"];
 const technical=["architecture","interior-design","civil-structural","landscape","agriculture","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","transport-automotive","geography-urban-planning"];
@@ -302,7 +301,7 @@ function leaveProgram(){
  document.body.classList.remove('lova-program-focused','lova-native-editor');document.body.removeAttribute('data-lova-editor');
  document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
  document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();
- stage.hidden=true;grid.hidden=false;programPanel.hidden=true;activeEditorId='';
+ stage.hidden=true;grid.hidden=false;activeEditorId='';
 }
 function enterProgramChrome(editor,target){
  const bar=node('div',{class:'lova-program-toolbar'}),back=btn('← كل البرامج',leaveProgram);
@@ -319,7 +318,7 @@ function showSelected(editorId){
  if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);compactEditorTools()}
  else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
 }
-function populate(){const previous=activeEditorId;programButtons.replaceChildren();const list=specialtyEditors();list.forEach(e=>{const b=node("button",{type:"button",class:"integrated-program-button","data-editor-id":e.id,"aria-pressed":"false"},e.name);b.addEventListener("click",()=>showSelected(e.id));programButtons.append(b)});programCount.textContent=list.length+" محررات مدمجة لهذا التخصص";if(list.some(e=>e.id===previous))showSelected(previous);else{programPanel.hidden=true;stage.hidden=true;activeEditorId=""}}
+function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"مساحة عمل مدمجة"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 function render(){
  const term=(search.value||"").trim().toLowerCase();
