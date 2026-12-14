@@ -32,25 +32,17 @@ export function calculateArchitectureRoofFaces(element, baseElevation=0){
    :[v(x,y,zAt(0)),v(x+width,y,zAt(0)),v(x+width,y+depth,zAt(1)),v(x,y+depth,zAt(1))];
   faces=[pts];
  }else{
-  const alongX=width>=depth,short= Math.min(width,depth),inset=Math.min(short/2,Math.max(0.05,short*0.25));
+  const alongX=width>=depth,short=Math.min(width,depth),inset=Math.min(short/2,Math.max(.05,short*.25));
   if(alongX){
-   const ridgeA=x+inset,ridgeB=x+width-inset,mid=y+depth/2,z=eave+rise;
-   const a=v(ridgeA,mid,z),b=v(ridgeB,mid,z);
-   faces=[
-    [corners[0],corners[1],b,a],
-    [a,b,corners[2],corners[3]],
-    [corners[0],a,v(ridgeA,mid,eave+rise),corners[3]],
-    [corners[1],corners[2],b]
-   ];
+   const mid=y+depth/2,ridgeStart=type==="gable"?x:x+inset,ridgeEnd=type==="gable"?x+width:x+width-inset;
+   const a=v(ridgeStart,mid,eave+rise),b=v(ridgeEnd,mid,eave+rise);
+   faces=[[corners[0],corners[1],b,a],[a,b,corners[2],corners[3]]];
+   if(type==="hip")faces.push([corners[0],a,corners[3]],[corners[1],corners[2],b]);
   }else{
-   const ridgeA=y+inset,ridgeB=y+depth-inset,mid=x+width/2,z=eave+rise;
-   const a=v(mid,ridgeA,z),b=v(mid,ridgeB,z);
-   faces=[
-    [corners[0],corners[1],a],
-    [a,corners[1],corners[2],b],
-    [corners[3],a,b,corners[2]],
-    [corners[0],a,b,corners[3]]
-   ];
+   const mid=x+width/2,ridgeStart=type==="gable"?y:y+inset,ridgeEnd=type==="gable"?y+depth:y+depth-inset;
+   const a=v(mid,ridgeStart,eave+rise),b=v(mid,ridgeEnd,eave+rise);
+   faces=[[corners[0],corners[1],b,a],[a,b,corners[2],corners[3]]];
+   if(type==="hip")faces.push([corners[0],a,corners[3]],[corners[1],corners[2],b]);
   }
  }
  return faces.filter(face=>face.length>=3).map(vertices=>({vertices:clone(vertices),profile:type}));
