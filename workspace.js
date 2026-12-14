@@ -166,6 +166,68 @@ async function initWorkspace(){
 
  document.getElementById("downloadGlb").addEventListener("click",()=>{const active=document.querySelector(".workspace-mode.active")?.dataset.mode;if(active!=="decor3d"){alert("انتقل أولاً إلى استوديو 3D ثم أعد التنزيل.");return}const btn=document.getElementById("decor3dExport");if(!window.LOVADecor3D||!btn){alert("استوديو 3D لم يجهز بعد. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}btn.click()});
 
+ const projectFileInput=document.getElementById("projectFileInput"),projectFileList=document.getElementById("projectFileList"),projectFileStatus=document.getElementById("projectFileStatus");
+ const formatProjectFileSize=value=>value<1024?value+" B":value<1024*1024?(value/1024).toFixed(1)+" KB":(value/1024/1024).toFixed(1)+" MB";
+ function renderProjectFiles(){
+  if(!projectFileList)return;
+  projectFileList.replaceChildren();
+  const files=Array.isArray(project.files)?project.files:[];
+  if(!files.length){projectFileList.textContent="لا توجد ملفات مرفقة بهذا المشروع بعد.";return}
+  for(const file of files){
+   const row=document.createElement("div");row.className="project-file-row";
+   const info=document.createElement("div");info.className="project-file-info";
+   const title=document.createElement("strong");title.textContent=file.name||"ملف دون اسم";
+   const meta=document.createElement("small");meta.textContent=(file.type||"نوع غير معروف")+" • "+formatProjectFileSize(Number(file.size)||0);
+   info.append(title,meta);
+   const actions=document.createElement("div");actions.className="project-file-actions";
+   const download=document.createElement("button");download.type="button";download.textContent="تنزيل";
+   download.addEventListener("click",async()=>{
+    try{const blob=await(await fetch(file.data)).blob();const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=file.name||"lova-file";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+    catch(error){setStatus("تعذر تنزيل الملف: "+(error.message||"خطأ"))}
+   });
+   actions.append(download);
+   const previewable=/^(image\/(png|jpeg|webp|gif)|application\/pdf|text\/(plain|csv))$/i.test(file.type||"");
+   if(previewable){
+    const preview=document.createElement("button");preview.type="button";preview.textContent="معاينة";
+    preview.addEventListener("click",async()=>{
+     try{const blob=await(await fetch(file.data)).blob();const url=URL.createObjectURL(blob);const opened=window.open(url,"_blank","noopener");if(!opened)setStatus("منع المتصفح نافذة المعاينة؛ استخدم زر التنزيل.");setTimeout(()=>URL.revokeObjectURL(url),60000)}
+     catch(error){setStatus("تعذرت المعاينة: "+(error.message||"خطأ"))}
+    });
+    actions.append(preview);
+   }
+   const rename=document.createElement("button");rename.type="button";rename.textContent="إعادة تسمية";
+   rename.addEventListener("click",async()=>{
+    const next=prompt("اسم الملف الجديد:",file.name||"");if(!next||!next.trim())return;
+    file.name=next.trim().slice(0,180);renderProjectFiles();await saveProject();
+   });
+   const remove=document.createElement("button");remove.type="button";remove.textContent="حذف";
+   remove.addEventListener("click",async()=>{
+    if(!confirm("حذف هذا الملف من المشروع؟"))return;
+    project.files=files.filter(item=>item.id!==file.id);renderProjectFiles();await saveProject();
+   });
+   actions.append(rename,remove);row.append(info,actions);projectFileList.append(row);
+  }
+ }
+ renderProjectFiles();
+ projectFileInput?.addEventListener("change",async event=>{
+  const selected=Array.from(event.target.files||[]);event.target.value="";
+  if(!selected.length)return;
+  project.files=Array.isArray(project.files)?project.files:[];
+  let added=0,skipped=0;
+  for(const file of selected){
+   if(file.size>25*1024*1024){skipped++;continue}
+   try{
+    const data=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("تعذرت قراءة الملف."));reader.readAsDataURL(file);
+    });
+    project.files.push({id:crypto.randomUUID?crypto.randomUUID():"file-"+Date.now()+"-"+Math.random().toString(36).slice(2),name:file.name.slice(0,180),type:file.type||"application/octet-stream",size:file.size,data,createdAt:new Date().toISOString()});
+    added++;
+   }catch(error){skipped++;if(projectFileStatus)projectFileStatus.textContent=error.message||"تعذرت قراءة أحد الملفات."}
+  }
+  renderProjectFiles();
+  if(projectFileStatus)projectFileStatus.textContent="أُضيف "+added+" ملف"+(skipped?" • تم تجاوز "+skipped+" ملف (الحد الأقصى 25 ميغابايت للملف)":"")+".";
+  if(added)await saveProject();
+ });
  const refreshVersionsButton=document.getElementById("refreshVersions"),versionList=document.getElementById("versionList");
  refreshVersionsButton?.addEventListener("click",async()=>{
   refreshVersionsButton.disabled=true;
