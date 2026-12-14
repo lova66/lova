@@ -1,5 +1,6 @@
 
 import { listSpecializations } from "./catalog-service.mjs";
+import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel } from "./architecture-engine.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
 const viewOne=$("specialtyViewOne"),viewAll=$("specialtyViewAll");
@@ -28,6 +29,7 @@ function projectSpecialtySlug(project){
 const editors=[
 {id:"draw",name:"محرر الرسم والأشكال",description:"رسم حر وأشكال هندسية ونصوص مع تراجع وإعادة وحفظ محلي وتصدير PNG.",mode:"draw",tools:["قلم","ممحاة","خط","مستطيل وبيضاوي","نص","تراجع وإعادة","تصدير PNG"],specialties:all},
 {id:"plan",name:"محرر المخططات والقياسات 2D",description:"رسم الجدران والغرف والأبواب والنوافذ والقياسات التقريبية.",mode:"plan",tools:["جدار","باب","نافذة","غرفة","قياس بالمتر","مقياس الرسم","شبكة"],specialties:technical},
+{id:"architecture",name:"LOVA Architecture Studio",description:"مخططات معمارية مترية بعناصر قابلة للتحرير وخصائص ومساحات.",mode:"specialty",kind:"architecture",tools:["مخطط طابق","مستويات","جدران","أبواب ونوافذ","أعمدة","غرف ومساحات","شبكة مترية","خصائص العناصر","تصدير SVG"],specialties:["architecture"]},
 {id:"cad",name:"استوديو الرسم الهندسي CAD ثنائي الأبعاد",description:"رسم خطوط ومستطيلات ودوائر ونصوص هندسية على شبكة مع تحريك العناصر وتصدير SVG.",mode:"specialty",kind:"cad",tools:["شبكة رسم","خطوط","مستطيلات","دوائر","تسميات هندسية","تحريك العناصر","ألوان وسماكات خطوط","تصدير SVG"],specialties:["architecture","interior-design","civil-structural","mechanical-engineering","electrical-electronics","industrial-engineering","product-design","landscape","transport-automotive"]},
 {id:"diagram",name:"محرر المخططات الانسيابية",description:"إنشاء صناديق وعقد دائرية وأسهم لتمثيل التدفقات والأنظمة.",mode:"diagram",tools:["صندوق","عقدة دائرية","سهم رابط","تسمية العناصر"],specialties:["software-development","agriculture","electrical-electronics","industrial-engineering","natural-sciences","health-sciences","education","business-marketing","environment-energy","game-development","transport-automotive"]},
 {id:"image",name:"محرر الصور",description:"استيراد صورة وتعديل خصائصها الأساسية واقتصاصها.",mode:"image",tools:["استيراد صورة","سطوع","تباين","تشبّع","تدوير","عكس","اقتصاص"],specialties:visual},
@@ -50,7 +52,7 @@ function specialtyEditors(){return editors.filter(e=>e.specialties.includes(sele
 function node(tag,attrs={},txt=""){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==="class")n.className=v;else n.setAttribute(k,v)});if(txt)n.textContent=txt;return n}
 function btn(txt,fn){const b=node("button",{type:"button",class:"integrated-action"},txt);b.addEventListener("click",fn);return b}
 function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=node("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function state(){if(!stage)return{};if(activeEditorId==="blocks")return{workspace:blockWorkspace&&window.Blockly?window.Blockly.serialization.workspaces.save(blockWorkspace):null};if(activeEditorId==="mermaid")return{source:$("mermaidSource")?.value||""};if(activeEditorId==="python")return{source:$("pythonSource")?.value||""};if(activeEditorId==="cad")return{items:Array.from(stage.querySelectorAll("[data-cad-item]")).map(el=>el.outerHTML),tool:$("cadTool")?.value||"select",color:$("cadColor")?.value||"#687747",width:$("cadWidth")?.value||"2"};if(activeEditorId==="code")return{html:$("codeHtml")?.value||"",css:$("codeCss")?.value||"",js:$("codeJs")?.value||""};if(activeEditorId==="vector")return{svg:Array.from($("vectorSvg")?.querySelectorAll("[data-item]")||[]).map(el=>el.outerHTML).join("")};if(activeEditorId==="data")return{headers:Array.from(stage.querySelectorAll("thead th input")).map(i=>i.value),rows:Array.from(stage.querySelectorAll("tbody tr")).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))};if(activeEditorId==="calculator")return{l:$("calcL")?.value||"",w:$("calcW")?.value||"",h:$("calcH")?.value||"",unit:$("calcUnit")?.value||"m"};if(activeEditorId==="references")return{items:Array.from(stage.querySelectorAll("[data-reference-card]")).map(r=>({name:r.querySelector("[data-reference-name]")?.value||"",notes:r.querySelector("[data-reference-notes]")?.value||"",data:r.querySelector("img")?.src||""}))};if(activeEditorId==="tasks")return{tasks:Array.from(stage.querySelectorAll("[data-task-row]")).map(r=>({title:r.querySelector("[data-task-title]")?.value||"",priority:r.querySelector("[data-task-priority]")?.value||"متوسطة",done:r.querySelector("[data-task-done]")?.checked||false}))};if(activeEditorId==="document")return{text:$("documentSource")?.value||""};if(activeEditorId==="palette")return{colors:Array.from(stage.querySelectorAll("[data-palette-row]")).map(r=>({name:r.querySelector("[data-color-name]")?.value||"",hex:r.querySelector("[data-color-value]")?.value||"#687747"}))};return{}}
+function state(){if(!stage)return{};if(activeEditorId==="architecture")return{model:architectureModel};if(activeEditorId==="blocks")return{workspace:blockWorkspace&&window.Blockly?window.Blockly.serialization.workspaces.save(blockWorkspace):null};if(activeEditorId==="mermaid")return{source:$("mermaidSource")?.value||""};if(activeEditorId==="python")return{source:$("pythonSource")?.value||""};if(activeEditorId==="cad")return{items:Array.from(stage.querySelectorAll("[data-cad-item]")).map(el=>el.outerHTML),tool:$("cadTool")?.value||"select",color:$("cadColor")?.value||"#687747",width:$("cadWidth")?.value||"2"};if(activeEditorId==="code")return{html:$("codeHtml")?.value||"",css:$("codeCss")?.value||"",js:$("codeJs")?.value||""};if(activeEditorId==="vector")return{svg:Array.from($("vectorSvg")?.querySelectorAll("[data-item]")||[]).map(el=>el.outerHTML).join("")};if(activeEditorId==="data")return{headers:Array.from(stage.querySelectorAll("thead th input")).map(i=>i.value),rows:Array.from(stage.querySelectorAll("tbody tr")).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))};if(activeEditorId==="calculator")return{l:$("calcL")?.value||"",w:$("calcW")?.value||"",h:$("calcH")?.value||"",unit:$("calcUnit")?.value||"m"};if(activeEditorId==="references")return{items:Array.from(stage.querySelectorAll("[data-reference-card]")).map(r=>({name:r.querySelector("[data-reference-name]")?.value||"",notes:r.querySelector("[data-reference-notes]")?.value||"",data:r.querySelector("img")?.src||""}))};if(activeEditorId==="tasks")return{tasks:Array.from(stage.querySelectorAll("[data-task-row]")).map(r=>({title:r.querySelector("[data-task-title]")?.value||"",priority:r.querySelector("[data-task-priority]")?.value||"متوسطة",done:r.querySelector("[data-task-done]")?.checked||false}))};if(activeEditorId==="document")return{text:$("documentSource")?.value||""};if(activeEditorId==="palette")return{colors:Array.from(stage.querySelectorAll("[data-palette-row]")).map(r=>({name:r.querySelector("[data-color-name]")?.value||"",hex:r.querySelector("[data-color-value]")?.value||"#687747"}))};return{}}
 function save(){if(!currentProject||!window.LOVAStorage||!activeEditorId)return;const editorId=activeEditorId;const snapshot=JSON.parse(JSON.stringify(state()));clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;currentProject.specialtyWorkspaceActive=editorId;currentProject.updatedAt=new Date().toISOString();await window.LOVAStorage.saveProject(currentProject);window.LOVACloudSync?.schedule();setStatus("تم حفظ تعديلات المحرر محلياً؛ ستتم مزامنتها سحابياً عند تسجيل الدخول.")}catch(e){setStatus("تعذر حفظ التعديلات: "+(e.message||"خطأ"))}},450)}
 function header(title,desc){const h=node("div",{class:"integrated-editor-header"});h.append(node("strong",{},title),node("p",{},desc),btn("حفظ داخل المشروع",save));stage.append(h)}
 function saved(id){return currentProject?.specialtyWorkspace?.[id]||{}}
@@ -191,6 +193,60 @@ function showData(){
  function exportCsv(){const allRows=[headers,...rows];const csv="\uFEFF"+allRows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download("lova-data.csv",csv,"text/csv;charset=utf-8")}
  refreshHeaders();renderRows();
 }
+
+let architectureModel=null;
+function showArchitecture(){
+ const prior=saved("architecture").model;
+ architectureModel=prior||createArchitectureModel({id:currentProject?.id||"architecture-draft",title:currentProject?.name||"مخطط معماري"});
+ if(!validateArchitectureModel(architectureModel).valid) architectureModel=createArchitectureModel({id:currentProject?.id||"architecture-recovered"});
+ header("LOVA Architecture Studio","مخطط معماري مترّي: ارسم الجدران والغرف والأبواب والنوافذ والأعمدة، ثم عدّل خصائص العنصر.");
+ const bar=node("div",{class:"integrated-editor-controls"});
+ const tool=node("select",{"aria-label":"أداة المعمار"});
+ [["select","تحديد"],["wall","جدار"],["room","غرفة"],["door","باب"],["window","نافذة"],["column","عمود"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
+ const grid=node("select",{"aria-label":"شبكة القياس"});
+ [["0.1","10 سم"],["0.2","20 سم"],["0.5","50 سم"],["1","1 متر"]].forEach(([v,t])=>grid.append(node("option",{value:v},t)));
+ grid.value=String(architectureModel.data.grid);
+ const del=btn("حذف العنصر",()=>{if(!selectedId)return;architectureModel=removeArchitectureElement(architectureModel,selectedId);selectedId="";render();save()});
+ const exp=btn("تصدير SVG",()=>{const out=svg.cloneNode(true);out.setAttribute("xmlns","http://www.w3.org/2000/svg");download("lova-architecture.svg",new XMLSerializer().serializeToString(out),"image/svg+xml")});
+ bar.append(tool,grid,del,exp);stage.append(bar);
+ const layout=node("div",{class:"architecture-studio-layout"});
+ const wrap=node("div",{class:"architecture-studio-canvas"});
+ const svg=node("svg",{viewBox:"0 0 1200 760",role:"img","aria-label":"لوحة المخطط المعماري"});
+ svg.style.width="100%";svg.style.minHeight="400px";svg.style.background="#fff";svg.style.touchAction="none";
+ svg.innerHTML='<defs><pattern id="archGrid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#edf0e9"/></pattern></defs><rect width="1200" height="760" fill="url(#archGrid)"/>';
+ wrap.append(svg);
+ const inspector=node("aside",{class:"architecture-inspector"});
+ inspector.append(node("strong",{},"خصائص العنصر"));
+ const fields={};
+ for(const [key,label] of [["x","الموضع X (م)"],["y","الموضع Y (م)"],["width","العرض (م)"],["height","الارتفاع (م)"]]){
+  const row=node("label",{class:"architecture-field"},label),input=node("input",{type:"number",step:"0.1",min:"0","aria-label":label});
+  fields[key]=input;row.append(input);inspector.append(row);
+ }
+ const info=node("p",{class:"integrated-data-summary"},"اختر أداة ثم اسحب على اللوحة. حدد عنصراً لتعديل أبعاده.");
+ inspector.append(btn("تطبيق الخصائص",()=>{if(!selectedId)return;const patch={};Object.keys(fields).forEach(k=>patch[k]=Number(fields[k].value));try{architectureModel=updateArchitectureElement(architectureModel,selectedId,patch);render();save()}catch(e){setStatus(e.message)}}),info);
+ layout.append(wrap,inspector);stage.append(layout);
+ let selectedId="",start=null;const scale=50;
+ function render(){
+  svg.querySelectorAll("[data-arch-element]").forEach(el=>el.remove());
+  architectureModel.data.elements.forEach(el=>{
+   const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.dataset.archElement=el.id;g.style.cursor="pointer";
+   const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+   rect.setAttribute("x",el.x*scale);rect.setAttribute("y",el.y*scale);rect.setAttribute("width",el.width*scale);rect.setAttribute("height",el.height*scale);
+   rect.setAttribute("fill",el.type==="wall"?"#687747":el.type==="door"?"#e98235":el.type==="window"?"#9db9c7":el.type==="room"?"#e9eddf":"#596477");
+   rect.setAttribute("fill-opacity",el.type==="wall"?"0.85":"0.4");rect.setAttribute("stroke",selectedId===el.id?"#e98235":"#53613c");rect.setAttribute("stroke-width",selectedId===el.id?"4":"2");g.append(rect);
+   const label=document.createElementNS("http://www.w3.org/2000/svg","text");label.setAttribute("x",el.x*scale+4);label.setAttribute("y",el.y*scale+14);label.setAttribute("font-size","12");label.textContent=el.type;g.append(label);
+   g.addEventListener("pointerdown",ev=>{if(tool.value!=="select")return;ev.stopPropagation();selectedId=el.id;Object.keys(fields).forEach(k=>fields[k].value=el[k]);info.textContent=el.type==="room"?"المساحة: "+(el.width*el.height).toFixed(2)+" م²":"العنصر المحدد: "+el.type;render()});
+   svg.append(g);
+  });
+  const result=validateArchitectureModel(architectureModel);info.textContent="العناصر: "+result.elementCount+" • "+(result.valid?"بيانات سليمة":"خطأ في البيانات");
+ }
+ function point(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x/scale,y:q.y/scale}}
+ svg.addEventListener("pointerdown",ev=>{if(tool.value==="select")return;start=point(ev);svg.setPointerCapture(ev.pointerId)});
+ svg.addEventListener("pointerup",ev=>{if(!start)return;const end=point(ev),x=Math.min(start.x,end.x),y=Math.min(start.y,end.y),width=Math.abs(end.x-start.x),height=Math.abs(end.y-start.y);start=null;if(width<0.05||height<0.05){setStatus("اسحب لتحديد أبعاد العنصر.");return}try{architectureModel=addArchitectureElement(architectureModel,{type:tool.value,x,y,width,height});selectedId=architectureModel.data.elements.at(-1).id;Object.keys(fields).forEach(k=>fields[k].value=architectureModel.data.elements.at(-1)[k]);render();save()}catch(e){setStatus(e.message)}});
+ grid.addEventListener("change",()=>{architectureModel.data.grid=Number(grid.value);architectureModel.revision++;render();save()});
+ render();
+}
+
 function showCad(){
  const s=saved("cad"),items=Array.isArray(s.items)?s.items:[];header("استوديو الرسم الهندسي CAD","ارسم مخططات ثنائية الأبعاد على مساحة قياسها 1200 × 760 وحدة. اختر أداة ثم اسحب على اللوحة. هذا محرر SVG ثنائي الأبعاد وليس بديلاً عن أنظمة BIM أو CAD الاحترافية.");
  const bar=node("div",{class:"integrated-editor-controls"}),tool=node("select",{id:"cadTool","aria-label":"أداة الرسم"});[["select","تحديد وتحريك"],["line","خط"],["rect","مستطيل"],["circle","دائرة"],["text","نص"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));tool.value=s.tool||"select";
@@ -296,7 +352,7 @@ function showPalette(){
  function draw(){list.replaceChildren();colors.forEach((item,index)=>{const row=node("div",{class:"integrated-palette-row","data-palette-row":"1"}),swatch=node("span",{class:"integrated-palette-swatch"}),color=node("input",{type:"color","data-color-value":"1",value:item.hex}),name=node("input",{type:"text","data-color-name":"1",value:item.name,placeholder:"اسم اللون"}),details=node("span",{class:"integrated-palette-contrast"},"أبيض "+contrast(item.hex,"#FFFFFF")+":1 • أسود "+contrast(item.hex,"#000000")+":1");swatch.style.backgroundColor=item.hex;color.addEventListener("input",()=>{item.hex=color.value;swatch.style.backgroundColor=item.hex;details.textContent="أبيض "+contrast(item.hex,"#FFFFFF")+":1 • أسود "+contrast(item.hex,"#000000")+":1";save()});name.addEventListener("input",()=>{item.name=name.value;save()});row.append(swatch,color,name,details,btn("حذف",()=>{colors.splice(index,1);draw();save()}));list.append(row)});save()}
  draw();
 }
-function renderEditor(editor){activeEditorId=editor.id;const token=++renderToken;stage.replaceChildren();stage.hidden=false;if(editor.kind==="code")showCode();else if(editor.kind==="mermaid")showMermaid();else if(editor.kind==="python")showPython();else if(editor.kind==="blocks")showBlocks(token);else if(editor.kind==="cad")showCad();else if(editor.kind==="vector")showVector();else if(editor.kind==="data")showData();else if(editor.kind==="calculator")showCalculator();else if(editor.kind==="palette")showPalette();else if(editor.kind==="document")showDocument();else if(editor.kind==="tasks")showTasks();else if(editor.kind==="references")showReferences();if(editor.kind!=="blocks")save()}
+function renderEditor(editor){activeEditorId=editor.id;const token=++renderToken;stage.replaceChildren();stage.hidden=false;if(editor.kind==="architecture")showArchitecture();else if(editor.kind==="code")showCode();else if(editor.kind==="mermaid")showMermaid();else if(editor.kind==="python")showPython();else if(editor.kind==="blocks")showBlocks(token);else if(editor.kind==="cad")showCad();else if(editor.kind==="vector")showVector();else if(editor.kind==="data")showData();else if(editor.kind==="calculator")showCalculator();else if(editor.kind==="palette")showPalette();else if(editor.kind==="document")showDocument();else if(editor.kind==="tasks")showTasks();else if(editor.kind==="references")showReferences();if(editor.kind!=="blocks")save()}
 function leaveProgram(){
  document.body.classList.remove('lova-program-focused','lova-native-editor');document.body.removeAttribute('data-lova-editor');
  document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
