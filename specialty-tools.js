@@ -198,7 +198,7 @@ function showData(){
 
 let architectureModel=null;
 
-let architectureModel=null;
+
 function showArchitecture(){
  const prior=saved("architecture").model;
  architectureModel=prior||createArchitectureModel({id:currentProject?.id||"architecture-draft",title:currentProject?.name||"مخطط معماري"});
