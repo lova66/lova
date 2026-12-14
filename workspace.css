@@ -446,3 +446,10 @@ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas [data-dr
 .architecture-schedule-table th{background:rgba(104,119,71,.1);font-weight:700}
 .architecture-opening-schedule{overflow-x:auto}
 @media(max-width:640px){.architecture-opening-schedule{padding:10px}.architecture-schedule-table{font-size:12px}.architecture-schedule-table th,.architecture-schedule-table td{padding:7px}}
+
+
+/* Architecture Studio — room area and perimeter schedule */
+.architecture-room-schedule{margin-top:14px}
+.architecture-room-schedule .architecture-schedule-table{min-width:620px}
+.architecture-room-schedule .architecture-schedule-table td:nth-child(5),
+.architecture-room-schedule .architecture-schedule-table th:nth-child(5){font-weight:800;color:#53643a}
