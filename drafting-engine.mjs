@@ -62,6 +62,7 @@ export function translateDraftingEntity(doc,id,dx,dy) {
   if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
   for(const key of ["x","y","x2","y2"])if(finite(item[key]))item[key]+=key==="x"||key==="x2"?dx:dy;
   if(typeof item.path==="string")item.path=item.path.replace(/([ML])\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g,(_,command,x,y)=>command+" "+(Number(x)+dx)+" "+(Number(y)+dy));
+  for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
@@ -78,6 +79,15 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
     if(finite(item.x)&&finite(item.y)&&finite(item.x2)&&finite(item.y2))candidates.push({x:(item.x+item.x2)/2,y:(item.y+item.y2)/2,kind:"midpoint"});
     if(finite(item.width)&&finite(item.height))candidates.push({x:item.x+item.width,y:item.y,kind:"corner"},{x:item.x,y:item.y+item.height,kind:"corner"},{x:item.x+item.width,y:item.y+item.height,kind:"corner"},{x:item.x+item.width/2,y:item.y+item.height/2,kind:"center"});
     for(const candidate of candidates){const distance=Math.hypot(point.x-candidate.x,point.y-candidate.y);if(distance<best){best=distance;nearest={...candidate,entityId:item.id,distance}}}
+  }
+  const lines=doc.data.entities.filter(item=>item.type==="line"&&item.id!==excludeEntityId&&doc.data.layers.find(layer=>layer.id===item.layerId)?.visible!==false);
+  for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
+    const a=lines[i],b=lines[j],den=(a.x-a.x2)*(b.y-b.y2)-(a.y-a.y2)*(b.x-b.x2);if(Math.abs(den)<1e-9)continue;
+    const detA=a.x*a.y2-a.y*a.x2,detB=b.x*b.y2-b.y*b.x2;
+    const x=(detA*(b.x-b.x2)-(a.x-a.x2)*detB)/den,y=(detA*(b.y-b.y2)-(a.y-a.y2)*detB)/den;
+    const within=(v,p,q)=>v>=Math.min(p,q)-1e-7&&v<=Math.max(p,q)+1e-7;
+    if(!within(x,a.x,a.x2)||!within(y,a.y,a.y2)||!within(x,b.x,b.x2)||!within(y,b.y,b.y2))continue;
+    const distance=Math.hypot(point.x-x,point.y-y);if(distance<best){best=distance;nearest={x,y,kind:"intersection",entityId:a.id,otherEntityId:b.id,distance}}
   }
   return nearest;
 }
