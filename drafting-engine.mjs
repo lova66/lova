@@ -271,12 +271,12 @@ export function offsetDraftingLine(doc,id,distance){
 
 
 function draftingLineIntersection(a,b){
- const den=(a.x-a.x2)*(b.y-b.y2)-(a.y-a.y2)*(b.x-b.x2);
+ const rx=a.x2-a.x,ry=a.y2-a.y,sx=b.x2-b.x,sy=b.y2-b.y,den=rx*sy-ry*sx;
  if(Math.abs(den)<1e-9)return null;
- const detA=a.x*a.y2-a.y*a.x2,detB=b.x*b.y2-b.y*b.x2;
- const x=(detA*(b.x-b.x2)-(a.x-a.x2)*detB)/den,y=(detA*(b.y-b.y2)-(a.y-a.y2)*detB)/den;
- return finite(x)&&finite(y)?{x,y}:null;
+ const qx=b.x-a.x,qy=b.y-a.y,t=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den,x=a.x+t*rx,y=a.y+t*ry;
+ return finite(x)&&finite(y)&&finite(t)&&finite(u)?{x,y,t,u}:null;
 }
+const onDraftingSegment=value=>value>=-1e-8&&value<=1+1e-8;
 function requireDraftingLine(doc,id){
  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||item.type!=="line")throw new TypeError("This command requires a line entity.");
  if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
@@ -289,13 +289,13 @@ function closestDraftingEndpoint(line,point){
 export function trimDraftingLine(doc,id,cutterId,keep="start"){
  if(id===cutterId||!["start","end"].includes(keep))throw new TypeError("Trim target, cutter, or kept side is invalid.");
  const line=requireDraftingLine(doc,id),cutter=requireDraftingLine(doc,cutterId),hit=draftingLineIntersection(line,cutter);
- if(!hit)throw new Error("The two lines do not intersect.");
+ if(!hit||!onDraftingSegment(hit.t)||!onDraftingSegment(hit.u))throw new Error("The two finite line segments do not intersect.");
  return updateDraftingEntity(doc,id,keep==="start"?{x2:hit.x,y2:hit.y}:{x:hit.x,y:hit.y});
 }
 export function extendDraftingLine(doc,id,cutterId,endpoint="end"){
  if(id===cutterId||!["start","end"].includes(endpoint))throw new TypeError("Extend target, cutter, or endpoint is invalid.");
  const line=requireDraftingLine(doc,id),cutter=requireDraftingLine(doc,cutterId),hit=draftingLineIntersection(line,cutter);
- if(!hit)throw new Error("The two lines do not intersect.");
+ if(!hit||!onDraftingSegment(hit.u))throw new Error("The cutter segment does not cross the target line.");
  const other=endpoint==="start"?{x:line.x2,y:line.y2}:{x:line.x,y:line.y},current=endpoint==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2};
  if(Math.hypot(hit.x-other.x,hit.y-other.y)<=Math.hypot(current.x-other.x,current.y-other.y)+1e-8)throw new Error("The selected endpoint is not beyond the intersection.");
  return updateDraftingEntity(doc,id,endpoint==="start"?{x:hit.x,y:hit.y}:{x2:hit.x,y2:hit.y});
@@ -303,7 +303,7 @@ export function extendDraftingLine(doc,id,cutterId,endpoint="end"){
 export function chamferDraftingLines(doc,idA,idB,distance){
  if(idA===idB||!finite(distance)||distance<=0)throw new TypeError("Chamfer needs two different lines and a positive distance.");
  const a=requireDraftingLine(doc,idA),b=requireDraftingLine(doc,idB),hit=draftingLineIntersection(a,b);
- if(!hit)throw new Error("The lines do not intersect.");
+ if(!hit||!onDraftingSegment(hit.t)||!onDraftingSegment(hit.u))throw new Error("The two finite line segments do not intersect.");
  const endA=closestDraftingEndpoint(a,hit),endB=closestDraftingEndpoint(b,hit);
  const unit=(line,end)=>{const current=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},other=end==="start"?{x:line.x2,y:line.y2}:{x:line.x,y:line.y},p=Math.hypot(current.x-hit.x,current.y-hit.y)>1e-8?current:other,dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<distance)throw new Error("Chamfer distance exceeds the available line segment.");return{x:dx/len,y:dy/len}};
  const ua=unit(a,endA),ub=unit(b,endB),pa={x:hit.x+ua.x*distance,y:hit.y+ua.y*distance},pb={x:hit.x+ub.x*distance,y:hit.y+ub.y*distance};
