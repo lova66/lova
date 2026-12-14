@@ -5,7 +5,16 @@
     "category": "design",
     "execution": "web_app",
     "state": "not_provisioned",
-    "integration": "requires_verified_web_host_and_embedding_policy"
+    "integration": "requires_verified_web_host_and_embedding_policy",
+    "launch_mode": "dedicated_web_service",
+    "runtime_status": "awaiting_verified_web_deployment",
+    "lova_alternative_editor": "vector",
+    "deployment_requirements": [
+      "self-hosted Penpot services",
+      "database and object storage",
+      "authenticated reverse proxy",
+      "embedding and licensing review"
+    ]
   },
   {
     "id": "inkscape",
@@ -13,7 +22,16 @@
     "category": "vector_design",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "desktop_session_or_file_import_export"
+    "integration": "desktop_session_or_file_import_export",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "vector",
+    "resource_profile": {
+      "cpu": "2-4 vCPU recommended",
+      "memory_gb": 4,
+      "gpu": "optional",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "gimp",
@@ -21,7 +39,16 @@
     "category": "image_editing",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "desktop_session_or_file_import_export"
+    "integration": "desktop_session_or_file_import_export",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "image",
+    "resource_profile": {
+      "cpu": "2-4 vCPU recommended",
+      "memory_gb": 4,
+      "gpu": "optional",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "krita",
@@ -29,7 +56,16 @@
     "category": "digital_painting",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "desktop_session_or_file_import_export"
+    "integration": "desktop_session_or_file_import_export",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "draw",
+    "resource_profile": {
+      "cpu": "2-4 vCPU recommended",
+      "memory_gb": 4,
+      "gpu": "optional",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "blender",
@@ -37,7 +73,16 @@
     "category": "3d",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "isolated_remote_desktop_session_required"
+    "integration": "isolated_remote_desktop_session_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "decor3d",
+    "resource_profile": {
+      "cpu": "4-8 vCPU recommended",
+      "memory_gb": 8,
+      "gpu": "optional or workload-dependent",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "freecad",
@@ -45,7 +90,16 @@
     "category": "cad",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "isolated_remote_desktop_session_required"
+    "integration": "isolated_remote_desktop_session_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "cad",
+    "resource_profile": {
+      "cpu": "4-8 vCPU recommended",
+      "memory_gb": 8,
+      "gpu": "optional or workload-dependent",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "librecad",
@@ -53,7 +107,16 @@
     "category": "cad",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "isolated_remote_desktop_session_required"
+    "integration": "isolated_remote_desktop_session_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "cad",
+    "resource_profile": {
+      "cpu": "2-4 vCPU recommended",
+      "memory_gb": 4,
+      "gpu": "optional",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "sweet-home-3d",
@@ -61,7 +124,16 @@
     "category": "interior_design",
     "execution": "desktop_or_web",
     "state": "not_provisioned",
-    "integration": "verified_web_or_remote_desktop_required"
+    "integration": "verified_web_or_remote_desktop_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "decor3d",
+    "resource_profile": {
+      "cpu": "2-4 vCPU recommended",
+      "memory_gb": 4,
+      "gpu": "optional",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "openscad",
@@ -69,7 +141,16 @@
     "category": "parametric_cad",
     "execution": "desktop_or_webassembly",
     "state": "not_provisioned",
-    "integration": "verified_runtime_required"
+    "integration": "verified_runtime_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "cad",
+    "resource_profile": {
+      "cpu": "2-4 vCPU recommended",
+      "memory_gb": 4,
+      "gpu": "optional",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "kicad",
@@ -77,7 +158,16 @@
     "category": "electronics",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "isolated_remote_desktop_session_required"
+    "integration": "isolated_remote_desktop_session_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "diagram",
+    "resource_profile": {
+      "cpu": "4-8 vCPU recommended",
+      "memory_gb": 8,
+      "gpu": "optional or workload-dependent",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "qgis",
@@ -85,7 +175,16 @@
     "category": "geospatial",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "isolated_remote_desktop_session_required"
+    "integration": "isolated_remote_desktop_session_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "plan",
+    "resource_profile": {
+      "cpu": "4-8 vCPU recommended",
+      "memory_gb": 8,
+      "gpu": "optional or workload-dependent",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "godot",
@@ -93,7 +192,16 @@
     "category": "game_development",
     "execution": "desktop",
     "state": "not_provisioned",
-    "integration": "isolated_remote_desktop_session_required"
+    "integration": "isolated_remote_desktop_session_required",
+    "launch_mode": "remote_desktop",
+    "runtime_status": "awaiting_isolated_desktop_host",
+    "lova_alternative_editor": "blocks",
+    "resource_profile": {
+      "cpu": "4-8 vCPU recommended",
+      "memory_gb": 8,
+      "gpu": "optional or workload-dependent",
+      "storage": "ephemeral workspace plus explicit project export"
+    }
   },
   {
     "id": "blockly",
@@ -101,7 +209,9 @@
     "category": "programming",
     "execution": "embedded",
     "state": "already_in_lova",
-    "integration": "existing_workspace_editor"
+    "integration": "existing_workspace_editor",
+    "launch_mode": "lova_editor",
+    "runtime_status": "ready"
   },
   {
     "id": "jupyterlite",
@@ -109,7 +219,15 @@
     "category": "scientific_computing",
     "execution": "web_app",
     "state": "not_provisioned",
-    "integration": "web_runtime_and_storage_validation_required"
+    "integration": "web_runtime_and_storage_validation_required",
+    "launch_mode": "dedicated_web_service",
+    "runtime_status": "awaiting_verified_web_deployment",
+    "lova_alternative_editor": "pyodide",
+    "deployment_requirements": [
+      "static JupyterLite build",
+      "browser-compatible kernels",
+      "project export and import adapter"
+    ]
   },
   {
     "id": "onlyoffice",
@@ -117,7 +235,16 @@
     "category": "documents",
     "execution": "server_application",
     "state": "not_provisioned",
-    "integration": "document_server_host_required"
+    "integration": "document_server_host_required",
+    "launch_mode": "dedicated_web_service",
+    "runtime_status": "awaiting_verified_web_deployment",
+    "lova_alternative_editor": "document",
+    "deployment_requirements": [
+      "dedicated Document Server",
+      "JWT signing secret stored server-side",
+      "authenticated document storage adapter",
+      "HTTPS reverse proxy"
+    ]
   },
   {
     "id": "excalidraw",
@@ -125,7 +252,15 @@
     "category": "diagrams",
     "execution": "web_app",
     "state": "not_provisioned",
-    "integration": "verified_web_host_or_library_integration_required"
+    "integration": "verified_web_host_or_library_integration_required",
+    "launch_mode": "dedicated_web_service",
+    "runtime_status": "awaiting_verified_web_deployment",
+    "lova_alternative_editor": "diagram",
+    "deployment_requirements": [
+      "verified web deployment or supported library adapter",
+      "CSP and license review",
+      "project save/export adapter"
+    ]
   },
   {
     "id": "mermaid",
@@ -133,7 +268,9 @@
     "category": "diagrams",
     "execution": "embedded",
     "state": "available",
-    "integration": "lova_workspace_mermaid_editor"
+    "integration": "lova_workspace_mermaid_editor",
+    "launch_mode": "lova_editor",
+    "runtime_status": "ready"
   },
   {
     "id": "pyodide",
@@ -141,6 +278,8 @@
     "category": "scientific_computing",
     "execution": "embedded",
     "state": "available",
-    "integration": "isolated_pyodide_webassembly_runtime"
+    "integration": "isolated_pyodide_webassembly_runtime",
+    "launch_mode": "lova_editor",
+    "runtime_status": "ready"
   }
 ]
