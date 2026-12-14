@@ -27,6 +27,7 @@ jobs:
           node --check backend/common.mjs
           node --check backend/catalog.mjs
           node --check backend/runtime.mjs
+          node --check backend/providers.mjs
           node --check backend/gateway.mjs
       - name: Run backend integration tests
         working-directory: backend
