@@ -356,7 +356,7 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/id:"bim",title:"جدول علاقات BIM"/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor"\]/);
- assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
+ assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-quantities-summary/);
 });
