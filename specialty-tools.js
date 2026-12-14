@@ -244,6 +244,7 @@ function showDrafting(){
    else if(item.type==="text"){shape=el("text",{...common,x:item.x,y:item.y,fill:item.color||"#30352B","font-size":item.fontSize||20,stroke:"none"});shape.textContent=item.text||"ملاحظة"}
    if(shape){if(item.id===selectedId){shape.setAttribute("stroke","#E98235");shape.setAttribute("stroke-width",Math.max(3,Number(item.stroke||2)+1))}svg.append(shape)}
   }
+  renderDraftingGrips();
  }
 
  function renderDraftingGrips(){
@@ -270,6 +271,7 @@ function showDrafting(){
   const p=objectSnapped(snapped(point(event))),mode=tool.value;
   if(mode==="text"){const text=prompt("اكتب التسمية المعمارية:");if(text){draftingDocument=addDraftingEntity(draftingDocument,{type:"text",x:p.x,y:p.y,text,color:color.value,layerId:activeLayer});selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}return}
   if(mode==="select"){
+   const grip=event.target.closest("[data-drafting-grip]");if(grip&&grip.getAttribute("data-grip-entity")===selectedId){drag={id:selectedId,grip:grip.getAttribute("data-drafting-grip"),origin:p,base:structuredClone(draftingDocument)};svg.setPointerCapture(event.pointerId);return}
    const hit=event.target.closest("[data-entity]");selectedId=hit?.getAttribute("data-entity")||"";render();renderProperties();
    if(selectedId){const item=draftingDocument.data.entities.find(e=>e.id===selectedId);if(draftingDocument.data.layers.find(l=>l.id===item.layerId)?.locked){setStatus("العنصر في طبقة مقفلة؛ افتح الطبقة لتحريكه.");return}drag={id:selectedId,origin:point(event),base:structuredClone(draftingDocument)};svg.setPointerCapture(event.pointerId)}
    return;
@@ -279,12 +281,13 @@ function showDrafting(){
   start=p;preview=mode==="pencil"?[p]:null;svg.setPointerCapture(event.pointerId);
  });
  svg.addEventListener("pointermove",event=>{
-  const p=snapped(point(event));
-  if(drag){try{draftingDocument=translateDraftingEntity(drag.base,drag.id,p.x-drag.origin.x,p.y-drag.origin.y);render()}catch(e){setStatus(e.message)}return}
+  const p=objectSnapped(snapped(point(event)),drag?.id);
+  if(drag){try{if(drag.grip)draftingDocument=resizeDraftingEntity(drag.base,drag.id,drag.grip,p);else draftingDocument=translateDraftingEntity(drag.base,drag.id,p.x-drag.origin.x,p.y-drag.origin.y);render()}catch(e){setStatus(e.message)}return}
   if(!start)return;if(tool.value==="pencil"){preview.push(p);drawPreview()}
  });
  function drawPreview(){svg.querySelectorAll("[data-preview]").forEach(n=>n.remove());if(!preview?.length)return;svg.append(el("path",{d:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:color.value,"stroke-width":Number(stroke.value),"data-preview":"1"}))}
- svg.addEventListener("pointercancel",event=>{if(drag){draftingDocument=structuredClone(drag.base);drag=null;render();renderProperties()}start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())});\n svg.addEventListener("pointerup",event=>{
+ svg.addEventListener("pointercancel",event=>{if(drag){draftingDocument=structuredClone(drag.base);drag=null;render();renderProperties()}start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())});
+ svg.addEventListener("pointerup",event=>{
   if(drag){if(JSON.stringify(draftingDocument)!==JSON.stringify(drag.base)){checkpoint();save()}drag=null;render();renderProperties();return}
   if(!start)return;const end=objectSnapped(snapped(point(event))),mode=tool.value;let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};
   if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}
