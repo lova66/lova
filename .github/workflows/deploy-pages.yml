@@ -34,6 +34,7 @@ jobs:
           node --check cloud-sync.mjs
           node --check workspace-cloud-sync.mjs
           node --input-type=module --check < editor-core.mjs
+          node --input-type=module --check < drafting-engine.mjs
           node --input-type=module --check < architecture-engine.mjs
           node --input-type=module --check < interior-engine.mjs
           node --check catalog-service.mjs
@@ -45,6 +46,7 @@ jobs:
         run: node --test tests/editor-core.test.mjs
       - name: Test architecture and interior engines
         run: |
+          node --test tests/drafting-engine.test.mjs
           node --test tests/architecture-engine.test.mjs
           node --test tests/interior-engine.test.mjs
       - name: Validate LOVA architecture
