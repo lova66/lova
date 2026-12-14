@@ -38,13 +38,13 @@ export function updateDraftingEntity(doc,id,patch) {
   const layer=next.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
   const merged={...item,...clone(patch),id};
   if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates must be finite.");
-  Object.assign(item,merged);next.revision++;next.updatedAt=new Date().toISOString();return next;
+  Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function removeDraftingEntity(doc,id) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
   const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)return next;
   if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
-  next.data.entities=next.data.entities.filter(e=>e.id!==id);next.revision++;next.updatedAt=new Date().toISOString();return next;
+  next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id).forEach(e=>{delete e.targetEntityId});next.data.entities=next.data.entities.filter(e=>e.id!==id);next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function updateDraftingLayer(doc,id,patch) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
@@ -96,4 +96,15 @@ export function resizeDraftingEntity(doc,id,handle,point) {
     patch={x:Math.min(point.x,oppositeX),y:Math.min(point.y,oppositeY),width:Math.abs(point.x-oppositeX),height:Math.abs(point.y-oppositeY)};
   }else throw new TypeError("This drafting entity has no resize grips.");
   return updateDraftingEntity(doc,id,patch);
+}
+
+export function associateDraftingDimension(doc,dimensionId,targetEntityId) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  const dimension=doc.data.entities.find(e=>e.id===dimensionId),target=doc.data.entities.find(e=>e.id===targetEntityId);
+  if(!dimension||dimension.type!=="dimension")throw new TypeError("The selected entity is not a dimension.");
+  if(!target||target.type!=="line")throw new TypeError("A dimension can only associate with a line entity.");
+  if(doc.data.layers.find(l=>l.id===dimension.layerId)?.locked)throw new Error("The dimension layer is locked.");
+  const next=clone(doc),d=next.data.entities.find(e=>e.id===dimensionId),line=next.data.entities.find(e=>e.id===targetEntityId);
+  d.targetEntityId=line.id;d.x=line.x;d.y=line.y;d.x2=line.x2;d.y2=line.y2;
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
