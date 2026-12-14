@@ -381,3 +381,11 @@ test("Interior Design Studio renders editable wall finish patterns in the SVG pl
  assert.match(source,/updateInteriorItem\(interiorModel,"materials",wall\.id,\{color:wallColor\.value,pattern:wallPattern\.value,repeat:Number\(wallRepeat\.value\)\}\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
 });
+
+test("Rendering Studio applies and saves editable materials on the shared architecture model",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.ok(source.includes('id:"renderMaterialElement"'));
+ assert.ok(source.includes('id:"renderMaterialPreset"'));
+ assert.ok(source.includes('material:materialPreset.value'));
+ assert.ok(source.includes("تم تطبيق الخامة وحفظها مع العنصر في المشروع"));
+});

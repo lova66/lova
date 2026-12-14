@@ -1116,6 +1116,14 @@ function showRenderStudio(){
  header("LOVA Rendering Studio","معاينة إظهار معماري متجهية داخل LOVA. اضبط زاوية الكاميرا والإضاءة والمواد، واختر الطابق ثم صدّر المشهد SVG. هذه معاينة هندسية وليست محرك إظهار فوتوغرافي.");
  const toolbar=node("div",{class:"integrated-editor-controls architecture-render-controls"});
  const level=node("select",{id:"renderLevel","aria-label":"مستوى العرض"});level.append(node("option",{value:"all"},"كل الطوابق"));architectureModel.data.levels.forEach(item=>level.append(node("option",{value:item.id},item.name)));level.value=settings.levelId||"all";
+ const materialElement=node("select",{id:"renderMaterialElement","aria-label":"العنصر لتغيير مادته"});
+ architectureModel.data.elements.forEach(item=>materialElement.append(node("option",{value:item.id},(item.label||item.type)+" · "+item.id)));
+ const materialPreset=node("select",{id:"renderMaterialPreset","aria-label":"خامة العنصر"});
+ const materialOptions=[["concrete","خرسانة"],["brick","طوب"],["glass","زجاج"],["timber","خشب"],["stone","حجر"],["metal","معدن"],["plaster","لياسة"],["exterior finish","تشطيب خارجي"]];
+ materialOptions.forEach(([value,label])=>materialPreset.append(node("option",{value},label)));
+ const initialMaterial=architectureModel.data.elements.find(item=>item.id===materialElement.value)?.properties?.material;
+ if(materialOptions.some(([value])=>value===initialMaterial))materialPreset.value=initialMaterial;
+ const applyMaterial=btn("تطبيق الخامة على العنصر",()=>{try{const item=architectureModel.data.elements.find(entry=>entry.id===materialElement.value);if(!item)throw new Error("اختر عنصراً معمارياً أولاً.");architectureModel=updateArchitectureElement(architectureModel,item.id,{properties:{...item.properties,material:materialPreset.value}});draw();save();setStatus("تم تطبيق الخامة وحفظها مع العنصر في المشروع.");}catch(error){setStatus("تعذر تطبيق الخامة: "+error.message)}});
  const cameraAzimuth=node("input",{id:"renderCameraAzimuth",type:"range",min:"0",max:"360",step:"1",value:String(settings.azimuth??35),"aria-label":"زاوية الكاميرا الأفقية"}),cameraElevation=node("input",{id:"renderCameraElevation",type:"range",min:"10",max:"80",step:"1",value:String(settings.elevation??35),"aria-label":"ارتفاع الكاميرا"});
  const sunAzimuth=node("input",{id:"renderSunAzimuth",type:"range",min:"0",max:"360",step:"1",value:String(settings.sunAzimuth??315),"aria-label":"اتجاه ضوء الشمس"}),sunElevation=node("input",{id:"renderSunElevation",type:"range",min:"0",max:"90",step:"1",value:String(settings.sunElevation??35),"aria-label":"ارتفاع ضوء الشمس"}),ambient=node("input",{id:"renderAmbient",type:"range",min:"0",max:"1",step:"0.01",value:String(settings.ambient??.38),"aria-label":"الإضاءة المحيطية"});
  const field=(label,input)=>{const wrap=node("label",{class:"architecture-render-field"},label);wrap.append(input);return wrap};
@@ -1123,7 +1131,7 @@ function showRenderStudio(){
  const summary=node("p",{class:"integrated-data-summary","aria-live":"polite"},"حدد طابقاً أو غيّر الإضاءة لتحديث المعاينة.");
  const selectedInfo=node("p",{class:"architecture-render-selection"},"انقر على وجه في المشهد لعرض العنصر المرتبط به.");
  const exportButton=btn("تصدير مشهد SVG",()=>{try{const output=new XMLSerializer().serializeToString(svg);download("lova-architecture-render.svg",output,"image/svg+xml");setStatus("تم تصدير معاينة الإظهار بصيغة SVG.")}catch(error){setStatus("تعذر تصدير المشهد: "+error.message)}});
- toolbar.append(level,field("زاوية الكاميرا",cameraAzimuth),field("ارتفاع الكاميرا",cameraElevation),field("اتجاه الشمس",sunAzimuth),field("ارتفاع الشمس",sunElevation),field("الإضاءة المحيطية",ambient),exportButton);
+ toolbar.append(level,materialElement,materialPreset,applyMaterial,field("زاوية الكاميرا",cameraAzimuth),field("ارتفاع الكاميرا",cameraElevation),field("اتجاه الشمس",sunAzimuth),field("ارتفاع الشمس",sunElevation),field("الإضاءة المحيطية",ambient),exportButton);
  stage.append(toolbar,summary,selectedInfo,preview);
  const materials={concrete:"#aeb3aa",brick:"#a65e49",glass:"#8ab6c5",timber:"#a8794d",stone:"#928f86",metal:"#78838a",plaster:"#ded9c9","exterior finish":"#9aa07c"};
  const defaults={wall:"#d9d5c9",column:"#aeb3aa",slab:"#c8b99e",beam:"#8d755a",stair:"#c9b99d",room:"#dfe5d3",door:"#b17a50",window:"#8ab6c5",roof:"#7c806f"};
