@@ -174,3 +174,13 @@ docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
 - الاختبارات تتحقق من رفض الطلب غير المصادق، والتحقق من هوية Supabase، ومنع ادعاء تشغيل جلسة عند غياب مجموعة الحوسبة.
 
 التفاصيل والحدود الأمنية في `docs/RUNTIME_SECURITY.md`.
+
+## فحص مزوّدي الحوسبة المتعددين
+
+أضيف سجل فحص حي لمحوّلات تشغيل LOVA الاختيارية:
+- ORACLE_WORKER_URL لمحوّل عامل الحوسبة على Oracle.
+- GOOGLE_WORKER_URL لمحوّل عامل الحوسبة على Google Cloud Run.
+- يفحص runtime المسار GET /health/ready لكل عامل بمهلة محددة، ويعرض الحالات not_configured وinvalid_endpoint وunreachable وunhealthy وhealthy.
+- تعرض واجهة API النتائج عبر GET /api/v1/providers دون كشف أسرار أو مفاتيح مزودين.
+- لا تُعد خدمة Oracle أو Google نفسها عاملاً جاهزاً بمجرد امتلاك حساب فيها؛ يجب نشر محوّل LOVA فعلي على الخدمة وأن يجيب بفحص الجاهزية. لا توجد حالياً عناوين عمال حوسبة مهيأة، ولا يعني هذا التغيير أن جلسات سطح المكتب أصبحت متاحة.
+- لا تُفعّل DESKTOP_POOL_ENABLED=true إلا بعد نشر عامل معزول ومراجعته واختباره. تبقى القيمة الافتراضية false.
