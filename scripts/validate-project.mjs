@@ -111,4 +111,5 @@ assert.ok(specialtyTools.includes("إضافة مستوى")&&specialtyTools.inclu
 assert.ok(architectureTests.includes("adds snapped walls and room geometry"),"Architecture regression tests are required.");
 assert.ok(architectureEngine.includes("dimension")&&architectureEngine.includes("roomPerimeter")&&architectureEngine.includes("slabArea"),"Architecture dimensions and quantity schedules are required.");
 assert.ok(specialtyTools.includes("قياس")&&specialtyTools.includes("تدوير −15°")&&specialtyTools.includes("استيراد مخطط JSON"),"Architecture workspace must expose dimensioning, rotation, and validated import.");
+assert.ok(specialtyTools.includes("تراجع")&&specialtyTools.includes("إعادة")&&specialtyTools.includes("restoreHistory"),"Architecture workspace must provide undo and redo history.");
 assert.ok(architectureTests.includes("supports dimension annotations")&&architectureTests.includes("room perimeter and slab area"),"Architecture annotation and quantity regression tests are required.");
