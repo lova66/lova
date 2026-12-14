@@ -300,9 +300,9 @@ function showArchitecture(){
    const openings=facade.filter(item=>item.type==="door"||item.type==="window");
    for(const opening of openings){
     const ox=opening.x*scale,ow=opening.width*scale,oh=(opening.properties?.zHeight||defaultHeightUI(opening.type))*scale,sill=opening.type==="window"?(Number(opening.properties?.sillHeight??.9))*scale:0,oy=baseY-sill-oh;
-    const left=Math.max(x,ox),right=Math.min(x+w,ox+ow);if(right<=left)continue;
-    addRect(left,oy,right-left,oh,background,"#e98235",2);
-    if(opening.type==="window"){const mid=oy+oh/2;const frame=document.createElementNS(ns,"line");frame.setAttribute("x1",left);frame.setAttribute("x2",right);frame.setAttribute("y1",mid);frame.setAttribute("y2",mid);frame.setAttribute("stroke","#9db9c7");frame.setAttribute("stroke-width","3");group.append(frame)}
+    const left=Math.max(x,ox),right=Math.min(x+w,ox+ow),openingBottom=Math.min(baseY-sill,baseY),openingTop=Math.max(y,openingBottom-oh);if(right<=left||openingBottom<=openingTop)continue;
+    addRect(left,openingTop,right-left,openingBottom-openingTop,background,"#e98235",2);
+    if(opening.type==="window"){const mid=openingTop+(openingBottom-openingTop)/2;const frame=document.createElementNS(ns,"line");frame.setAttribute("x1",left);frame.setAttribute("x2",right);frame.setAttribute("y1",mid);frame.setAttribute("y2",mid);frame.setAttribute("stroke","#9db9c7");frame.setAttribute("stroke-width","3");group.append(frame)}
    }
   }
   for(const el of facade.filter(item=>["column","beam","slab"].includes(item.type))){
@@ -318,7 +318,7 @@ function showArchitecture(){
  svg.addEventListener("pointermove",ev=>{if(!drag)return;const p=point(ev);if(drag.drawType){return}const item=architectureModel.data.elements.find(x=>x.id===drag.id);if(!item)return;item.x=Math.max(0,drag.origin.x+p.x-drag.start.x);item.y=Math.max(0,drag.origin.y+p.y-drag.start.y);draw()});
  svg.addEventListener("pointerup",ev=>{if(!drag)return;const p=point(ev);if(drag.drawType){const d=drag;let x=Math.min(d.start.x,p.x),y=Math.min(d.start.y,p.y),width=Math.abs(p.x-d.start.x),height=Math.abs(p.y-d.start.y);const wallThickness=Math.max(.05,Number(wallThicknessInput.value)||.2);if(d.drawType==="wall"){if(width>=height){width=Math.max(.05,width);height=wallThickness;y=Math.max(0,(d.start.y+p.y)/2-wallThickness/2)}else{height=Math.max(.05,height);width=wallThickness;x=Math.max(0,(d.start.x+p.x)/2-wallThickness/2)}}if(width<.05||height<.05){drag=null;setStatus("اسحب لتحديد أبعاد العنصر.");return}try{architectureModel=addArchitectureElement(architectureModel,{type:d.drawType,x,y,width,height,levelId:activeLevelId,layerId:layerSelect.value,label:d.drawType==="room"?"غرفة جديدة":d.drawType==="wall"?"جدار جديد":d.drawType==="dimension"?(width>=height?width:height).toFixed(2)+" م":d.drawType==="text"?"نص جديد":"",properties:{thickness:d.drawType==="wall"?wallThickness:Math.max(.05,Number(wallThicknessInput.value)||.2),zHeight:defaultHeightUI(d.drawType)}});selectedId=architectureModel.data.elements.at(-1).id;loadFields()}catch(e){setStatus(e.message)}}else{const moved=architectureModel.data.elements.find(x=>x.id===drag.id);if(moved){architectureModel=updateArchitectureElement(architectureModel,drag.id,{x:moved.x,y:moved.y});loadFields()}}drag=null;draw();save();recordHistory()});
  grid.addEventListener("change",()=>{architectureModel.data.grid=gridStep();architectureModel.revision++;updateGrid();draw();save();recordHistory()});
- viewMode.addEventListener("change",()=>{selectedId="";tool.value="select";draw()});facadeY.addEventListener("change",draw);
+ viewMode.addEventListener("change",()=>{drag=null;selectedId="";tool.value="select";draw()});facadeY.addEventListener("change",draw);
  zoom.addEventListener("change",()=>{scale=Number(zoom.value)||50;updateGrid();draw()});
  levels.addEventListener("change",()=>{activeLevelId=levels.value;selectedId="";draw()});
  layerSelect.addEventListener("change",()=>{if(selectedId){try{architectureModel=updateArchitectureElement(architectureModel,selectedId,{layerId:layerSelect.value});draw();save();recordHistory()}catch(e){setStatus(e.message);loadFields()}}});
