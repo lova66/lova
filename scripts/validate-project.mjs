@@ -120,3 +120,4 @@ assert.ok(specialtyTools.includes('el.type==="door"')&&specialtyTools.includes('
 assert.ok(specialtyTools.includes('addEventListener("pointercancel"')&&specialtyTools.includes("drag.origin.x"),"Architecture pointer cancellation must restore the original element position.");
 assert.ok(specialtyTools.includes("wallThicknessInput")&&specialtyTools.includes('d.drawType==="wall"'),"Architecture wall drafting must honor the requested metric thickness.");
 assert.ok(architectureTests.includes("migrates legacy architecture documents")&&architectureTests.includes("layer visibility and locking"),"Architecture layer regression tests are required.");
+assert.ok(architectureTests.includes("prevents creating or editing elements on locked architecture layers"),"Locked architecture layers must be enforced by engine tests.");
