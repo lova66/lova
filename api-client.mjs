@@ -42,4 +42,9 @@ export async function verifyApiSession(accessToken) {
   return request("/api/v1/auth/me", { token: accessToken });
 }
 
+export async function getAccountOverview(accessToken) {
+  if (!accessToken) throw new Error("لا توجد جلسة دخول.");
+  return request("/api/v1/account/overview", { token: accessToken });
+}
+
 export { API_BASE };
