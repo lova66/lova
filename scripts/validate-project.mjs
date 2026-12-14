@@ -138,6 +138,8 @@ assert.ok(draftingEngine.includes("[420,trueColor]")&&draftingEngine.includes("s
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
+const architectureSchedules=await read("architecture-schedules.mjs");
+const architectureScheduleTests=await read("tests/architecture-schedules.test.mjs");
 assert.ok(architectureEngine.includes("export function createArchitectureModel")&&architectureEngine.includes("export function addArchitectureElement"),"Architecture Studio modeler is required.");
 assert.ok(architectureEngine.includes("export function calculateRoomArea")&&architectureEngine.includes("export function validateArchitectureModel"),"Architecture geometry and validation operations are required.");
 assert.ok(architectureEngine.includes("export function addArchitectureLevel")&&architectureEngine.includes("export function duplicateArchitectureElement")&&architectureEngine.includes("export function calculateArchitectureSummary"),"Architecture level, duplication, and quantity tools are required.");
@@ -163,7 +165,7 @@ assert.ok(specialtyTools.includes("function drawProjectionDimension(")&&specialt
 assert.ok(specialtyTools.includes("جدول تشطيبات الغرف")&&specialtyTools.includes("saveRoomFinish")&&specialtyTools.includes("exportFinishSchedule"),"Architecture room finish schedule must be editable, persisted, and exportable.");
 assert.ok(specialtyTools.includes("calculateArchitectureRoomFinishSchedule")&&specialtyTools.includes("calculateArchitectureOpeningSchedule"),"Architecture schedules must use tested domain calculation functions.");
 assert.ok(specialtyTools.includes("منسوب الرأس (م)")&&specialtyTools.includes("المساحة (م²)"),"Opening schedule must display head elevation and opening area.");
-assert.ok(architectureTests.includes("opening schedule derives head elevations and opening areas")&&architectureTests.includes("room finish schedule calculates floor, ceiling, and wall finish areas"),"Opening and room finish calculation regression tests are required.");
+assert.ok(architectureSchedules.includes("export function calculateArchitectureOpeningSchedule")&&architectureSchedules.includes("export function calculateArchitectureRoomFinishSchedule")&&architectureScheduleTests.includes("opening schedule derives head elevations and opening areas")&&architectureScheduleTests.includes("room finish schedule calculates floor, ceiling, and wall finish areas"),"Opening and room finish calculation regression tests are required.");
 assert.ok(specialtyTools.includes("wallBand+(alongY?item.height:item.width))/2+.15")&&specialtyTools.includes("wallBand+(alongY?item.height:item.width))/2+.15"),"Elevation and vertical section openings must be associated with the wall they geometrically intersect.");
 assert.ok(architectureEngine.includes("export function selectArchitectureFacadeElements")&&architectureEngine.includes("export function selectArchitectureSectionElements"),"Architecture view selection geometry must be implemented in the tested engine.");
 assert.ok(architectureTests.includes("selects visible facade elements by either X or Y projection plane")&&architectureTests.includes("selects section elements by vertical cut height and window sill"),"Facade and section geometry selector regression tests are required.");
