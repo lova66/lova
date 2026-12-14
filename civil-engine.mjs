@@ -28,7 +28,7 @@ export function calculateSimplySupportedBeam({spanM,udlKNPerM=0,pointLoadKN=0,po
   const at=leftReactionKN-w*x-loads.reduce((sum,load)=>sum+(x>=load.positionM?load.loadKN:0),0);
   const moment=momentAt(x);
   if(loads.some(load=>Math.abs(load.positionM-x)<1e-10))stations.push({xM:x,shearKN:before,momentKNm:moment,side:"before-point-load"});
-  stations.push({xM:x,shearKN:at,momentKNm:moment,side:"right"});
+  stations.push({xM:x,shearKN:at,momentKNm:moment,side:loads.some(load=>Math.abs(load.positionM-x)<1e-10)?"at":"right"});
  }
  const maximumShearKN=Math.max(Math.abs(leftReactionKN),Math.abs(rightReactionKN),...stations.map(point=>Math.abs(point.shearKN)));
  const maximumMomentKNm=Math.max(...stations.map(point=>Math.abs(point.momentKNm)));
