@@ -351,3 +351,11 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 
 /* Hide irrelevant Architecture Studio controls for the active view */
 .architecture-control-group[hidden]{display:none!important}
+
+
+/* Architecture Studio quick-start help */
+.architecture-quick-guide{margin:12px 0;padding:10px 12px;border:1px solid #e4e6da;border-radius:9px;background:#fbfcf8}
+.architecture-quick-guide>summary{cursor:pointer;color:var(--olive-dark);font-size:12px;font-weight:800}
+.architecture-quick-guide-content{padding-top:8px;color:#555d4b;font-size:11px;line-height:1.75}
+.architecture-quick-guide-content p{margin:5px 0}
+.architecture-quick-guide-content strong{color:#e98235}
