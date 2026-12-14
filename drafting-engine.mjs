@@ -364,7 +364,7 @@ const dxfNumber=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):"
 const toDxfPoint=value=>dxfNumber(value*100);
 export function exportDraftingDxf(doc) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
-  const rows=["0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","ENTITIES"];
+  const rows=["0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LTYPE","70","4","0","LTYPE","2","CONTINUOUS","70","0","3","Solid line","72","65","73","0","40","0","0","LTYPE","2","DASHED","70","0","3","Dashed __ __ __","72","65","73","2","40","1.0","49","0.6","74","0","49","-0.4","74","0","0","LTYPE","2","CENTER","70","0","3","Center ____ _ ____ _","72","65","73","4","40","2.0","49","1.25","74","0","49","-0.25","74","0","49","0.25","74","0","49","-0.25","74","0","0","LTYPE","2","DOT","70","0","3","Dotted . . . . .","72","65","73","2","40","0.5","49","0.1","74","0","49","-0.4","74","0","0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES"];
   const emit=(type,groups)=>{rows.push("0",type,...groups.flatMap(([code,value])=>[String(code),String(value)]))};
   for(const item of doc.data.entities){
     const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;

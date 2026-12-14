@@ -169,7 +169,7 @@ test("Drafting Studio triangle stencil and editable line styles are integrated",
  const source=await read("specialty-tools.js");
  assert.match(source,/\["triangle","قالب مثلث"\]/);
  assert.match(source,/if\(tool\.value==="triangle"\)/);
- assert.match(source,/closed:true,color:color\.value,stroke:Number\(stroke\.value\),lineStyle:lineStyle\.value/);
+ assert.match(source,/closed:true,color:color\.value,stroke:Number\(stroke\.value\),lineStyle:lineStyle\.value/);\n assert.match(source,/"arc","triangle"\]\.includes\(mode\)/);
  assert.match(source,/aria-label":"نمط الخط"/);
  assert.match(source,/dashPatterns=\{continuous:null,dashed:"12 7",center:"18 5 3 5",dotted:"2 6"\}/);
 });
