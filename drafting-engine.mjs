@@ -205,13 +205,14 @@ export function associateDraftingDimension(doc,dimensionId,targetEntityId) {
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
-export function constrainDraftingPoint(start,end,mode="free") {
+export function constrainDraftingPoint(start,end,mode="free",angleDegrees=45) {
   if(!finite(start?.x)||!finite(start?.y)||!finite(end?.x)||!finite(end?.y))throw new TypeError("Constraint coordinates must be finite.");
   const dx=end.x-start.x,dy=end.y-start.y;
   if(mode==="free")return {x:end.x,y:end.y};
   if(mode==="horizontal")return {x:end.x,y:start.y};
   if(mode==="vertical")return {x:start.x,y:end.y};
   if(mode==="diagonal-45"){const length=Math.max(Math.abs(dx),Math.abs(dy));return {x:start.x+Math.sign(dx||1)*length,y:start.y+Math.sign(dy||1)*length}}
+  if(mode==="fixed-angle"){if(!finite(angleDegrees))throw new TypeError("Fixed angle must be finite.");const length=Math.hypot(dx,dy),angle=angleDegrees*Math.PI/180;return{x:start.x+length*Math.cos(angle),y:start.y+length*Math.sin(angle)}}
   throw new TypeError("Unsupported geometric constraint.");
 }
 
