@@ -26,8 +26,9 @@ async function initWorkspace(){
  canvas.addEventListener("pointerup",stopDrawing);canvas.addEventListener("pointercancel",stopDrawing);
  function activateTool(nextTool,modeName){tool=nextTool;document.querySelectorAll(".tool-choice[data-tool]").forEach(item=>item.classList.toggle("active",item.dataset.tool===tool));document.querySelectorAll(".workspace-mode").forEach(item=>item.classList.toggle("active",item.dataset.mode===(modeName||({pen:"draw",eraser:"erase",line:"shapes",rect:"shapes",ellipse:"shapes",text:"text"}[tool]))));hint.textContent=toolHints[tool];if(project){project.activeTool=tool;project.activeMode=modeName||tool; scheduleSave()}}
  document.querySelectorAll(".tool-choice[data-tool]").forEach(button=>button.addEventListener("click",()=>activateTool(button.dataset.tool)));
- const modeTools={draw:"pen",shapes:"rect",text:"text",erase:"eraser"};
- document.querySelectorAll(".workspace-mode").forEach(button=>button.addEventListener("click",()=>activateTool(modeTools[button.dataset.mode],button.dataset.mode)));
+ const modeTools={draw:"pen",plan:"line",diagram:"rect",image:"pen"};
+ function setWorkspaceMode(mode){document.querySelectorAll(".workspace-mode").forEach(item=>item.classList.toggle("active",item.dataset.mode===mode));const panel=document.getElementById("imageTools");if(panel)panel.hidden=mode!=="image";const labels={draw:"محرر الرسم: استخدم القلم والأشكال والنصوص.",plan:"مخطط ثنائي الأبعاد: ارسم الجدران والخطوط والأشكال.",diagram:"مخططات توضيحية: أنشئ الأشكال والنصوص والروابط.",image:"تحرير الصور: أضف صورة واضبطها داخل المشروع."};hint.textContent=labels[mode]||toolHints[tool];activateTool(modeTools[mode]||"pen",mode)}
+ document.querySelectorAll(".workspace-mode").forEach(button=>button.addEventListener("click",()=>setWorkspaceMode(button.dataset.mode)));
  if(project.activeTool&&toolHints[project.activeTool])activateTool(project.activeTool,project.activeMode);
  document.getElementById("undoCanvas").addEventListener("click",()=>restoreHistory(undoStack,redoStack));document.getElementById("redoCanvas").addEventListener("click",()=>restoreHistory(redoStack,undoStack));
  function restoreHistory(from,to){if(!from.length)return;to.push(snapshot());const previous=from.pop();drawSnapshot(previous,()=>{setHistoryButtons();scheduleSave()})}
