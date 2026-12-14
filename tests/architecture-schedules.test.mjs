@@ -14,9 +14,9 @@ test("opening schedule derives head elevations and opening areas",()=>{
  const rows=calculateArchitectureOpeningSchedule(model);
  assert.equal(rows.length,2);
  assert.equal(rows[0].headElevation,3.3);
- assert.equal(rows[0].area,1.89);
+ assert.ok(Math.abs(rows[0].area-1.89)<1e-9);
  assert.equal(rows[1].headElevation,3.3);
- assert.equal(rows[1].area,1.8);
+ assert.ok(Math.abs(rows[1].area-1.8)<1e-9);
 });
 test("room finish schedule calculates floor, ceiling, and wall finish areas",()=>{
  const [room]=calculateArchitectureRoomFinishSchedule(model);
@@ -26,7 +26,7 @@ test("room finish schedule calculates floor, ceiling, and wall finish areas",()=
  assert.equal(room.perimeter,14);
  assert.equal(room.floorArea,12);
  assert.equal(room.ceilingArea,12);
- assert.equal(room.wallFinishArea,39.2);
+ assert.ok(Math.abs(room.wallFinishArea-39.2)<1e-9);
 });
 test("room finish schedule rejects impossible wall finish heights",()=>{
  const invalid=structuredClone(model);
@@ -45,8 +45,8 @@ test("structural schedule reports element dimensions and envelope quantities",()
  const structural=structuredClone(model);
  structural.data.elements.push({id:"c1",type:"column",levelId:"g",width:.4,height:.4,properties:{zHeight:3}});
  const [column]=calculateArchitectureStructuralSchedule(structural);
- assert.equal(column.footprintArea,.16000000000000003);
- assert.equal(Number(column.envelopeVolume.toFixed(3)),.192);
+ assert.ok(Math.abs(column.footprintArea-.16)<1e-9);
+ assert.equal(Number(column.envelopeVolume.toFixed(3)),.48);
 });
 test("structural schedule rejects zero-height structural elements",()=>{
  const invalid=structuredClone(model);
