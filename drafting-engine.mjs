@@ -168,12 +168,13 @@ export function resizeDraftingEntity(doc,id,handle,point) {
   let patch;
   if(item.type==="line"||item.type==="dimension"){
     if(handle==="start")patch={x:point.x,y:point.y};else if(handle==="end")patch={x2:point.x,y2:point.y};else throw new TypeError("Unsupported line grip.");
+  }else if(item.type==="arc"){if(handle==="arc-center")patch={cx:point.x,cy:point.y};else if(handle==="arc-radius")patch={radius:Math.hypot(point.x-item.cx,point.y-item.cy)};else if(handle==="arc-start"||handle==="arc-end"){const angle=Math.atan2(point.y-item.cy,point.x-item.cx)*180/Math.PI;patch=handle==="arc-start"?{startAngle:angle}:{endAngle:angle}}else throw new TypeError("Unsupported arc grip.");
   }else if(item.type==="rectangle"||item.type==="ellipse"){
     if(!["nw","ne","sw","se"].includes(handle))throw new TypeError("Unsupported shape grip.");
     const oppositeX=handle.endsWith("w")?item.x+item.width:item.x;
     const oppositeY=handle.startsWith("n")?item.y+item.height:item.y;
     patch={x:Math.min(point.x,oppositeX),y:Math.min(point.y,oppositeY),width:Math.abs(point.x-oppositeX),height:Math.abs(point.y-oppositeY)};
-  }else if(["pencil","polyline","curve"].includes(item.type)&&/^vertex-\\d+$/.test(handle)){const index=Number(handle.slice(7));const points=parseDraftingPath(item.path);if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");points[index]={...points[index],x:point.x,y:point.y};patch={path:serializeDraftingPath(points)}}else throw new TypeError("This drafting entity has no resize grips.");
+  }else if(["pencil","polyline","curve"].includes(item.type)&&/^vertex-\d+$/.test(handle)){const index=Number(handle.slice(7));const points=parseDraftingPath(item.path);if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");points[index]={...points[index],x:point.x,y:point.y};patch={path:serializeDraftingPath(points)}}else throw new TypeError("This drafting entity has no resize grips.");
   return updateDraftingEntity(doc,id,patch);
 }
 
