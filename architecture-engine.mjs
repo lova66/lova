@@ -313,3 +313,35 @@ export function validateArchitectureModel(doc) {
   }
   return { valid: errors.length === 0, errors, elementCount: doc.data.elements.length };
 }
+
+/**
+ * Splits the visible wall elevation into solid panels around explicitly hosted
+ * doors and windows. Coordinates are local to the wall's long axis and level.
+ * This is a face-preview helper, not a complete watertight BIM solid operation.
+ */
+export function calculateArchitectureWallElevationPanels(wall, openings=[], tolerance=1e-8) {
+ if(!wall||wall.type!=="wall"||![wall.x,wall.y,wall.width,wall.height].every(finite)||wall.width<=0||wall.height<=0)throw new TypeError("A valid wall is required.");
+ if(!Array.isArray(openings)||!finite(tolerance)||tolerance<0)throw new TypeError("Invalid wall opening inputs.");
+ const wallHeight=wall.properties?.zHeight??defaultHeight("wall");
+ if(!finite(wallHeight)||wallHeight<=0)throw new RangeError("Wall height must be positive.");
+ const alongX=wall.width>=wall.height,start=alongX?wall.x:wall.y,end=start+(alongX?wall.width:wall.height);
+ const voids=[];
+ for(const opening of openings){
+  if(!opening||!["door","window"].includes(opening.type)||opening.wallId!==wall.id||opening.levelId!==wall.levelId)continue;
+  const a=alongX?opening.x:opening.y,b=a+(alongX?opening.width:opening.height);
+  const sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9):0;
+  const height=Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2));
+  if(![a,b,sill,height].every(finite)||b<=a||sill<0||height<=0)continue;
+  const lo=Math.max(start,a),hi=Math.min(end,b),bottom=Math.max(0,sill),top=Math.min(wallHeight,sill+height);
+  if(hi-lo>tolerance&&top-bottom>tolerance)voids.push({start:lo,end:hi,bottom,top});
+ }
+ const xs=[start,end,...voids.flatMap(v=>[v.start,v.end])].sort((a,b)=>a-b).filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>tolerance);
+ const zs=[0,wallHeight,...voids.flatMap(v=>[v.bottom,v.top])].sort((a,b)=>a-b).filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>tolerance);
+ const panels=[];
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
+  const midX=(xs[i]+xs[i+1])/2,midZ=(zs[j]+zs[j+1])/2;
+  if(voids.some(v=>midX>v.start-tolerance&&midX<v.end+tolerance&&midZ>v.bottom-tolerance&&midZ<v.top+tolerance))continue;
+  panels.push({start:xs[i],end:xs[i+1],bottom:zs[j],top:zs[j+1]});
+ }
+ return panels;
+}
