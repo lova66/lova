@@ -256,9 +256,9 @@ function showArchitecture(){
  const detailGroup=node("section",{class:"architecture-inspector-group"});detailGroup.append(node("strong",{},"التسمية والخصائص الرأسية"));
  const elementLabel=node("input",{type:"text",placeholder:"مثال: جدار الواجهة الشمالية","aria-label":"اسم العنصر أو وصفه"}),wallThicknessInput=node("input",{type:"number",min:"0.05",step:"0.05",value:"0.2","aria-label":"سماكة الجدار بالمتر"}),elementHeightInput=node("input",{type:"number",min:"0.01",step:"0.1",value:"3","aria-label":"ارتفاع العنصر بالمتر"}),elementSillInput=node("input",{type:"number",min:"0",step:"0.1",value:"0.9","aria-label":"ارتفاع جلسة النافذة بالمتر"});
  const labelRow=node("label",{class:"architecture-field"},"اسم العنصر / الوصف");labelRow.append(elementLabel);detailGroup.append(labelRow);
- const thicknessRow=node("label",{class:"architecture-field","data-arch-property":"thickness"},"سماكة الجدار (م)");thicknessRow.append(wallThicknessInput);detailGroup.append(thicknessRow);
+ const thicknessRow=node("label",{class:"architecture-field","data-arch-property":"thickness"},"سماكة الجدار (م)");thicknessRow.hidden=true;thicknessRow.append(wallThicknessInput);detailGroup.append(thicknessRow);
  const heightRow=node("label",{class:"architecture-field"},"ارتفاع العنصر الرأسي (م)");heightRow.append(elementHeightInput);detailGroup.append(heightRow);
- const sillRow=node("label",{class:"architecture-field","data-arch-property":"sill"},"ارتفاع جلسة النافذة عن الأرض (م)");sillRow.append(elementSillInput);detailGroup.append(sillRow);
+ const sillRow=node("label",{class:"architecture-field","data-arch-property":"sill"},"ارتفاع جلسة النافذة عن الأرض (م)");sillRow.hidden=true;sillRow.append(elementSillInput);detailGroup.append(sillRow);
  inspector.append(detailGroup);
  const classificationGroup=node("section",{class:"architecture-inspector-group"});classificationGroup.append(node("strong",{},"تصنيف العنصر وطبقة الرسم"));
  const layerRow=node("label",{class:"architecture-field"},"طبقة العنصر");layerRow.append(layerSelect);classificationGroup.append(layerRow);inspector.append(classificationGroup);
