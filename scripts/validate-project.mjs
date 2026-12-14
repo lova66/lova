@@ -83,6 +83,11 @@ assert.ok(accountJs.includes("syncProjectsBidirectional"),"Account page must exp
 assert.ok(cloudSync.includes("workspace_state:{version:2,project:cloudProject"),"Cloud sync must save the full project state.");
 assert.ok(cloudSync.includes("begin_lova_project_upload")&&cloudSync.includes("complete_upload"),"Large assets must use quota-reserved private uploads.");
 assert.ok(cloudSync.includes("summary.conflicts++"),"Concurrent edits must be detected, not silently overwritten.");
+assert.ok(cloudSync.includes("listProjectVersions")&&cloudSync.includes("restoreProjectVersion"),"Private project version history must support listing and restore.");
+assert.ok(workspaceCloudSync.includes("getVersions")&&workspaceCloudSync.includes("restoreVersion"),"Workspace must expose verified version-history operations.");
+assert.ok(workspaceHtml.includes('id="refreshVersions"')&&workspaceHtml.includes('id="versionList"'),"Workspace must expose project version history UI.");
+assert.ok(workspaceJs.includes("استعادة هذه النسخة")&&workspaceJs.includes("cloudSync.restoreVersion"),"Project version restore must be wired to the workspace.");
+assert.ok(!/collaborat|realtime|presence|shared editing/i.test(workspaceCloudSync+cloudSync),"Project version history must not introduce live collaboration.");
 assert.ok(!/service_role|sb_secret_/i.test([specialtyTools,createJs,appJs,workspaceJs,storageJs,accountJs,cloudSync,workspaceCloudSync].join("\n")),"Server-only secrets must never appear in browser files.");
 
 console.log("LOVA static architecture checks passed.");
