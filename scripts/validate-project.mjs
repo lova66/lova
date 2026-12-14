@@ -135,6 +135,7 @@ assert.ok(specialtyTools.includes("parseDraftingPath(item.path).map")&&specialty
 assert.ok(draftingEngine.includes("export function calculateDraftingEntityMetrics")&&draftingTests.includes("entity metrics calculate lengths and DXF layer names")&&specialtyTools.includes("calculateDraftingEntityMetrics(item)"),"Drafting Studio must calculate and display entity measurements.");
 assert.ok(draftingEngine.includes("item.closed?1:0")&&draftingEngine.includes("layerFor=groups")&&draftingTests.includes("DXF layer names"),"DXF exchange must preserve closed polylines and layer mapping.");
 assert.ok(draftingEngine.includes("[420,trueColor]")&&draftingEngine.includes("styleFor=groups")&&draftingTests.includes("DXF round trip preserves supported metric drafting entities"),"DXF exchange must preserve supported entity colors and lineweights.");
+assert.ok(draftingEngine.includes('emit("HATCH",hatch)')&&draftingEngine.includes('record.type==="HATCH"')&&draftingTests.includes("DXF HATCH exports and round-trips SOLID, ANSI31 and CROSS fills on closed boundaries"),"Drafting Studio must round-trip standard single-loop DXF HATCH fills.");
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
