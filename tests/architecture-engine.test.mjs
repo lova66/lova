@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments,selectArchitectureFacadeElements,selectArchitectureSectionElements} from "../architecture-engine.mjs";
+import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments,snapArchitectureOpeningToWall,selectArchitectureFacadeElements,selectArchitectureSectionElements} from "../architecture-engine.mjs";
 
 test("creates a level-based architecture model",()=>{
  const doc=createArchitectureModel({id:"arch-1",grid:0.5});
@@ -184,6 +184,21 @@ test("supports editable window sill height for front elevations",()=>{
  assert.throws(()=>updateArchitectureElement(doc,"window-sill",{properties:{...doc.data.elements[0].properties,sillHeight:-.1}}),/sill/i);
 });
 
+test("snaps doors and windows to horizontal and vertical walls",()=>{
+ let doc=createArchitectureModel({id:"arch-opening-snap"});
+ doc=addArchitectureElement(doc,{id:"wall-horizontal",type:"wall",x:0,y:2,width:6,height:.2});
+ doc=addArchitectureElement(doc,{id:"wall-vertical",type:"wall",x:4,y:0,width:.2,height:6});
+ const door=snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:2.4,y:2.3,width:1.2,height:.1});
+ assert.deepEqual({x:door.x,y:door.y,width:door.width,height:door.height},{x:2.4,y:1.9,width:1.2,height:.2});
+ assert.equal(door.wallId,"wall-horizontal");
+ const window=snapArchitectureOpeningToWall(doc,{type:"window",levelId:"level-1",x:4.4,y:2,width:.1,height:1.5});
+ assert.deepEqual({x:window.x,y:window.y,width:window.width,height:window.height},{x:4,y:2,width:.2,height:1.5});
+ assert.equal(window.wallId,"wall-vertical");
+});
+test("rejects detached architectural openings instead of leaving floating doors or windows",()=>{
+ const doc=createArchitectureModel({id:"arch-opening-detached"});
+ assert.throws(()=>snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:8,y:8,width:1,height:.1}),/wall/i);
+});
 test("selects visible facade elements by either X or Y projection plane",()=>{
  let doc=createArchitectureModel({id:"arch-facade-selector"});
  doc=addArchitectureElement(doc,{id:"wall-x",type:"wall",x:0,y:2,width:8,height:.2});
