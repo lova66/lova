@@ -2,9 +2,10 @@
 import { listSpecializations } from "./catalog-service.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
+const viewOne=$("specialtyViewOne"),viewAll=$("specialtyViewAll");
 const programButtons=$("integratedProgramButtons"), programCount=$("integratedProgramCount"), programPanel=$("integratedProgramPanel");
 const programName=$("integratedProgramName"), programDescription=$("integratedProgramDescription"), programTools=$("integratedProgramTools"), stage=$("integratedEditorStage");
-let specialties=[], selectedSlug="", activeEditorId="", currentProject=null, saveTimer=null, blockWorkspace=null, renderToken=0;
+let specialties=[], selectedSlug="", specialtyView="one", activeEditorId="", currentProject=null, saveTimer=null, blockWorkspace=null, renderToken=0;
 const all=["architecture","interior-design","civil-structural","landscape","graphic-design","brand-identity","software-development","agriculture","health-sciences","natural-sciences","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","fashion-design","photography","arts-drawing","film-production","education","game-development","business-marketing","transport-automotive","geography-urban-planning"];
 const technical=["architecture","interior-design","civil-structural","landscape","agriculture","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","transport-automotive","geography-urban-planning"];
 const visual=["graphic-design","brand-identity","interior-design","fashion-design","photography","arts-drawing","film-production","education","business-marketing","product-design","game-development"];
@@ -320,7 +321,26 @@ function showSelected(editorId){
 }
 function populate(){const previous=activeEditorId;programButtons.replaceChildren();const list=specialtyEditors();list.forEach(e=>{const b=node("button",{type:"button",class:"integrated-program-button","data-editor-id":e.id,"aria-pressed":"false"},e.name);b.addEventListener("click",()=>showSelected(e.id));programButtons.append(b)});programCount.textContent=list.length+" محررات مدمجة لهذا التخصص";if(list.some(e=>e.id===previous))showSelected(previous);else{programPanel.hidden=true;stage.hidden=true;activeEditorId=""}}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"مساحة عمل مدمجة"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
-function render(){const term=(search.value||"").trim().toLowerCase(),list=specialtyEditors().filter(e=>!term||[e.name,e.description,...e.tools].some(v=>v.toLowerCase().includes(term)));grid.replaceChildren();const group=node("section",{class:"specialty-tool-group"});group.append(node("h3",{class:"specialty-tool-group-title"},"المحررات والأدوات المدمجة فعلياً في LOVA"));const cards=node("div",{class:"specialty-tool-group-grid"});list.forEach(e=>cards.append(card(e)));group.append(cards);grid.append(group);count.textContent=list.length+" محررات مدمجة";setStatus("كل عنصر ظاهر هنا يعمل داخل LOVA ولا يفتح موقعاً خارجياً.");if(!list.length)grid.append(node("p",{class:"specialty-tools-empty"},"لا يوجد محرر مدمج مسجل لهذا التخصص حالياً."))}
-async function init(){if(!select||!grid)return;try{specialties=await listSpecializations();select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(p);const match=specialties.find(s=>s.slug===slug);selectedSlug=match?.slug||specialties[0]?.slug||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});search.addEventListener("input",render);populate();render()}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
+function render(){
+ const term=(search.value||"").trim().toLowerCase();
+ grid.replaceChildren();
+ const matches=e=>!term||[e.name,e.description,...e.tools].some(v=>v.toLowerCase().includes(term));
+ let total=0;
+ const groups=specialtyView==="all"?specialties:[specialties.find(s=>s.slug===selectedSlug)].filter(Boolean);
+ groups.forEach(s=>{
+  const list=editors.filter(e=>e.specialties.includes(s.slug)&&matches(e));
+  if(!list.length)return;
+  total+=list.length;
+  const group=node("section",{class:"specialty-tool-group","data-specialty-group":s.slug});
+  group.append(node("h3",{class:"specialty-tool-group-title"},s.name_ar+" — "+s.name_en));
+  const cards=node("div",{class:"specialty-tool-group-grid"});
+  list.forEach(e=>cards.append(card(e)));
+  group.append(cards);grid.append(group);
+ });
+ count.textContent=total+" محرراً ضمن "+(specialtyView==="all"?"التخصصات الـ24":"التخصص المحدد");
+ setStatus(specialtyView==="all"?"عرض شامل لأدوات التخصصات الـ24. اختر أي محرر لفتحه داخل مساحة المشروع.":"أدوات التخصص المحدد. اختر أي محرر لفتحه داخل مساحة المشروع.");
+ if(!total)grid.append(node("p",{class:"specialty-tools-empty"},"لا توجد أدوات مسجلة تطابق البحث في هذا العرض."));
+}
+async function init(){if(!select||!grid)return;try{specialties=await listSpecializations();select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(p);const match=specialties.find(s=>s.slug===slug);selectedSlug=match?.slug||specialties[0]?.slug||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});viewOne?.addEventListener("click",()=>{specialtyView="one";viewOne.classList.add("active");viewOne.setAttribute("aria-pressed","true");viewAll?.classList.remove("active");viewAll?.setAttribute("aria-pressed","false");select.disabled=false;render()});viewAll?.addEventListener("click",()=>{specialtyView="all";viewAll.classList.add("active");viewAll.setAttribute("aria-pressed","true");viewOne?.classList.remove("active");viewOne?.setAttribute("aria-pressed","false");select.disabled=true;render()});search.addEventListener("input",render);populate();render()}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
 window.addEventListener("lova:project-ready",()=>{currentProject=window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(currentProject);const m=specialties.find(s=>s.slug===slug);if(m&&select){selectedSlug=m.slug;select.value=m.slug;populate();render()}});
 init();
