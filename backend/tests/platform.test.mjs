@@ -98,5 +98,7 @@ test("runtime reports provider inventory and only marks a responding worker heal
   assert.deepEqual(body.providers.find(x=>x.provider==="oracle").capabilities,["remote_desktop"]);
   assert.equal(body.providers.find(x=>x.provider==="google_cloud_run").state,"not_configured");
   const capabilities=await (await fetch("http://127.0.0.1:"+runtimePort+"/v1/capabilities")).json();
-  assert.equal(capabilities.desktop_sessions.available,false);\n  assert.equal(capabilities.session_launch_enabled,false);\n  assert.equal(capabilities.desktop_sessions.state,"worker_reachable_adapter_missing");
+  assert.equal(capabilities.desktop_sessions.available,false);
+  assert.equal(capabilities.session_launch_enabled,false);
+  assert.equal(capabilities.desktop_sessions.state,"worker_reachable_adapter_missing");
 });
