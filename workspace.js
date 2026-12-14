@@ -166,6 +166,39 @@ async function initWorkspace(){
 
  document.getElementById("downloadGlb").addEventListener("click",()=>{const active=document.querySelector(".workspace-mode.active")?.dataset.mode;if(active!=="decor3d"){alert("انتقل أولاً إلى استوديو 3D ثم أعد التنزيل.");return}const btn=document.getElementById("decor3dExport");if(!window.LOVADecor3D||!btn){alert("استوديو 3D لم يجهز بعد. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return}btn.click()});
 
+ const refreshVersionsButton=document.getElementById("refreshVersions"),versionList=document.getElementById("versionList");
+ refreshVersionsButton?.addEventListener("click",async()=>{
+  refreshVersionsButton.disabled=true;
+  if(versionList)versionList.textContent="جارٍ تحميل سجل النسخ الخاصة بحسابك…";
+  try{
+   if(!cloudSync)throw new Error("خدمة المزامنة غير مهيأة.");
+   await cloudSync.syncNow();
+   projects=await LOVAStorage.getProjects();
+   project=projects.find(item=>item.id===id)||project;
+   if(!project?.remoteId)throw new Error("لم يرتبط المشروع بالسحابة بعد. سجّل الدخول وتحقق من الاتصال ثم أعد المحاولة.");
+   const versions=await cloudSync.getVersions(project);
+   if(!versionList)return;
+   versionList.replaceChildren();
+   if(!versions.length){versionList.textContent="لا توجد نسخ سابقة بعد. ستُنشأ النسخة الأولى عند حفظ تعديل سحابي جديد.";return}
+   for(const version of versions){
+    const row=document.createElement("div");row.className="version-entry";row.setAttribute("role","listitem");
+    const info=document.createElement("div"),title=document.createElement("strong"),date=document.createElement("small");
+    title.textContent="النسخة رقم "+version.version_no+" — "+(version.project_name||project.name);
+    const stamp=version.source_updated_at||version.created_at;
+    date.textContent=stamp?new Date(stamp).toLocaleString(document.documentElement.lang==="en"?"en":"ar",{dateStyle:"medium",timeStyle:"short"}):"تاريخ غير متاح";
+    info.append(title,date);
+    const restore=document.createElement("button");restore.type="button";restore.textContent="استعادة هذه النسخة";
+    restore.addEventListener("click",async()=>{
+     if(!confirm("سيتم استبدال محتوى المشروع الحالي بهذه النسخة. سيحتفظ النظام بنسخة من الحالة الحالية قبل الاستعادة. هل تتابع؟"))return;
+     restore.disabled=true;setStatus("جارٍ استعادة النسخة المحددة…");
+     try{await cloudSync.restoreVersion(project,version.id);setStatus("تمت الاستعادة وحُفظت الحالة الحالية كسجل نسخة.");location.reload()}
+     catch(error){setStatus("تعذرت استعادة النسخة: "+(error.message||"خطأ غير معروف"));restore.disabled=false}
+    });
+    row.append(info,restore);versionList.append(row);
+   }
+  }catch(error){if(versionList)versionList.textContent=error.message||"تعذر تحميل سجل النسخ."}
+  finally{refreshVersionsButton.disabled=false}
+ });
  document.getElementById("importProject").addEventListener("change",event=>{const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=async()=>{try{const backup=JSON.parse(reader.result);if(backup.format!=="LOVA-PROJECT"||backup.version!==1||!backup.project||typeof backup.project.name!=="string")throw new Error("صيغة الملف غير مدعومة");if(!confirm("سيتم استبدال محتوى هذا المشروع بمحتوى النسخة الاحتياطية. هل تتابع؟"))return;project={...project,...backup.project,id:project.id,updatedAt:new Date().toISOString()};imageOriginal=backup.project.imageOriginal||null;if(backup.project.drawing)await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);resolve()};image.onerror=reject;image.src=backup.project.drawing});await saveProject();setStatus("تم استيراد النسخة وحفظها");document.getElementById("projectTitle").textContent=project.name;document.getElementById("projectMeta").textContent=project.specialty;document.getElementById("projectNotes").value=project.notes||"";undoStack.length=0;redoStack.length=0;setHistoryButtons()}catch(error){alert("تعذّر استيراد الملف: "+error.message)}finally{event.target.value=""}};reader.readAsText(file)});
 
  document.querySelectorAll("[data-decor-add]").forEach(button=>button.addEventListener("click",()=>addDecor(button.dataset.decorAdd,button.dataset.label||"")));
