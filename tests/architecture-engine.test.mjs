@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis} from "../architecture-engine.mjs";
+import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments} from "../architecture-engine.mjs";
 
 test("creates a level-based architecture model",()=>{
  const doc=createArchitectureModel({id:"arch-1",grid:0.5});
@@ -150,4 +150,18 @@ test("calculates vertical massing volume from editable element heights",()=>{
  const summary=calculateArchitectureSummary(doc);
  assert.ok(Math.abs(summary.approximateVolume-2.96)<1e-9);
  assert.equal(doc.data.elements[0].properties.zHeight,3);
+});
+
+test("wall opening segmentation creates real plan-view gaps for aligned doors and windows",()=>{
+ const wall={id:"w1",type:"wall",levelId:"ground",x:0,y:2,width:10,height:.2};
+ const door={id:"d1",type:"door",levelId:"ground",x:2,y:2.02,width:1,height:.1};
+ const window={id:"win1",type:"window",levelId:"ground",x:6,y:2.02,width:2,height:.1};
+ const otherLevel={id:"d2",type:"door",levelId:"upper",x:4,y:2.02,width:1,height:.1};
+ assert.deepEqual(calculateWallOpeningSegments(wall,[door,window,otherLevel]),[[0,2],[3,6],[8,10]]);
+});
+test("wall opening segmentation clips and merges overlapping openings and supports vertical walls",()=>{
+ const wall={id:"w2",type:"wall",levelId:"ground",x:3,y:0,width:.2,height:8};
+ const a={id:"d1",type:"door",levelId:"ground",x:3.02,y:1,width:.1,height:2};
+ const b={id:"win1",type:"window",levelId:"ground",x:3.01,y:2.5,width:.1,height:2};
+ assert.deepEqual(calculateWallOpeningSegments(wall,[a,b]),[[0,1],[4.5,8]]);
 });
