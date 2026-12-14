@@ -6,7 +6,7 @@ The architecture workspace is a native LOVA 2D metric drafting editor.
 
 ### Drawing and editing
 - Draw walls using a centerline gesture and a metric thickness value.
-- Draw rooms, doors, windows, columns, slabs, beams, stairs, dimensions, and text annotations.
+- Draw rooms, doors, windows, columns, slabs, beams, stairs, dimensions, and text annotations. Door/window elements aligned with a wall cut a corresponding opening in the 2D plan view; overlapping openings are merged and openings are limited to their own level.
 - Select and drag elements; edit X/Y, width, height, rotation, label, and layer.
 - Duplicate, delete, rotate by 15-degree increments, undo, and redo (up to 60 in-session states).
 - Keyboard shortcuts when the drawing surface has focus: Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+D, Delete/Backspace, Escape.
@@ -29,7 +29,7 @@ The architecture workspace is a native LOVA 2D metric drafting editor.
 
 ## Explicit scope limits
 
-This is a 2D drafting and quantity-assistance tool, not a complete commercial CAD/BIM platform. It does not currently provide parametric wall joins, automatic door/window openings cut into walls, dimension constraints, linked elevations/sections, IFC exchange, structural calculations, code compliance, a navigable 3D camera, or a coordinated 3D BIM model. Quantity values are geometric estimates based on the drawn rectangles and should be checked by a qualified designer before construction use.
+This is a 2D drafting and quantity-assistance tool, not a complete commercial CAD/BIM platform. It does not currently provide parametric wall joins, automatic wall openings in the axonometric 3D preview, dimension constraints, linked elevations/sections, IFC exchange, structural calculations, code compliance, a navigable 3D camera, or a coordinated 3D BIM model. Quantity values are geometric estimates based on the drawn rectangles and should be checked by a qualified designer before construction use.
 
 ## Verification
 
