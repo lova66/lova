@@ -49,6 +49,10 @@ assert.ok(workspaceJs.includes("LOVAStorage.saveProject"),"Workspace must save t
 assert.ok(workspaceJs.includes("project.decor3d=window.LOVADecor3D.serialize()"),"3D state must be saved with the project.");
 assert.ok(specialtyTools.includes("currentProject.specialtyWorkspace[editorId]=snapshot"),"Specialty editor state must be saved inside the project.");
 assert.ok(storageJs.includes("indexedDB.open")&&storageJs.includes("legacy-localstorage-v1"),"IndexedDB and safe legacy migration are required.");
+const workspaceMarkup=await read("workspace.html");
+assert.ok(workspaceMarkup.includes('id="downloadPdf"')&&workspaceMarkup.includes('id="downloadZip"'),"PDF and ZIP export controls must exist.");
+assert.ok(workspaceJs.includes('getElementById("downloadPdf").addEventListener')&&workspaceJs.includes('getElementById("downloadZip").addEventListener'),"PDF and ZIP export controls must be functional.");
+assert.ok(workspaceJs.includes("window.print()")&&workspaceJs.includes("JSZip"),"PDF print and ZIP generation implementations must exist.");
 
 assert.ok(accountJs.includes('from "./cloud-sync.mjs"'),"Account page must use the cloud sync module.");
 assert.ok(accountJs.includes("syncProjectsBidirectional"),"Account page must expose bidirectional sync.");
