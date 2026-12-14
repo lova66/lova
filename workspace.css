@@ -347,3 +347,7 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 .architecture-control-group-items select,.architecture-control-group-items input{min-width:105px;max-width:100%;padding:8px;border:1px solid #dcded2;border-radius:7px;background:#fff;color:#30352b;font:inherit;font-size:11px}
 .architecture-control-group-items button{min-height:36px}
 @media(max-width:640px){.architecture-control-group-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.architecture-control-group-items>*{min-width:0;width:100%}.architecture-control-group-items input[type=file]{grid-column:1/-1}.architecture-control-group-items button{white-space:normal;line-height:1.4}}
+
+
+/* Hide irrelevant Architecture Studio controls for the active view */
+.architecture-control-group[hidden]{display:none!important}
