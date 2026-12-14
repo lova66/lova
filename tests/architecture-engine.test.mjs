@@ -319,3 +319,24 @@ test("rotated wall opening segmentation ignores openings away from its local wal
  assert.equal(segments.length,2);
  assert.ok(Math.abs(segments[0][1]-1.13)<.02);
 });
+
+
+test("wall elevation panels create correctly rotated openings on rotated host walls",()=>{
+ const wall={id:"rotated-wall",type:"wall",levelId:"ground",x:0,y:2,width:6,height:.2,rotation:45,properties:{zHeight:3}};
+ const angle=Math.PI/4,cx=3,cy=2.1,localX=2.5,localY=2.1,dx=localX-cx,dy=localY-cy;
+ const center={x:cx+dx*Math.cos(angle)-dy*Math.sin(angle),y:cy+dx*Math.sin(angle)+dy*Math.cos(angle)};
+ const door={id:"rotated-door",type:"door",levelId:"ground",wallId:wall.id,x:center.x-.5,y:center.y-.1,width:1,height:.2,rotation:45,properties:{zHeight:2.1}};
+ const panels=calculateArchitectureWallElevationPanels(wall,[door]);
+ assert.ok(panels.length>0);
+ assert.equal(panels.some(panel=>(panel.start+panel.end)/2>2.49&&(panel.start+panel.end)/2<2.51&&panel.bottom<1&&panel.top>1),false);
+ assert.ok(panels.some(panel=>(panel.start+panel.end)/2>2.49&&(panel.start+panel.end)/2<2.51&&panel.bottom>=2.1));
+ assert.ok(panels.some(panel=>panel.start===0&&panel.end===2));
+});
+test("rotated wall elevation ignores openings outside the local wall thickness band",()=>{
+ const wall={id:"rotated-wall-band",type:"wall",levelId:"ground",x:0,y:2,width:6,height:.2,rotation:45,properties:{zHeight:3}};
+ const angle=Math.PI/4,cx=3,cy=2.1,localX=2.5,localY=3,dx=localX-cx,dy=localY-cy;
+ const center={x:cx+dx*Math.cos(angle)-dy*Math.sin(angle),y:cy+dx*Math.sin(angle)+dy*Math.cos(angle)};
+ const door={id:"away-door",type:"door",levelId:"ground",wallId:wall.id,x:center.x-.5,y:center.y-.1,width:1,height:.2,rotation:45,properties:{zHeight:2.1}};
+ const panels=calculateArchitectureWallElevationPanels(wall,[door]);
+ assert.ok(panels.some(panel=>panel.start===0&&panel.end===6&&panel.bottom===0&&panel.top===3));
+});

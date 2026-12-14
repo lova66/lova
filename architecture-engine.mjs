@@ -326,16 +326,18 @@ export function calculateArchitectureWallElevationPanels(wall, openings=[], tole
  if(!Array.isArray(openings)||!finite(tolerance)||tolerance<0)throw new TypeError("Invalid wall opening inputs.");
  const wallHeight=wall.properties?.zHeight??defaultHeight("wall");
  if(!finite(wallHeight)||wallHeight<=0)throw new RangeError("Wall height must be positive.");
- const alongX=wall.width>=wall.height,start=alongX?wall.x:wall.y,end=start+(alongX?wall.width:wall.height);
+ const alongX=wall.width>=wall.height,start=alongX?wall.x:wall.y,end=start+(alongX?wall.width:wall.height),cross=alongX?wall.y+wall.height/2:wall.x+wall.width/2,band=alongX?wall.height:wall.width;
  const voids=[];
  for(const opening of openings){
   if(!opening||!["door","window"].includes(opening.type)||opening.wallId!==wall.id||opening.levelId!==wall.levelId)continue;
-  const a=alongX?opening.x:opening.y,b=a+(alongX?opening.width:opening.height);
+  const box=projectedOpeningOnWall(wall,opening),a=alongX?box.minX:box.minY,b=alongX?box.maxX:box.maxY,lo=alongX?box.minY:box.minX,hi=alongX?box.maxY:box.maxX;
   const sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9):0;
   const height=Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2));
-  if(![a,b,sill,height].every(finite)||b<=a||sill<0||height<=0)continue;
-  const lo=Math.max(start,a),hi=Math.min(end,b),bottom=Math.max(0,sill),top=Math.min(wallHeight,sill+height);
-  if(hi-lo>tolerance&&top-bottom>tolerance)voids.push({start:lo,end:hi,bottom,top});
+  if(![a,b,lo,hi,sill,height].every(finite)||b<=a||sill<0||height<=0)continue;
+  const crossOverlap=Math.min(hi,cross+band/2+tolerance)-Math.max(lo,cross-band/2-tolerance);
+  if(crossOverlap<=0)continue;
+  const clippedStart=Math.max(start,a),clippedEnd=Math.min(end,b),bottom=Math.max(0,sill),top=Math.min(wallHeight,sill+height);
+  if(clippedEnd-clippedStart>tolerance&&top-bottom>tolerance)voids.push({start:clippedStart,end:clippedEnd,bottom,top});
  }
  const xs=[start,end,...voids.flatMap(v=>[v.start,v.end])].sort((a,b)=>a-b).filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>tolerance);
  const zs=[0,wallHeight,...voids.flatMap(v=>[v.bottom,v.top])].sort((a,b)=>a-b).filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>tolerance);
