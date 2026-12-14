@@ -77,9 +77,11 @@ async function syncLocalProjects() {
     for (const local of projects) {
       const remoteId = local.remoteId || (uuidPattern.test(local.id) ? local.id : crypto.randomUUID());
       let drawingPath = null;
+      let drawingSize = 0;
       if (typeof local.drawing === "string" && local.drawing.startsWith("data:image/")) {
         const blob = await (await fetch(local.drawing)).blob();
         drawingPath = user.id + "/" + remoteId + "/drawing.png";
+        drawingSize = blob.size;
         const { error: uploadError } = await supabase.storage.from("lova-user-files")
           .upload(drawingPath, blob, { contentType: blob.type || "image/png", upsert: true });
         if (uploadError) throw uploadError;
@@ -104,7 +106,7 @@ async function syncLocalProjects() {
       if (drawingPath) {
         const { error: fileError } = await supabase.from("lova_project_files").upsert({
           project_id: remoteId, user_id: user.id, storage_path: drawingPath,
-          file_name: "drawing.png", content_type: "image/png", size_bytes: 0
+          file_name: "drawing.png", content_type: "image/png", size_bytes: drawingSize
         }, { onConflict: "storage_path" });
         if (fileError) throw fileError;
       }
