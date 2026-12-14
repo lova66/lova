@@ -56,7 +56,8 @@ export function applyOperation(doc, operation) {
   }
   const key = parts.at(-1);
   const exists = Object.prototype.hasOwnProperty.call(parent, key);
-  const before = exists ? clone(parent[key]) : undefined;\n  let removed;
+  const before = exists ? clone(parent[key]) : undefined;
+  let removed;
   if (operation.type === "set") parent[key] = clone(operation.value);
   else if (operation.type === "delete") delete parent[key];
   else if (operation.type === "insert") {
@@ -67,7 +68,8 @@ export function applyOperation(doc, operation) {
   } else if (operation.type === "remove") {
     if (!Array.isArray(parent[key]) || !Number.isInteger(operation.index) || operation.index < 0 || operation.index >= parent[key].length)
       throw new RangeError("Invalid remove index.");
-    removed = clone(parent[key][operation.index]);\n    parent[key].splice(operation.index, 1);
+    removed = clone(parent[key][operation.index]);
+    parent[key].splice(operation.index, 1);
   } else throw new TypeError("Unsupported operation type.");
   next.revision += 1;
   next.updatedAt = now();
