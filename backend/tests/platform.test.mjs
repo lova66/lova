@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {spawn} from "node:child_process";
 import net from "node:net";
+import http from "node:http";
 import {once} from "node:events";
 import {fileURLToPath} from "node:url";
 import path from "node:path";
@@ -53,4 +54,25 @@ test("gateway proxies catalog and exposes dependency readiness",async t=>{
   assert.equal(apps.status,200);assert.equal((await apps.json()).items.length,16);
   const system=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/system");
   const state=await system.json();assert.equal(state.services.gateway,"online");assert.equal(state.compute.desktop_pool_configured,false);
+});
+test("gateway validates Supabase bearer sessions and never fakes a desktop launch",async t=>{
+  const authPort=await freePort(),gatewayPort=await freePort();
+  const auth=http.createServer((req,res)=>{
+    assert.equal(req.url,"/auth/v1/user");
+    assert.equal(req.headers.apikey,"public-test-key");
+    assert.equal(req.headers.authorization,"Bearer valid-test-token");
+    res.writeHead(200,{"content-type":"application/json"});
+    res.end(JSON.stringify({id:"00000000-0000-4000-8000-000000000001",email:"test@example.invalid"}));
+  });
+  auth.listen(authPort,"127.0.0.1");await once(auth,"listening");
+  const gateway=spawn(process.execPath,[path.join(root,"gateway.mjs")],{env:{...process.env,PORT:String(gatewayPort),SUPABASE_URL:"http://127.0.0.1:"+authPort,SUPABASE_ANON_KEY:"public-test-key",DESKTOP_POOL_ENABLED:"false"},stdio:"ignore"});
+  t.after(()=>{gateway.kill("SIGTERM");auth.close()});
+  await wait("http://127.0.0.1:"+gatewayPort+"/health/live",gateway);
+  const unauth=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/auth/me");
+  assert.equal(unauth.status,401);
+  const me=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/auth/me",{headers:{authorization:"Bearer valid-test-token"}});
+  assert.equal(me.status,200);assert.equal((await me.json()).user.id,"00000000-0000-4000-8000-000000000001");
+  const launch=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/sessions",{method:"POST",headers:{authorization:"Bearer valid-test-token"}});
+  const result=await launch.json();
+  assert.equal(launch.status,503);assert.equal(result.error,"desktop_pool_unavailable");assert.equal(result.user_id,"00000000-0000-4000-8000-000000000001");
 });
