@@ -218,7 +218,7 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/analyzeArchitectureModel\(architectureModel\)/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","decor3d","decor"\]/);
- assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor","interior"\]\)/);
+ assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model-making-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
@@ -356,7 +356,7 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/id:"bim",title:"جدول علاقات BIM"/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","decor3d","decor"\]/);
- assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor","interior"\]\)/);
+ assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model-making-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-quantities-summary/);
 });
@@ -446,5 +446,5 @@ test("Architecture suite exposes a native Model Making Studio with editable part
  for(const label of ["إضافة الجزء إلى المجسم","تصدير قائمة القص CSV","لوح القص","حصر المواد"])assert.ok(source.includes(label),label+" action missing");
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","modelmaking"/);
  const engine=await read("model-making-engine.mjs");assert.match(engine,/export function layoutModelCutSheet/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\\.js\\?v=20261215-model-making-v1/);
+ const html=await read("workspace.html");assert.ok(html.includes("specialty-tools.js?v=20261215-model-making-v1"));
 });
