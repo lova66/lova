@@ -32,3 +32,11 @@ test("Interior Studio includes expanded furniture and fixture presets with colli
  assert.match(interior,/interiorModel\.data\.objects\.some\(item=>x<item\.x\+item\.width/);
  assert.match(interior,/لا توجد مساحة فارغة كافية لهذا العنصر/);
 });
+
+test("Interior Studio exports editable furniture, rug and material schedules as CSV",()=>{
+ assert.match(interior,/تصدير جدول العناصر CSV/);
+ assert.match(interior,/lova-interior-schedule\.csv/);
+ assert.match(interior,/interiorModel\.data\.objects\.map/);
+ assert.match(interior,/interiorModel\.data\.rugs\.map/);
+ assert.match(interior,/interiorModel\.data\.materials\.map/);
+});
