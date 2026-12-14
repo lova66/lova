@@ -8,7 +8,7 @@ import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSc
 import { calculateArchitectureRoofFaces } from "./architecture-roofs.mjs";
 import { createArchitectureSolid, createArchitectureWallSolidWithOpenings, moveArchitectureSolidVertex, translateArchitectureSolid, calculateArchitectureSolidMetrics, validateArchitectureSolid, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
 import { createArchitectureSheetSvg } from "./architecture-sheets.mjs";
-import { createBrandIdentity, updateBrandIdentity, validateBrandIdentity, createBrandBoardSvg, createBrandCss } from "./brand-identity-engine.mjs";
+import { createBrandIdentity, updateBrandIdentity, validateBrandIdentity, createBrandBoardSvg, createBrandCss, calculateBrandContrast } from "./brand-identity-engine.mjs";
 import { createPhotoProject, createPhotoHistory, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments } from "./photo-engine.mjs";
 import { calculatePlantPopulation, calculateIrrigationVolume, calculateFertilizerRequirement, calculateSeedRate } from "./agriculture-engine.mjs";
 import { addArchitectureBimRelationship, removeArchitectureBimRelationship, validateArchitectureBimRelationships, calculateArchitectureBimGraph } from "./architecture-bim.mjs";
@@ -305,7 +305,7 @@ function showBrandStudio(){
  const exportJson=btn("تصدير الهوية JSON",()=>download("lova-brand-identity.json",JSON.stringify(brandModel,null,2),"application/json;charset=utf-8"));
  toolbar.append(field("اسم العلامة",name),field("الشعار النصي",tagline),field("اللون الرئيسي",primary),field("اللون الثانوي",secondary),field("لون التمييز",accent),field("الخلفية",background),field("الرمز",mark),field("التخطيط",layout),field("الخط",font),exportSvg,exportCss,exportJson);
  stage.append(toolbar,status,preview);
- function render(){const validation=validateBrandIdentity(brandModel);if(!validation.valid){status.textContent=validation.errors.join(" ");return}preview.innerHTML=createBrandBoardSvg(brandModel);status.textContent="تم تحديث معاينة الهوية. احفظ المشروع للاحتفاظ بالتغييرات."}
+ function render(){const validation=validateBrandIdentity(brandModel);if(!validation.valid){status.textContent=validation.errors.join(" ");return}preview.innerHTML=createBrandBoardSvg(brandModel);const primaryContrast=calculateBrandContrast(brandModel.colors.primary,brandModel.colors.background),secondaryContrast=calculateBrandContrast(brandModel.colors.secondary,brandModel.colors.background);status.textContent="التباين مقابل الخلفية — الرئيسي: "+primaryContrast.ratio+":1 ("+(primaryContrast.aaNormal?"مطابق AA للنص العادي":"لا يطابق AA للنص العادي")+ ") · الثانوي: "+secondaryContrast.ratio+":1 ("+(secondaryContrast.aaNormal?"مطابق AA":"راجع التباين")+ "). احفظ المشروع للاحتفاظ بالتغييرات."}
  function update(){try{brandModel=updateBrandIdentity(brandModel,{brandName:name.value,tagline:tagline.value,colors:{primary:primary.value,secondary:secondary.value,accent:accent.value,background:background.value},mark:mark.value,layout:layout.value,fontFamily:font.value});render();save()}catch(error){status.textContent="تعذر تحديث الهوية: "+(error.message||"راجع القيم المدخلة.")}}
  [name,tagline,primary,secondary,accent,background,mark,layout,font].forEach(input=>input.addEventListener("input",update));
  render();
