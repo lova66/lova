@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments} from "../architecture-engine.mjs";
+import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments,selectArchitectureFacadeElements,selectArchitectureSectionElements} from "../architecture-engine.mjs";
 
 test("creates a level-based architecture model",()=>{
  const doc=createArchitectureModel({id:"arch-1",grid:0.5});
@@ -182,4 +182,25 @@ test("supports editable window sill height for front elevations",()=>{
  doc=addArchitectureElement(doc,{id:"window-sill",type:"window",x:0,y:0,width:1.2,height:.1});
  assert.equal(doc.data.elements[0].properties.sillHeight,.9);
  assert.throws(()=>updateArchitectureElement(doc,"window-sill",{properties:{...doc.data.elements[0].properties,sillHeight:-.1}}),/sill/i);
+});
+
+test("selects visible facade elements by either X or Y projection plane",()=>{
+ let doc=createArchitectureModel({id:"arch-facade-selector"});
+ doc=addArchitectureElement(doc,{id:"wall-x",type:"wall",x:0,y:2,width:8,height:.2});
+ doc=addArchitectureElement(doc,{id:"wall-y",type:"wall",x:4,y:0,width:.2,height:8});
+ doc=addArchitectureElement(doc,{id:"hidden",type:"column",x:4,y:2,width:.3,height:.3});
+ doc=updateArchitectureLayer(doc,"structure",{visible:false});
+ assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2).map(el=>el.id).sort(),["wall-x","wall-y"]);
+ assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","x",4).map(el=>el.id).sort(),["wall-x","wall-y"]);
+ assert.throws(()=>selectArchitectureFacadeElements(doc,"level-1","z",0),/facade/i);
+});
+test("selects section elements by vertical cut height and window sill",()=>{
+ let doc=createArchitectureModel({id:"arch-section-selector"});
+ doc=updateArchitectureLevel(doc,"level-1",{elevation:3});
+ doc=addArchitectureElement(doc,{id:"wall-cut",type:"wall",x:0,y:0,width:5,height:.2,properties:{zHeight:3}});
+ doc=addArchitectureElement(doc,{id:"door-cut",type:"door",x:1,y:0,width:1,height:.1,properties:{zHeight:2.1}});
+ doc=addArchitectureElement(doc,{id:"window-cut",type:"window",x:3,y:0,width:1,height:.1,properties:{zHeight:1.2,sillHeight:.9}});
+ assert.deepEqual(selectArchitectureSectionElements(doc,"level-1",1).map(el=>el.id).sort(),["door-cut","wall-cut"]);
+ assert.deepEqual(selectArchitectureSectionElements(doc,"level-1",2.5).map(el=>el.id),["wall-cut"]);
+ assert.throws(()=>selectArchitectureSectionElements(doc,"level-1",-1),/height/i);
 });
