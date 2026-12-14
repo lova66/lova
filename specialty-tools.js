@@ -764,12 +764,7 @@ function showArchitecture(){
  const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"أدوات المشروع"});
  const centerColumn=node("section",{class:"architecture-center-column","aria-label":"لوحة الرسم"});
  const bottomDock=node("section",{class:"architecture-bottom-dock","aria-label":"جداول ومخرجات المشروع"});
- const drawingGroup=bar.querySelector('[data-arch-group="drawing"]');
- const viewGroup=bar.querySelector('[data-arch-group="view"]');
- const levelsGroup=bar.querySelector('[data-arch-group="levels"]');
- if(drawingGroup)leftRail.append(drawingGroup);
- if(viewGroup)leftRail.append(viewGroup);
- if(levelsGroup)leftRail.append(levelsGroup);
+ // Keep the complete live toolbar together so no existing control is detached or lost.
  commandBar.append(bar);
  leftRail.append(quickGuide,siteDetails);
  centerColumn.append(wrap,summary);
