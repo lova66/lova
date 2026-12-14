@@ -216,10 +216,10 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/calculateArchitectureBimGraph\(architectureModel\)/);
  assert.match(source,/calculateArchitectureBimElementSchedule\(architectureModel\)/);
  assert.match(source,/analyzeArchitectureModel\(architectureModel\)/);
- assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor","interior"\]\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
 
@@ -240,9 +240,9 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  assert.match(source,/renderSunElevation/);
  assert.match(source,/renderAmbient/);
  assert.match(source,/تصدير مشهد SVG/);
- assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
 });
 
@@ -256,9 +256,9 @@ test("Architecture suite exposes a standalone sheet and documentation studio usi
  assert.match(source,/sheetFormat/);assert.match(source,/sheetOrientation/);assert.match(source,/sheetMargin/);
  assert.match(source,/sheetScale/);assert.match(source,/sheetSectionHeight/);
  assert.match(source,/تصدير اللوحة SVG/);
- assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
 });
 
@@ -274,9 +274,9 @@ test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>
  assert.match(source,/validateArchitectureSolid\(updated\)/);
  assert.match(source,/model3dElement/);assert.match(source,/model3dVertex/);
  assert.match(source,/تصدير الشبكة JSON/);
- assert.match(source,/if\(\["bim","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
 });
 
@@ -312,7 +312,7 @@ test("Civil & Structural Studio exposes working engineering calculators and repo
  assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);
  assert.match(source,/priorInputs\[calculator\.value\]=values/);
  assert.match(source,/lastReport=null;renderFields\(\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
 });
 
 
@@ -326,7 +326,7 @@ test("Graphic Design Studio provides editable vector shapes, freehand paths, tex
  assert.match(source,/graphicSvg/);
  assert.match(source,/if\(tag==="text"\)copy\.textContent=source\.textContent\|\|""/);
  assert.match(source,/تصدير SVG/);assert.match(source,/تصدير PNG/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
 });
 
 
@@ -337,10 +337,11 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/function showQuantitiesStudio\(\)/);
  for(const fn of ["calculateArchitectureOpeningSchedule","calculateArchitectureRoomFinishSchedule","calculateArchitectureStructuralSchedule","calculateArchitectureBimElementSchedule","analyzeArchitectureModel"])assert.ok(source.includes(fn+"(architectureModel)"),"Quantity schedule engine missing: "+fn);
  assert.match(source,/تصدير جميع الجداول CSV/);
- assert.match(source,/lova-openings-schedule\.csv/);
- assert.match(source,/lova-finishes-schedule\.csv/);
- assert.match(source,/lova-structure-schedule\.csv/);
- assert.match(source,/lova-bim-schedule\.csv/);
+ assert.match(source,/download\("lova-"\+section\.id\+"-schedule\.csv"/);
+ assert.match(source,/id:"openings",title:"جدول الأبواب والنوافذ"/);
+ assert.match(source,/id:"finishes",title:"حصر تشطيبات الغرف"/);
+ assert.match(source,/id:"structure",title:"جدول العناصر الإنشائية"/);
+ assert.match(source,/id:"bim",title:"جدول علاقات BIM"/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
