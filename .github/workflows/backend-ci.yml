@@ -1,0 +1,35 @@
+name: LOVA backend CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "deploy/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "deploy/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check backend syntax
+        run: |
+          node --check backend/common.mjs
+          node --check backend/catalog.mjs
+          node --check backend/runtime.mjs
+          node --check backend/gateway.mjs
+      - name: Run backend integration tests
+        working-directory: backend
+        run: npm test
+      - name: Validate compose configuration
+        run: docker compose -f deploy/docker-compose.yml config --quiet
