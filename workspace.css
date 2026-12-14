@@ -59,3 +59,5 @@
 .decor-properties input#decorRotation{width:72px}
 
 .decor-snap{display:flex;align-items:center;gap:6px}.decor-snap input{accent-color:var(--olive)}.decor-tool-panel .decor-properties input[type=checkbox]{width:16px;height:16px}
+
+.floor-material-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;background:#f7f5ee;border:1px solid var(--line);border-radius:8px}.floor-material-row label{font-size:11px;font-weight:700;color:var(--olive-dark)}.floor-material-row select{border:1px solid var(--line);border-radius:7px;background:#fff;padding:8px;font:inherit;font-size:11px;color:var(--ink)}.floor-material-row button{border:1px solid var(--olive);background:#fff;color:var(--olive-dark);border-radius:7px;padding:8px 11px;font:inherit;font-size:11px;cursor:pointer}@media(max-width:600px){.floor-material-row{display:grid;grid-template-columns:1fr 1fr}.floor-material-row label{grid-column:1/-1}.floor-material-row select,.floor-material-row button{width:100%;min-width:0}}
