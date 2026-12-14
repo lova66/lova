@@ -23,7 +23,7 @@ The architecture workspace is a native LOVA 2D metric drafting editor.
 ### Quantities and output
 - Per-level summary for element count, room count and area, room perimeter, approximate wall length, slab area, and estimated volume.
 - Each element carries an editable vertical height (Z) in metres. Windows also carry an editable sill height.
-- Three display modes: 2D plan, a configurable front-elevation projection along a chosen Y coordinate, and an axonometric 3D massing preview. The front elevation shows horizontal walls, doors/windows as openings, and columns/beams/slabs intersecting the selected facade line. Both elevation and axonometric modes are previews, not coordinated BIM drawings.
+- Four display modes: 2D plan, front elevation from either X or Y direction, a horizontal section-cut plan at an editable Z height, and an axonometric massing preview with adjustable camera angle and zoom. Front elevations show walls and aligned openings plus intersecting columns/beams/slabs. The horizontal section plan filters elements by their vertical intersection with the cut plane and only shows openings intersected by that plane. Elevation, section and axonometric modes are previews, not coordinated BIM drawings.
 - Export editable model data as JSON.
 - Export a CSV element schedule with level, layer, type, label, coordinates, plan dimensions, vertical height, rotation, room/slab area, and estimated volume.
 - Export the current drawing as SVG and use browser print to save a PDF.
