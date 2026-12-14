@@ -18,6 +18,7 @@ First native program in the architecture suite. It is implemented as an independ
 - The current scale selector records the drawing sheet scale; it does not yet convert pointer coordinates into calibrated physical measurements or guarantee print scale.
 - Entity selection and drag-to-move are implemented, including translation of freehand path geometry.
 - Grid snapping is available at 1 m increments; disabling snapping retains tenths of the internal drawing unit.
+- Optional object snapping targets visible entity endpoints, line midpoints, rectangle corners, and centers. A tested geometry service ignores hidden layers and validates snap inputs.
 - A property inspector edits entity coordinates and dimensions. Arrow keys move a selected entity; Shift increases the movement increment. Delete removes it; Ctrl+Z/Ctrl+Y navigate the current editor history.
 - The scale selector currently stores a declared sheet-scale value only. It does not yet recalibrate geometry or guarantee true-scale printing. SVG export is vector output at the editor viewBox dimensions, not a certified A3 plot.
 - Grip handles, object snaps, constraints, dimension recalculation after geometry edits, calibrated print layout, and DXF exchange remain future work.
