@@ -436,3 +436,13 @@ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas [data-dr
  body.lova-program-focused[data-lova-editor="drafting"] .drafting-layers{order:2}
  body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas-wrap{order:1}
 }
+
+
+/* Architecture Studio: opening schedule */
+.architecture-opening-schedule{margin:18px 0;padding:14px;border:1px solid rgba(104,119,71,.28);border-radius:14px;background:var(--panel,#fff);color:var(--text,#273026);overflow:hidden}
+.architecture-schedule-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.architecture-schedule-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.architecture-schedule-table th,.architecture-schedule-table td{padding:9px 10px;border-bottom:1px solid rgba(104,119,71,.18);text-align:start;white-space:nowrap}
+.architecture-schedule-table th{background:rgba(104,119,71,.1);font-weight:700}
+.architecture-opening-schedule{overflow-x:auto}
+@media(max-width:640px){.architecture-opening-schedule{padding:10px}.architecture-schedule-table{font-size:12px}.architecture-schedule-table th,.architecture-schedule-table td{padding:7px}}
