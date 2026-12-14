@@ -5,9 +5,9 @@ import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSc
 const model={data:{
  levels:[{id:"g",name:"Ground",elevation:1.2}],
  elements:[
-  {id:"d1",type:"door",levelId:"g",width:0.9,height:0.1,properties:{zHeight:2.1}},
-  {id:"w1",type:"window",levelId:"g",width:1.5,height:0.1,properties:{zHeight:1.2,sillHeight:0.9}},
-  {id:"r1",type:"room",levelId:"g",label:"Living",width:4,height:3,properties:{finishFloor:"porcelain",finishWall:"paint",finishCeiling:"gypsum",finishWallHeight:2.8}}
+  {id:"d1",type:"door",levelId:"g",x:1,y:0,width:0.9,height:0.1,properties:{zHeight:2.1}},
+  {id:"w1",type:"window",levelId:"g",x:2,y:0,width:1.5,height:0.1,properties:{zHeight:1.2,sillHeight:0.9}},
+  {id:"r1",type:"room",levelId:"g",label:"Living",x:0,y:0,width:4,height:3,properties:{finishFloor:"porcelain",finishWall:"paint",finishCeiling:"gypsum",finishWallHeight:2.8}}
  ]
 }};
 test("opening schedule derives head elevations and opening areas",()=>{
