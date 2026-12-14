@@ -60,3 +60,22 @@ test("duplicates elements and reports architectural quantities",()=>{
  assert.equal(result.wallLength,8);
  assert.equal(result.elementCount,3);
 });
+
+test("supports dimension annotations and text notes as editable elements",()=>{
+ let doc=createArchitectureModel({id:"arch-annotations",grid:.1});
+ doc=addArchitectureElement(doc,{id:"dim-1",type:"dimension",x:0,y:0,width:4,height:.1,label:"4.00 m"});
+ doc=addArchitectureElement(doc,{id:"note-1",type:"text",x:1,y:1,width:1,height:.1,label:"مدخل رئيسي"});
+ assert.equal(validateArchitectureModel(doc).valid,true);
+ doc=updateArchitectureElement(doc,"dim-1",{rotation:90});
+ assert.equal(doc.data.elements.find(x=>x.id==="dim-1").rotation,90);
+ assert.throws(()=>updateArchitectureElement(doc,"note-1",{levelId:"missing"}));
+});
+test("reports room perimeter and slab area with metric units",()=>{
+ let doc=createArchitectureModel({id:"arch-quantities"});
+ doc=addArchitectureElement(doc,{id:"room-1",type:"room",x:0,y:0,width:5,height:4});
+ doc=addArchitectureElement(doc,{id:"slab-1",type:"slab",x:0,y:0,width:5,height:4});
+ const summary=calculateArchitectureSummary(doc);
+ assert.equal(summary.roomArea,20);
+ assert.equal(summary.roomPerimeter,18);
+ assert.equal(summary.slabArea,20);
+});
