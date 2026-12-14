@@ -197,6 +197,7 @@ assert.ok(architectureEngine.includes("export function updateArchitectureSite")&
 assert.ok(specialtyTools.includes("إعدادات الموقع والمحاور")&&specialtyTools.includes("إضافة محور")&&specialtyTools.includes("data-arch-north"),"Architecture workspace must expose site north orientation and editable grid axes.");
 assert.ok(architectureTests.includes("stores site north orientation and named snapped grid axes"),"Architecture site and axis regression tests are required.");
 
+assert.ok(architectureMesh.includes("export function calculateArchitectureFaceLighting")&&specialtyTools.includes("controlGroup(\"lighting\"")&&specialtyTools.includes("زاوية ضوء الشمس"),"Architecture 3D preview must expose directional and ambient lighting controls.");
 assert.ok(architectureMesh.includes("export function createArchitectureSolid")&&architectureMesh.includes("export function moveArchitectureSolidVertex")&&architectureMesh.includes("export function validateArchitectureSolid"),"Native architecture solid mesh and validated vertex editing APIs are required.");
 assert.ok(architectureMeshTests.includes("creates a closed editable prism")&&architectureMeshTests.includes("rejects invalid indices"),"Native architecture mesh regression tests are required.");
 assert.ok(specialtyTools.includes('from "./architecture-mesh.mjs"')&&specialtyTools.includes("createArchitectureSolid(el,z0)"),"Architecture axonometric view must render native solid mesh faces.");
