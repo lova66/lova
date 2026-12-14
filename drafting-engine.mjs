@@ -16,7 +16,7 @@ export function validateDraftingDocument(doc) {
   if(!Array.isArray(doc?.data?.entities)) errors.push("Drafting entities must be an array.");
   else for(const [i,e] of doc.data.entities.entries()){
     if(!e||!DRAFTING_TOOLS.includes(e.type)||e.type==="select"||e.type==="eraser")errors.push("Invalid drafting entity at "+i+".");
-    if(![e.x,e.y,e.x2,e.y2,e.width,e.height].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates at "+i+".");
+    if(![e.x,e.y,e.x2,e.y2,e.width,e.height,e.rotation].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates or rotation at "+i+".");
     if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
   }
   return {valid:errors.length===0,errors};
@@ -38,7 +38,7 @@ export function updateDraftingEntity(doc,id,patch) {
   const layer=next.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
   const merged={...item,...clone(patch),id};
   if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
-  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates must be finite.");
+  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite.");
   Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function removeDraftingEntity(doc,id) {
