@@ -92,3 +92,9 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - A live circular preview follows the pointer; the centre and radius respect the active grid/object snapping settings.
 - The resulting circle remains selectable, movable, resizable through grips, measurable, layer-aware, and included in the existing SVG/DXF/JSON export paths. It is stored as an ordinary editable ellipse, not a raster overlay.
 - This is a 2D drafting compass tool; it does not claim physical instrument simulation.
+
+
+## Drafting templates and line conventions
+- Added a drag-defined triangular drafting stencil. It creates a closed native editable polyline (three vertices), not a static symbol.
+- Added continuous, dashed, centerline, and dotted line styles for new drafting entities. SVG rendering reflects the selected convention.
+- DXF export writes standard linetype names (CONTINUOUS, DASHED, CENTER, DOT); DXF import maps those names back into editable LOVA line-style properties. Receiving CAD applications may apply their own linetype scale.

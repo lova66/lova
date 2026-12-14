@@ -163,3 +163,13 @@ test("Drafting Studio compass creates an editable circle from a center and radiu
  assert.match(source,/if\(tool\.value==="compass"\)\{const center=points\[0\]/);
  assert.match(source,/type:"ellipse",x:start\.x-radius,y:start\.y-radius,width:radius\*2,height:radius\*2/);
 });
+
+
+test("Drafting Studio triangle stencil and editable line styles are integrated",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/\["triangle","قالب مثلث"\]/);
+ assert.match(source,/if\(tool\.value==="triangle"\)/);
+ assert.match(source,/closed:true,color:color\.value,stroke:Number\(stroke\.value\),lineStyle:lineStyle\.value/);
+ assert.match(source,/aria-label":"نمط الخط"/);
+ assert.match(source,/dashPatterns=\{continuous:null,dashed:"12 7",center:"18 5 3 5",dotted:"2 6"\}/);
+});
