@@ -59,10 +59,48 @@ export function calculateArchitectureBimElementSchedule(model){
  });
 }
 
+
+function footprintCorners(item){
+ const cx=item.x+item.width/2,cy=item.y+item.height/2,a=(item.rotation||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
+ return [[-item.width/2,-item.height/2],[item.width/2,-item.height/2],[item.width/2,item.height/2],[-item.width/2,item.height/2]].map(([x,y])=>({x:cx+x*c-y*sn,y:cy+x*sn+y*c}));
+}
+function overlapsOnAxis(a,b,axis){
+ const project=points=>points.map(p=>p.x*axis.x+p.y*axis.y);
+ const aa=project(a),bb=project(b);
+ return Math.min(Math.max(...aa),Math.max(...bb))-Math.max(Math.min(...aa),Math.min(...bb))>1e-5;
+}
+function footprintsOverlap(a,b){
+ const pa=footprintCorners(a),pb=footprintCorners(b);
+ for(const polygon of [pa,pb])for(let i=0;i<4;i++){
+  const p=polygon[i],q=polygon[(i+1)%4],dx=q.x-p.x,dy=q.y-p.y,length=Math.hypot(dx,dy);
+  if(length<1e-10)continue;
+  const axis={x:-dy/length,y:dx/length};
+  if(!overlapsOnAxis(pa,pb,axis))return false;
+ }
+ return true;
+}
+export function calculateArchitectureSpatialConflicts(model){
+ const elements=Array.isArray(model?.data?.elements)?model.data.elements:[];
+ const levels=Array.isArray(model?.data?.levels)?model.data.levels:[];
+ const solidTypes=new Set(["wall","column","beam","slab","stair"]);
+ const candidates=elements.filter(item=>solidTypes.has(item.type)&&[item.x,item.y,item.width,item.height].every(finite)&&item.width>0&&item.height>0);
+ const conflicts=[];
+ for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
+  const a=candidates[i],b=candidates[j];if(a.levelId!==b.levelId||!footprintsOverlap(a,b))continue;
+  const level=levels.find(item=>item.id===a.levelId),base=level?.elevation??0;
+  const aBottom=base+(finite(a.properties?.baseOffset)?a.properties.baseOffset:0),bBottom=base+(finite(b.properties?.baseOffset)?b.properties.baseOffset:0);
+  const aTop=aBottom+(a.properties?.zHeight??1),bTop=bBottom+(b.properties?.zHeight??1);
+  const verticalOverlap=Math.min(aTop,bTop)-Math.max(aBottom,bBottom);
+  if(verticalOverlap<=1e-5)continue;
+  conflicts.push({code:"spatial_solid_overlap",severity:"review",levelName:level?.name||"—",elementId:a.id,relatedElementId:b.id,verticalOverlap,message:"تداخل حجمي محتمل بين عنصرين؛ قد يكون اتصالاً إنشائياً مقصوداً، لذا يلزم التحقق من النموذج ثلاثي الأبعاد."});
+ }
+ return conflicts;
+}
+
 export function analyzeArchitectureModel(model){
  const elements=Array.isArray(model?.data?.elements)?model.data.elements:[];
  const levels=Array.isArray(model?.data?.levels)?model.data.levels:[];
- const warnings=[];
+ const warnings=calculateArchitectureSpatialConflicts(model);
  const levelName=id=>levels.find(level=>level.id===id)?.name||"—";
  const walls=elements.filter(item=>item.type==="wall");
  for(const opening of elements.filter(item=>item.type==="door"||item.type==="window")){

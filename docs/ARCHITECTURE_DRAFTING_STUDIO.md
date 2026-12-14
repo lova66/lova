@@ -118,3 +118,9 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - The title block contains project, drawing title, drawing number, designer, issue date, level/elevation, paper size, orientation, and drawing scale.
 - A live inline SVG preview is rendered inside the same Architecture Studio workspace before export. The fourth panel is explicitly a horizontal plan cut at the selected height (not a vertical building section); it filters walls, openings, and columns by their vertical intersection. The output remains vector SVG; this update does not claim native PDF generation or certified plotting.
 - The composer validates supported orientation/margin presets and escapes user-entered title-block text. Viewport overflow is rejected rather than silently rescaled.
+
+
+## Preliminary 3D spatial conflict review
+- Model QA now performs an oriented-rectangle (OBB/SAT) footprint intersection check for walls, columns, beams, slabs, and stairs, then filters candidate conflicts by vertical interval and project level.
+- Findings are labelled as review warnings, not definitive errors: intersections at beam-column or wall junctions can be intentional, and this check does not replace a solid-kernel Boolean clash detector. Rotated plan footprints are accounted for; openings, roof solids, and detailed mesh-face intersections are outside this check.
+- Regression tests cover overlap detection, rotated footprints, vertical separation, and level separation.

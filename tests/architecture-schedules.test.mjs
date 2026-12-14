@@ -112,3 +112,24 @@ test("BIM element schedule exposes stable element IDs and incoming/outgoing rela
  assert.equal(room.incomingCount,1);
  assert.equal(room.relationshipTypes,"contained_in");
 });
+
+test("rotated solid spatial conflicts use oriented footprints and vertical overlap",()=>{
+ const checked={data:{levels:[{id:"g",name:"Ground",elevation:0}],elements:[
+  {id:"column",type:"column",levelId:"g",x:0,y:0,width:.5,height:.5,rotation:0,properties:{zHeight:3}},
+  {id:"beam",type:"beam",levelId:"g",x:.2,y:-1,width:.25,height:2,rotation:0,properties:{zHeight:.4}},
+  {id:"separate",type:"slab",levelId:"g",x:5,y:5,width:1,height:1,properties:{zHeight:.2}}
+ ]}};
+ const conflicts=(await import("../architecture-schedules.mjs")).calculateArchitectureSpatialConflicts(checked);
+ assert.equal(conflicts.length,1);
+ assert.equal(conflicts[0].elementId,"column");
+ assert.equal(conflicts[0].relatedElementId,"beam");
+});
+test("spatial conflict checker ignores solids separated vertically and on other levels",async()=>{
+ const checked={data:{levels:[{id:"g",name:"Ground",elevation:0},{id:"l1",name:"First",elevation:4}],elements:[
+  {id:"a",type:"column",levelId:"g",x:0,y:0,width:1,height:1,properties:{zHeight:2}},
+  {id:"b",type:"beam",levelId:"g",x:0,y:0,width:1,height:1,properties:{zHeight:1,baseOffset:3}},
+  {id:"c",type:"slab",levelId:"l1",x:0,y:0,width:1,height:1,properties:{zHeight:.2}}
+ ]}};
+ const conflicts=(await import("../architecture-schedules.mjs")).calculateArchitectureSpatialConflicts(checked);
+ assert.equal(conflicts.length,0);
+});
