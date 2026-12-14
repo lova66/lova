@@ -758,29 +758,29 @@ function showArchitecture(){
  refreshLevels();draw();
  // Compose the native Architecture Studio into a clear three-column workspace.
  const workspaceShell=node("section",{class:"architecture-workspace-shell","aria-label":"مساحة عمل Architecture Studio"});
- const workspaceIntro=node("div",{class:"architecture-workspace-intro"});
- workspaceIntro.append(node("div",{class:"architecture-workspace-kicker"},"LOVA · ARCHITECTURE STUDIO"),node("h2",{},"مساحة التصميم المعماري"),node("p",{},"ارسم وعدّل المخطط، راقب خصائص العناصر، وانتقل بين المساقط والواجهات من مساحة واحدة."));
- const commandBar=node("div",{class:"architecture-command-bar"});
- const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"قائمة برامج الهندسة المعمارية"});
- const programSwitcher=node("section",{class:"architecture-program-switcher"});
- programSwitcher.append(node("strong",{class:"architecture-panel-title"},"التبديل بين البرامج"));
- programSwitcher.append(node("p",{class:"architecture-switcher-help"},"انتقل بين أدواتك دون مغادرة المشروع."));
- const architecturePrograms=[["architecture","Architecture Studio","المخططات المعمارية"],["drafting","Drafting Studio","الرسم اليدوي واللوحات"],["cad","CAD Studio","الرسم الهندسي 2D"],["plan","Plan Studio","المخططات والقياسات"],["decor3d","3D Modeling Studio","النمذجة ثلاثية الأبعاد"],["decor","Visual Design Studio","التكوين والديكور 2D"],["interior","Interior Design Studio","التصميم الداخلي"]];
- architecturePrograms.forEach(([id,label,description])=>{if(!editors.some(editor=>editor.id===id))return;const action=node("button",{type:"button",class:"architecture-program-switch"+(id==="architecture"?" is-active":""),"data-program-id":id});action.append(node("span",{class:"architecture-program-switch-name"},label),node("small",{},description));action.addEventListener("click",()=>showSelected(id));programSwitcher.append(action)});
- leftRail.append(programSwitcher);
- const centerColumn=node("section",{class:"architecture-center-column","aria-label":"لوحة الرسم"});
- const bottomDock=node("section",{class:"architecture-bottom-dock","aria-label":"جداول ومخرجات المشروع"});
- // Keep the complete live toolbar together so no existing control is detached or lost.
- commandBar.append(bar);
- leftRail.append(quickGuide,siteDetails);
- centerColumn.append(wrap,summary);
- const dockItems=[schedulePanel,roomSchedulePanel,finishPanel,quantityPanel,structuralPanel,qaPanel];
- const dockLabels=["الأبواب والنوافذ","الغرف والمساحات","تشطيبات الغرف","الكميات التقديرية","العناصر الإنشائية","فحص جودة النموذج"];
- dockItems.forEach((panel,index)=>{const details=node("details",{class:"architecture-dock-section"});details.append(node("summary",{},dockLabels[index]),panel);bottomDock.append(details)});
- workspaceShell.append(workspaceIntro,commandBar);
+ const appHeader=node("header",{class:"architecture-app-header"});
+ const brand=node("div",{class:"architecture-app-brand"});brand.append(node("strong",{},"LOVA"),node("span",{},"ARCHITECT PRO"));
+ const menu=node("nav",{class:"architecture-app-menu","aria-label":"القوائم الرئيسية"});
+ ["ملف","تحرير","عرض","إدراج","تعليق","أنماط","أدوات ذكية","إظهار","تصدير"].forEach(label=>menu.append(node("span",{},label)));
+ const architecturePrograms=[["architecture","Architecture"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["decor3d","3D Model"],["decor","Visual Design"],["interior","Interior"]];
+ const programSwitcher=node("nav",{class:"architecture-program-switcher","aria-label":"التبديل بين برامج العمارة"});
+ architecturePrograms.forEach(([id,label])=>{if(!editors.some(editor=>editor.id===id))return;const action=btn(label,()=>showSelected(id));action.classList.add("architecture-program-switch");if(id==="architecture")action.classList.add("is-active");action.dataset.programId=id;programSwitcher.append(action)});
+ appHeader.append(brand,menu,programSwitcher);
  const bodyGrid=node("div",{class:"architecture-workspace-grid"});
- bodyGrid.append(leftRail,centerColumn,inspector);
- workspaceShell.append(bodyGrid,bottomDock);
+ const leftRail=node("aside",{class:"architecture-left-rail","aria-label":"أدوات الهندسة المعمارية"});
+ const toolHeading=node("strong",{class:"architecture-sidebar-heading"},"ARCHITECTURE TOOLS");
+ leftRail.append(toolHeading,bar,quickGuide,siteDetails);
+ const centerColumn=node("main",{class:"architecture-center-column","aria-label":"لوحة التصميم"});
+ centerColumn.append(wrap);
+ const rightRail=node("aside",{class:"architecture-right-rail","aria-label":"الأنماط والخصائص والطبقات"});
+ const presets=node("section",{class:"architecture-style-presets"});
+ presets.append(node("strong",{class:"architecture-sidebar-heading"},"STYLE PRESETS"));
+ [["مسقط تقني","2d"],["منظور 3D","3d"],["واجهة","front"],["قطاع","section"]].forEach(([label,value])=>{const action=btn(label,()=>{viewMode.value=value;viewMode.dispatchEvent(new Event("change"))});action.classList.add("architecture-preset-button");presets.append(action)});
+ rightRail.append(presets,summary,inspector);
+ bodyGrid.append(leftRail,centerColumn,rightRail);
+ const statusBar=node("footer",{class:"architecture-status-bar"});
+ statusBar.append(node("span",{},"PROJECT: "+(currentProject?.name||architectureModel.title||"Untitled")),node("span",{},"UNITS: Meters"),node("span",{},"Grid: "+grid.value+" m"),node("span",{},"Snap: On"),node("span",{},"Zoom: 100%"),node("span",{class:"architecture-save-indicator"},"● محفوظ محلياً"));
+ workspaceShell.append(appHeader,bodyGrid,statusBar);
  stage.replaceChildren(workspaceShell);
 }
 
@@ -954,17 +954,10 @@ function leaveProgram(){
 function enterProgramChrome(editor,target){
  const bar=node('div',{class:'lova-program-toolbar'}),back=btn('← كل البرامج',leaveProgram);
  back.classList.add('lova-program-back');bar.append(back,node('strong',{},editor.name),node('span',{class:'lova-program-autosave'},'حفظ تلقائي داخل المشروع'));
- const architectureIds=new Set(["architecture","drafting","cad","plan","decor3d","decor","interior"]);
- if(architectureIds.has(editor.id)){
-  const switcher=node("nav",{class:"lova-architecture-global-switcher","aria-label":"التبديل بين برامج العمارة"});
-  [["architecture","Architecture Studio"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["decor3d","3D"],["decor","Visual Design"],["interior","Interior"]].forEach(([id,label])=>{
-   const button=btn(label,()=>showSelected(id));button.classList.add("lova-architecture-switch-button");if(id===editor.id)button.classList.add("is-active");switcher.append(button);
-  });
-  bar.append(switcher);
- }
  target.prepend(bar);
 }
 function compactEditorTools(){
+ if(["architecture","drafting","cad","plan","decor3d","decor","interior"].includes(document.body.dataset.lovaEditor))return;
  const bars=Array.from(stage.querySelectorAll('.integrated-editor-controls'));if(!bars.length)return;
  const details=node('details',{class:'lova-editor-tools'});details.append(node('summary',{},'أدوات التعديل والتصدير'));bars[0].before(details);bars.forEach(bar=>details.append(bar));
 }
