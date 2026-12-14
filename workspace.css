@@ -634,3 +634,44 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .lova-architecture-switch-button{min-height:30px;padding:5px 9px;border:1px solid #dfe3d6;border-radius:7px;background:#fff;color:#4b563b;font-size:10px}
 .lova-architecture-switch-button.is-active{background:#687747;color:#fff;border-color:#687747}
 @media(max-width:760px){.lova-architecture-global-switcher{width:100%;margin-inline-start:0}.lova-architecture-switch-button{flex:1 1 auto}}
+
+/* Exact reference-style architecture desktop workspace */
+.architecture-workspace-shell{display:grid;grid-template-rows:48px minmax(0,1fr) 34px;gap:0;min-height:calc(100vh - 128px);height:calc(100vh - 128px);max-height:1100px;background:#f3ebdd;border:1px solid #d5d9cd;border-radius:8px;overflow:hidden}
+.architecture-app-header{display:flex;align-items:center;gap:16px;min-width:0;padding:0 12px;background:#687747;color:#fff;border-bottom:1px solid #56643a}
+.architecture-app-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff}
+.architecture-app-brand strong{font-size:17px;letter-spacing:.5px}.architecture-app-brand span{font-size:10px;font-weight:700;opacity:.9}
+.architecture-app-menu{display:flex;align-items:center;gap:clamp(7px,1.3vw,20px);min-width:0;white-space:nowrap;overflow:auto;color:#fff;font-size:11px}
+.architecture-app-menu span{cursor:default;opacity:.96}
+.architecture-program-switcher{display:flex;align-items:center;gap:4px;margin-inline-start:auto;min-width:0;overflow:auto}
+.architecture-program-switch{flex:0 0 auto;padding:6px 8px;border:1px solid rgba(255,255,255,.3);border-radius:5px;background:rgba(255,255,255,.1);color:#fff;font-size:9px;white-space:nowrap}
+.architecture-program-switch.is-active{background:#e98235;border-color:#e98235;color:#fff}
+.architecture-workspace-grid{display:grid;grid-template-columns:255px minmax(0,1fr) 300px;gap:0;min-height:0;overflow:hidden;background:#e8e8df}
+.architecture-left-rail{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;overflow:auto;padding:10px;background:#f7f5ee;border-inline-end:1px solid #cfd4c7}
+.architecture-sidebar-heading{display:block;padding:2px 0 7px;border-bottom:1px solid #d9ddcf;color:#596a3c;font-size:11px;letter-spacing:.35px}
+.architecture-left-rail .integrated-editor-controls{display:flex;flex-direction:column;gap:8px;min-width:0}
+.architecture-left-rail .architecture-control-group{display:block;padding:7px;border:1px solid #dfe3d6;border-radius:6px;background:#fff}
+.architecture-left-rail .architecture-control-group-title{display:block;margin-bottom:5px;color:#4f6035;font-size:10px}
+.architecture-left-rail .architecture-control-group-help{display:block;margin-bottom:5px;color:#7a806f;font-size:9px}
+.architecture-left-rail .architecture-control-group-items{display:flex;flex-wrap:wrap;gap:5px}
+.architecture-left-rail button,.architecture-left-rail select,.architecture-left-rail input{max-width:100%;font-size:10px}
+.architecture-center-column{display:flex;min-width:0;min-height:0;padding:10px;background:#dfe2d9}
+.architecture-studio-canvas{flex:1;min-width:0;min-height:0;height:100%;overflow:auto;border:1px solid #c6ccbd;border-radius:4px;background:#fff;box-shadow:0 1px 5px #30352b18}
+.architecture-studio-canvas svg{width:100%;height:100%;min-height:540px}
+.architecture-right-rail{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;overflow:auto;padding:10px;background:#f7f5ee;border-inline-start:1px solid #cfd4c7}
+.architecture-style-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.architecture-style-presets .architecture-sidebar-heading{grid-column:1/-1}
+.architecture-preset-button{min-height:55px;padding:8px;border:1px solid #d9ddcf;border-radius:5px;background:#fff;color:#4b573c;font-size:10px}
+.architecture-preset-button:hover{border-color:#687747;background:#f1f3e9}
+.architecture-right-rail .integrated-data-summary{padding:8px;border:1px solid #dfe3d6;border-radius:5px;background:#fff;font-size:10px}
+.architecture-right-rail .architecture-inspector{display:flex;flex-direction:column;gap:8px;position:static;max-height:none;overflow:visible;padding:0;border:0;background:transparent}
+.architecture-right-rail .architecture-inspector>section,.architecture-right-rail .architecture-inspector>div{max-width:100%}
+.architecture-quick-guide,.architecture-site-settings{border:1px solid #dfe3d6;border-radius:6px;background:#fff;padding:7px;font-size:10px}
+.architecture-quick-guide summary,.architecture-site-settings summary{color:#53643a;font-weight:700;cursor:pointer}
+.architecture-status-bar{display:flex;align-items:center;gap:clamp(10px,2vw,26px);min-width:0;padding:0 10px;background:#eeeade;border-top:1px solid #cfd4c7;color:#59604f;font-size:9px;white-space:nowrap;overflow:auto}
+.architecture-save-indicator{margin-inline-start:auto;color:#687747;font-weight:700}
+.architecture-bottom-dock{display:none!important}
+.architecture-command-bar{display:none!important}
+.architecture-workspace-intro{display:none!important}
+.lova-program-toolbar:has(+ .architecture-workspace-shell){display:none}
+@media(max-width:1050px){.architecture-workspace-grid{grid-template-columns:215px minmax(0,1fr) 250px}.architecture-app-header{gap:9px}.architecture-app-menu{gap:9px}}
+@media(max-width:760px){.architecture-workspace-shell{height:auto;min-height:calc(100vh - 100px);max-height:none;grid-template-rows:auto auto 34px}.architecture-app-header{flex-wrap:wrap;padding:8px;gap:8px}.architecture-app-menu{order:3;width:100%;font-size:10px}.architecture-program-switcher{max-width:100%;margin-inline-start:auto}.architecture-workspace-grid{grid-template-columns:1fr;overflow:visible}.architecture-left-rail{max-height:340px;border:0;border-bottom:1px solid #cfd4c7}.architecture-center-column{min-height:430px}.architecture-studio-canvas{min-height:430px}.architecture-studio-canvas svg{min-height:430px}.architecture-right-rail{max-height:500px;border:0;border-top:1px solid #cfd4c7}.architecture-status-bar{gap:12px}.architecture-right-rail .architecture-inspector{display:grid;grid-template-columns:1fr}}
