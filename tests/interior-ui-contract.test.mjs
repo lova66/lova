@@ -17,3 +17,11 @@ test("Interior Studio supports keyboard delete, duplicate and constrained moveme
  assert.match(interior,/\["arrowup","arrowdown","arrowleft","arrowright"\]/);
  assert.match(interior,/updateInteriorItem\(interiorModel/);
 });
+
+test("Interior Studio exposes visible duplicate and quarter-turn rotation controls",()=>{
+ assert.match(interior,/btn\("نسخ العنصر",duplicateSelected\)/);
+ assert.match(interior,/btn\("تدوير \+90°",\(\)=>rotateSelected\(90\)\)/);
+ assert.match(interior,/btn\("تدوير -90°",\(\)=>rotateSelected\(-90\)\)/);
+ assert.match(interior,/function duplicateSelected\(\)/);
+ assert.match(interior,/function rotateSelected\(delta\)/);
+});
