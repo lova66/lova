@@ -148,3 +148,8 @@ A dedicated Photography Studio imports a local image through the browser FileRea
 ## LOVA Mechanical Engineering Studio
 
 A standalone mechanical engineering calculator workspace covers external gear-drive ratios with efficiency, solid circular-shaft torsion (maximum shear stress and twist), helical spring rate/deflection/Wahl-corrected shear stress, and shaft mechanical power from torque and RPM. Inputs are unit-labelled and exported with assumptions as JSON. These are simplified educational calculations, not full machine-design verification.
+
+
+## LOVA Electrical & Electronics Studio
+
+A standalone electrical/electronics calculator workspace covers Ohm's law and DC power, series/parallel resistor networks, LED series-resistor sizing with an E12 recommendation, first-order RC time constants, and single-phase AC real/apparent/reactive power. Inputs are unit-labelled and results can be exported with assumptions as JSON. These are simplified educational calculations, not circuit simulation or electrical installation approval.
