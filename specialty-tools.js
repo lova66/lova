@@ -64,14 +64,14 @@ async function showBlocks(){
    {kind:"category",name:"حلقات",categorystyle:"loop_category",contents:[{kind:"block",type:"controls_repeat_ext"},{kind:"block",type:"controls_whileUntil"},{kind:"block",type:"controls_for"}]},
    {kind:"category",name:"رياضيات",categorystyle:"math_category",contents:[{kind:"block",type:"math_number"},{kind:"block",type:"math_arithmetic"},{kind:"block",type:"math_single"},{kind:"block",type:"math_random_int"}]},
    {kind:"category",name:"نصوص",categorystyle:"text_category",contents:[{kind:"block",type:"text"},{kind:"block",type:"text_print"},{kind:"block",type:"text_join"}]},
-   {kind:"category",name:"متغيرات",custom:"VARIABLE",kind:"category",name:"متغيرات"},
+   {kind:"category",name:"متغيرات",custom:"VARIABLE"},
    {kind:"category",name:"دوال",custom:"PROCEDURE",kind:"category"}
   ]},trashcan:true,scrollbars:true,toolboxPosition:"start",horizontalLayout:false,renderer:"zelos"});
   if(s.workspace)window.Blockly.serialization.workspaces.load(s.workspace,blockWorkspace);
   blockWorkspace.addChangeListener(()=>{generate();save()});generate();
  }catch(error){loading.textContent="تعذر تشغيل محرر Blockly: "+(error.message||"تحقق من اتصال الإنترنت.");}
  function generate(){if(!blockWorkspace||!window.javascript?.javascriptGenerator)return;try{codeBox.value=window.javascript.javascriptGenerator.workspaceToCode(blockWorkspace)}catch(e){codeBox.value="/* تعذر توليد الكود: "+e.message+" */"}}
- function run(){generate();const safe=codeBox.value.replace(/<\\/script/gi,"<\\\\/script");preview.srcdoc='<!doctype html><meta charset="utf-8"><body style="font-family:Arial;padding:16px"><h3>نتيجة التشغيل</h3><pre id="output"></pre><script>const log=(...a)=>document.getElementById("output").textContent+=a.join(" ")+"\\n";console.log=log;try{'+safe+'}catch(e){log("Error:",e.message)}<\\/script>'}
+ function run(){generate();const safe=codeBox.value.split("</script").join("<\\/script");preview.srcdoc='<!doctype html><meta charset="utf-8"><body style="font-family:Arial;padding:16px"><h3>نتيجة التشغيل</h3><pre id="output"></pre><script>const log=(...a)=>document.getElementById("output").textContent+=a.join(" ")+"\\n";console.log=log;try{'+safe+'}catch(e){log("Error:",e.message)}<\\/script>'}
 }
 function showVector(){
  const s=saved("vector");header("استوديو الرسوم المتجهة","أنشئ عناصر SVG، وحددها واسحبها لتحريكها، غيّر لونها أو احذفها، ثم صدّر الرسم.");
