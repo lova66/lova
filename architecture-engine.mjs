@@ -187,6 +187,7 @@ export function removeArchitectureElement(doc, id) {
   if(item.type==="wall"&&doc.data.elements.some(entry=>entry.wallId===id))throw new Error("This wall hosts doors or windows. Reassign or remove its hosted openings first.");
   const next = clone(doc), before = next.data.elements.length;
   next.data.elements = next.data.elements.filter(item => item.id !== id);
+  if(Array.isArray(next.data.relationships))next.data.relationships=next.data.relationships.filter(link=>link.sourceId!==id&&link.targetId!==id);
   if (next.data.elements.length === before) throw new Error("Architecture element not found.");
   next.revision += 1; next.updatedAt = new Date().toISOString();
   return next;
