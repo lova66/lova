@@ -94,3 +94,31 @@ export function validateInteriorModel(doc) {
   if (area.furnitureFootprint > area.floorArea + 1e-8) errors.push("Furniture footprint exceeds floor area.");
   return { valid: errors.length === 0, errors, area };
 }
+
+
+// Bounded, immutable edit history shared by the Interior Studio controls.
+export function createInteriorHistory(initialDocument, limit = 50) {
+  ensure(initialDocument);
+  if (!Number.isInteger(limit) || limit < 2 || limit > 500) throw new RangeError("History limit must be an integer from 2 to 500.");
+  const cloneSnapshot = value => clone(value);
+  const snapshots = [cloneSnapshot(initialDocument)];
+  let index = 0;
+  return {
+    push(document) {
+      ensure(document);
+      const next = cloneSnapshot(document);
+      if (JSON.stringify(next) === JSON.stringify(snapshots[index])) return false;
+      snapshots.splice(index + 1);
+      snapshots.push(next);
+      if (snapshots.length > limit) snapshots.shift();
+      index = snapshots.length - 1;
+      return true;
+    },
+    undo() { if (index === 0) return null; index -= 1; return cloneSnapshot(snapshots[index]); },
+    redo() { if (index >= snapshots.length - 1) return null; index += 1; return cloneSnapshot(snapshots[index]); },
+    current() { return cloneSnapshot(snapshots[index]); },
+    get canUndo() { return index > 0; },
+    get canRedo() { return index < snapshots.length - 1; },
+    get length() { return snapshots.length; }
+  };
+}
