@@ -34,3 +34,13 @@ test("accepts only rug patterns supported by the actual SVG renderer",()=>{
  assert.equal(valid.data.rugs[0].pattern,"dots");
  assert.throws(()=>updateInteriorItem(valid,"rugs","rug-pattern",{pattern:"unknown"}),/Unsupported rug pattern/);
 });
+
+test("floor material patterns are editable and reject unsupported patterns or invalid repeat density",()=>{
+ let doc=createInteriorModel({id:"int-floor-patterns"});
+ const floor=doc.data.materials.find(item=>item.kind==="floor");
+ doc=updateInteriorItem(doc,"materials",floor.id,{pattern:"herringbone",repeat:2.5,color:"#bba98c"});
+ assert.equal(doc.data.materials.find(item=>item.kind==="floor").pattern,"herringbone");
+ assert.equal(doc.data.materials.find(item=>item.kind==="floor").repeat,2.5);
+ assert.throws(()=>updateInteriorItem(doc,"materials",floor.id,{pattern:"noise"}),/Unsupported floor pattern/);
+ assert.throws(()=>updateInteriorItem(doc,"materials",floor.id,{repeat:0}),/Floor pattern repeat/);
+});

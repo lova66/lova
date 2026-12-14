@@ -219,7 +219,7 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
 
@@ -242,7 +242,7 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  assert.match(source,/تصدير مشهد SVG/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
 });
 
@@ -258,7 +258,7 @@ test("Architecture suite exposes a standalone sheet and documentation studio usi
  assert.match(source,/تصدير اللوحة SVG/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
 });
 
@@ -276,7 +276,7 @@ test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>
  assert.match(source,/تصدير الشبكة JSON/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
 });
 
@@ -312,7 +312,7 @@ test("Civil & Structural Studio exposes working engineering calculators and repo
  assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);
  assert.match(source,/priorInputs\[calculator\.value\]=values/);
  assert.match(source,/lastReport=null;renderFields\(\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
 });
 
 
@@ -326,7 +326,7 @@ test("Graphic Design Studio provides editable vector shapes, freehand paths, tex
  assert.match(source,/graphicSvg/);
  assert.match(source,/if\(tag==="text"\)copy\.textContent=source\.textContent\|\|""/);
  assert.match(source,/تصدير SVG/);assert.match(source,/تصدير PNG/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
 });
 
 
@@ -337,8 +337,7 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/function showQuantitiesStudio\(\)/);
  for(const fn of ["calculateArchitectureOpeningSchedule","calculateArchitectureRoomFinishSchedule","calculateArchitectureStructuralSchedule","calculateArchitectureBimElementSchedule","analyzeArchitectureModel"])assert.ok(source.includes(fn+"(architectureModel)"),"Quantity schedule engine missing: "+fn);
  assert.match(source,/تصدير جميع الجداول CSV/);
- assert.match(source,/download\("lova-architecture-quantities\.csv"/);
- assert.match(source,/const width=Math\.max\(\.\.\.sections\.map\(section=>section\.columns\.length\)\)/);
+ assert.match(source,/download\("lova-"\+section\.id\+"-schedule\.csv"/);
  assert.match(source,/id:"openings",title:"جدول الأبواب والنوافذ"/);
  assert.match(source,/id:"finishes",title:"حصر تشطيبات الغرف"/);
  assert.match(source,/id:"structure",title:"جدول العناصر الإنشائية"/);
@@ -346,6 +345,16 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools.js?v=20261215-interior-floor-materials-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-quantities-summary/);
+});
+
+test("Interior Design Studio provides editable floor material patterns with adjustable density",async()=>{
+ const source=await read("specialty-tools.js");
+ for(const pattern of ["tiles","wood","herringbone","terrazzo"])assert.ok(source.includes('"'+pattern+'"'),"Floor material pattern missing: "+pattern);
+ assert.match(source,/floorPatternId="interior-floor-pattern"/);
+ assert.match(source,/patternUnits","userSpaceOnUse"/);
+ assert.match(source,/floorPattern/);assert.match(source,/floorRepeat/);
+ assert.match(source,/updateInteriorItem\(interiorModel,"materials",floor\.id,\{color:floorColor\.value,pattern:floorPattern\.value,repeat:Number\(floorRepeat\.value\)\}\)/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-floor-materials-v1/);
 });

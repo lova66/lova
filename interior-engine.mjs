@@ -2,6 +2,7 @@ import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const INTERIOR_SCHEMA = "lova.interior-model";
 export const INTERIOR_RUG_PATTERNS = Object.freeze(["solid","stripes","grid","dots","geometric"]);
+export const INTERIOR_FLOOR_PATTERNS = Object.freeze(["solid","tiles","wood","herringbone","terrazzo"]);
 const finite = Number.isFinite;
 const clone = value => structuredClone(value);
 
@@ -12,7 +13,7 @@ export function createInteriorModel({ id, title = "مشروع تصميم داخ�
     domainSchema: INTERIOR_SCHEMA,
     room: { width: roomWidth, length: roomLength, wallHeight: 2.8, floorMaterialId: "material-floor-default" },
     materials: [
-      { id: "material-floor-default", name: "أرضية افتراضية", kind: "floor", color: "#d8c8ad", roughness: 0.75, repeat: 1 },
+      { id: "material-floor-default", name: "أرضية افتراضية", kind: "floor", color: "#d8c8ad", pattern: "solid", roughness: 0.75, repeat: 1 },
       { id: "material-wall-default", name: "طلاء الجدران", kind: "wall", color: "#eee9df", roughness: 0.9, repeat: 1 }
     ],
     objects: [], rugs: [], lights: [{ id: "light-main", type: "ambient", intensity: 0.65, x: 2.5, y: 2.8, z: 3 }],
@@ -54,6 +55,8 @@ export function updateInteriorItem(doc, collection, id, patch) {
   if (!item) throw new Error("Interior item not found.");
   const merged = { ...item, ...clone(patch), id };
   if (collection === "rugs" && !INTERIOR_RUG_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported rug pattern.");
+  if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
+  if (collection === "materials" && merged.kind === "floor" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Floor pattern repeat must be between 0 and 20.");
   if (collection === "rugs" && (![merged.x, merged.y, merged.width, merged.depth, merged.repeat].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.repeat <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated rug is outside the room or has invalid dimensions.");
   if (collection === "objects" && (![merged.x, merged.y, merged.width, merged.depth].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated object is outside the room or has invalid dimensions.");
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;

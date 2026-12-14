@@ -108,3 +108,8 @@ A dedicated quantity-takeoff workspace reads the shared Architecture model and u
 
 
 The quantity export action creates one combined UTF-8 CSV file with a section column and padded data columns, avoiding multiple simultaneous browser downloads. Structural and BIM schedule rows include stable level IDs so level filters return the correct records.
+
+
+## Interior floor material editing
+
+The Interior Design Studio now supports editable floor material patterns (solid, tile grid, wood planks, herringbone, terrazzo), color, and repeat density. Pattern and density are stored in the project's interior material record and rendered as SVG patterns in the plan preview; unsupported pattern identifiers and invalid repeat values are rejected by the engine.
