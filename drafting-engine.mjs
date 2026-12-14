@@ -53,6 +53,18 @@ export function removeDraftingEntity(doc,id) {
 }
 
 
+
+export function calculateDraftingEntityMetrics(entity){
+ if(!entity||typeof entity.type!=="string")throw new TypeError("A drafting entity is required.");
+ let length=null,area=null;
+ if(entity.type==="line"||entity.type==="dimension")length=Math.hypot(entity.x2-entity.x,entity.y2-entity.y);
+ else if(entity.type==="rectangle"){length=2*(Math.abs(entity.width)+Math.abs(entity.height));area=Math.abs(entity.width*entity.height)}
+ else if(entity.type==="ellipse"){const a=Math.abs(entity.width)/2,b=Math.abs(entity.height)/2;area=Math.PI*a*b;length=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)))}
+ else if(entity.type==="arc"){const sweep=Math.abs(entity.endAngle-entity.startAngle)*Math.PI/180;length=Math.abs(entity.radius)*sweep}
+ else if(["pencil","polyline","curve"].includes(entity.type)){const points=parseDraftingPath(entity.path);length=0;for(let i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(entity.closed){length+=Math.hypot(points[0].x-points.at(-1).x,points[0].y-points.at(-1).y);let twiceArea=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];twiceArea+=a.x*b.y-b.x*a.y}area=Math.abs(twiceArea)/2}}
+ return {length:length===null?null:length/10,area:area===null?null:area/100,units:"m"};
+}
+
 export function updateDraftingSheet(doc,patch={}){
  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
  const paperSizes={A4:[297,210],A3:[420,297],A2:[594,420]},next=clone(doc),sheet=next.data.sheet;
