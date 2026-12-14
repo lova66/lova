@@ -229,7 +229,7 @@ function showDrafting(){
  const statusLine=node("p",{class:"drafting-status"},"لوحة A3 مرجعية • 10 وحدات رسم = متر واحد • الالتقاط الشبكي: متر واحد. المقياس المختار محفوظ كبيان؛ إخراج الطباعة بمقياس هندسي حقيقي ما زال قيد التطوير.");stage.append(statusLine);
  function point(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());return{x:q.x,y:q.y}}
  function snapped(p){return snap.checked?{x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10}:{x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10}}
- function objectSnapped(p){if(!objectSnap.checked)return p;const hit=findDraftingSnapPoint(draftingDocument,p,14);return hit?{x:hit.x,y:hit.y}:p}
+ function objectSnapped(p,excludeId=null){if(!objectSnap.checked)return p;const hit=findDraftingSnapPoint(draftingDocument,p,14,excludeId);return hit?{x:hit.x,y:hit.y}:p}
  function el(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
  function render(){
   svg.querySelectorAll("[data-entity]").forEach(n=>n.remove());
@@ -260,7 +260,7 @@ function showDrafting(){
   if(mode==="text"){const text=prompt("اكتب التسمية المعمارية:");if(text){draftingDocument=addDraftingEntity(draftingDocument,{type:"text",x:p.x,y:p.y,text,color:color.value,layerId:activeLayer});selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}return}
   if(mode==="select"){
    const hit=event.target.closest("[data-entity]");selectedId=hit?.getAttribute("data-entity")||"";render();renderProperties();
-   if(selectedId){const item=draftingDocument.data.entities.find(e=>e.id===selectedId);if(draftingDocument.data.layers.find(l=>l.id===item.layerId)?.locked){setStatus("العنصر في طبقة مقفلة؛ افتح الطبقة لتحريكه.");return}drag={id:selectedId,origin:p,base:structuredClone(draftingDocument)};svg.setPointerCapture(event.pointerId)}
+   if(selectedId){const item=draftingDocument.data.entities.find(e=>e.id===selectedId);if(draftingDocument.data.layers.find(l=>l.id===item.layerId)?.locked){setStatus("العنصر في طبقة مقفلة؛ افتح الطبقة لتحريكه.");return}drag={id:selectedId,origin:point(event),base:structuredClone(draftingDocument)};svg.setPointerCapture(event.pointerId)}
    return;
   }
   if(mode==="eraser"){const hit=event.target.closest("[data-entity]");if(hit){try{draftingDocument=removeDraftingEntity(draftingDocument,hit.getAttribute("data-entity"));selectedId="";checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}return}
