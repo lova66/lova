@@ -51,7 +51,8 @@ test("architecture schedules and model diagnostics are wired to downloadable CSV
 
 test("mobile architecture workspace does not clip the control rail",async()=>{
  const css=await read("workspace.css");
- const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^\n]+/g)||[];
+ const mobile=css.match(/@media\(max-width:760px\)\{\.architecture-workspace-shell\{[^}]+\}[^
+]+/g)||[];
  assert.ok(mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:none;height:auto;overflow:visible")));
  assert.ok(!mobile.some(rule=>rule.includes(".architecture-left-rail{max-height:340px")));
  assert.match(css,/\.architecture-drawing-tool-palette\{display:grid/);
@@ -109,4 +110,15 @@ test("BIM relationship data is available in an exportable element schedule",asyn
  assert.match(source,/lova-bim-element-schedule\.csv/);
  assert.match(source,/structuralSchedule,bimSchedule,modelAudit/);
 });
-\ntest("Drafting Studio exposes camera zoom, wheel zoom, fit and reset without changing document geometry",async()=>{\n const source=await read("specialty-tools.js");\n assert.match(source,/مستوى تقريب مساحة الرسم/);\n assert.match(source,/function setZoomPercent\(value\)/);\n assert.match(source,/cameraZoomRange\.addEventListener\("input"/);\n assert.match(source,/zoomAt\(event\.deltaY<0\?\.85:1\.18,point\(event\)\)/);\n assert.match(source,/btn\("ملاءمة الرسم",fitDrawing\)/);\n assert.match(source,/btn\("إعادة ضبط العرض"/);\n assert.match(source,/if\(panToggle\.checked&&mode==="select"\)/);\n const css=await read("workspace.css");assert.match(css,/\.drafting-camera-zoom/);\n});\n
+
+test("Drafting Studio exposes camera zoom, wheel zoom, fit and reset without changing document geometry",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/مستوى تقريب مساحة الرسم/);
+ assert.match(source,/function setZoomPercent\(value\)/);
+ assert.match(source,/cameraZoomRange\.addEventListener\("input"/);
+ assert.match(source,/zoomAt\(event\.deltaY<0\?\.85:1\.18,point\(event\)\)/);
+ assert.match(source,/btn\("ملاءمة الرسم",fitDrawing\)/);
+ assert.match(source,/btn\("إعادة ضبط العرض"/);
+ assert.match(source,/if\(panToggle\.checked&&mode==="select"\)/);
+ const css=await read("workspace.css");assert.match(css,/\.drafting-camera-zoom/);
+});
