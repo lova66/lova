@@ -36,7 +36,7 @@ jobs:
       - name: Check application catalog
         run: |
           curl --fail --silent --show-error "$BASE/api/v1/apps" | tee /tmp/apps.json
-          node -e "const x=require('/tmp/apps.json'); if(!Array.isArray(x.items) || x.items.length!==16 || !x.items.some(a=>a.id==='blockly')) process.exit(1)"
+          node -e "const x=require('/tmp/apps.json'); if(!Array.isArray(x.items) || x.items.length!==18 || !x.items.some(a=>a.id==='blockly') || !x.items.some(a=>a.id==='pyodide' && a.state==='available') || !x.items.some(a=>a.id==='mermaid' && a.state==='available')) process.exit(1)"
         env:
           BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
       - name: Check protected routes reject anonymous access
