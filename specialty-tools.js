@@ -751,7 +751,7 @@ function compactEditorTools(){
 }
 function showSelected(editorId){
  const editor=editors.find(e=>e.id===editorId);if(!editor){leaveProgram();return}
- activeEditorId=editor.id;grid.hidden=true;programPanel.hidden=true;document.body.classList.add('lova-program-focused');document.body.dataset.lovaEditor=editor.id;
+ activeEditorId=editor.id;grid.hidden=true;document.body.classList.add('lova-program-focused');document.body.dataset.lovaEditor=editor.id;
  document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
  if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);compactEditorTools()}
  else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
