@@ -39,7 +39,18 @@
  <div class="decor3d-toolbar"><span>أثاث ومجسمات ثلاثية الأبعاد</span>
  <button type="button" data-3d-add="sofa">أريكة</button><button type="button" data-3d-add="bed">سرير</button><button type="button" data-3d-add="table">طاولة</button><button type="button" data-3d-add="chair">كرسي</button><button type="button" data-3d-add="cabinet">خزانة</button><button type="button" data-3d-add="rug">سجادة</button><button type="button" data-3d-add="plant">نبتة</button><button type="button" data-3d-add="lamp">مصباح</button>
  </div>
- <div class="decor3d-toolbar"><span>تحرير المجسم المحدد</span><button type="button" data-3d-transform="translate">تحريك</button><button type="button" data-3d-transform="rotate">دوران</button><button type="button" data-3d-transform="scale">تحجيم</button><label>اللون <input id="decor3dColor" type="color" value="#a5a58d"></label><button type="button" id="decor3dApplyColor">تطبيق اللون</button><button type="button" id="decor3dDuplicate">نسخ</button><button type="button" id="decor3dDelete">حذف</button></div>
+ <section class="decor3d-library" aria-label="مكتبة النماذج ثلاثية الأبعاد">
+ <div class="decor3d-library-head"><div><strong>مكتبة الأصول ثلاثية الأبعاد</strong><small>نماذج GLB فعلية قابلة للإضافة والتحرير داخل المشهد</small></div><input id="decor3dLibrarySearch" type="search" placeholder="ابحث عن كرسي أو أريكة أو نبات..." aria-label="البحث في مكتبة الأصول"></div>
+ <div id="decor3dLibraryGrid" class="decor3d-library-grid">
+  <article class="decor3d-asset-card"><strong>كرسي مخملي خشبي</strong><small>GLB · CC0 · 4.1 MB</small><button type="button" data-3d-library-add="chair-velvet">إضافة إلى المشهد</button></article>
+  <article class="decor3d-asset-card"><strong>أريكة جلد وخشب</strong><small>GLB · CC BY 4.0 + CC0 · 10.1 MB</small><button type="button" data-3d-library-add="sofa-leather">إضافة إلى المشهد</button></article>
+  <article class="decor3d-asset-card"><strong>نبتة داخلية بأصيص</strong><small>GLB · CC BY 4.0 + CC0 · 5.8 MB</small><button type="button" data-3d-library-add="plant-potted">إضافة إلى المشهد</button></article>
+  <article class="decor3d-asset-card"><strong>مصباح طاولة زجاجي</strong><small>GLB · CC BY 4.0 · 4.1 MB</small><button type="button" data-3d-library-add="lamp-glass">إضافة إلى المشهد</button></article>
+ </div>
+ <p class="decor3d-note" id="decor3dLibraryStatus" role="status">اختر نموذجاً لتنزيله وإضافته إلى المشهد. تُحمّل الملفات عند الطلب ولا تُحمّل كلها مسبقاً.</p>
+ <p class="decor3d-credits">المصدر: Khronos glTF Sample Assets. تُعرض تراخيص كل نموذج واعتمادات صانعيه في بطاقة الأصل.</p>
+</section>
+<div class="decor3d-toolbar"><span>تحرير المجسم المحدد</span><button type="button" data-3d-transform="translate">تحريك</button><button type="button" data-3d-transform="rotate">دوران</button><button type="button" data-3d-transform="scale">تحجيم</button><label>اللون <input id="decor3dColor" type="color" value="#a5a58d"></label><button type="button" id="decor3dApplyColor">تطبيق اللون</button><button type="button" id="decor3dDuplicate">نسخ</button><button type="button" id="decor3dDelete">حذف</button></div>
  <div class="decor3d-toolbar"><label class="decor3d-file">استيراد نموذج GLB <input id="decor3dImport" type="file" accept=".glb,model/gltf-binary"></label><label class="decor3d-file">صورة خامة <input id="decor3dTexture" type="file" accept="image/*"></label><button type="button" id="decor3dExport">تصدير المشهد GLB</button><button type="button" id="decor3dResetView">إعادة زاوية العرض</button></div>
  <p class="decor3d-note">محرر ثلاثي الأبعاد داخل مساحة المشروع. يدعم المجسمات الأساسية واستيراد ملفات GLB المحلية. حفظ النماذج محلي على هذا الجهاز.</p>
 </section>
