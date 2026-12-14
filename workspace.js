@@ -30,6 +30,27 @@ async function initWorkspace(){
  function setWorkspaceMode(mode){document.querySelectorAll(".workspace-mode").forEach(item=>item.classList.toggle("active",item.dataset.mode===mode));const panel=document.getElementById("imageTools");if(panel)panel.hidden=mode!=="image";const labels={draw:"محرر الرسم: استخدم القلم والأشكال والنصوص.",plan:"مخطط ثنائي الأبعاد: ارسم الجدران والخطوط والأشكال.",diagram:"مخططات توضيحية: أنشئ الأشكال والنصوص والروابط.",image:"تحرير الصور: أضف صورة واضبطها داخل المشروع."};hint.textContent=labels[mode]||toolHints[tool];activateTool(modeTools[mode]||"pen",mode)}
  document.querySelectorAll(".workspace-mode").forEach(button=>button.addEventListener("click",()=>setWorkspaceMode(button.dataset.mode)));
  if(project.activeTool&&toolHints[project.activeTool])activateTool(project.activeTool,project.activeMode);
+
+ const imageImport=document.getElementById("imageImport");
+ if(imageImport)imageImport.addEventListener("change",event=>{
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!file.type.startsWith("image/")){setStatus("الملف ليس صورة");return}
+  const reader=new FileReader();reader.onload=()=>{
+   const image=new Image();image.onload=()=>{
+    pushUndo();ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    const scale=Math.min(canvas.width/image.width,canvas.height/image.height),w=image.width*scale,h=image.height*scale;
+    ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);scheduleSave();setWorkspaceMode("image");setStatus("أُضيفت الصورة إلى المشروع")
+   };image.onerror=()=>setStatus("تعذر فتح الصورة");image.src=reader.result
+  };reader.readAsDataURL(file);event.target.value=""
+ });
+ const adjustButton=document.getElementById("applyImageAdjust");
+ if(adjustButton)adjustButton.addEventListener("click",()=>{
+  pushUndo();const brightness=Number(document.getElementById("imageBrightness").value)/100,contrast=Number(document.getElementById("imageContrast").value)/100;
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
+  for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++){let value=data[i+c]*brightness;value=(value-128)*contrast+128;data[i+c]=Math.max(0,Math.min(255,value))}}
+  ctx.putImageData(pixels,0,0);scheduleSave();setStatus("تم تطبيق تعديل الصورة وحفظه")
+ });
+
  document.getElementById("undoCanvas").addEventListener("click",()=>restoreHistory(undoStack,redoStack));document.getElementById("redoCanvas").addEventListener("click",()=>restoreHistory(redoStack,undoStack));
  function restoreHistory(from,to){if(!from.length)return;to.push(snapshot());const previous=from.pop();drawSnapshot(previous,()=>{setHistoryButtons();scheduleSave()})}
  document.getElementById("clearCanvas").addEventListener("click",()=>{if(confirm("هل تريد مسح لوحة الرسم؟")){pushUndo();ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);scheduleSave()}});
