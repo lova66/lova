@@ -134,7 +134,7 @@ export function constrainDraftingPoint(start,end,mode="free") {
 
 function transformDraftingPath(path,transform){
   if(typeof path!=="string")return path;
-  return path.replace(/([ML])\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)/g,(_,command,x,y)=>{const p=transform({x:Number(x),y:Number(y)});return command+" "+dxfNumber(p.x)+" "+dxfNumber(p.y)});
+  return path.replace(/([ML])\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g,(_,command,x,y)=>{const p=transform({x:Number(x),y:Number(y)});return command+" "+dxfNumber(p.x)+" "+dxfNumber(p.y)});
 }
 export function rotateDraftingEntity(doc,id,degrees,origin=null){
   if(!finite(degrees))throw new TypeError("Rotation angle must be finite.");
