@@ -8,7 +8,7 @@ const finite = value => Number.isFinite(value);
 export function createDraftingDocument({id,title="لوحة رسم معماري",width=420,height=297,scale="1:100"}={}) {
   if(!id) throw new TypeError("Drafting document id is required.");
   if(!finite(width)||width<=0||!finite(height)||height<=0) throw new RangeError("Sheet dimensions must be positive.");
-  return createDocument({id,specialty:"architecture",title,units:"mm",data:{domainSchema:DRAFTING_SCHEMA,sheet:{width,height,scale,orientation:width>=height?"landscape":"portrait",paperSize:"A3"},layers:[{id:"construction",name:"خطوط الإنشاء",visible:true,locked:false},{id:"dimensions",name:"الأبعاد",visible:true,locked:false},{id:"annotations",name:"التسميات",visible:true,locked:false}],activeLayerId:"construction",entities:[]}});
+  return createDocument({id,specialty:"architecture",title,units:"mm",data:{domainSchema:DRAFTING_SCHEMA,sheet:{width,height,scale,orientation:width>=height?"landscape":"portrait",paperSize:"A3"},layers:[{id:"construction",name:"خطوط الإنشاء",visible:true,locked:false},{id:"dimensions",name:"الأبعاد",visible:true,locked:false},{id:"annotations",name:"التسميات",visible:true,locked:false}],activeLayerId:"construction",gridSpacing:10,entities:[]}});
 }
 export function validateDraftingDocument(doc) {
   const base=validateDocument(doc);const errors=[...base.errors];
@@ -74,6 +74,12 @@ export function updateDraftingSheet(doc,patch={}){
  if(!["1:20","1:50","1:100","1:200"].includes(scale))throw new TypeError("Unsupported drafting scale.");
  let [width,height]=paperSizes[paperSize];if(orientation==="portrait")[width,height]=[height,width];
  Object.assign(sheet,{paperSize,orientation,scale,width,height});next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
+export function updateDraftingGridSpacing(doc,spacing){
+ const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ if(![1,2,5,10,20,50].includes(spacing))throw new TypeError("Unsupported metric grid spacing.");
+ const next=clone(doc);next.data.gridSpacing=spacing;next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
 export function addDraftingLayer(doc,{id,name}={}){

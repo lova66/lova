@@ -129,3 +129,10 @@ test("Drafting Studio exposes selectable metric grid snap precision",async()=>{
  assert.match(source,/const step=Math\.max\(\.1,Number\(gridSpacing\.value\)\|\|10\)/);
  assert.match(source,/snapLabel,gridSpacing,objectSnapLabel/);
 });
+
+test("Drafting Studio persists the selected metric grid interval in the project document",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/updateDraftingGridSpacing\(draftingDocument,Number\(gridSpacing\.value\)\)/);
+ assert.match(source,/gridSpacing\.value=String\(draftingDocument\.data\.gridSpacing\|\|10\)/);
+ const engine=await read("drafting-engine.mjs");assert.match(engine,/export function updateDraftingGridSpacing\(doc,spacing\)/);
+});
