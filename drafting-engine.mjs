@@ -130,6 +130,57 @@ export function constrainDraftingPoint(start,end,mode="free") {
   throw new TypeError("Unsupported geometric constraint.");
 }
 
+
+
+function transformDraftingPath(path,transform){
+  if(typeof path!=="string")return path;
+  return path.replace(/([ML])\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)/g,(_,command,x,y)=>{const p=transform({x:Number(x),y:Number(y)});return command+" "+dxfNumber(p.x)+" "+dxfNumber(p.y)});
+}
+export function rotateDraftingEntity(doc,id,degrees,origin=null){
+  if(!finite(degrees))throw new TypeError("Rotation angle must be finite.");
+  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+  const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
+  const center=origin||((item.type==="rectangle"||item.type==="ellipse")?{x:item.x+item.width/2,y:item.y+item.height/2}:item.type==="line"||item.type==="dimension"?{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2}:{x:item.x||0,y:item.y||0});
+  if(!finite(center.x)||!finite(center.y))throw new TypeError("Rotation origin must be finite.");
+  const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),turn=p=>({x:center.x+(p.x-center.x)*cos-(p.y-center.y)*sin,y:center.y+(p.x-center.x)*sin+(p.y-center.y)*cos});
+  if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,{rotation:((item.rotation||0)+degrees)%360});
+  const patch={};
+  if(finite(item.x)&&finite(item.y)){const p=turn({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
+  if(finite(item.x2)&&finite(item.y2)){const p=turn({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
+  if(item.type==="pencil")patch.path=transformDraftingPath(item.path,turn);
+  return updateDraftingEntity(doc,id,patch);
+}
+export function mirrorDraftingEntity(doc,id,axis="vertical",coordinate=0){
+  if(!finite(coordinate)||!["vertical","horizontal"].includes(axis))throw new TypeError("Mirror axis and coordinate are invalid.");
+  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+  const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
+  const mirror=p=>axis==="vertical"?{x:2*coordinate-p.x,y:p.y}:{x:p.x,y:2*coordinate-p.y};
+  if(item.type==="rectangle"||item.type==="ellipse")return updateDraftingEntity(doc,id,axis==="vertical"?{x:2*coordinate-item.x-item.width}:{y:2*coordinate-item.y-item.height});
+  const patch={};
+  if(finite(item.x)&&finite(item.y)){const p=mirror({x:item.x,y:item.y});patch.x=p.x;patch.y=p.y}
+  if(finite(item.x2)&&finite(item.y2)){const p=mirror({x:item.x2,y:item.y2});patch.x2=p.x;patch.y2=p.y}
+  if(item.type==="pencil")patch.path=transformDraftingPath(item.path,mirror);
+  return updateDraftingEntity(doc,id,patch);
+}
+export function duplicateDraftingEntity(doc,id,dx=10,dy=10){
+  if(!finite(dx)||!finite(dy))throw new TypeError("Duplicate offsets must be finite.");
+  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+  const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
+  const copy=clone(item);copy.id=id+"-copy-"+(doc.revision+1);delete copy.targetEntityId;
+  for(const key of ["x","x2"])if(finite(copy[key]))copy[key]+=dx;
+  for(const key of ["y","y2"])if(finite(copy[key]))copy[key]+=dy;
+  if(typeof copy.path==="string")copy.path=transformDraftingPath(copy.path,p=>({x:p.x+dx,y:p.y+dy}));
+  const next=addDraftingEntity(doc,copy);return next;
+}
+export function offsetDraftingLine(doc,id,distance){
+  if(!finite(distance)||distance===0)throw new TypeError("Offset distance must be a non-zero finite number.");
+  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||item.type!=="line")throw new TypeError("Offset requires a line entity.");
+  const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
+  const dx=item.x2-item.x,dy=item.y2-item.y,length=Math.hypot(dx,dy);if(length<1e-9)throw new Error("A zero-length line cannot be offset.");
+  const nx=-dy/length*distance,ny=dx/length*distance;
+  return addDraftingEntity(doc,{...clone(item),id:item.id+"-offset-"+(doc.revision+1),x:item.x+nx,y:item.y+ny,x2:item.x2+nx,y2:item.y2+ny});
+}
+
 const dxfNumber=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):"0";
 const toDxfPoint=value=>dxfNumber(value*100);
 export function exportDraftingDxf(doc) {
