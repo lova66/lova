@@ -30,9 +30,14 @@ jobs:
           node --check create.js
           node --check workspace.js
           node --check account.js
+          node --check cloud-sync.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
           node --input-type=module --check < decor3d.js
+      - name: Run cloud synchronization tests
+        run: node --test tests/cloud-sync.test.mjs
+      - name: Validate LOVA architecture
+        run: node scripts/validate-project.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
