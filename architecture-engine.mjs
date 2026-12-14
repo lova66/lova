@@ -44,7 +44,7 @@ export function updateArchitectureLevel(doc,id,patch) {
   const merged={...level,...clone(patch),id};
   if(typeof merged.name!=="string"||!merged.name.trim()||!finite(merged.elevation))throw new TypeError("Invalid architecture level properties.");
   if(next.data.levels.some(item=>item.id!==id&&item.name===merged.name))throw new Error("Architecture level names must be unique.");
-  level.name=merged.name.trim();level.elevation=merged.elevation;
+  level.name=merged.name.trim();level.elevation=merged.elevation;next.data.views.forEach(view=>{if(view.levelId===id)view.name="مسقط "+level.name});
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
@@ -138,7 +138,7 @@ export function calculateArchitectureSummary(doc,levelId) {
   const elements=doc.data.elements.filter(item=>!levelId||item.levelId===levelId);
   const rooms=elements.filter(item=>item.type==="room");
   const counts=Object.fromEntries(ARCHITECTURE_ELEMENT_TYPES.map(type=>[type,elements.filter(item=>item.type===type).length]));
-  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),roomPerimeter:rooms.reduce((sum,room)=>sum+2*(room.width+room.height),0),slabArea:elements.filter(item=>item.type==="slab").reduce((sum,item)=>sum+item.width*item.height,0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.hypot(wall.width,wall.height),0),counts};
+  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),roomPerimeter:rooms.reduce((sum,room)=>sum+2*(room.width+room.height),0),slabArea:elements.filter(item=>item.type==="slab").reduce((sum,item)=>sum+item.width*item.height,0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.max(wall.width,wall.height),0),counts};
 }
 
 export function validateArchitectureModel(doc) {
