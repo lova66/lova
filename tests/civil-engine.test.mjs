@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateSimplySupportedBeam,calculateConcreteVolume,calculateRebarMass,calculateFootingBearingPressure,calculateColumnAxialStress,calculateEarthworkAverageEndArea,calculateSurveyCoordinate} from "../civil-engine.mjs";
+import {calculateSimplySupportedBeam,calculateConcreteVolume,calculateRebarMass,calculateFootingBearingPressure,calculateColumnAxialStress,calculateEarthworkAverageEndArea,calculateSurveyCoordinate,calculateRoadCircularCurve} from "../civil-engine.mjs";
 test("simply supported beam returns reactions, shear, moment and elastic deflection",()=>{
  const r=calculateSimplySupportedBeam({spanM:6,udlKNPerM:5,pointLoadKN:10,elasticModulusGPa:25,inertiaCm4:50000});
  assert.equal(r.reactionKN,20);assert.equal(r.maximumShearKN,20);assert.equal(r.maximumMomentKNm,37.5);assert.ok(r.midspanDeflectionMm>0);
