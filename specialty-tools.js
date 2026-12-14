@@ -282,7 +282,7 @@ function showDrafting(){
   start=p;preview=mode==="pencil"?[p]:null;svg.setPointerCapture(event.pointerId);
  });
  svg.addEventListener("pointermove",event=>{
-  const p=objectSnapped(snapped(point(event)),drag?.id);
+  const raw=snapped(point(event)),snapHit=objectSnap.checked?findDraftingSnapPoint(draftingDocument,raw,14,drag?.id):null,p=snapHit?{x:snapHit.x,y:snapHit.y}:raw;if(snapHit){snapIndicator.setAttribute("cx",String(snapHit.x));snapIndicator.setAttribute("cy",String(snapHit.y));snapIndicator.style.display=""}else snapIndicator.style.display="none";
   if(drag){try{if(drag.grip)draftingDocument=resizeDraftingEntity(drag.base,drag.id,drag.grip,p);else draftingDocument=translateDraftingEntity(drag.base,drag.id,p.x-drag.origin.x,p.y-drag.origin.y);render()}catch(e){setStatus(e.message)}return}
   if(!start)return;if(tool.value==="pencil"){preview.push(p);drawPreview()}
  });
