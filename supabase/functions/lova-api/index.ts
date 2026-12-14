@@ -165,9 +165,10 @@ Deno.serve(async (req: Request) => {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin"
   }});
   const path = new URL(req.url).pathname;
-  const prefix = "/functions/v1/lova-api";
-  const route = path.startsWith(prefix) ? (path.slice(prefix.length).replace(/\/$/, "") || "/") : path;
-  if (req.method === "GET" && ["/health/live","/health/ready"].includes(route))
+  const marker = path.indexOf("lova-api");
+  const suffix = marker >= 0 ? path.slice(marker + "lova-api".length) : path;
+  const route = suffix.replace(/\/$/, "") || "/";
+  if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
   if (req.method === "GET" && route === "/api/v1/system")
     return respond({ name: "LOVA", architecture: "supabase-edge-api", services: { api: "online", catalog: "online", auth: "available", desktop_runtime: "not_provisioned" }, compute: { desktop_pool_configured: false }, note: "Serverless API only; no persistent desktop applications or long-running workers." }, 200, origin);
