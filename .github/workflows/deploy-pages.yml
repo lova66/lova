@@ -42,6 +42,7 @@ jobs:
           node --input-type=module --check < architecture-bim.mjs
           node --input-type=module --check < architecture-sheets.mjs
           node --input-type=module --check < interior-engine.mjs
+          node --input-type=module --check < civil-engine.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
           node --input-type=module --check < decor3d.js

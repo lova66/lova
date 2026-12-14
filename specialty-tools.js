@@ -1143,7 +1143,7 @@ function showModel3DStudio(){
  refreshElements(saved("model3d").mesh?.elementId);
 }
 function showCivilStudio(){
- const prior=saved("civil"),priorInputs=prior.inputs||{};
+ const prior=saved("civil"),priorInputs={...(prior.inputs||{})};
  header("LOVA Civil & Structural Studio","حاسبات مدنية وإنشائية تعليمية بوحدات واضحة وافتراضات معلنة. النتائج تقديرية للمراجعة الأكاديمية الأولية وليست تصميماً تنفيذياً أو اعتماداً لسلامة المنشآت.");
  const toolbar=node("div",{class:"integrated-editor-controls civil-studio-controls"});
  const calculator=node("select",{id:"civilCalculator","aria-label":"نوع الحساب"});
@@ -1189,11 +1189,12 @@ function showCivilStudio(){
     result=calculateColumnAxialStress(values);addResult("مساحة المقطع",result.areaMm2,"mm²");addResult("الإجهاد المحوري المتوسط",result.axialStressMPa,"MPa");
     assumptions="إجهاد ضغط محوري متوسط لمقطع مستطيل منتظم؛ لا يشمل النحافة أو الانبعاج أو العزوم أو تصميم التسليح.";
    }
+   priorInputs[calculator.value]=values;
    lastReport={calculator:calculator.value,inputs:values,results:result,assumptions,generatedAt:new Date().toISOString()};
    status.textContent="اكتمل الحساب. راجع الافتراضات وحدود الاستخدام قبل الاستفادة من النتيجة.";save();
   }catch(error){results.replaceChildren();status.textContent="تعذر الحساب: "+(error.message||"راجع القيم والوحدات.");lastReport=null}
  }
- calculator.value=prior.calculator||"beam";calculator.addEventListener("change",renderFields);renderFields();
+ calculator.value=prior.calculator||"beam";calculator.addEventListener("change",()=>{lastReport=null;renderFields()});renderFields();
  if(prior.calculator){runCalculation()}
 }
 function showInterior(){
