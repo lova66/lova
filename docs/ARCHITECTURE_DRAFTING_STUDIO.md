@@ -15,6 +15,8 @@ First native program in the architecture suite. It is implemented as an independ
 - Automated engine tests cover document creation, edit lifecycle, layer locking, invalid input, snapping, grips, associative dimensions, DXF exchange, arc/path geometry, and CAD modification commands.
 
 ## Deliberate limitations
+- Editable room finish schedules now store floor, wall, and ceiling finish selections on each room and let the user set a room-specific wall-finish height; estimated wall finish area is perimeter × selected height. The schedule can be exported to CSV. These areas are gross estimates and do not deduct openings or intersections.
+- The door/window schedule now reports opening head elevation relative to the project level and gross opening area, with shared tested calculations for its on-screen table and CSV export.
 - Front elevations and vertical sections now annotate each projected wall with automatic horizontal span and vertical height dimensions in metres. These are derived from editable wall geometry and height properties; review crowded or overlapping annotations manually before issuing drawings.
 - The scale selector drives calibrated A3 SVG sheet export; this is not a certified plotter/PDF pipeline.
 - Entity selection and drag-to-move are implemented, including translation of freehand path geometry.
