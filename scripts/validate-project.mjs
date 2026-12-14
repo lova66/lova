@@ -7,6 +7,15 @@ const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,account
   read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs"),read("universal-apps.js"),read("universal-apps.css")
 ]);
 
+const appManifest=JSON.parse(await read("backend/apps.json"));
+assert.equal(appManifest.length,18,"The runtime catalog must contain 18 applications and browser engines.");
+assert.equal(new Set(appManifest.map(app=>app.id)).size,appManifest.length,"Runtime catalog IDs must be unique.");
+for(const app of appManifest){
+  assert.ok(app.launch_mode&&app.runtime_status,"Every runtime catalog item must declare launch mode and truthful runtime status.");
+  assert.ok(["ready","awaiting_isolated_desktop_host","awaiting_verified_web_deployment","not_provisioned"].includes(app.runtime_status),"Runtime status must be explicit.");
+}
+assert.ok(universalApps.includes("lovaRuntimeGrid")&&universalApps.includes("renderRuntimeHub"),"Workspace must expose the unified application runtime hub.");
+
 const allMatch=specialtyTools.match(/const all=\[([^\]]+)\]/);
 assert.ok(allMatch,"Specialty editor registry is missing.");
 const all=allMatch[1].match(/"[^"]+"/g).map(value=>value.slice(1,-1));
