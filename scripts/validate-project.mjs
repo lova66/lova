@@ -91,7 +91,7 @@ assert.ok(workspaceHtml.includes('id="projectTaskForm"')&&workspaceHtml.includes
 assert.ok(workspaceJs.includes("project.tasks.push")&&workspaceJs.includes("renderProjectTasks")&&workspaceJs.includes('task.status=check.checked?"done":"todo"'),"Project tasks must support create, status changes, and rendering.");
 assert.ok(workspaceJs.includes("task.priority")&&workspaceJs.includes("task.dueDate")&&workspaceJs.includes("await saveProject()"),"Project tasks must persist priority and due date in project state.");
 assert.ok(workspaceJs.includes("project.files.push")&&workspaceJs.includes("renderProjectFiles")&&workspaceJs.includes("URL.createObjectURL"),"Project attachments must support upload, listing, preview or download.");
-assert.ok(workspaceJs.includes("file.size>25*1024*1024")&&workspaceJs.includes("await saveProject()"),"Project file uploads must enforce a per-file size limit and persist changes.");
+assert.ok(workspaceJs.includes("MAX_PROJECT_FILE_BYTES=50*1024*1024")&&workspaceJs.includes("file.size>MAX_PROJECT_FILE_BYTES")&&!workspaceJs.includes("25*1024*1024")&&workspaceJs.includes("await saveProject()"),"Project file uploads must enforce the 50 MB per-file limit and persist changes.");
 assert.ok(cloudSync.includes("externalizeAssets(localCopy,context)"),"Project attachments must pass through private cloud asset storage during sync.");
 assert.ok(workspaceJs.includes("استعادة هذه النسخة")&&workspaceJs.includes("cloudSync.restoreVersion"),"Project version restore must be wired to the workspace.");
 assert.ok(!/collaborat|realtime|presence|shared editing/i.test(workspaceCloudSync+cloudSync),"Project version history must not introduce live collaboration.");
