@@ -230,7 +230,7 @@ export function snapArchitectureOpeningToWall(doc,opening,tolerance=0.6) {
   const local=wallLocalPoint(wall,{x:cx,y:cy}),alongX=wall.width>=wall.height,longSide=alongX?wall.width:wall.height,thickness=alongX?wall.height:wall.width;
   const box=projectedOpeningOnWall(wall,opening),a=alongX?box.minX:box.minY,b=alongX?box.maxX:box.maxY,lo=alongX?box.minY:box.minX,hi=alongX?box.maxY:box.maxX;
   const wallStart=alongX?wall.x:wall.y,wallEnd=wallStart+longSide,wallCross=alongX?wall.y+wall.height/2:wall.x+wall.width/2;
-  const distance=Math.max(0,Math.max(wallCross-thickness/2-hi,lo-(wallCross+thickness/2)));
+  const distance=Math.abs((alongX?local.y:local.x)-wallCross);
   if(distance>tolerance||Math.min(wallEnd,b)-Math.max(wallStart,a)<.05)continue;
   const span=Number(Math.min(longSide,b-a).toFixed(10));if(span<.05)continue;
   const start=Math.max(wallStart,Math.min(wallEnd-span,(alongX?local.x:local.y)-span/2));
