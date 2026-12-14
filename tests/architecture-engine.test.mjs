@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer} from "../architecture-engine.mjs";
+import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis} from "../architecture-engine.mjs";
 
 test("creates a level-based architecture model",()=>{
  const doc=createArchitectureModel({id:"arch-1",grid:0.5});
@@ -112,4 +112,17 @@ test("prevents creating or editing elements on locked architecture layers",()=>{
  editable=addArchitectureElement(editable,{id:"wall-before-lock",type:"wall",x:0,y:0,width:3,height:.2});
  editable=updateArchitectureLayer(editable,"walls",{locked:true});
  assert.throws(()=>updateArchitectureElement(editable,"wall-before-lock",{x:1}),/locked/i);
+});
+
+test("stores site north orientation and named snapped grid axes",()=>{
+ let doc=createArchitectureModel({id:"arch-site-axes",grid:.5});
+ doc=updateArchitectureSite(doc,{name:"موقع المشروع",northAngle:45});
+ doc=addArchitectureAxis(doc,{id:"axis-a",name:"A",orientation:"x",position:2.24});
+ assert.equal(doc.data.site.name,"موقع المشروع");
+ assert.equal(doc.data.site.northAngle,45);
+ assert.equal(doc.data.axes[0].position,2);
+ assert.throws(()=>updateArchitectureSite(doc,{northAngle:360}));
+ assert.throws(()=>addArchitectureAxis(doc,{id:"axis-b",name:"A",orientation:"y",position:3}));
+ doc=removeArchitectureAxis(doc,"axis-a");
+ assert.equal(doc.data.axes.length,0);
 });
