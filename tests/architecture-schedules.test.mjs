@@ -37,7 +37,7 @@ test("room finish schedule deducts hosted doors and windows on perimeter walls",
   {id:"window-hosted",type:"window",levelId:"g",wallId:"south-wall",x:2,y:2.95,width:1.5,height:.1,properties:{zHeight:1.2,sillHeight:.9}}
  );
  const [room]=calculateArchitectureRoomFinishSchedule(hosted);
- assert.equal(room.grossWallFinishArea,39.2);
+ assert.ok(Math.abs(room.grossWallFinishArea-39.2)<1e-9);
  assert.equal(room.openingDeductionCount,2);
  assert.ok(Math.abs(room.openingDeductionArea-3.9)<1e-9);
  assert.ok(Math.abs(room.wallFinishArea-35.3)<1e-9);
@@ -50,7 +50,7 @@ test("room finish schedule does not deduct openings on unrelated walls",()=>{
  );
  const [room]=calculateArchitectureRoomFinishSchedule(remote);
  assert.equal(room.openingDeductionCount,0);
- assert.equal(room.wallFinishArea,room.grossWallFinishArea);
+ assert.ok(Math.abs(room.wallFinishArea-room.grossWallFinishArea)<1e-9);
 });
 test("room finish schedule rejects impossible wall finish heights",()=>{
  const invalid=structuredClone(model);
