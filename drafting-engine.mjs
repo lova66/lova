@@ -81,3 +81,19 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
   }
   return nearest;
 }
+
+export function resizeDraftingEntity(doc,id,handle,point) {
+  if(!finite(point?.x)||!finite(point?.y))throw new TypeError("Grip coordinates must be finite.");
+  const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+  const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
+  let patch;
+  if(item.type==="line"||item.type==="dimension"){
+    if(handle==="start")patch={x:point.x,y:point.y};else if(handle==="end")patch={x2:point.x,y2:point.y};else throw new TypeError("Unsupported line grip.");
+  }else if(item.type==="rectangle"||item.type==="ellipse"){
+    if(!["nw","ne","sw","se"].includes(handle))throw new TypeError("Unsupported shape grip.");
+    const oppositeX=handle.endsWith("w")?item.x+item.width:item.x;
+    const oppositeY=handle.startsWith("n")?item.y+item.height:item.y;
+    patch={x:Math.min(point.x,oppositeX),y:Math.min(point.y,oppositeY),width:Math.abs(point.x-oppositeX),height:Math.abs(point.y-oppositeY)};
+  }else throw new TypeError("This drafting entity has no resize grips.");
+  return updateDraftingEntity(doc,id,patch);
+}
