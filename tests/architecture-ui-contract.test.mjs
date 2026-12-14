@@ -241,7 +241,7 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  assert.match(source,/renderAmbient/);
  assert.match(source,/تصدير مشهد SVG/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
- assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor"\]/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
 });
@@ -257,7 +257,7 @@ test("Architecture suite exposes a standalone sheet and documentation studio usi
  assert.match(source,/sheetScale/);assert.match(source,/sheetSectionHeight/);
  assert.match(source,/تصدير اللوحة SVG/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
- assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor"\]/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
 });
@@ -275,7 +275,7 @@ test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>
  assert.match(source,/model3dElement/);assert.match(source,/model3dVertex/);
  assert.match(source,/تصدير الشبكة JSON/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
- assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor"\]/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
 });
@@ -355,7 +355,7 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/id:"structure",title:"جدول العناصر الإنشائية"/);
  assert.match(source,/id:"bim",title:"جدول علاقات BIM"/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
- assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","environment","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-agriculture-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-quantities-summary/);
