@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read=path=>fs.readFile(new URL("../"+path,import.meta.url),"utf8");
-const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync]=await Promise.all([
+const [specialtyTools,createJs,appJs,workspaceJs,workspaceHtml,storageJs,accountJs,cloudSync,universalApps,universalCss]=await Promise.all([
   read("specialty-tools.js"),read("create.js"),read("app.js"),read("workspace.js"),
-  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs")
+  read("workspace.html"),read("storage.js"),read("account.js"),read("cloud-sync.mjs"),read("universal-apps.js"),read("universal-apps.css")
 ]);
 
 const allMatch=specialtyTools.match(/const all=\[([^\]]+)\]/);
@@ -47,6 +47,13 @@ assert.equal((appJs.match(/\{slug:"[^"]+"/g)||[]).length,24,"Home page fallback 
 assert.ok(createJs.includes("listSpecializations()")&&appJs.includes("listSpecializations()"),"Home and project creation must load the canonical database specialty catalog.");
 
 assert.ok(workspaceJs.includes("LOVAStorage.saveProject"),"Workspace must save to local storage.");
+assert.ok(workspaceHtml.includes('data-mode="apps"')&&workspaceHtml.includes('id="lovaAppsPanel"'),"Universal app desktop mode must be available in the workspace.");
+assert.ok(workspaceHtml.includes('src="./universal-apps.js"')&&workspaceHtml.includes('href="./universal-apps.css"'),"Universal app runtime and styles must be loaded.");
+assert.ok(universalApps.includes("registerAdapter")&&universalApps.includes("addApp")&&universalApps.includes("wss:"),"Universal app runtime must expose adapters and secure remote connection support.");
+assert.ok(universalApps.includes('protocol!=="https:"'),"Custom web app URLs must be HTTPS only.");
+assert.ok(universalCss.includes(".lova-app-window")&&universalCss.includes(".lova-app-dock"),"Universal app desktop styling is required.");
+assert.ok(workspaceJs.includes('apps:"سطح تطبيقات LOVA')&&workspaceJs.includes('"apps"].includes(project.activeMode)'),"Workspace mode controller must recognize and restore app desktop mode.");
+
 assert.ok(workspaceJs.includes("project.decor3d=window.LOVADecor3D.serialize()"),"3D state must be saved with the project.");
 assert.ok(specialtyTools.includes("currentProject.specialtyWorkspace[editorId]=snapshot"),"Specialty editor state must be saved inside the project.");
 assert.ok(storageJs.includes("indexedDB.open")&&storageJs.includes("legacy-localstorage-v1"),"IndexedDB and safe legacy migration are required.");
