@@ -92,3 +92,12 @@ test("Architecture mode switcher stays in the same workspace and changes live to
  assert.match(css,/\.architecture-workspace-shell\[data-architecture-mode="decor3d"\]/);
  assert.match(css,/\.architecture-tools-program-switcher/);
 });
+
+
+test("Architecture Studio exposes an editable BIM relationship panel",async()=>{
+ const source=await read("specialty-tools.js");
+ for(const name of ["addArchitectureBimRelationship","removeArchitectureBimRelationship","validateArchitectureBimRelationships","calculateArchitectureBimGraph","إضافة علاقة BIM","تصدير شبكة العلاقات JSON"])assert.ok(source.includes(name),name+" must be integrated");
+ assert.match(source,/class:"architecture-bim-relations"/);
+ assert.match(source,/refreshBimRelations\(\)/);
+ const css=await read("workspace.css");assert.match(css,/\.architecture-bim-relation-row/);
+});
