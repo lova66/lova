@@ -68,7 +68,55 @@ async function loadSpecialties(){
 const specialtiesReady=loadSpecialties();
 
 if(new URLSearchParams(location.search).get("mode")==="ai"){
-  document.querySelector(".mode-note").innerHTML="<strong>الإنشاء بالذكاء الاصطناعي غير موصول حالياً</strong><p>لم يتم ربط مزوّد توليد فعلي. يمكنك تجهيز مشروعك يدوياً الآن؛ لن ندّعي إنشاء مسودة آلية قبل تفعيل الخدمة واختبارها.</p>";
+  const note=document.querySelector(".mode-note");
+  note.innerHTML="<strong>إنشاء بمساعدة الذكاء الاصطناعي</strong><p>اكتب فكرتك في الوصف، ثم اطلب مسودة تطوير أولية. ستبقى أنت صاحب القرار قبل حفظ المشروع.</p>";
+  const aiPanel=document.createElement("section");
+  aiPanel.className="prototype-note";
+  aiPanel.style.marginTop="14px";
+  const aiButton=document.createElement("button");
+  aiButton.type="button";aiButton.className="button button-outline";aiButton.textContent="إنشاء مسودة للفكرة بالذكاء الاصطناعي";
+  const aiStatus=document.createElement("p");aiStatus.setAttribute("role","status");aiStatus.textContent="يستخدم AI Horde المفتوح ومفتاحه المجهول المشترك؛ قد يتأخر الرد أو لا يتوفر عامل مناسب.";
+  const aiOutput=document.createElement("textarea");aiOutput.rows=8;aiOutput.maxLength=8000;aiOutput.placeholder="ستظهر هنا مسودة المشروع بعد التوليد…";aiOutput.setAttribute("aria-label","مسودة المشروع المولدة");
+  const applyButton=document.createElement("button");applyButton.type="button";applyButton.className="button button-primary";applyButton.textContent="اعتماد المسودة في وصف المشروع";
+  applyButton.disabled=true;
+  aiPanel.append(aiButton,aiStatus,aiOutput,applyButton);note.after(aiPanel);
+  aiButton.addEventListener("click",async()=>{
+    const idea=document.getElementById("projectDescription").value.trim();
+    if(!idea){aiStatus.textContent="اكتب وصف فكرتك في حقل الوصف أولاً.";document.getElementById("projectDescription").focus();return}
+    aiButton.disabled=true;applyButton.disabled=true;aiStatus.textContent="جارٍ البحث عن نموذج نصي متاح ثم إرسال طلبك…";
+    try{
+      const modelResponse=await fetch("https://oai.aihorde.net/v1/models");
+      if(!modelResponse.ok)throw new Error("تعذر جلب النماذج المتاحة ("+modelResponse.status+").");
+      const modelData=await modelResponse.json();
+      const model=Array.isArray(modelData.data)?modelData.data.find(item=>item&&item.id)?.id:"";
+      if(!model)throw new Error("لا يوجد نموذج نصي متاح حالياً على الشبكة.");
+      const response=await fetch("https://oai.aihorde.net/v1/chat/completions",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer 0000000000"},
+        body:JSON.stringify({
+          model,
+          messages:[
+            {role:"system",content:"أنت مساعد تخطيط مشاريع لمنصة LOVA. اكتب بالعربية وبشكل عملي ومحدد. أخرج مسودة منظمة تتضمن: اسم مقترح للمشروع، الهدف، الفئة المستهدفة، المتطلبات، مراحل التنفيذ، الأدوات والملفات المطلوبة، ومخرجات قابلة للتحرير. لا تدّع تنفيذ أي شيء ولا تخترع تكاملات أو قدرات غير متاحة."},
+            {role:"user",content:"حوّل هذه الفكرة إلى مسودة مشروع عملية قابلة للتنفيذ، مع مراعاة التخصص المختار: "+(select.value||"غير محدد")+"\nالفكرة: "+idea}
+          ],
+          max_tokens:600,
+          temperature:0.65
+        })
+      });
+      if(!response.ok)throw new Error("تعذر توليد المسودة ("+response.status+"). قد تكون الخدمة مزدحمة أو لا تقبل الطلب المجهول.");
+      const data=await response.json();
+      const draft=data.choices?.[0]?.message?.content?.trim();
+      if(!draft)throw new Error("لم يرجع النموذج نصاً صالحاً.");
+      aiOutput.value=draft;applyButton.disabled=false;aiStatus.textContent="وصلت المسودة. راجعها ثم اضغط اعتماد المسودة لإضافتها إلى وصف المشروع.";
+    }catch(error){
+      aiStatus.textContent="لم يكتمل التوليد: "+(error.message||"خطأ غير معروف")+" — يمكنك متابعة الإنشاء اليدوي دون فقدان وصفك.";
+    }finally{aiButton.disabled=false}
+  });
+  applyButton.addEventListener("click",()=>{
+    document.getElementById("projectDescription").value=aiOutput.value;
+    aiStatus.textContent="تم وضع المسودة في وصف المشروع. راجع الاسم والتخصص ثم أنشئ مساحة العمل.";
+    document.getElementById("projectDescription").focus();
+  });
 }
 
 (async()=>{
