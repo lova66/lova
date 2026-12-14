@@ -219,7 +219,7 @@ test("Architecture suite exposes a standalone BIM Studio using the shared archit
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-toolbar/);
 });
 
@@ -242,7 +242,7 @@ test("Architecture suite exposes a native Rendering Studio with live camera, lig
  assert.match(source,/تصدير مشهد SVG/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-render-canvas/);
 });
 
@@ -258,7 +258,7 @@ test("Architecture suite exposes a standalone sheet and documentation studio usi
  assert.match(source,/تصدير اللوحة SVG/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-sheets-preview/);
 });
 
@@ -276,7 +276,7 @@ test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>
  assert.match(source,/تصدير الشبكة JSON/);
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
 });
 
@@ -311,10 +311,10 @@ test("Civil & Structural Studio exposes working engineering calculators and repo
  assert.match(source,/else if\(editor\.kind==="civil"\)showCivilStudio\(\)/);
  assert.match(source,/function showCivilStudio\(\)/);
  for(const fn of ["calculateSimplySupportedBeam","calculateConcreteVolume","calculateRebarMass","calculateFootingBearingPressure","calculateColumnAxialStress"])assert.ok(source.includes(fn+"("),"Civil calculator missing: "+fn);
- assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);assert.match(source,/calculateEarthworkAverageEndArea\(values\)/);assert.match(source,/calculateSurveyCoordinate\(values\)/);
+ assert.match(source,/تصدير تقرير JSON/);assert.match(source,/civil-studio-disclaimer/);assert.match(source,/calculateEarthworkAverageEndArea\(values\)/);assert.match(source,/calculateSurveyCoordinate\(values\)/);assert.match(source,/calculateRoadCircularCurve\(values\)/);assert.match(source,/roadCurve:\[\["radiusM"/);assert.match(source,/calculateEarthworkAverageEndArea, calculateSurveyCoordinate, calculateRoadCircularCurve/);
  assert.match(source,/priorInputs\[calculator\.value\]=values/);
  assert.match(source,/lastReport=null;renderFields\(\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
 });
 
 test("Civil beam calculator renders sampled shear and moment SVG diagrams",async()=>{const source=await read("specialty-tools.js");assert.match(source,/function renderBeamDiagrams\(result\)/);assert.match(source,/renderBeamDiagrams\(result\)/);assert.match(source,/مخطط قوة القص V/);assert.match(source,/مخطط عزم الانحناء M/);});
@@ -330,7 +330,7 @@ test("Graphic Design Studio provides editable vector shapes, freehand paths, tex
  assert.match(source,/graphicSvg/);
  assert.match(source,/if\(tag==="text"\)copy\.textContent=source\.textContent\|\|""/);
  assert.match(source,/تصدير SVG/);assert.match(source,/تصدير PNG/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
 });
 
 test("Graphic Design Studio provides resizable artboards and transparent background export",async()=>{const source=await read("specialty-tools.js");assert.match(source,/id:"graphicArtboard"/);assert.match(source,/id:"graphicBackground"/);assert.match(source,/id:"graphicTransparent"/);assert.match(source,/canvas.width=Math.round\(viewBox\[2\]\*2\)/);assert.match(source,/artboard\.addEventListener\("change"/);});
@@ -351,7 +351,7 @@ test("Architecture suite exposes a live quantities and schedules program using s
  assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
  assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
  assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-quantities-summary/);
 });
 
@@ -362,7 +362,7 @@ test("Interior Design Studio provides editable floor material patterns with adju
  assert.match(source,/patternUnits","userSpaceOnUse"/);
  assert.match(source,/floorPattern/);assert.match(source,/floorRepeat/);
  assert.match(source,/updateInteriorItem\(interiorModel,"materials",floor\.id,\{color:floorColor\.value,pattern:floorPattern\.value,repeat:Number\(floorRepeat\.value\)\}\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
 });
 
 test("Interior Studio validates rotated furniture and rug bounds when resizing or dragging",async()=>{
@@ -379,7 +379,7 @@ test("Interior Design Studio renders editable wall finish patterns in the SVG pl
   assert.ok(source.includes('bg.setAttribute("stroke",`url(#${wallPatternId})`)'));
  assert.match(source,/wallPattern/);assert.match(source,/wallRepeat/);
  assert.match(source,/updateInteriorItem\(interiorModel,"materials",wall\.id,\{color:wallColor\.value,pattern:wallPattern\.value,repeat:Number\(wallRepeat\.value\)\}\)/);
- const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-interior-wall-materials-v1/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
 });
 
 test("Rendering Studio applies and saves editable materials on the shared architecture model",async()=>{
@@ -388,4 +388,12 @@ test("Rendering Studio applies and saves editable materials on the shared archit
  assert.ok(source.includes('id:"renderMaterialPreset"'));
  assert.ok(source.includes('material:materialPreset.value'));
  assert.ok(source.includes("تم تطبيق الخامة وحفظها مع العنصر في المشروع"));
+});
+
+test("Civil Studio exposes the horizontal road circular-curve calculator",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/calculateRoadCircularCurve/);
+ assert.match(source,/الهندسة الأفقية للطرق/);
+ assert.match(source,/طول المماس T/);assert.match(source,/طول القوس L/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-civil-road-curves-v1/);
 });

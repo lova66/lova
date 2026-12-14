@@ -1,5 +1,5 @@
 import { createDraftingDocument, updateDraftingSheet, updateDraftingGridSpacing, calculateDraftingEntityMetrics, parseDraftingPath, insertDraftingPathPoint, removeDraftingPathPoint, addDraftingEntity, removeDraftingEntity, addDraftingLayer, removeDraftingLayer, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, associateDraftingDimension, constrainDraftingPoint, rotateDraftingEntity, scaleDraftingEntity, mirrorDraftingEntity, duplicateDraftingEntity, offsetDraftingLine, trimDraftingLine, extendDraftingLine, chamferDraftingLines, filletDraftingLines, arrayDraftingEntity, exportDraftingDxf, importDraftingDxf, validateDraftingDocument } from "./drafting-engine.mjs";
-import { calculateSimplySupportedBeam, calculateConcreteVolume, calculateRebarMass, calculateFootingBearingPressure, calculateColumnAxialStress } from "./civil-engine.mjs";
+import { calculateSimplySupportedBeam, calculateConcreteVolume, calculateRebarMass, calculateFootingBearingPressure, calculateColumnAxialStress, calculateEarthworkAverageEndArea, calculateSurveyCoordinate, calculateRoadCircularCurve } from "./civil-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, calculateArchitectureWallElevationPanels, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom } from "./interior-engine.mjs";
 import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule, calculateArchitectureBimElementSchedule, analyzeArchitectureModel } from "./architecture-schedules.mjs";
@@ -1284,7 +1284,7 @@ function showCivilStudio(){
  header("LOVA Civil & Structural Studio","حاسبات مدنية وإنشائية تعليمية بوحدات واضحة وافتراضات معلنة. النتائج تقديرية للمراجعة الأكاديمية الأولية وليست تصميماً تنفيذياً أو اعتماداً لسلامة المنشآت.");
  const toolbar=node("div",{class:"integrated-editor-controls civil-studio-controls"});
  const calculator=node("select",{id:"civilCalculator","aria-label":"نوع الحساب"});
- [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
+ [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"],["roadCurve","الهندسة الأفقية للطرق — منحنى دائري"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
  const fields=node("div",{class:"civil-studio-fields"}),results=node("div",{class:"civil-studio-results","aria-live":"polite"}),status=node("p",{class:"civil-studio-status","aria-live":"polite"});
  const definitions={
   beam:[["spanM","البحر L (م)",6,.1,500,.1],["udlKNPerM","حمل موزع w (كيلو نيوتن/م)",5,0,100000,.1],["pointLoadKN","حمل مركزي P (كيلو نيوتن)",10,0,1000000,.1],["elasticModulusGPa","معامل المرونة E (جيجا باسكال)",25,.1,500,.1],["inertiaCm4","عزم العطالة I (سم⁴)",50000,.001,1e12,1]],
@@ -1293,7 +1293,8 @@ function showCivilStudio(){
   footing:[["axialLoadKN","الحمل المحوري (كيلو نيوتن)",500,0,1e8,1],["lengthM","طول القاعدة (م)",2,.01,1000,.01],["widthM","عرض القاعدة (م)",2,.01,1000,.01],["allowablePressureKPa","ضغط التربة المسموح (كيلو باسكال)",150,.01,1e7,.1]],
   column:[["axialLoadKN","الحمل المحوري (كيلو نيوتن)",500,0,1e8,1],["widthMm","عرض المقطع (مم)",300,.1,10000,1],["depthMm","عمق المقطع (مم)",300,.1,10000,1]],
   earthwork:[["areaStartM2","مساحة المقطع الأول (م²)",12,0,1e7,.1],["areaEndM2","مساحة المقطع الثاني (م²)",18,0,1e7,.1],["lengthM","المسافة بين المقطعين (م)",20,.01,1e7,.1],["segments","عدد المقاطع",1,1,100000,1]],
-  survey:[["startEastingM","الإحداثي الشرقي الابتدائي (م)",100,-1e9,1e9,.01],["startNorthingM","الإحداثي الشمالي الابتدائي (م)",200,-1e9,1e9,.01],["distanceM","المسافة (م)",10,0,1e7,.01],["azimuthDeg","السمت من الشمال باتجاه عقارب الساعة (°)",45,0,360,.1]]
+  survey:[["startEastingM","الإحداثي الشرقي الابتدائي (م)",100,-1e9,1e9,.01],["startNorthingM","الإحداثي الشمالي الابتدائي (م)",200,-1e9,1e9,.01],["distanceM","المسافة (م)",10,0,1e7,.01],["azimuthDeg","السمت من الشمال باتجاه عقارب الساعة (°)",45,0,360,.1]],
+  roadCurve:[["radiusM","نصف قطر المنحنى R (م)",250,1,100000,.1],["deflectionAngleDeg","زاوية الانحراف Δ (درجة)",45,.01,179.99,.01]]
  };
  let lastReport=null;
  const calculate=btn("احسب النتائج",runCalculation),exportButton=btn("تصدير تقرير JSON",()=>{if(!lastReport){setStatus("احسب النتائج أولاً.");return}download("lova-civil-report.json",JSON.stringify(lastReport,null,2),"application/json;charset=utf-8")});
@@ -1343,6 +1344,9 @@ function showCivilStudio(){
    }else if(calculator.value==="survey"){
     result=calculateSurveyCoordinate(values);addResult("فرق الإحداثي الشرقي",result.deltaEastingM,"m");addResult("فرق الإحداثي الشمالي",result.deltaNorthingM,"m");addResult("الإحداثي الشرقي النهائي",result.endEastingM,"m");addResult("الإحداثي الشمالي النهائي",result.endNorthingM,"m");
     assumptions="حساب مسطح ثنائي الأبعاد؛ السمت من الشمال باتجاه عقارب الساعة دون تصحيح إسقاط أو ارتفاع.";
+   }else if(calculator.value==="roadCurve"){
+    result=calculateRoadCircularCurve(values);addResult("طول المماس T",result.tangentLengthM,"m");addResult("طول القوس L",result.curveLengthM,"m");addResult("البعد الخارجي E",result.externalDistanceM,"m");addResult("طول الوتر الطويل",result.longChordM,"m");
+    assumptions="منحنى دائري أفقي بسيط لزاوية انحراف أقل من 180 درجة؛ لا يشمل الانتقاليات أو التوسعة أو الميل العرضي أو فحوصات الرؤية والسرعة التصميمية.";
    }else{
     result=calculateColumnAxialStress(values);addResult("مساحة المقطع",result.areaMm2,"mm²");addResult("الإجهاد المحوري المتوسط",result.axialStressMPa,"MPa");
     assumptions="إجهاد ضغط محوري متوسط لمقطع مستطيل منتظم؛ لا يشمل النحافة أو الانبعاج أو العزوم أو تصميم التسليح.";

@@ -128,3 +128,8 @@ Interior furniture and rugs are now checked using their rotated rectangular foot
 ## Interior wall finish editing
 
 The Interior Design Studio also supports editable wall finish patterns (paint, tile cladding, wood cladding, stone, and wallpaper) with color and repeat density. The wall material data is validated and rendered as a patterned SVG wall boundary in the plan preview.
+
+
+## Civil road geometry calculator
+
+The Civil & Structural Studio now includes a simple horizontal circular-curve calculator for radius and deflection angle, returning tangent length, arc length, external distance, and long chord. The calculation validates its geometric domain and states that transition curves, superelevation, sight distance, and design-speed checks are outside this simplified tool. The existing earthwork and surveying calculations are explicitly imported into the UI bundle so their controls execute rather than failing at runtime.

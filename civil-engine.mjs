@@ -41,6 +41,12 @@ export function calculateSurveyCoordinate({startEastingM,startNorthingM,distance
  const radians=azimuthDeg*Math.PI/180,deltaEastingM=distanceM*Math.sin(radians),deltaNorthingM=distanceM*Math.cos(radians);
  return {deltaEastingM,deltaNorthingM,endEastingM:startEastingM+deltaEastingM,endNorthingM:startNorthingM+deltaNorthingM};
 }
+export function calculateRoadCircularCurve({radiusM,deflectionAngleDeg}={}){
+ positive(radiusM,"Curve radius");
+ if(!finite(deflectionAngleDeg)||deflectionAngleDeg<=0||deflectionAngleDeg>=180)throw new RangeError("Deflection angle must be greater than 0 and less than 180 degrees.");
+ const half=deflectionAngleDeg*Math.PI/360,radians=deflectionAngleDeg*Math.PI/180,tangentLengthM=radiusM*Math.tan(half),curveLengthM=radiusM*radians,externalDistanceM=radiusM*(1/Math.cos(half)-1),longChordM=2*radiusM*Math.sin(half);
+ return {radiusM,deflectionAngleDeg,tangentLengthM,curveLengthM,externalDistanceM,longChordM};
+}
 export function calculateColumnAxialStress({axialLoadKN,widthMm,depthMm}={}){
  positive(axialLoadKN,"Axial load",{zero:true});positive(widthMm,"Column width");positive(depthMm,"Column depth");
  const areaMm2=widthMm*depthMm,axialStressMPa=axialLoadKN*1000/areaMm2;return {areaMm2,axialStressMPa};

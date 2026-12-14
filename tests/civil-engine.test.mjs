@@ -41,3 +41,13 @@ test("survey coordinate calculator converts bearing and distance to east/north c
  assert.ok(Math.abs(east.endEastingM-110)<1e-10);assert.ok(Math.abs(east.endNorthingM-200)<1e-10);
  assert.throws(()=>calculateSurveyCoordinate({startEastingM:0,startNorthingM:0,distanceM:5,azimuthDeg:361}),/Azimuth/);
 });
+
+test("road circular curve geometry returns tangent, arc, external and long chord lengths",()=>{
+ const r=calculateRoadCircularCurve({radiusM:100,deflectionAngleDeg:60});
+ assert.ok(Math.abs(r.tangentLengthM-100*Math.tan(Math.PI/6))<1e-10);
+ assert.ok(Math.abs(r.curveLengthM-100*Math.PI/3)<1e-10);
+ assert.ok(Math.abs(r.externalDistanceM-(100/Math.cos(Math.PI/6)-100))<1e-10);
+ assert.ok(Math.abs(r.longChordM-100)<1e-10);
+ assert.throws(()=>calculateRoadCircularCurve({radiusM:100,deflectionAngleDeg:0}),/Deflection angle/);
+ assert.throws(()=>calculateRoadCircularCurve({radiusM:100,deflectionAngleDeg:180}),/Deflection angle/);
+});
