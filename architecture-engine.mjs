@@ -202,7 +202,8 @@ function wallWorldPoint(wall,point){
  return {x:cx+dx*c-dy*s,y:cy+dx*s+dy*c};
 }
 function projectedOpeningOnWall(wall,opening){
- const points=[[opening.x,opening.y],[opening.x+opening.width,opening.y],[opening.x+opening.width,opening.y+opening.height],[opening.x,opening.y+opening.height]].map(([x,y])=>wallLocalPoint(wall,{x,y}));
+ const angle=(opening.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),cx=opening.x+opening.width/2,cy=opening.y+opening.height/2;
+ const points=[[-opening.width/2,-opening.height/2],[opening.width/2,-opening.height/2],[opening.width/2,opening.height/2],[-opening.width/2,opening.height/2]].map(([x,y])=>wallLocalPoint(wall,{x:cx+x*c-y*s,y:cy+x*s+y*c}));
  return {minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y))};
 }
 export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
