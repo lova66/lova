@@ -35,3 +35,15 @@ This is a 2D drafting and quantity-assistance tool, not a complete commercial CA
 ## Verification
 
 The GitHub Actions workflow runs JavaScript syntax validation, architecture/interior engine tests, and project-structure checks before publishing GitHub Pages. These checks do not replace manual end-to-end testing in a real browser on desktop and mobile.
+
+## Interface naming standard
+
+The toolbar is divided into visibly titled groups so a new user can distinguish the purpose of each control:
+- **أدوات الرسم** — choose the element to draw (wall, room, door, window, column, slab, beam, stair, dimension, or text).
+- **الشبكة والعرض** — grid spacing, zoom, and display mode.
+- **إعدادات الواجهة والقطاعات** — facade direction/position, section height, and 3D preview camera controls.
+- **إدارة الطوابق** — level selection, naming, elevation, moving elements, adding, renaming, and removing levels.
+- **تعديل العنصر المحدد** — delete, duplicate, undo, redo, and rotation.
+- **استيراد وتصدير وطباعة** — import model JSON, export SVG/model JSON/quantity CSV, and print to PDF.
+
+Every control retains its own Arabic visible label or descriptive accessible name. The groups are responsive and become a two-column control layout on narrow screens. These labels describe the current function; they do not imply capabilities outside the scope limits above.
