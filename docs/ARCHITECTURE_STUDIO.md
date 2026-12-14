@@ -100,3 +100,8 @@ A dedicated mesh-editing workspace now reads and writes the same Architecture mo
 ## Existing 2D Decor and 3D Scene tools in the Architecture suite
 
 The Architecture suite also exposes the shared 2D Decor editor and the Three.js-based 3D scene editor. The 2D tool supports selectable/movable/resizable room objects, rotations, color and floor-material presets, imported texture images, layering, duplication, deletion, and local project saving. The 3D tool supports primitive furniture models, a small on-demand GLB asset library with license/credit metadata, local GLB import (20 MB cap), object selection and translate/rotate/scale controls, color and texture edits, duplication/deletion, project serialization, and GLB export. Their current automated coverage is source/UI contract and syntax validation; a real browser/WebGL interaction pass has not yet been executed in this workflow.
+
+
+## Standalone LOVA Quantities & Schedules Studio
+
+A dedicated quantity-takeoff workspace reads the shared Architecture model and uses the tested opening, room-finish, structural, BIM-element, and model-diagnostic calculation engines. It filters by level, displays opening areas, floor/wall/ceiling finish areas, structural footprint/envelope quantities, relationship counts, and QA notes, and exports each schedule as CSV. The tool deliberately reports quantities rather than fabricated costs or rates; dimensions are preliminary model takeoffs and require professional verification before procurement or construction.

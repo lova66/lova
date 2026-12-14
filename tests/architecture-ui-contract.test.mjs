@@ -328,3 +328,22 @@ test("Graphic Design Studio provides editable vector shapes, freehand paths, tex
  assert.match(source,/تصدير SVG/);assert.match(source,/تصدير PNG/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
 });
+
+
+test("Architecture suite exposes a live quantities and schedules program using shared calculation engines",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/id:"quantities",name:"LOVA Quantities & Schedules Studio".*kind:"quantities"/);
+ assert.match(source,/else if\(editor\.kind==="quantities"\)showQuantitiesStudio\(\)/);
+ assert.match(source,/function showQuantitiesStudio\(\)/);
+ for(const fn of ["calculateArchitectureOpeningSchedule","calculateArchitectureRoomFinishSchedule","calculateArchitectureStructuralSchedule","calculateArchitectureBimElementSchedule","analyzeArchitectureModel"])assert.ok(source.includes(fn+"(architectureModel)"),"Quantity schedule engine missing: "+fn);
+ assert.match(source,/تصدير جميع الجداول CSV/);
+ assert.match(source,/lova-openings-schedule\.csv/);
+ assert.match(source,/lova-finishes-schedule\.csv/);
+ assert.match(source,/lova-structure-schedule\.csv/);
+ assert.match(source,/lova-bim-schedule\.csv/);
+ assert.match(source,/if\(\["bim","quantities","render","sheets","model3d"\]\.includes\(editorId\)\)currentProject\.specialtyWorkspace\.architecture=\{model:snapshot\.model\}/);
+ assert.match(source,/const ids=\["drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor"\]/);
+ assert.match(source,/const architectureIds=new Set\(\["architecture","drafting","cad","plan","bim","quantities","render","model3d","sheets","decor3d","decor","interior"\]\)/);
+ const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-quantities-studio-v1/);
+ const css=await read("workspace.css");assert.match(css,/\.architecture-quantities-summary/);
+});

@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,27,"Expected the 27 currently registered internal editors.");
+assert.equal(editors.length,28,"Expected the 28 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -39,6 +39,7 @@ for(const editor of editors){
   if(editor.kind==="drafting")assert.ok(specialtyTools.includes("showDrafting()")&&specialtyTools.includes("addDraftingEntity")&&specialtyTools.includes("validateDraftingDocument"),"Drafting Studio renderer and document operations are required.");
   if(editor.kind==="architecture")assert.ok(specialtyTools.includes("showArchitecture()")&&specialtyTools.includes("addArchitectureElement"),"Architecture Studio renderer and model operations are required.");
   if(editor.kind==="bim")assert.ok(specialtyTools.includes("showBimStudio()")&&specialtyTools.includes("addArchitectureBimRelationship")&&specialtyTools.includes("validateArchitectureBimRelationships")&&specialtyTools.includes("calculateArchitectureBimGraph"),"BIM Studio renderer, relationship editing, and validation are required.");
+  if(editor.kind==="quantities")assert.ok(specialtyTools.includes("showQuantitiesStudio()")&&specialtyTools.includes("calculateArchitectureOpeningSchedule")&&specialtyTools.includes("calculateArchitectureRoomFinishSchedule")&&specialtyTools.includes("calculateArchitectureStructuralSchedule")&&specialtyTools.includes("calculateArchitectureBimElementSchedule"),"Quantities Studio must render all live architectural quantity schedules.");
   if(editor.kind==="render")assert.ok(specialtyTools.includes("showRenderStudio()")&&specialtyTools.includes("createArchitectureSolid")&&specialtyTools.includes("calculateArchitectureFaceLighting")&&specialtyTools.includes("calculateArchitectureRoofFaces"),"Rendering Studio must render native architecture meshes and roof faces with lighting.");
   if(editor.kind==="sheets")assert.ok(specialtyTools.includes("showSheetsStudio()")&&specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("تصدير اللوحة SVG"),"Sheets Studio must generate and export architectural sheet SVG.");
   if(editor.kind==="model3d")assert.ok(specialtyTools.includes("showModel3DStudio()")&&specialtyTools.includes("moveArchitectureSolidVertex")&&specialtyTools.includes("translateArchitectureSolid")&&specialtyTools.includes("calculateArchitectureSolidMetrics"),"3D Modeling Studio must edit, translate, measure, and validate real mesh geometry.");
