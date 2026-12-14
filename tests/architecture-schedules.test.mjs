@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule } from "../architecture-schedules.mjs";
+import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule, analyzeArchitectureModel } from "../architecture-schedules.mjs";
 
 const model={data:{
  levels:[{id:"g",name:"Ground",elevation:1.2}],
@@ -52,4 +52,20 @@ test("structural schedule rejects zero-height structural elements",()=>{
  const invalid=structuredClone(model);
  invalid.data.elements.push({id:"b1",type:"beam",levelId:"g",width:3,height:.25,properties:{zHeight:0}});
  assert.throws(()=>calculateArchitectureStructuralSchedule(invalid),/must be positive/);
+});
+
+test("model diagnostics flag unhosted openings and missing room finishes",()=>{
+ const warnings=analyzeArchitectureModel(model);
+ assert.ok(warnings.some(item=>item.code==="opening_without_wall"));
+ assert.ok(warnings.some(item=>item.code==="room_finishes_incomplete"));
+});
+test("model diagnostics detect overlapping rooms and openings taller than their host wall",()=>{
+ const checked=structuredClone(model);
+ checked.data.elements.push(
+  {id:"wall1",type:"wall",levelId:"g",x:0,y:0,width:4,height:.2,properties:{zHeight:2}},
+  {id:"r2",type:"room",levelId:"g",x:2,y:1,width:3,height:2,properties:{}}
+ );
+ const warnings=analyzeArchitectureModel(checked);
+ assert.ok(warnings.some(item=>item.code==="overlapping_rooms"));
+ assert.ok(warnings.some(item=>item.code==="opening_exceeds_wall_height"));
 });
