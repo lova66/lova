@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createDraftingDocument,addDraftingEntity,updateDraftingEntity,removeDraftingEntity,updateDraftingLayer,validateDraftingDocument} from "../drafting-engine.mjs";
+test("drafting document creates a metric sheet and independent layers",()=>{const d=createDraftingDocument({id:"d1"});assert.equal(d.data.sheet.width,420);assert.equal(d.data.layers.length,3);assert.equal(validateDraftingDocument(d).valid,true)});
+test("drafting entities add, update and remove",()=>{let d=createDraftingDocument({id:"d2"});d=addDraftingEntity(d,{id:"w1",type:"line",x:0,y:0,x2:100,y2:0});d=updateDraftingEntity(d,"w1",{x2:125});assert.equal(d.data.entities[0].x2,125);d=removeDraftingEntity(d,"w1");assert.equal(d.data.entities.length,0)});
+test("locked layers prevent entity edits",()=>{let d=createDraftingDocument({id:"d3"});d=addDraftingEntity(d,{id:"w1",type:"line",x:0,y:0,x2:100,y2:0});d=updateDraftingLayer(d,"construction",{locked:true});assert.throws(()=>updateDraftingEntity(d,"w1",{x2:120}),/locked/);assert.throws(()=>removeDraftingEntity(d,"w1"),/locked/)});
+test("invalid coordinates and duplicate identifiers are rejected",()=>{let d=createDraftingDocument({id:"d4"});assert.throws(()=>addDraftingEntity(d,{id:"x",type:"line",x:NaN,y:0,x2:1,y2:1}));d=addDraftingEntity(d,{id:"x",type:"line",x:0,y:0,x2:1,y2:1});assert.throws(()=>addDraftingEntity(d,{id:"x",type:"line",x:0,y:0,x2:1,y2:1}),/Duplicate/)});
