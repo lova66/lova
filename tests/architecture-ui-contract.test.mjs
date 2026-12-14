@@ -469,3 +469,13 @@ test("Site & Landscape Studio exposes editable site features, planting layout, r
  for(const label of ["إضافة عنصر للموقع","حفظ تعديل العنصر المحدد","حساب توزيع النباتات","تصدير مخطط الموقع SVG","تصدير تقرير الجريان CSV"])assert.ok(source.includes(label),label+" action missing");
  const engine=await read("architecture-site-engine.mjs");assert.match(engine,/runoffCubicMetres/);assert.match(engine,/Planting layout exceeds the safety limit/);
 });
+
+
+test("Interior Studio exposes carpet and moquette materials, weave patterns and editable edge finishes",async()=>{
+ const source=await read("specialty-tools.js");
+ const start=source.indexOf("function showInterior()");
+ const end=source.indexOf("\\nfunction ",start+20);
+ const interior=source.slice(start,end>start?end:undefined);
+ for(const token of ["موكيت","خامة السجاد والموكيت","تشطيب حافة السجادة","ارتفاع الوبرة بالسنتيمتر","carpet-tile","sisal-rug","pileHeight","edgeStyle"])assert.ok(interior.includes(token),"missing carpet control "+token);
+ assert.match(interior,/material:rugMaterial\\.value/);assert.match(interior,/patch\\.edgeStyle=edgeStyle\\.value/);assert.match(interior,/rug\\.edgeStyle\\|\\|"bound"/);
+});
