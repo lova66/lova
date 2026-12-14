@@ -19,7 +19,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node.js for syntax validation\n        uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - name: Validate JavaScript syntax\n        run: |\n          node --check storage.js\n          node --check app.js\n          node --check create.js\n          node --check workspace.js\n      - name: Configure Pages
+      - name: Set up Node.js for syntax validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check storage.js
+          node --check app.js
+          node --check create.js
+          node --check workspace.js
+      - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
