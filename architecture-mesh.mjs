@@ -18,7 +18,7 @@ export function validateArchitectureSolid(solid){
  if(!solid||!Array.isArray(solid.vertices)||!Array.isArray(solid.faces))return {valid:false,errors:["A solid requires vertices and faces."]};
  if(solid.vertices.length<4||solid.faces.length<4)errors.push("A solid requires at least four vertices and faces.");
  for(let i=0;i<solid.vertices.length;i++){const p=solid.vertices[i];if(!p||![p.x,p.y,p.z].every(finite))errors.push("Invalid vertex "+i+".");}
- for(let i=0;i<solid.faces.length;i++){const f=solid.faces[i];if(!Array.isArray(f)||f.length<3||f.some(index=>!Number.isInteger(index)||index<0||index>=solid.vertices.length)){errors.push("Invalid face "+i+".");continue;}if(f.every(index=>solid.vertices[index]&&[solid.vertices[index].x,solid.vertices[index].y,solid.vertices[index].z].every(finite))&&polygonArea(solid.vertices,f)<=1e-10)errors.push("Degenerate face "+i+".");}
+ for(let i=0;i<solid.faces.length;i++){const f=solid.faces[i];if(!Array.isArray(f)||f.length<3||f.some(index=>!Number.isInteger(index)||index<0||index>=solid.vertices.length)||new Set(f).size!==f.length){errors.push("Invalid face "+i+".");continue;}if(f.every(index=>solid.vertices[index]&&[solid.vertices[index].x,solid.vertices[index].y,solid.vertices[index].z].every(finite))){const uniquePoints=new Set(f.map(index=>{const p=solid.vertices[index];return p.x+","+p.y+","+p.z;}));if(uniquePoints.size!==f.length||polygonArea(solid.vertices,f)<=1e-10)errors.push("Degenerate face "+i+".");}}
  return {valid:errors.length===0,errors,vertexCount:solid.vertices.length,faceCount:solid.faces.length};
 }
 export function moveArchitectureSolidVertex(solid,index,position){
