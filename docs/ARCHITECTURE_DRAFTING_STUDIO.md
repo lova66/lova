@@ -85,3 +85,10 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 ## Two-point measurement ruler
 - Added a dedicated non-destructive ruler tool. Choose two snapped points in the drawing to display a temporary measured segment and its metric length (drawing units are millimetres; 10 units = 1 metre).
 - The measurement overlay is visual-only: it is not inserted into the project entities, does not alter geometry, and is replaced when a new measurement begins.
+
+
+## Drafting Studio — center-radius compass
+- Added a dedicated compass drawing mode. The user clicks the circle centre, drags to set the radius, and releases to create a native editable ellipse entity with equal width and height.
+- A live circular preview follows the pointer; the centre and radius respect the active grid/object snapping settings.
+- The resulting circle remains selectable, movable, resizable through grips, measurable, layer-aware, and included in the existing SVG/DXF/JSON export paths. It is stored as an ordinary editable ellipse, not a raster overlay.
+- This is a 2D drafting compass tool; it does not claim physical instrument simulation.

@@ -154,3 +154,12 @@ test("Drafting Studio includes a non-destructive two-point metric ruler",async()
  assert.match(source,/data-measurement/);
  assert.match(source,/tool\.value==="measure"\)return/);
 });
+
+
+test("Drafting Studio compass creates an editable circle from a center and radius",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/\["compass","فرجار — دائرة من المركز"\]/);
+ assert.match(source,/if\(tool\.value==="compass"\)\{drawPreview\(\[start,p\]\);return\}/);
+ assert.match(source,/if\(tool\.value==="compass"\)\{const center=points\[0\]/);
+ assert.match(source,/type:"ellipse",x:start\.x-radius,y:start\.y-radius,width:radius\*2,height:radius\*2/);
+});
