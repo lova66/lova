@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {calculateOhmsLaw,calculateResistorNetwork,calculateLedResistor,calculateRcTimeConstant,calculateSinglePhaseAcPower} from "../electrical-engine.mjs";
-test("Ohm's law returns current and DC power",()=>{const r=calculateOhmsLaw({voltageV:12,resistanceOhm:1000});assert.equal(r.currentA,.012);assert.equal(r.powerW,.144)});
+test("Ohm's law returns current and DC power",()=>{const r=calculateOhmsLaw({voltageV:12,resistanceOhm:1000});assert.equal(r.currentA,.012);assert.ok(Math.abs(r.powerW-.144)<1e-12)});
 test("series and parallel resistor networks calculate equivalent resistance",()=>{assert.equal(calculateResistorNetwork({resistorsOhm:[100,200,300],connection:"series"}).equivalentOhm,600);assert.ok(Math.abs(calculateResistorNetwork({resistorsOhm:[100,100],connection:"parallel"}).equivalentOhm-50)<1e-12)});
 test("LED resistor calculator selects an E12 value at or above required resistance",()=>{const r=calculateLedResistor({supplyVoltageV:12,forwardVoltageV:2,currentMA:20});assert.equal(r.requiredOhm,500);assert.ok(r.recommendedOhm>=r.requiredOhm);assert.ok(r.resistorPowerW>0)});
 test("RC time constant returns 3 tau and 5 tau intervals",()=>{const r=calculateRcTimeConstant({resistanceKOhm:10,capacitanceMicroF:100});assert.equal(r.tauMs,1000);assert.equal(r.threeTauMs,3000);assert.equal(r.fiveTauMs,5000)});
