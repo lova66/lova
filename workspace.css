@@ -890,3 +890,16 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .lova-studio-results>*{min-width:0}
 .lova-studio-status{margin:10px 0;padding:10px 12px;border-inline-start:3px solid #687747;background:#f3ebdd;color:#4e5d35;border-radius:6px;line-height:1.7}
 @media(max-width:640px){.lova-studio-fields{grid-template-columns:1fr}.lova-studio-results{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
+
+
+/* LOVA Model Making Studio */
+.model-making-controls{align-items:end;background:#f3ebdd;border:1px solid #ddd3c0;border-radius:14px;padding:14px;gap:12px}
+.model-making-field{display:flex;flex-direction:column;gap:6px;min-width:112px;color:#30352b;font-size:13px}
+.model-making-field input,.model-making-controls select{min-height:42px;border:1px solid #cfc7b6;border-radius:8px;padding:8px;background:#fff;color:#30352b;max-width:100%}
+.model-making-parts,.model-making-results{margin:14px 0;padding:14px;background:#fff;border:1px solid #e0dacd;border-radius:12px}
+.model-making-part-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee9df}
+.model-making-part-row:last-child{border-bottom:0}
+.model-making-results h3,.model-making-parts h3{color:#687747}
+.model-making-results ul{padding-inline-start:24px}
+.model-making-results svg{display:block;margin-top:12px}
+@media(max-width:640px){.model-making-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.model-making-controls>*{min-width:0}.model-making-part-row{align-items:flex-start;flex-direction:column}}
