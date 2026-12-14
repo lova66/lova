@@ -1,0 +1,76 @@
+name: lova-platform
+services:
+  catalog:
+    build:
+      context: ../backend
+    command: ["node","catalog.mjs"]
+    restart: unless-stopped
+    environment:
+      PORT: "8081"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8081/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks: [internal]
+  runtime:
+    build:
+      context: ../backend
+    command: ["node","runtime.mjs"]
+    restart: unless-stopped
+    environment:
+      PORT: "8082"
+      DESKTOP_POOL_ENABLED: "${DESKTOP_POOL_ENABLED:-false}"
+      DESKTOP_POOL_ENDPOINT: "${DESKTOP_POOL_ENDPOINT:-}"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8082/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks: [internal]
+  gateway:
+    build:
+      context: ../backend
+    command: ["node","gateway.mjs"]
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      CATALOG_URL: "http://catalog:8081"
+      RUNTIME_URL: "http://runtime:8082"
+    depends_on:
+      catalog:
+        condition: service_healthy
+      runtime:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8080/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks: [internal, edge]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      LOVА_DOMAIN: "${LOVA_DOMAIN:-localhost}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks: [edge]
+networks:
+  internal:
+    internal: true
+  edge:
+volumes:
+  caddy_data:
+  caddy_config:
