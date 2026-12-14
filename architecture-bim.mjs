@@ -45,6 +45,7 @@ export function validateArchitectureBimRelationships(doc){
   if(!TYPES.has(item.type))errors.push("Unsupported BIM relationship type: "+item.id);
   const key=[item.sourceId,item.targetId,item.type].join("|");if(seen.has(key))errors.push("Duplicate BIM relationship: "+item.id);seen.add(key);
   if(item.type==="contained_in"&&map.get(item.targetId)?.type!=="room")errors.push("Contained-in relationship target is not a room: "+item.id);
+  if(item.type==="supported_by"&&!["column","wall","beam","foundation","slab"].includes(map.get(item.targetId)?.type))errors.push("Support relationship target is not structural: "+item.id);
  }
  return {valid:errors.length===0,errors,relationshipCount:relationships.length};
 }
