@@ -552,6 +552,13 @@ function showArchitecture(){
   renderRoomSchedule();
   renderQuantitySchedule();
  }
+ function drawProjectionDimension(group,x1,y1,x2,y2,label,vertical=false){
+  const color="#b36b2e",line=(ax,ay,bx,by,width=1.25)=>{const item=document.createElementNS(ns,"line");item.setAttribute("x1",ax);item.setAttribute("y1",ay);item.setAttribute("x2",bx);item.setAttribute("y2",by);item.setAttribute("stroke",color);item.setAttribute("stroke-width",width);group.append(item)};
+  const text=document.createElementNS(ns,"text");text.setAttribute("fill",color);text.setAttribute("font-size","11");text.setAttribute("font-weight","600");
+  if(vertical){const x=x1;line(x,y1,x,y2);line(x-4,y1+4,x+4,y1-4);line(x-4,y2+4,x+4,y2-4);text.setAttribute("x",x+7);text.setAttribute("y",(y1+y2)/2);text.textContent=label}
+  else{const y=y1;line(x1,y,x2,y);line(x1,y-5,x1,y+5);line(x2,y-5,x2,y+5);text.setAttribute("x",(x1+x2)/2);text.setAttribute("y",y-6);text.setAttribute("text-anchor","middle");text.textContent=label}
+  group.append(text);
+ }
  function drawFrontElevation(){
   const group=document.createElementNS(ns,"g");group.dataset.archElevation="true";
   const axis=facadeAxis.value,plane=Number(facadeY.value)||0,level=architectureModel.data.levels.find(item=>item.id===activeLevelId),baseY=690-(level?.elevation||0)*scale,background="#fff",alongY=axis==="y";
@@ -570,6 +577,12 @@ function showArchitecture(){
     addRect(left,openingTop,right-left,openingBottom-openingTop,background,"#e98235",2);
     if(opening.type==="window"){const mid=openingTop+(openingBottom-openingTop)/2;const frame=document.createElementNS(ns,"line");frame.setAttribute("x1",left);frame.setAttribute("x2",right);frame.setAttribute("y1",mid);frame.setAttribute("y2",mid);frame.setAttribute("stroke","#9db9c7");frame.setAttribute("stroke-width","3");group.append(frame)}
    }
+   const dimensionY=baseY+22,dimensionX=x+w+22;
+   const ext=(ax,ay,bx,by)=>{const l=document.createElementNS(ns,"line");l.setAttribute("x1",ax);l.setAttribute("y1",ay);l.setAttribute("x2",bx);l.setAttribute("y2",by);l.setAttribute("stroke","#b36b2e");l.setAttribute("stroke-width","1");group.append(l)};
+   ext(x,baseY,x,dimensionY+4);ext(x+w,baseY,x+w,dimensionY+4);
+   drawProjectionDimension(group,x,dimensionY,x+w,dimensionY,(alongY?wall.width:wall.height).toFixed(2)+" م");
+   ext(x+w,y,x+w+dimensionX-(x+w),y);ext(x+w,baseY,x+w+dimensionX-(x+w),baseY);
+   drawProjectionDimension(group,dimensionX,y,dimensionX,baseY,(wall.properties?.zHeight||defaultHeightUI("wall")).toFixed(2)+" م",true);
   }
   for(const el of facade.filter(item=>["column","beam","slab"].includes(item.type))){
    const x=(alongY?el.x:el.y)*scale,w=(alongY?el.width:el.height)*scale,h=(el.properties?.zHeight||defaultHeightUI(el.type))*scale;
@@ -615,6 +628,11 @@ function showArchitecture(){
     if(right<=left||bottom<=openingTop)continue;
     const gap=document.createElementNS(ns,"rect");gap.setAttribute("x",left);gap.setAttribute("y",openingTop);gap.setAttribute("width",right-left);gap.setAttribute("height",bottom-openingTop);gap.setAttribute("fill","#fff");gap.setAttribute("stroke","#e98235");gap.setAttribute("stroke-width","2");group.append(gap);
    }
+   const dimY=baseY+22,dimX=start+span+22,extension=(ax,ay,bx,by)=>{const l=document.createElementNS(ns,"line");l.setAttribute("x1",ax);l.setAttribute("y1",ay);l.setAttribute("x2",bx);l.setAttribute("y2",by);l.setAttribute("stroke","#b36b2e");l.setAttribute("stroke-width","1");group.append(l)};
+   extension(start,baseY,start,dimY+4);extension(start+span,baseY,start+span,dimY+4);
+   drawProjectionDimension(group,start,dimY,start+span,dimY,(alongY?wall.width:wall.height).toFixed(2)+" م");
+   extension(start+span,top,dimX,top);extension(start+span,baseY,dimX,baseY);
+   drawProjectionDimension(group,dimX,top,dimX,baseY,(wall.properties?.zHeight||defaultHeightUI("wall")).toFixed(2)+" م",true);
   }
   for(const el of facade.filter(item=>["column","beam","slab","stair"].includes(item.type))){
    const x=(alongY?el.x:el.y)*scale,w=(alongY?el.width:el.height)*scale,h=(el.properties?.zHeight||defaultHeightUI(el.type))*scale;
