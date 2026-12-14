@@ -31,9 +31,11 @@ export function addModelPart(document, input) {
   const thickness = finite(input.thickness ?? document.defaultThickness, "thickness");
   const quantity = Math.trunc(finite(input.quantity ?? 1, "quantity"));
   if (width <= 0 || height <= 0 || thickness <= 0 || quantity < 1) throw new RangeError("Part dimensions and quantity must be positive");
+  let generatedIndex = 1;
+  while (document.parts.some(item => item.id === `part-${generatedIndex}`)) generatedIndex++;
   const part = {
-    id: String(input.id || `part-${document.parts.length + 1}`),
-    name: String(input.name || `Part ${document.parts.length + 1}`),
+    id: String(input.id || `part-${generatedIndex}`),
+    name: String(input.name || `Part ${generatedIndex}`),
     kind: String(input.kind || "panel"),
     width, height, thickness, quantity,
     material: String(input.material || document.defaultMaterial),
