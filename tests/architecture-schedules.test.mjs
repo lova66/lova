@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule, analyzeArchitectureModel } from "../architecture-schedules.mjs";
+import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule, calculateArchitectureBimElementSchedule, analyzeArchitectureModel } from "../architecture-schedules.mjs";
 
 const model={data:{
  levels:[{id:"g",name:"Ground",elevation:1.2}],
@@ -95,4 +95,20 @@ test("model diagnostics detect openings extending beyond their explicit BIM host
  checked.data.elements[0].x=1.5;
  const warnings=analyzeArchitectureModel(checked);
  assert.ok(warnings.some(item=>item.code==="opening_outside_explicit_host"&&item.relatedElementId==="short-wall"));
+});
+
+test("BIM element schedule exposes stable element IDs and incoming/outgoing relationship links",()=>{
+ const linked=structuredClone(model);
+ linked.data.relationships=[
+  {id:"r1",sourceId:"d1",targetId:"r1",type:"contained_in"},
+  {id:"r2",sourceId:"d1",targetId:"w1",type:"connected_to"}
+ ];
+ const rows=calculateArchitectureBimElementSchedule(linked);
+ const door=rows.find(row=>row.elementId==="d1");
+ const room=rows.find(row=>row.elementId==="r1");
+ assert.equal(door.relationshipCount,2);
+ assert.equal(door.outgoingCount,2);
+ assert.equal(door.connectedElementIds,"r1; w1");
+ assert.equal(room.incomingCount,1);
+ assert.equal(room.relationshipTypes,"contained_in");
 });
