@@ -326,3 +326,14 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 .architecture-layer-row label{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);white-space:nowrap}
 .architecture-layer-row input{accent-color:var(--olive)}
 @media(max-width:760px){.architecture-layer-panel{grid-column:1/-1}.architecture-layer-row{grid-template-columns:minmax(0,1fr) auto auto}}
+
+
+/* Architecture site and grid-axis settings */
+.architecture-site-settings{border:1px solid var(--line);border-radius:9px;background:#fbfcf8;padding:10px}
+.architecture-site-settings>summary{cursor:pointer;color:var(--olive-dark);font-size:12px;font-weight:800}
+.architecture-site-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding-top:10px}
+.architecture-site-fields label,.architecture-site-fields strong{font-size:10px;color:var(--muted)}
+.architecture-site-fields input,.architecture-site-fields select{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:11px}
+.architecture-axis-list{display:grid;gap:6px;grid-column:1/-1}
+.architecture-axis-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid #e4e8dd;border-radius:7px;background:#fff;font-size:10px}
+@media(max-width:700px){.architecture-site-fields{grid-template-columns:1fr 1fr}.architecture-site-fields>*{min-width:0}.architecture-site-fields .integrated-action{grid-column:1/-1}}
