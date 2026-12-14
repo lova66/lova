@@ -40,3 +40,7 @@
 .mode-tool-panel .tool-choice{font-size:12px;min-height:32px;padding:7px 11px}
 .mode-tool-panel .tool-choice.active{background:#e9ecdf;border-color:var(--olive)}
 @media(max-width:600px){.mode-tool-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mode-tool-panel>span{grid-column:1/-1}}
+
+.plan-scale,.grid-toggle{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--olive-dark);padding:4px}
+.plan-scale select{border:1px solid var(--line);border-radius:6px;padding:7px;background:#fff;color:var(--ink);font:inherit}
+.grid-toggle input{accent-color:var(--olive)}
