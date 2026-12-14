@@ -187,7 +187,7 @@ async function accountOverview(req: Request, userId: string) {
   projectsUrl.search = new URLSearchParams({
     select: "id",
     user_id: "eq." + userId,
-    status: "eq.active"
+    status: "neq.deleted"
   }).toString();
   const projectsResponse = await fetch(projectsUrl, {
     method: "HEAD",
