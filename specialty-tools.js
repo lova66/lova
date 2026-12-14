@@ -105,7 +105,7 @@ async function showPython(){
  const frameDocument=`<!doctype html><meta charset="utf-8"><script>
  let pyodide=null,busy=false;
  const send=(type,text)=>parent.postMessage({channel:"lova-python",type,text:String(text)}, "*");
- async function boot(){try{send("status","جارٍ تحميل محرك Pyodide…");importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");pyodide=await loadPyodide();send("ready","بيئة Python جاهزة.");}catch(e){send("error","تعذر تحميل Pyodide: "+e.message);}}
+ async function boot(){try{send("status","جارٍ تحميل محرك Pyodide…");await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";script.onload=resolve;script.onerror=()=>reject(new Error("تعذر تنزيل مكتبة Pyodide"));document.head.append(script)});pyodide=await loadPyodide();send("ready","بيئة Python جاهزة.");}catch(e){send("error","تعذر تحميل Pyodide: "+e.message);}}
  window.addEventListener("message",async event=>{if(event.source!==parent||event.data?.channel!=="lova-python-run")return;if(!pyodide){send("error","لم تجهز بيئة Python بعد.");return}if(busy){send("error","هناك تنفيذ جارٍ بالفعل.");return}busy=true;try{const code=String(event.data.code||"");pyodide.globals.set("__lova_code",code);const result=await pyodide.runPythonAsync("import sys, io\\n__lova_out = io.StringIO()\\n__lova_old = sys.stdout\\nsys.stdout = __lova_out\\ntry:\\n exec(compile(__lova_code, '<lova>', 'exec'), {})\\nfinally:\\n sys.stdout = __lova_old\\n__lova_out.getvalue()");send("result",result||"اكتمل التنفيذ دون مخرجات.");}catch(e){send("error",e.message||String(e));}finally{busy=false}});
  boot();
  <\/script>`;
