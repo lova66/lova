@@ -32,11 +32,14 @@ export async function listTools({ specialty = null, search = null, limit = 250 }
     .order("sort_order", { ascending: true })
     .limit(Math.min(Math.max(Number(limit) || 250, 1), 500));
   if (specialty) query = query.eq("specialization_slug", specialty);
+  const [toolResult, activeSpecialties] = await Promise.all([query, listSpecializations()]);
+  const activeSlugs = new Set(activeSpecialties.map((item) => item.slug));
+  let rows = assertOk(toolResult).filter((tool) => activeSlugs.has(tool.specialization_slug));
   if (search && String(search).trim()) {
-    const term = String(search).trim().replace(/[,%()]/g, " ");
-    query = query.or(`name_ar.ilike.%${term}%,name_en.ilike.%${term}%,description_ar.ilike.%${term}%`);
+    const term = String(search).trim().toLocaleLowerCase();
+    rows = rows.filter((tool) => [tool.name_ar, tool.name_en, tool.description_ar]
+      .some((value) => String(value || "").toLocaleLowerCase().includes(term)));
   }
-  const rows = assertOk(await query);
   return rows.map((tool) => ({
     ...tool,
     official_url: typeof tool.official_url === "string" && tool.official_url.startsWith("https://")
