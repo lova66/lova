@@ -769,3 +769,22 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .architecture-mesh-editor button{min-height:38px;border:0;border-radius:8px;background:#687747;color:#fff;padding:7px 12px;font-weight:700}
 .architecture-mesh-status{margin:0;overflow-wrap:anywhere}
 @media(max-width:760px){.architecture-mesh-editor{padding:10px}.architecture-mesh-vertex-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Architecture modes stay in one workspace; only toolsets and the live project view change. */
+.architecture-tools-program-switcher{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;margin:0 0 10px;background:#f6f3eb;border:1px solid #e1e4d9;border-radius:12px}
+.architecture-tools-program-button{min-width:0;min-height:38px;padding:7px 8px;border:1px solid #d9dece;border-radius:8px;background:#fff;color:#52613b;font-size:11px;font-weight:750;line-height:1.35}
+.architecture-tools-program-button.is-active{background:#687747;color:#fff;border-color:#687747;box-shadow:inset 0 -3px 0 #e98235}
+.architecture-drawing-tool-button[hidden]{display:none!important}
+.architecture-workspace-shell[data-architecture-mode="drafting"] .architecture-studio-canvas{background:#fbfaf6}
+.architecture-workspace-shell[data-architecture-mode="drafting"] .architecture-studio-canvas svg{background:#fbfaf6!important}
+.architecture-workspace-shell[data-architecture-mode="cad"] .architecture-studio-canvas{background:#f1f5f7}
+.architecture-workspace-shell[data-architecture-mode="cad"] .architecture-studio-canvas svg{background:#f1f5f7!important}
+.architecture-workspace-shell[data-architecture-mode="plan"] .architecture-studio-canvas{background:#f7f5ed}
+.architecture-workspace-shell[data-architecture-mode="plan"] .architecture-studio-canvas svg{background:#f7f5ed!important}
+.architecture-workspace-shell[data-architecture-mode="decor3d"] .architecture-studio-canvas,
+.architecture-workspace-shell[data-architecture-mode="decor"] .architecture-studio-canvas{background:#e8ede7}
+.architecture-workspace-shell[data-architecture-mode="decor3d"] .architecture-studio-canvas svg,
+.architecture-workspace-shell[data-architecture-mode="decor"] .architecture-studio-canvas svg{background:#e8ede7!important}
+.architecture-workspace-shell[data-architecture-mode="decor3d"] .architecture-studio-canvas{border-color:#aeb9a8}
+.architecture-workspace-shell[data-architecture-mode="decor"] .architecture-studio-canvas{border-color:#c5bca8}
+@media(max-width:760px){.architecture-tools-program-switcher{grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto}.architecture-tools-program-button{font-size:10px;min-height:42px}}
