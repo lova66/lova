@@ -52,7 +52,9 @@ jobs:
       - name: Test architecture and interior engines
         run: |
           node --test tests/architecture-engine.test.mjs
-          node --test tests/architecture-schedules.test.mjs\n          node --test tests/architecture-roofs.test.mjs
+          node --test tests/architecture-schedules.test.mjs
+          node --test tests/architecture-roofs.test.mjs
+          node --test tests/architecture-mesh.test.mjs
           node --test tests/interior-engine.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
