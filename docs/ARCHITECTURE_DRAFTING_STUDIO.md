@@ -78,3 +78,5 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - Added a selectable grid snap interval to the Drafting Studio toolbar: 10 cm, 20 cm, 50 cm, 1 m, 2 m, and 5 m. The selected interval controls both X and Y coordinates during drawing and placement; disabling grid snapping retains 0.1 drawing-unit precision. Object snapping remains an independent option and can be used alongside or separately from grid snapping.
 
 - The chosen grid interval is stored in the Drafting document itself, so it remains with the project when the document is saved and reopened.
+
+- The visible minor and major grid lines update with the selected snap interval, so the visual drafting grid matches the active metric precision.

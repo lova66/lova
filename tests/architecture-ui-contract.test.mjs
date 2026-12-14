@@ -136,3 +136,11 @@ test("Drafting Studio persists the selected metric grid interval in the project 
  assert.match(source,/gridSpacing\.value=String\(draftingDocument\.data\.gridSpacing\|\|10\)/);
  const engine=await read("drafting-engine.mjs");assert.match(engine,/export function updateDraftingGridSpacing\(doc,spacing\)/);
 });
+
+test("Drafting Studio visual grid follows the selected metric snap interval",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/function updateDraftingGridVisual\(\)/);
+ assert.match(source,/minorPattern\?\.setAttribute\("width",String\(step\)\)/);
+ assert.match(source,/majorPattern\?\.setAttribute\("width",String\(major\)\)/);
+ assert.match(source,/updateDraftingGridVisual\(\);checkpoint\(\);save\(\)/);
+});
