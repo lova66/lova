@@ -59,6 +59,25 @@ export function analyzeArchitectureModel(model){
    return crossMatch&&alongOverlap;
   });
   if(!supported)warnings.push({code:"opening_without_wall",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,message:"فتحة غير متصلة بجدار مطابق في هذا الطابق."});
+  if(opening.wallId){
+   const explicitHost=elements.find(item=>item.id===opening.wallId);
+   if(!explicitHost||explicitHost.type!=="wall"||explicitHost.levelId!==opening.levelId){
+    warnings.push({code:"invalid_explicit_opening_host",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:opening.wallId,message:"مرجع الجدار المضيف غير صالح أو ينتمي إلى طابق آخر."});
+   }else{
+    const hostHorizontal=explicitHost.width>=explicitHost.height;
+    const openingCross=alongHorizontal?opening.y+opening.height/2:opening.x+opening.width/2;
+    const hostCross=hostHorizontal?explicitHost.y+explicitHost.height/2:explicitHost.x+explicitHost.width/2;
+    const hostBand=hostHorizontal?explicitHost.height:explicitHost.width;
+    const hostStart=hostHorizontal?explicitHost.x:explicitHost.y;
+    const hostEnd=hostStart+(hostHorizontal?explicitHost.width:explicitHost.height);
+    const openStart=alongHorizontal?opening.x:opening.y;
+    const openEnd=openStart+(alongHorizontal?opening.width:opening.height);
+    const crossOk=hostHorizontal===alongHorizontal&&Math.abs(openingCross-hostCross)<=(hostBand+(alongHorizontal?opening.height:opening.width))/2+.05;
+    const spanOk=openStart>=hostStart-.01&&openEnd<=hostEnd+.01;
+    if(!crossOk||!spanOk)warnings.push({code:"opening_outside_explicit_host",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:explicitHost.id,message:"الفتحة لا تقع بالكامل ضمن محور وامتداد الجدار المضيف المحدد."});
+    if(Math.abs(((explicitHost.rotation||0)%180+180)%180)>1e-6)warnings.push({code:"rotated_host_preview_limited",severity:"review",levelName:levelName(opening.levelId),elementId:opening.id,relatedElementId:explicitHost.id,message:"الجدار المضيف مدوّر؛ معاينة القص ثلاثي الأبعاد الحالية لا تنفذ قصاً هندسياً كاملاً لهذه الحالة."});
+   }
+  }
   const sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9):0;
   const top=sill+Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2));
   const host=walls.find(wall=>{
