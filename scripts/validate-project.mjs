@@ -119,6 +119,9 @@ assert.ok(draftingEngine.includes("export function exportDraftingDxf")&&drafting
 assert.ok(draftingEngine.includes("unitFactors[unitCode]")&&draftingTests.includes("DXF import converts declared inch units to metric model units"),"DXF import must respect declared file units.");
 assert.ok(draftingEngine.includes("DRAFTING_SCHEMA")&&draftingEngine.includes("locked")&&draftingTests.includes("locked layers"),"Drafting Studio must validate its schema and enforce layer locks.");
 assert.ok(draftingTests.includes("entities add, update and remove")&&draftingTests.includes("invalid coordinates"),"Drafting Studio regression tests are required.");
+assert.ok(draftingEngine.includes("export function trimDraftingLine")&&draftingEngine.includes("export function extendDraftingLine")&&draftingEngine.includes("export function chamferDraftingLines")&&draftingEngine.includes("export function filletDraftingLines")&&draftingEngine.includes("export function arrayDraftingEntity"),"Drafting Studio must implement core CAD modification operations.");
+assert.ok(draftingTests.includes("trim and extend stop or extend line endpoints")&&draftingTests.includes("chamfer and fillet create editable corner geometry")&&draftingTests.includes("rectangular array creates a bounded number"),"CAD modification operations must have regression tests.");
+assert.ok(draftingEngine.includes('"polyline","curve","arc"')&&draftingTests.includes("polyline and arc entities validate, export and import through DXF")&&specialtyTools.includes('["arc","قوس ربع دائري"]'),"Drafting Studio must expose tested editable path and arc tools.");
 
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
