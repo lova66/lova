@@ -157,7 +157,61 @@ async function getUser(req: Request) {
     return typeof u.id === "string" && u.id ? { id: u.id, email: typeof u.email === "string" ? u.email : null } : null;
   } catch { return null; }
 }
-Deno.serve(async (req: Request) => {
+
+async function accountOverview(req: Request, userId: string) {
+  const base = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  const token = (req.headers.get("Authorization") ?? "").slice(7).trim();
+  if (!base || !key || !token) throw new Error("account_service_unavailable");
+  const headers = { apikey: key, Authorization: "Bearer " + token, Accept: "application/json" };
+  const root = base.replace(/\\/$/, "");
+  const accountUrl = new URL(root + "/rest/v1/storage_accounts");
+  accountUrl.search = new URLSearchParams({
+    select: "plan,used_bytes,reserved_bytes,quota_override_bytes",
+    user_id: "eq." + userId,
+    limit: "1"
+  }).toString();
+  const accountResponse = await fetch(accountUrl, { headers, signal: AbortSignal.timeout(5000) });
+  if (!accountResponse.ok) throw new Error("account_read_failed");
+  const accounts = await accountResponse.json();
+  const account = Array.isArray(accounts) ? accounts[0] : null;
+  if (!account) return { account_ready: false, project_count: 0, max_projects: 2, used_bytes: 0, reserved_bytes: 0, quota_bytes: 104857600 };
+  const plan = typeof account.plan === "string" ? account.plan : "free";
+  const quotaUrl = new URL(root + "/rest/v1/storage_quotas");
+  quotaUrl.search = new URLSearchParams({ select: "max_projects,quota_bytes", plan: "eq." + plan, limit: "1" }).toString();
+  const quotaResponse = await fetch(quotaUrl, { headers, signal: AbortSignal.timeout(5000) });
+  if (!quotaResponse.ok) throw new Error("quota_read_failed");
+  const quotas = await quotaResponse.json();
+  const quota = Array.isArray(quotas) ? quotas[0] : null;
+  const projectsUrl = new URL(root + "/rest/v1/lova_projects");
+  projectsUrl.search = new URLSearchParams({
+    select: "id",
+    user_id: "eq." + userId,
+    status: "eq.active"
+  }).toString();
+  const projectsResponse = await fetch(projectsUrl, {
+    method: "HEAD",
+    headers: { ...headers, Prefer: "count=exact", Range: "0-0" },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!projectsResponse.ok) throw new Error("project_count_failed");
+  const range = projectsResponse.headers.get("Content-Range") ?? "";
+  const countMatch = range.match(/\\/(\\d+)$/);
+  const projectCount = countMatch ? Number(countMatch[1]) : 0;
+  const used = Number(account.used_bytes ?? 0);
+  const reserved = Number(account.reserved_bytes ?? 0);
+  const override = account.quota_override_bytes == null ? null : Number(account.quota_override_bytes);
+  return {
+    account_ready: true,
+    plan,
+    project_count: projectCount,
+    max_projects: Number(quota?.max_projects ?? 2),
+    used_bytes: Number.isFinite(used) ? used : 0,
+    reserved_bytes: Number.isFinite(reserved) ? reserved : 0,
+    quota_bytes: override ?? Number(quota?.quota_bytes ?? 104857600)
+  };
+}
+\nDeno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
     "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://zyndawd63-ops.github.io",
@@ -177,6 +231,16 @@ Deno.serve(async (req: Request) => {
   if (route === "/api/v1/auth/me" && req.method === "GET") {
     const user = await getUser(req);
     return user ? respond({ user }, 200, origin) : respond({ error: "unauthorized" }, 401, origin);
+  }
+  if (route === "/api/v1/account/overview" && req.method === "GET") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    try {
+      const overview = await accountOverview(req, user.id);
+      return respond(overview, 200, origin);
+    } catch (error) {
+      return respond({ error: "account_overview_unavailable", message: error instanceof Error ? error.message : "Could not read account overview." }, 503, origin);
+    }
   }
   if (route === "/api/v1/sessions" && req.method === "POST") {
     const user = await getUser(req);
