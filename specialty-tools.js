@@ -953,7 +953,16 @@ function leaveProgram(){
 }
 function enterProgramChrome(editor,target){
  const bar=node('div',{class:'lova-program-toolbar'}),back=btn('← كل البرامج',leaveProgram);
- back.classList.add('lova-program-back');bar.append(back,node('strong',{},editor.name),node('span',{class:'lova-program-autosave'},'حفظ تلقائي داخل المشروع'));target.prepend(bar);
+ back.classList.add('lova-program-back');bar.append(back,node('strong',{},editor.name),node('span',{class:'lova-program-autosave'},'حفظ تلقائي داخل المشروع'));
+ const architectureIds=new Set(["architecture","drafting","cad","plan","decor3d","decor","interior"]);
+ if(architectureIds.has(editor.id)){
+  const switcher=node("nav",{class:"lova-architecture-global-switcher","aria-label":"التبديل بين برامج العمارة"});
+  [["architecture","Architecture Studio"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["decor3d","3D"],["decor","Visual Design"],["interior","Interior"]].forEach(([id,label])=>{
+   const button=btn(label,()=>showSelected(id));button.classList.add("lova-architecture-switch-button");if(id===editor.id)button.classList.add("is-active");switcher.append(button);
+  });
+  bar.append(switcher);
+ }
+ target.prepend(bar);
 }
 function compactEditorTools(){
  const bars=Array.from(stage.querySelectorAll('.integrated-editor-controls'));if(!bars.length)return;
