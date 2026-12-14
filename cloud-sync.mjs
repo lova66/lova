@@ -85,7 +85,9 @@ async function restoreAssets(value,supabase){
   }
   if(value&&typeof value==="object"){
     const result={};
-    for(const [key,item] of Object.entries(value))result[key]=await restoreAssets(item,supabase);
+    for(const [key,item] of Object.entries(value)){
+      result[key]=key==="cloudAssetCache"?item:await restoreAssets(item,supabase);
+    }
     return result;
   }
   return value;
@@ -201,6 +203,12 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
         matchedRemote.add(saved.remoteId);summary.uploaded++;continue;
       }
       const state=remote.workspace_state||{};
+      if(state.pending===true||(state.version===2&&!state.project)){
+        local.remoteId=remote.id;
+        onProgress("استكمال مزامنة مشروع توقفت سابقاً…");
+        await pushProject(local,remote,userId,supabase,storage,specialtySlugs,onProgress);
+        summary.uploaded++;continue;
+      }
       if(state.version!==2&&!local.remoteSyncedAt){
         if(!local.notes&&state.notes)local.notes=state.notes;
         if(!local.drawing&&state.drawing_storage_key){
