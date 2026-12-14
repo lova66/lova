@@ -25,3 +25,10 @@ test("Interior Studio exposes visible duplicate and quarter-turn rotation contro
  assert.match(interior,/function duplicateSelected\(\)/);
  assert.match(interior,/function rotateSelected\(delta\)/);
 });
+
+test("Interior Studio includes expanded furniture and fixture presets with collision-aware placement",()=>{
+ for(const id of ["sectional","armchair","single-bed","dresser","nightstand","coffee-table","desk","office-chair","bookcase","tv-unit","fridge","oven","washing-machine","bathtub","mirror","floor-lamp"]) assert.ok(interior.includes('["'+id+'"'),"missing preset "+id);
+ assert.match(interior,/function findOpenPlacement\(width,depth\)/);
+ assert.match(interior,/interiorModel\.data\.objects\.some\(item=>x<item\.x\+item\.width/);
+ assert.match(interior,/لا توجد مساحة فارغة كافية لهذا العنصر/);
+});
