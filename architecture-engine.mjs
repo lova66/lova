@@ -130,9 +130,12 @@ export function addArchitectureElement(doc, element) {
   if(!doc.data.levels.some(level=>level.id===selectedLevelId))throw new Error("Architecture level does not exist.");
   const properties={zHeight:defaultHeight(element.type),...(element.type==="window"?{sillHeight:.9}:{}),...clone(element.properties||{})};
   if(!finite(properties.zHeight)||properties.zHeight<=0)throw new RangeError("Element 3D height must be positive.");
+  const hostWallId=element.type==="door"||element.type==="window"?element.wallId||null:null;
+  if(hostWallId){const host=doc.data.elements.find(item=>item.id===hostWallId);if(!host||host.type!=="wall"||host.levelId!==selectedLevelId)throw new Error("Opening host must be a wall on the same level.");}
   const normalized = {
     id: element.id || globalThis.crypto?.randomUUID?.() || "element-" + (doc.data.elements.length + 1),
     type: element.type,
+    ...(hostWallId?{wallId:hostWallId}:{}),
     layerId: selectedLayerId,
     levelId: selectedLevelId,
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
@@ -168,6 +171,7 @@ export function updateArchitectureElement(doc, id, patch) {
   if(!finite(merged.properties.zHeight)||merged.properties.zHeight<=0)throw new RangeError("Element 3D height must be positive.");
   if(merged.type==="window"&&(!finite(merged.properties.sillHeight)||merged.properties.sillHeight<0))throw new RangeError("Window sill height must be zero or greater.");
   if(typeof merged.label!=="string")throw new TypeError("Element label must be text.");
+  if(merged.type==="door"||merged.type==="window"){if(merged.wallId){const host=next.data.elements.find(item=>item.id===merged.wallId);if(!host||host.type!=="wall"||host.levelId!==merged.levelId)throw new Error("Opening host must be a wall on the same level.");}}else delete merged.wallId;
   for (const key of ["x", "y", "width", "height"]) merged[key] = snapCoordinate(merged[key], next.data.grid);
   next.data.elements[index] = merged;
   next.revision += 1; next.updatedAt = new Date().toISOString();
@@ -180,6 +184,7 @@ export function removeArchitectureElement(doc, id) {
   if(!item)throw new Error("Architecture element not found.");
   const layer=doc.data.layers?.find(entry=>entry.id===item.layerId);
   if(layer?.locked)throw new Error("Architecture layer is locked.");
+  if(item.type==="wall"&&doc.data.elements.some(entry=>entry.wallId===id))throw new Error("This wall hosts doors or windows. Reassign or remove its hosted openings first.");
   const next = clone(doc), before = next.data.elements.length;
   next.data.elements = next.data.elements.filter(item => item.id !== id);
   if (next.data.elements.length === before) throw new Error("Architecture element not found.");
@@ -304,6 +309,7 @@ export function validateArchitectureModel(doc) {
     if(!element.properties||typeof element.properties!=="object"||!finite(element.properties.zHeight)||element.properties.zHeight<=0)errors.push("Invalid vertical height: "+element.id);
     if(element.type==="window"&&(!finite(element.properties.sillHeight)||element.properties.sillHeight<0))errors.push("Invalid window sill height: "+element.id);
     if(typeof element.label!=="string")errors.push("Invalid element label: "+element.id);
+    if(element.wallId){const host=doc.data.elements.find(item=>item.id===element.wallId);if(!["door","window"].includes(element.type)||!host||host.type!=="wall"||host.levelId!==element.levelId)errors.push("Invalid opening host wall: "+element.id);}
   }
   return { valid: errors.length === 0, errors, elementCount: doc.data.elements.length };
 }
