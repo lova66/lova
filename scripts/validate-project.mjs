@@ -141,6 +141,7 @@ const architectureTests=await read("tests/architecture-engine.test.mjs");
 const architectureSchedules=await read("architecture-schedules.mjs");
 const architectureScheduleTests=await read("tests/architecture-schedules.test.mjs");
 assert.ok(architectureEngine.includes("export function createArchitectureModel")&&architectureEngine.includes("export function addArchitectureElement"),"Architecture Studio modeler is required.");
+assert.ok(architectureEngine.includes('"roof"')&&specialtyTools.includes('["roof","سطح سقف"]')&&architectureTests.includes("supports editable flat roof plate elements"),"Architecture Studio must support editable roof plate elements.");
 assert.ok(architectureEngine.includes("export function calculateRoomArea")&&architectureEngine.includes("export function validateArchitectureModel"),"Architecture geometry and validation operations are required.");
 assert.ok(architectureEngine.includes("export function addArchitectureLevel")&&architectureEngine.includes("export function duplicateArchitectureElement")&&architectureEngine.includes("export function calculateArchitectureSummary"),"Architecture level, duplication, and quantity tools are required.");
 assert.ok(specialtyTools.includes("إضافة مستوى")&&specialtyTools.includes("تسمية المستوى")&&specialtyTools.includes("حذف المستوى"),"Architecture workspace must expose level management.");
