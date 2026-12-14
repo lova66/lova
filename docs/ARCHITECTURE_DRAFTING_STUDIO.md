@@ -7,7 +7,7 @@ First native program in the architecture suite. It is implemented as an independ
 - A4, A3, and A2 sheet presets in landscape or portrait orientation, with selectable drawing scales (1:20, 1:50, 1:100, 1:200). Physical SVG export uses the selected paper size and refuses drawings that do not fit at the chosen scale.
 - Independent construction, dimensions, and annotation layers, each with visibility, lock, create, rename, delete, and safe entity-migration controls.
 - Native SVG drafting entities: freehand pencil paths, editable polylines, sampled smooth curves, center/radius quarter-circle arcs with pointer-directed start angle, straight construction lines, rectangles, ellipses, linear dimensions, and text annotations. Polyline and curve points remain editable as path geometry; arc center, radius, and angles are editable properties.
-- Pointer/touch drawing on a responsive viewport.
+- Pointer/touch drawing on a responsive viewport, with wheel zoom, zoom buttons, fit-to-drawing, and drag-pan mode.
 - Selection and deletion of entities; eraser interaction; per-entity stroke color and weight at creation.
 - Project-local persistence through the existing LOVA specialty workspace save path.
 - SVG and JSON export.
