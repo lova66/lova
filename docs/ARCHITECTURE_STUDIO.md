@@ -118,3 +118,8 @@ The Interior Design Studio now supports editable floor material patterns (solid,
 ## Interior rug orientation
 
 Rugs support independent pattern direction and physical rug rotation. Both values are stored in the interior project model, validated from 0 to 360 degrees for the pattern direction, and rendered in the SVG floor plan. The inspector's rotation field rotates the rug footprint; the pattern-angle control rotates the repeat motif without changing the rug boundary.
+
+
+## Rotated interior object bounds
+
+Interior furniture and rugs are now checked using their rotated rectangular footprints, not only their unrotated width/depth boxes. Adding or editing an item outside the room is rejected; dragging clamps the full rotated footprint inside the room; shrinking the room is blocked if any rotated item would extend beyond the new boundary.

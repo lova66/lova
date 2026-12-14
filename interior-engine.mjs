@@ -26,11 +26,18 @@ function ensure(doc) {
   if (doc.specialty !== "interior-design" || doc.data.domainSchema !== INTERIOR_SCHEMA) throw new TypeError("Not a LOVA Interior Studio document.");
 }
 function unique(items, id) { if (items.some(item => item.id === id)) throw new Error("Duplicate item id: " + id); }
+export function interiorItemFitsRoom(item,room){
+ if(!item||!room||![item.x,item.y,item.width,item.depth,item.rotation??0,room.width,room.length].every(finite)||item.width<=0||item.depth<=0||room.width<=0||room.length<=0)return false;
+ const angle=(item.rotation??0)*Math.PI/180,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+ const halfX=(c*item.width+s*item.depth)/2,halfY=(s*item.width+c*item.depth)/2,cx=item.x+item.width/2,cy=item.y+item.depth/2;
+ return cx-halfX>=-1e-9&&cy-halfY>=-1e-9&&cx+halfX<=room.width+1e-9&&cy+halfY<=room.length+1e-9;
+}
+
 export function addInteriorObject(doc, item) {
   ensure(doc);
   if (!item || !["furniture", "fixture", "decoration"].includes(item.type)) throw new TypeError("Unsupported interior object type.");
-  const { x, y, width, depth } = item;
-  if (![x, y, width, depth].every(finite) || x < 0 || y < 0 || width <= 0 || depth <= 0 || x + width > doc.data.room.width || y + depth > doc.data.room.length) throw new RangeError("Object must have positive dimensions and fit inside the room.");
+  const { x, y, width, depth } = item, rotation=finite(item.rotation)?item.rotation:0;
+  if (![x, y, width, depth,rotation].every(finite) || !interiorItemFitsRoom({x,y,width,depth,rotation},doc.data.room)) throw new RangeError("Object must have positive dimensions and its rotated footprint must fit inside the room.");
   const next = clone(doc), id = item.id || "object-" + (next.data.objects.length + 1);
   unique(next.data.objects, id);
   next.data.objects.push({ id, type: item.type, name: item.name || item.type, x, y, width, depth, height: finite(item.height) && item.height > 0 ? item.height : 0.8, rotation: finite(item.rotation) ? item.rotation : 0, materialId: item.materialId || null, properties: clone(item.properties || {}) });
@@ -45,7 +52,7 @@ export function addInteriorRug(doc, rug) {
   if (!finite(patternAngle) || patternAngle < 0 || patternAngle > 360) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
   const rotation = rug.rotation ?? 0;
   if (!finite(rotation) || rotation < 0 || rotation > 360) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
-  if (![x, y, width, depth, repeat].every(finite) || x < 0 || y < 0 || width <= 0 || depth <= 0 || repeat <= 0 || x + width > doc.data.room.width || y + depth > doc.data.room.length) throw new RangeError("Rug dimensions, position, or pattern repeat are invalid.");
+  if (![x, y, width, depth, repeat].every(finite) || x < 0 || y < 0 || width <= 0 || depth <= 0 || repeat <= 0 || !interiorItemFitsRoom({x,y,width,depth,rotation},doc.data.room)) throw new RangeError("Rug rotated footprint, position, or pattern repeat is invalid.");
   const next = clone(doc), id = rug.id || "rug-" + (next.data.rugs.length + 1);
   unique(next.data.rugs, id);
   next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern, repeat, patternAngle, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation });
@@ -62,8 +69,8 @@ export function updateInteriorItem(doc, collection, id, patch) {
   if (collection === "rugs" && (!finite(merged.rotation ?? 0) || (merged.rotation ?? 0) < 0 || (merged.rotation ?? 0) > 360)) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
   if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
   if (collection === "materials" && merged.kind === "floor" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Floor pattern repeat must be between 0 and 20.");
-  if (collection === "rugs" && (![merged.x, merged.y, merged.width, merged.depth, merged.repeat].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.repeat <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated rug is outside the room or has invalid dimensions.");
-  if (collection === "objects" && (![merged.x, merged.y, merged.width, merged.depth].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated object is outside the room or has invalid dimensions.");
+  if (collection === "rugs" && (![merged.x,merged.y,merged.width,merged.depth,merged.repeat,merged.rotation??0].every(finite)||merged.width<=0||merged.depth<=0||merged.repeat<=0||!interiorItemFitsRoom(merged,next.data.room))) throw new RangeError("Updated rug rotated footprint is outside the room or has invalid dimensions.");
+  if (collection === "objects" && (![merged.x,merged.y,merged.width,merged.depth,merged.rotation??0].every(finite)||merged.width<=0||merged.depth<=0||!interiorItemFitsRoom(merged,next.data.room))) throw new RangeError("Updated object rotated footprint is outside the room or has invalid dimensions.");
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }

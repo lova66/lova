@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -54,4 +54,14 @@ test("floor material patterns are editable and reject unsupported patterns or in
  assert.equal(doc.data.materials.find(item=>item.kind==="floor").repeat,2.5);
  assert.throws(()=>updateInteriorItem(doc,"materials",floor.id,{pattern:"noise"}),/Unsupported floor pattern/);
  assert.throws(()=>updateInteriorItem(doc,"materials",floor.id,{repeat:0}),/Floor pattern repeat/);
+});
+
+test("rotated furniture and rugs must fit the room by their actual rotated footprints",()=>{
+ const doc=createInteriorModel({id:"int-rotated-fit",roomWidth:5,roomLength:6});
+ const rug=addInteriorRug(doc,{id:"rug-rotated",name:"سجادة",x:1,y:2,width:2,depth:1,rotation:45,patternAngle:30});
+ assert.equal(rug.data.rugs[0].rotation,45);
+ assert.equal(interiorItemFitsRoom(rug.data.rugs[0],rug.data.room),true);
+ assert.throws(()=>addInteriorRug(doc,{name:"خارج الحدود",x:0,y:0,width:2,depth:1,rotation:45}),/rotated footprint/i);
+ assert.throws(()=>addInteriorObject(doc,{type:"furniture",x:0,y:0,width:2,depth:1,rotation:45}),/rotated footprint/i);
+ assert.throws(()=>updateInteriorItem(rug,"rugs","rug-rotated",{x:0,y:0}),/rotated footprint/i);
 });
