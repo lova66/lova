@@ -87,3 +87,11 @@ test("structural schedule reports roof profile and sloped surface area",()=>{
  const [row]=calculateArchitectureStructuralSchedule(roofModel);
  assert.equal(row.roofProfile,"gable");assert.equal(row.roofRise,2);assert.equal(row.roofFaceCount,4);assert.ok(row.roofSurfaceArea>row.footprintArea);
 });
+
+test("model diagnostics detect openings extending beyond their explicit BIM host",()=>{
+ const checked=structuredClone(model);
+ checked.data.elements.push({id:"short-wall",type:"wall",levelId:"g",x:0,y:0,width:2,height:.2,properties:{zHeight:3}});
+ checked.data.elements[0].wallId="short-wall";
+ const warnings=analyzeArchitectureModel(checked);
+ assert.ok(warnings.some(item=>item.code==="opening_outside_explicit_host"&&item.relatedElementId==="short-wall"));
+});
