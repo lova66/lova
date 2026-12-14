@@ -152,6 +152,7 @@ export function importDraftingDxf(doc,source) {
   if(typeof source!=="string"||source.length>20_000_000)throw new TypeError("DXF source must be a text file smaller than 20 MB.");
   const lines=source.replace(/\r/g,"").split("\n");if(lines.length%2)lines.pop();
   const pairs=[];for(let i=0;i<lines.length;i+=2){const code=Number(lines[i].trim());if(Number.isInteger(code))pairs.push([code,lines[i+1]??""])}
+  const unitHeader=pairs.findIndex(p=>p[0]===9&&p[1].trim().toUpperCase()==="$INSUNITS"),unitCode=unitHeader>=0?Number(pairs[unitHeader+1]?.[1]):4;const unitFactors={0:.01,1:.254,2:3.048,3:16093.44,4:.01,5:.1,6:10,7:10000,8:.00001,9:.000254,10:9.144,11:1e-8,12:1e-8,13:.00001,14:1,15:100,16:1000,17:10000,18:1.495978707e12,19:9.460730472e16,20:3.085677581e17},unitFactor=unitFactors[unitCode]||.01,coord=value=>value*unitFactor;
   let inEntities=false,records=[],record=null;
   for(const pair of pairs){if(pair[0]===2&&pair[1].trim().toUpperCase()==="ENTITIES"){inEntities=true;continue}if(inEntities&&pair[0]===0&&pair[1].trim().toUpperCase()==="ENDSEC"){if(record)records.push(record);break}if(!inEntities)continue;if(pair[0]===0){if(record)records.push(record);record={type:pair[1].trim().toUpperCase(),groups:[]}}else if(record)record.groups.push(pair)}
   let next=doc;let imported=0;
@@ -159,11 +160,11 @@ export function importDraftingDxf(doc,source) {
   const text=(groups,code)=>groups.find(g=>g[0]===code)?.[1]??"";
   const add=entity=>{next=addDraftingEntity(next,{...entity,id:"dxf-"+(next.data.entities.length+1),layerId:next.data.activeLayerId});imported++};
   for(const record of records){const g=record.groups;
-    if(record.type==="LINE")add({type:"line",x:get(g,10)/100,y:get(g,20)/100,x2:get(g,11)/100,y2:get(g,21)/100});
-    else if(record.type==="CIRCLE"){const r=get(g,40)/100;if(r>0)add({type:"ellipse",x:(get(g,10)-r*100)/100,y:(get(g,20)-r*100)/100,width:2*r,height:2*r})}
-    else if(record.type==="ELLIPSE"){const cx=get(g,10)/100,cy=get(g,20)/100,rx=Math.hypot(get(g,11),get(g,21))/100,ratio=get(g,40);if(rx>0&&ratio>0&&Math.abs(get(g,21))<1e-6)add({type:"ellipse",x:cx-rx,y:cy-rx*ratio,width:2*rx,height:2*rx*ratio})}
-    else if(record.type==="TEXT"){const value=text(g,1);if(value)add({type:"text",x:get(g,10)/100,y:get(g,20)/100,text:value,fontSize:get(g,40,250)/100})}
-    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>Number(p[1])/100),ys=g.filter(p=>p[0]===20).map(p=>Number(p[1])/100),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;const closed=(get(g,70)&1)===1;const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2)});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"pencil",x:points[0].x,y:points[0].y,path})}}
+    if(record.type==="LINE")add({type:"line",x:coord(get(g,10)),y:coord(get(g,20)),x2:coord(get(g,11)),y2:coord(get(g,21))});
+    else if(record.type==="CIRCLE"){const r=coord(get(g,40));if(r>0)add({type:"ellipse",x:coord(get(g,10))-r,y:coord(get(g,20))-r,width:2*r,height:2*r})}
+    else if(record.type==="ELLIPSE"){const cx=coord(get(g,10)),cy=coord(get(g,20)),rx=Math.hypot(get(g,11),get(g,21))*unitFactor,ratio=get(g,40);if(rx>0&&ratio>0&&Math.abs(get(g,21))<1e-6)add({type:"ellipse",x:cx-rx,y:cy-rx*ratio,width:2*rx,height:2*rx*ratio})}
+    else if(record.type==="TEXT"){const value=text(g,1);if(value)add({type:"text",x:coord(get(g,10)),y:coord(get(g,20)),text:value,fontSize:coord(get(g,40,250))})}
+    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>coord(Number(p[1]))),ys=g.filter(p=>p[0]===20).map(p=>coord(Number(p[1]))),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;const closed=(get(g,70)&1)===1;const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2)});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"pencil",x:points[0].x,y:points[0].y,path})}}
   }
   return {document:next,imported};
 }
