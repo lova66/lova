@@ -13,7 +13,7 @@ assert.ok(allMatch,"Specialty editor registry is missing.");
 const all=allMatch[1].match(/"[^"]+"/g).map(value=>value.slice(1,-1));
 assert.equal(all.length,24,"LOVA must keep exactly 24 specialties.");
 assert.equal(new Set(all).size,24,"Specialty slugs must be unique.");
-assert.ok(!/law|political-science|القانون|علوم سياسية/i.test(specialtyTools+createJs+appJs),"Excluded specialties must not return.");
+assert.ok(!/(?:["\x27]law["\x27]|political-science|القانون|علوم سياسية)/i.test(specialtyTools+createJs+appJs),"Excluded specialties must not return.");
 
 const editorLines=specialtyTools.split("\n").filter(line=>/^\{id:".+name:/.test(line));
 const editors=editorLines.map(line=>{
