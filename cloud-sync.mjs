@@ -190,6 +190,8 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
   if(remoteError)throw remoteError;
   const localRows=await storage.getProjects();
   const remoteById=new Map((remoteRows||[]).map(row=>[row.id,row]));
+  const projectLimit=Number.isFinite(Number(maxProjects))?Math.max(0,Number(maxProjects)):2;
+  let activeCloudProjects=(remoteRows||[]).filter(row=>row.status==="active").length;
   const matchedRemote=new Set(),summary={uploaded:0,downloaded:0,unchanged:0,conflicts:0,skipped:0,failed:0};
   for(let index=0;index<localRows.length;index++){
     const local=localRows[index];
