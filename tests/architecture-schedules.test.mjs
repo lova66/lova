@@ -28,6 +28,30 @@ test("room finish schedule calculates floor, ceiling, and wall finish areas",()=
  assert.equal(room.ceilingArea,12);
  assert.ok(Math.abs(room.wallFinishArea-39.2)<1e-9);
 });
+test("room finish schedule deducts hosted doors and windows on perimeter walls",()=>{
+ const hosted=structuredClone(model);
+ hosted.data.elements.push(
+  {id:"north-wall",type:"wall",levelId:"g",x:0,y:0,width:4,height:.2,properties:{zHeight:3}},
+  {id:"south-wall",type:"wall",levelId:"g",x:0,y:2.9,width:4,height:.2,properties:{zHeight:3}},
+  {id:"door-hosted",type:"door",levelId:"g",wallId:"north-wall",x:1,y:.05,width:1,height:.1,properties:{zHeight:2.1}},
+  {id:"window-hosted",type:"window",levelId:"g",wallId:"south-wall",x:2,y:2.95,width:1.5,height:.1,properties:{zHeight:1.2,sillHeight:.9}}
+ );
+ const [room]=calculateArchitectureRoomFinishSchedule(hosted);
+ assert.equal(room.grossWallFinishArea,39.2);
+ assert.equal(room.openingDeductionCount,2);
+ assert.ok(Math.abs(room.openingDeductionArea-3.9)<1e-9);
+ assert.ok(Math.abs(room.wallFinishArea-35.3)<1e-9);
+});
+test("room finish schedule does not deduct openings on unrelated walls",()=>{
+ const remote=structuredClone(model);
+ remote.data.elements.push(
+  {id:"remote-wall",type:"wall",levelId:"g",x:20,y:20,width:4,height:.2,properties:{zHeight:3}},
+  {id:"remote-door",type:"door",levelId:"g",wallId:"remote-wall",x:21,y:20,width:1,height:.1,properties:{zHeight:2.1}}
+ );
+ const [room]=calculateArchitectureRoomFinishSchedule(remote);
+ assert.equal(room.openingDeductionCount,0);
+ assert.equal(room.wallFinishArea,room.grossWallFinishArea);
+});
 test("room finish schedule rejects impossible wall finish heights",()=>{
  const invalid=structuredClone(model);
  invalid.data.elements[2].properties.finishWallHeight=21;

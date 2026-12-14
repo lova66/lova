@@ -17,15 +17,35 @@ export function calculateArchitectureOpeningSchedule(model){
   return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",type:item.type,label:item.label||"",hostWallId:host?.id||"",hostWallLabel:host?.label||"",width,height,sillHeight:sill,headElevation:(level?.elevation??0)+sill+height,area:width*height};
  });
 }
+function roomOpeningDeductions(model,room){
+ const tol=.05,x1=room.x,y1=room.y,x2=x1+room.width,y2=y1+room.height;
+ const all=Array.isArray(model?.data?.elements)?model.data.elements:[];
+ const walls=new Map(all.filter(e=>e.type==="wall").map(e=>[e.id,e]));
+ let area=0,count=0;
+ for(const opening of all.filter(e=>(e.type==="door"||e.type==="window")&&e.levelId===room.levelId&&e.wallId)){
+  const wall=walls.get(opening.wallId);if(!wall)continue;
+  const rot=((Number(wall.rotation)||0)%180+180)%180;if(rot>1e-6)continue;
+  const horizontal=wall.width>=wall.height;
+  const center=horizontal?wall.y+wall.height/2:wall.x+wall.width/2;
+  const start=horizontal?wall.x:wall.y,end=start+(horizontal?wall.width:wall.height);
+  const adjacent=(horizontal?[y1,y2]:[x1,x2]).some(edge=>Math.abs(center-edge)<=(horizontal?wall.height:wall.width)/2+tol);
+  const a=horizontal?opening.x:opening.y,b=a+(horizontal?opening.width:opening.height);
+  const roomA=horizontal?x1:y1,roomB=horizontal?x2:y2;
+  if(!adjacent||a<start-tol||b>end+tol||Math.min(roomB,b)-Math.max(roomA,a)<=tol)continue;
+  const w=metric(opening.width,"Opening width"),h=metric(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2),"Opening height");
+  if(w>0&&h>0){area+=w*h;count++}
+ }
+ return {area,count};
+}
 export function calculateArchitectureRoomFinishSchedule(model){
  return rowsOf(model,"room").map(item=>{
   const level=levelOf(model,item.levelId),p=item.properties||{},width=metric(item.width,"Room width"),depth=metric(item.height,"Room depth"),wallHeight=metric(p.finishWallHeight??3,"Finish wall height");
   if(width<=0||depth<=0||wallHeight<=0||wallHeight>20)throw new RangeError("Room finish dimensions must be positive and wall height cannot exceed 20 m.");
-  const finish=(kind)=>ARCHITECTURE_FINISH_LABELS[kind][p["finish"+kind[0].toUpperCase()+kind.slice(1)]]||"غير محدد";
-  return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",roomName:item.label||"غرفة",floorFinish:finish("floor"),wallFinish:finish("wall"),ceilingFinish:finish("ceiling"),wallHeight,perimeter:2*(width+depth),floorArea:width*depth,ceilingArea:width*depth,wallFinishArea:2*(width+depth)*wallHeight};
+  const finish=kind=>ARCHITECTURE_FINISH_LABELS[kind][p["finish"+kind[0].toUpperCase()+kind.slice(1)]]||"غير محدد";
+  const gross=2*(width+depth)*wallHeight,deduction=roomOpeningDeductions(model,item);
+  return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",roomName:item.label||"غرفة",floorFinish:finish("floor"),wallFinish:finish("wall"),ceilingFinish:finish("ceiling"),wallHeight,perimeter:2*(width+depth),floorArea:width*depth,ceilingArea:width*depth,grossWallFinishArea:gross,openingDeductionArea:deduction.area,openingDeductionCount:deduction.count,wallFinishArea:Math.max(0,gross-deduction.area)};
  });
 }
-
 export function calculateArchitectureStructuralSchedule(model){
  const types=new Set(["column","beam","slab","roof","stair"]);
  return (Array.isArray(model?.data?.elements)?model.data.elements:[]).filter(item=>types.has(item?.type)).map(item=>{
