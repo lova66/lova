@@ -102,3 +102,17 @@
 .external-program-info a{flex:none;padding:9px 12px;border-radius:7px;background:var(--olive);color:white;text-decoration:none;font-size:11px;font-weight:800}
 .external-program-note{margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.8}
 @media(max-width:600px){.external-program-switcher{align-items:stretch;flex-direction:column}.external-program-switcher select{width:100%;min-width:0}.external-program-info{align-items:stretch;flex-direction:column}.external-program-info a{align-self:flex-start}}
+
+
+/* Integrated program selector: all choices are local LOVA editors, never external links */
+.integrated-program-switcher{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.integrated-program-switcher label{font-size:11px;font-weight:800;color:var(--olive-dark)}
+.integrated-program-switcher select{min-width:min(360px,100%);max-width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;padding:9px 11px;color:var(--ink);font:inherit;font-size:11px}
+.integrated-program-switcher span{font-size:10px;color:var(--muted)}
+.integrated-program-panel{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #cbd5b8;border-radius:10px;background:#fbfcf8}
+.integrated-program-panel[hidden]{display:none}
+.integrated-program-panel>div{display:grid;gap:5px;min-width:0}
+.integrated-program-panel strong{font-size:13px;color:var(--olive-dark)}
+.integrated-program-panel p,.integrated-program-panel small{margin:0;font-size:11px;line-height:1.8;color:var(--muted)}
+.integrated-program-status{font-size:10px;font-weight:700;color:#4e6036;background:#e8eddf;padding:7px 10px;border-radius:20px}
+@media(max-width:600px){.integrated-program-switcher{display:grid;grid-template-columns:1fr}.integrated-program-switcher select{width:100%;min-width:0}.integrated-program-panel{display:grid}}
