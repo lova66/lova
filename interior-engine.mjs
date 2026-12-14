@@ -1,7 +1,9 @@
 import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const INTERIOR_SCHEMA = "lova.interior-model";
-export const INTERIOR_RUG_PATTERNS = Object.freeze(["solid","stripes","grid","dots","geometric"]);
+export const INTERIOR_RUG_PATTERNS = Object.freeze(["solid","stripes","grid","dots","geometric","woven","sisal","plush","carpet-tile","persian"]);
+export const INTERIOR_RUG_MATERIALS = Object.freeze(["wool","nylon","polypropylene","cotton","sisal","moquette"]);
+export const INTERIOR_RUG_EDGE_STYLES = Object.freeze(["bound","serged","fringe","none"]);
 export const INTERIOR_FLOOR_PATTERNS = Object.freeze(["solid","tiles","wood","herringbone","terrazzo"]);
 export const INTERIOR_WALL_PATTERNS = Object.freeze(["solid","tiles","wood","stone","wallpaper"]);
 const finite = Number.isFinite;
@@ -48,15 +50,19 @@ export function addInteriorRug(doc, rug) {
   ensure(doc);
   if (!rug || typeof rug.name !== "string" || !rug.name.trim()) throw new TypeError("Rug name is required.");
   const { x, y, width, depth, repeat = 1, patternAngle = 0 } = rug;
+  const material=rug.material||"wool",edgeStyle=rug.edgeStyle||"bound",pileHeight=rug.pileHeight??0.5;
   const pattern = rug.pattern || "solid";
   if (!INTERIOR_RUG_PATTERNS.includes(pattern)) throw new TypeError("Unsupported rug pattern.");
+  if(!INTERIOR_RUG_MATERIALS.includes(material))throw new TypeError("Unsupported rug material.");
+  if(!INTERIOR_RUG_EDGE_STYLES.includes(edgeStyle))throw new TypeError("Unsupported rug edge style.");
+  if(!finite(pileHeight)||pileHeight<0||pileHeight>5)throw new RangeError("Rug pile height must be between 0 and 5 cm.");
   if (!finite(patternAngle) || patternAngle < 0 || patternAngle > 360) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
   const rotation = rug.rotation ?? 0;
   if (!finite(rotation) || rotation < 0 || rotation > 360) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
   if (![x, y, width, depth, repeat].every(finite) || x < 0 || y < 0 || width <= 0 || depth <= 0 || repeat <= 0 || !interiorItemFitsRoom({x,y,width,depth,rotation},doc.data.room)) throw new RangeError("Rug rotated footprint, position, or pattern repeat is invalid.");
   const next = clone(doc), id = rug.id || "rug-" + (next.data.rugs.length + 1);
   unique(next.data.rugs, id);
-  next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern, repeat, patternAngle, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation });
+  next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern, repeat, patternAngle, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation, material, edgeStyle, pileHeight });
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
 export function updateInteriorItem(doc, collection, id, patch) {
@@ -66,6 +72,9 @@ export function updateInteriorItem(doc, collection, id, patch) {
   if (!item) throw new Error("Interior item not found.");
   const merged = { ...item, ...clone(patch), id };
   if (collection === "rugs" && !INTERIOR_RUG_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported rug pattern.");
+  if(collection==="rugs"&&!INTERIOR_RUG_MATERIALS.includes(merged.material||"wool"))throw new TypeError("Unsupported rug material.");
+  if(collection==="rugs"&&!INTERIOR_RUG_EDGE_STYLES.includes(merged.edgeStyle||"bound"))throw new TypeError("Unsupported rug edge style.");
+  if(collection==="rugs"&&(!finite(merged.pileHeight??0.5)||(merged.pileHeight??0.5)<0||(merged.pileHeight??0.5)>5))throw new RangeError("Rug pile height must be between 0 and 5 cm.");
   if (collection === "rugs" && (!finite(merged.patternAngle ?? 0) || (merged.patternAngle ?? 0) < 0 || (merged.patternAngle ?? 0) > 360)) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
   if (collection === "rugs" && (!finite(merged.rotation ?? 0) || (merged.rotation ?? 0) < 0 || (merged.rotation ?? 0) > 360)) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
   if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
