@@ -60,3 +60,9 @@ test("Graphic Design Studio distributes three or more selected objects evenly",(
  assert.match(studio,/moveGraphicItem\(entry\.item/);
  assert.match(studio,/commit\(\);status\.textContent=axis==="x"/);
 });
+
+test("Graphic multi-selection applies styles and layer ordering to every selected item",()=>{
+ assert.match(studio,/for\(const item of selectedItems\)for\(const el of item\.children\)/);
+ assert.match(studio,/Array\.from\(selectedItems\)\.forEach\(item=>svg\.append\(item\)\)/);
+ assert.match(studio,/const ordered=Array\.from\(svg\.querySelectorAll\('\[data-item="1"\]'\)\)/);
+});
