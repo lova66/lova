@@ -1473,7 +1473,7 @@ function showCivilStudio(){
  const line=(x1,y1,x2,y2,dash)=>{const el=document.createElementNS("http://www.w3.org/2000/svg","line");for(const [key,value] of Object.entries({x1,y1,x2,y2}))el.setAttribute(key,value);el.setAttribute("stroke","#9ca58f");el.setAttribute("stroke-width","1");if(dash)el.setAttribute("stroke-dasharray","5 5");svg.append(el)};
  const label=(x,y,value)=>{const el=document.createElementNS("http://www.w3.org/2000/svg","text");el.setAttribute("x",x);el.setAttribute("y",y);el.setAttribute("fill","#4e5c3c");el.setAttribute("font-size","13");el.textContent=value;svg.append(el)};
  const maxShear=Math.max(1e-9,...result.stations.map(p=>Math.abs(p.shearKN))),maxMoment=Math.max(1e-9,...result.stations.map(p=>Math.abs(p.momentKNm))),left=65,right=850,width=right-left,span=result.stations.at(-1).xM,xMap=x=>left+x/span*width;
- label(65,20,"مخطط قوة القص V (kN)");line(left,100,right,100);const pointPosition=result.pointLoads.length?result.pointLoads[0].positionM:null;if(pointPosition!==null)line(xMap(pointPosition),32,xMap(pointPosition),332,true);
+ label(65,20,"مخطط قوة القص V (kN)");line(left,100,right,100);result.pointLoads.forEach(load=>line(xMap(load.positionM),32,xMap(load.positionM),332,true));
  const shearPoints=result.stations.map(p=>xMap(p.xM)+","+(100-p.shearKN/maxShear*55)).join(" ");
  const shear=document.createElementNS("http://www.w3.org/2000/svg","polyline");shear.setAttribute("points",shearPoints);shear.setAttribute("fill","none");shear.setAttribute("stroke","#687747");shear.setAttribute("stroke-width","3");svg.append(shear);
  label(65,190,"مخطط عزم الانحناء M (kN·m)");line(left,300,right,300);
@@ -1486,7 +1486,7 @@ function showCivilStudio(){
    let result,assumptions;
    if(calculator.value==="beam"){
     result=calculateSimplySupportedBeam(values);
-    addResult("رد الفعل الأيسر",result.leftReactionKN,"kN");addResult("رد الفعل الأيمن",result.rightReactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط عند المنتصف",result.midspanDeflectionMm,"mm");addResult("أقصى هبوط على البحر (أخذ عينات)",result.maximumDeflectionMm,"mm");addResult("مجموع ردود الأفعال",result.leftReactionKN+result.rightReactionKN,"kN");addResult("مجموع الأحمال الرأسية",values.udlKNPerM*values.spanM+values.pointLoadKN,"kN");renderBeamDiagrams(result);
+    addResult("رد الفعل الأيسر",result.leftReactionKN,"kN");addResult("رد الفعل الأيمن",result.rightReactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط عند المنتصف",result.midspanDeflectionMm,"mm");addResult("أقصى هبوط على البحر (أخذ عينات)",result.maximumDeflectionMm,"mm");const totalAppliedLoad=values.udlKNPerM*values.spanM+result.pointLoads.reduce((sum,load)=>sum+load.loadKN,0);const reactionSum=result.leftReactionKN+result.rightReactionKN;addResult("مجموع ردود الأفعال",reactionSum,"kN");addResult("مجموع الأحمال الرأسية",totalAppliedLoad,"kN");addResult("فرق الاتزان الرأسي",reactionSum-totalAppliedLoad,"kN");renderBeamDiagrams(result);
     assumptions="كمرة بسيطة الارتكاز؛ حمل موزع منتظم على كامل البحر، وحمل نقطي عند الموضع المدخل a = "+values.pointLoadPositionM+" m من المسند الأيسر؛ تحليل مرن خطي ومقطع ثابت. الهبوط الأقصى مأخوذ من محطات أخذ عينات عددها 101 إضافة إلى مواضع الأحمال، لذلك قد لا يلتقط القيمة القصوى الدقيقة بين المحطات.";
    }else if(calculator.value==="concrete"){
     result=calculateConcreteVolume(values);addResult("حجم العنصر الواحد",result.unitVolumeM3,"m³");addResult("الحجم الإجمالي",result.totalVolumeM3,"m³");
@@ -1513,7 +1513,7 @@ function showCivilStudio(){
    }
    priorInputs[calculator.value]=values;
    lastReport={calculator:calculator.value,inputs:values,results:result,assumptions,generatedAt:new Date().toISOString()};
-   status.textContent="اكتمل الحساب. راجع الافتراضات وحدود الاستخدام قبل الاستفادة من النتيجة.";save();
+   status.textContent="اكتمل الحساب. تم عرض فرق الاتزان الرأسي للتحقق العددي؛ راجع الافتراضات وحدود الاستخدام قبل الاستفادة من النتيجة.";save();
   }catch(error){results.replaceChildren();status.textContent="تعذر الحساب: "+(error.message||"راجع القيم والوحدات.");lastReport=null}
  }
  calculator.value=prior.calculator||"beam";calculator.addEventListener("change",()=>{lastReport=null;renderFields()});renderFields();
