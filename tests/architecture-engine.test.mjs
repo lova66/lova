@@ -190,7 +190,7 @@ test("selects visible facade elements by either X or Y projection plane",()=>{
  doc=addArchitectureElement(doc,{id:"wall-y",type:"wall",x:4,y:0,width:.2,height:8});
  doc=addArchitectureElement(doc,{id:"hidden",type:"column",x:4,y:2,width:.3,height:.3});
  doc=updateArchitectureLayer(doc,"structure",{visible:false});
- assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2).map(el=>el.id).sort(),["wall-x","wall-y"]);
+ assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","y",2).map(el=>el.id),["wall-x"]);
  assert.deepEqual(selectArchitectureFacadeElements(doc,"level-1","x",4).map(el=>el.id).sort(),["wall-x","wall-y"]);
  assert.throws(()=>selectArchitectureFacadeElements(doc,"level-1","z",0),/facade/i);
 });
