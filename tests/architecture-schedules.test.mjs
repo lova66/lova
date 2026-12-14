@@ -92,6 +92,7 @@ test("model diagnostics detect openings extending beyond their explicit BIM host
  const checked=structuredClone(model);
  checked.data.elements.push({id:"short-wall",type:"wall",levelId:"g",x:0,y:0,width:2,height:.2,properties:{zHeight:3}});
  checked.data.elements[0].wallId="short-wall";
+ checked.data.elements[0].x=1.5;
  const warnings=analyzeArchitectureModel(checked);
  assert.ok(warnings.some(item=>item.code==="opening_outside_explicit_host"&&item.relatedElementId==="short-wall"));
 });
