@@ -186,3 +186,20 @@ test("Architecture Studio exposes direct editable 3D mesh vertex grips",async()=
 test("Architecture Studio supports pointer orbit for the 3D camera",async()=>{const source=await read("specialty-tools.js");assert.match(source,/drag\.cameraOrbit/);assert.match(source,/originAngle\+\(ev\.clientX-drag\.startX\)/);assert.match(source,/اسحب أفقياً لتدوير الكاميرا/);});
 
 test("Architecture Studio plan shows a north-angle-aware compass and calibrated metric scale bar",async()=>{const source=await read("specialty-tools.js");assert.match(source,/architectureModel\.data\.site\?\.northAngle/);assert.match(source,/north\.dataset\.archNorth/);assert.match(source,/scaleBar\.dataset\.archScaleBar/);assert.match(source,/scaleLabel\.textContent="1 m"/);assert.match(source,/barLength=scale/);});
+
+
+test("all native program workspaces share immediate local save and portable JSON export actions",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/async function saveNow\(\)/);
+ assert.match(source,/await window\.LOVAStorage\.saveProject\(currentProject\)/);
+ assert.match(source,/window\.LOVACloudSync\?\.schedule\(\)/);
+ assert.match(source,/function exportWorkspaceSnapshot\(\)/);
+ assert.match(source,/format:"lova-workspace-snapshot",version:1/);
+ assert.match(source,/data:JSON\.parse\(JSON\.stringify\(state\(\)\)\)/);
+ assert.match(source,/btn\("حفظ الآن",\(\)=>\{saveNow\(\)\}\)/);
+ assert.match(source,/btn\("تصدير بيانات الأداة JSON",exportWorkspaceSnapshot\)/);
+ assert.match(source,/class:"integrated-editor-header-actions"/);
+ const css=await read("workspace.css");
+ assert.match(css,/\.integrated-editor-header-actions/);
+ assert.match(css,/@media\(max-width:640px\)\{\.integrated-editor-header-actions/);
+});

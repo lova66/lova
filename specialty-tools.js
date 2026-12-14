@@ -64,7 +64,39 @@ function btn(txt,fn){const b=node("button",{type:"button",class:"integrated-acti
 function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=node("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function state(){if(!stage)return{};if(activeEditorId==="architecture")return{model:architectureModel};if(activeEditorId==="drafting")return{model:draftingDocument};if(activeEditorId==="interior")return{model:interiorModel};if(activeEditorId==="blocks")return{workspace:blockWorkspace&&window.Blockly?window.Blockly.serialization.workspaces.save(blockWorkspace):null};if(activeEditorId==="mermaid")return{source:$("mermaidSource")?.value||""};if(activeEditorId==="python")return{source:$("pythonSource")?.value||""};if(activeEditorId==="cad")return{items:Array.from(stage.querySelectorAll("[data-cad-item]")).map(el=>el.outerHTML),tool:$("cadTool")?.value||"select",color:$("cadColor")?.value||"#687747",width:$("cadWidth")?.value||"2"};if(activeEditorId==="code")return{html:$("codeHtml")?.value||"",css:$("codeCss")?.value||"",js:$("codeJs")?.value||""};if(activeEditorId==="vector")return{svg:Array.from($("vectorSvg")?.querySelectorAll("[data-item]")||[]).map(el=>el.outerHTML).join("")};if(activeEditorId==="data")return{headers:Array.from(stage.querySelectorAll("thead th input")).map(i=>i.value),rows:Array.from(stage.querySelectorAll("tbody tr")).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))};if(activeEditorId==="calculator")return{l:$("calcL")?.value||"",w:$("calcW")?.value||"",h:$("calcH")?.value||"",unit:$("calcUnit")?.value||"m"};if(activeEditorId==="references")return{items:Array.from(stage.querySelectorAll("[data-reference-card]")).map(r=>({name:r.querySelector("[data-reference-name]")?.value||"",notes:r.querySelector("[data-reference-notes]")?.value||"",data:r.querySelector("img")?.src||""}))};if(activeEditorId==="tasks")return{tasks:Array.from(stage.querySelectorAll("[data-task-row]")).map(r=>({title:r.querySelector("[data-task-title]")?.value||"",priority:r.querySelector("[data-task-priority]")?.value||"متوسطة",done:r.querySelector("[data-task-done]")?.checked||false}))};if(activeEditorId==="document")return{text:$("documentSource")?.value||""};if(activeEditorId==="palette")return{colors:Array.from(stage.querySelectorAll("[data-palette-row]")).map(r=>({name:r.querySelector("[data-color-name]")?.value||"",hex:r.querySelector("[data-color-value]")?.value||"#687747"}))};return{}}
 function save(){if(!currentProject||!activeEditorId)return;const editorId=activeEditorId;const snapshot=JSON.parse(JSON.stringify(state()));if(currentProject.previewOnly){currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;setStatus("معاينة مؤقتة — أنشئ مشروعاً لحفظ تعديلاتك.");return}if(!window.LOVAStorage)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;currentProject.specialtyWorkspaceActive=editorId;currentProject.updatedAt=new Date().toISOString();await window.LOVAStorage.saveProject(currentProject);window.LOVACloudSync?.schedule();setStatus("تم حفظ تعديلات المحرر محلياً؛ ستتم مزامنتها سحابياً عند تسجيل الدخول.")}catch(e){setStatus("تعذر حفظ التعديلات: "+(e.message||"خطأ"))}},450)}
-function header(title,desc){const h=node("div",{class:"integrated-editor-header"});h.append(node("strong",{},title),node("p",{},desc),btn("حفظ داخل المشروع",save));stage.append(h)}
+async function saveNow(){
+ if(!currentProject||!activeEditorId){setStatus("لا يوجد مشروع نشط لحفظه.");return false}
+ const editorId=activeEditorId,snapshot=JSON.parse(JSON.stringify(state()));
+ if(currentProject.previewOnly){currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[editorId]=snapshot;setStatus("معاينة مؤقتة — لا تُحفظ في حساب دائم.");return true}
+ if(!window.LOVAStorage?.saveProject){setStatus("التخزين المحلي غير متاح حالياً؛ لم يُحفظ التعديل.");return false}
+ clearTimeout(saveTimer);
+ try{
+  currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};
+  currentProject.specialtyWorkspace[editorId]=snapshot;
+  currentProject.specialtyWorkspaceActive=editorId;
+  currentProject.updatedAt=new Date().toISOString();
+  await window.LOVAStorage.saveProject(currentProject);
+  window.LOVACloudSync?.schedule();
+  setStatus("تم الحفظ الآن على هذا الجهاز؛ وستتم المزامنة عند توفر الحساب والاتصال.");
+  return true;
+ }catch(error){setStatus("تعذر الحفظ: "+(error.message||"خطأ غير معروف"));return false}
+}
+function exportWorkspaceSnapshot(){
+ const editor=editors.find(item=>item.id===activeEditorId);
+ if(!editor){setStatus("لا توجد أداة نشطة لتصدير بياناتها.");return}
+ const payload={format:"lova-workspace-snapshot",version:1,projectId:currentProject?.id||null,projectName:currentProject?.name||"مشروع LOVA",editorId:activeEditorId,editorName:editor.name,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(state()))};
+ const safe=activeEditorId.replace(/[^a-z0-9-]/gi,"-");
+ download("lova-"+safe+"-workspace.json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");
+ setStatus("تم تصدير نسخة JSON لبيانات الأداة الحالية.");
+}
+function header(title,desc){
+ const h=node("header",{class:"integrated-editor-header"});
+ const copy=node("div",{class:"integrated-editor-header-copy"});
+ copy.append(node("strong",{},title),node("p",{},desc));
+ const actions=node("div",{class:"integrated-editor-header-actions","aria-label":"إجراءات مساحة العمل"});
+ actions.append(btn("حفظ الآن",()=>{saveNow()}),btn("تصدير بيانات الأداة JSON",exportWorkspaceSnapshot));
+ h.append(copy,actions);stage.append(h);
+}
 function saved(id){return currentProject?.specialtyWorkspace?.[id]||{}}
 async function showMermaid(){
  const s=saved("mermaid");
