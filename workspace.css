@@ -798,3 +798,4 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .architecture-bim-relation-list{display:grid;gap:6px;max-height:210px;overflow:auto}
 .architecture-bim-relation-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:7px;background:#fff;border:1px solid #e4e7de;border-radius:7px;font-size:10px}
 .architecture-bim-relation-row span{overflow-wrap:anywhere;line-height:1.5}
+\n/* Drafting Studio viewport camera controls */\n.drafting-camera-zoom{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#f7f7f1;color:var(--olive-dark);font-size:11px}.drafting-camera-zoom input{width:112px;accent-color:var(--olive)}.drafting-camera-zoom-value{min-width:42px;font-variant-numeric:tabular-nums;font-weight:700}@media(max-width:750px){.drafting-camera-zoom{max-width:100%;flex-wrap:wrap}.drafting-camera-zoom input{width:100px}}\n

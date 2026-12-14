@@ -109,3 +109,4 @@ test("BIM relationship data is available in an exportable element schedule",asyn
  assert.match(source,/lova-bim-element-schedule\.csv/);
  assert.match(source,/structuralSchedule,bimSchedule,modelAudit/);
 });
+\ntest("Drafting Studio exposes camera zoom, wheel zoom, fit and reset without changing document geometry",async()=>{\n const source=await read("specialty-tools.js");\n assert.match(source,/مستوى تقريب مساحة الرسم/);\n assert.match(source,/function setZoomPercent\(value\)/);\n assert.match(source,/cameraZoomRange\.addEventListener\("input"/);\n assert.match(source,/zoomAt\(event\.deltaY<0\?\.85:1\.18,point\(event\)\)/);\n assert.match(source,/btn\("ملاءمة الرسم",fitDrawing\)/);\n assert.match(source,/btn\("إعادة ضبط العرض"/);\n assert.match(source,/if\(panToggle\.checked&&mode==="select"\)/);\n const css=await read("workspace.css");assert.match(css,/\.drafting-camera-zoom/);\n});\n
