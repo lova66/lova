@@ -5,8 +5,8 @@ First native program in the architecture suite. It is implemented as an independ
 
 ## Implemented
 - A3 landscape sheet model (420 × 297 mm) and selectable drawing scales (1:20, 1:50, 1:100, 1:200).
-- Independent construction, dimensions, and annotation layers, each with visibility and lock controls.
-- Native SVG drafting entities: freehand pencil paths, editable polylines, sampled smooth curves, center/radius quarter-circle arcs, straight construction lines, rectangles, ellipses, linear dimensions, and text annotations.
+- Independent construction, dimensions, and annotation layers, each with visibility, lock, create, rename, delete, and safe entity-migration controls.
+- Native SVG drafting entities: freehand pencil paths, editable polylines, sampled smooth curves, center/radius quarter-circle arcs, straight construction lines, rectangles, ellipses, linear dimensions, and text annotations. Polyline and curve points remain editable as path geometry; arc center, radius, and angles are editable properties.
 - Pointer/touch drawing on a responsive viewport.
 - Selection and deletion of entities; eraser interaction; per-entity stroke color and weight at creation.
 - Project-local persistence through the existing LOVA specialty workspace save path.
@@ -27,8 +27,8 @@ First native program in the architecture suite. It is implemented as an independ
 - A property inspector edits entity coordinates, dimensions, color, line weight, annotation text, and layer assignment. Layer reassignment rejects locked or missing target layers. Arrow keys move a selected entity; Shift increases the movement increment. Delete removes it; Ctrl+Z/Ctrl+Y navigate the current editor history.
 - The scale selector now drives a calibrated A3 SVG sheet export. The exporter maps model units (10 units = 1 m) to physical millimetres at 1:20, 1:50, 1:100, or 1:200, centers the visible drawing, keeps annotation text and line weights physically consistent, and refuses drawings that exceed the printable A3 area rather than silently shrinking them. Print at 100% / Actual size with Fit to page disabled. This is a calibrated vector sheet, not a certified plotter/PDF pipeline.
 - DXF import/export supports LINE, ARC, CIRCLE, rectangular and general LWPOLYLINE paths, axis-aligned ELLIPSE, and TEXT. Dimensions export as a line plus text rather than associative DXF DIMENSION objects. Spline, hatch, block, rotated-ellipse, bulged-polyline, and full layer/style mapping remain unsupported. LOVA arcs are editable center/radius/angle entities; freeform curves and fillets are sampled paths rather than analytic spline/arc entities.
-- Native edit commands include duplicate, rotate, mirror, parallel line offset, rectangular array, line trim/extend at intersections, line chamfer, and line fillet. Fillets are generated as editable sampled curve paths. Rectangle and ellipse rotation is stored as a visual rotation. Advanced constraint solving, analytic spline editing, full CAD topology operations, and browser-verified print output remain future work.
+- Native edit commands include duplicate, rotate, mirror, parallel line offset, rectangular array, line trim/extend at intersections, line chamfer, and line fillet. Fillets are generated as editable sampled curve paths. Layer management includes adding, renaming, locking, hiding, and deleting layers with explicit migration of their entities. Rectangle and ellipse rotation is stored as a visual rotation. Advanced constraint solving, analytic spline editing, full CAD topology operations, and browser-verified print output remain future work.
 - This is a developing drafting workspace, not a replacement for mature CAD systems and not a certified construction-documentation tool.
 
 ## Verification
-The GitHub Actions workflow now includes syntax validation and a dedicated test command for this engine. A program is not considered production-complete until the resulting workflow run succeeds and its browser interaction is manually checked on desktop and mobile.
+The GitHub Actions workflow includes JavaScript syntax validation, a dedicated drafting-engine test suite, and static architecture gates for these capabilities. A program is not considered production-complete until the resulting workflow run succeeds and its browser interaction is manually checked on desktop and mobile.
