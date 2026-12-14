@@ -22,14 +22,15 @@ The architecture workspace is a native LOVA 2D metric drafting editor.
 
 ### Quantities and output
 - Per-level summary for element count, room count and area, room perimeter, approximate wall length, slab area, and estimated volume.
-- Each element carries an editable vertical height (Z) in metres. The axonometric 3D view previews levels, rotations, visibility, and element heights; it is a visual massing preview rather than a fully navigable or parametric BIM model.
+- Each element carries an editable vertical height (Z) in metres. Windows also carry an editable sill height.
+- Three display modes: 2D plan, a configurable front-elevation projection along a chosen Y coordinate, and an axonometric 3D massing preview. The front elevation shows horizontal walls, doors/windows as openings, and columns/beams/slabs intersecting the selected facade line. Both elevation and axonometric modes are previews, not coordinated BIM drawings.
 - Export editable model data as JSON.
 - Export a CSV element schedule with level, layer, type, label, coordinates, plan dimensions, vertical height, rotation, room/slab area, and estimated volume.
 - Export the current drawing as SVG and use browser print to save a PDF.
 
 ## Explicit scope limits
 
-This is a 2D drafting and quantity-assistance tool, not a complete commercial CAD/BIM platform. It does not currently provide parametric wall joins, automatic wall openings in the axonometric 3D preview, dimension constraints, linked elevations/sections, IFC exchange, structural calculations, code compliance, a navigable 3D camera, or a coordinated 3D BIM model. Quantity values are geometric estimates based on the drawn rectangles and should be checked by a qualified designer before construction use.
+This is a 2D drafting and quantity-assistance tool, not a complete commercial CAD/BIM platform. It does not currently provide parametric wall joins, automatic wall openings in the axonometric 3D preview, true section-cut generation, dimension constraints, IFC exchange, structural calculations, code compliance, a navigable 3D camera, or a coordinated 3D BIM model. Quantity values are geometric estimates based on the drawn rectangles and should be checked by a qualified designer before construction use.
 
 ## Verification
 
