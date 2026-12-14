@@ -30,7 +30,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,17,"Expected the 17 currently registered internal editors.");
+assert.equal(editors.length,18,"Expected the 18 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -54,6 +54,8 @@ assert.ok(universalApps.includes('protocol!=="https:"'),"Custom web app URLs mus
 assert.ok(universalCss.includes(".lova-app-window")&&universalCss.includes(".lova-app-dock"),"Universal app desktop styling is required.");
 assert.ok(workspaceJs.includes('apps:"سطح تطبيقات LOVA')&&workspaceJs.includes('"apps"].includes(project.activeMode)'),"Workspace mode controller must recognize and restore app desktop mode.");
 
+assert.ok(specialtyTools.includes('kind:"python"')&&specialtyTools.includes("loadPyodide()"),"An isolated Pyodide Python runtime must be available in the workspace.");
+assert.ok(specialtyTools.includes('kind:"mermaid"')&&specialtyTools.includes("mermaid.render"),"The Mermaid diagram editor must be available in the workspace.");
 assert.ok(workspaceJs.includes("project.decor3d=window.LOVADecor3D.serialize()"),"3D state must be saved with the project.");
 assert.ok(specialtyTools.includes("currentProject.specialtyWorkspace[editorId]=snapshot"),"Specialty editor state must be saved inside the project.");
 assert.ok(storageJs.includes("indexedDB.open")&&storageJs.includes("legacy-localstorage-v1"),"IndexedDB and safe legacy migration are required.");
