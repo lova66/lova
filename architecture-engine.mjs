@@ -1,6 +1,7 @@
 import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const ARCHITECTURE_SCHEMA = "lova.architecture-model";
+export const ARCHITECTURE_ELEMENT_TYPES = Object.freeze(["wall","door","window","column","room","slab","beam","stair"]);
 const finite = n => Number.isFinite(n);
 const clone = v => structuredClone(v);
 
@@ -25,6 +26,40 @@ function ensureArchitecture(doc) {
     throw new TypeError("Not a LOVA Architecture Studio document.");
 }
 
+export function addArchitectureLevel(doc, { id, name, elevation } = {}) {
+  ensureArchitecture(doc);
+  const next=clone(doc), levelId=id||"level-"+(next.data.levels.length+1);
+  if(next.data.levels.some(level=>level.id===levelId))throw new Error("Duplicate architecture level id.");
+  if(typeof name!=="string"||!name.trim()||!finite(elevation))throw new TypeError("Level name and finite elevation are required.");
+  next.data.levels.push({id:levelId,name:name.trim(),elevation});
+  next.data.views.push({id:"plan-"+levelId,type:"plan",levelId,name:"مسقط "+name.trim()});
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
+export function updateArchitectureLevel(doc,id,patch) {
+  ensureArchitecture(doc);
+  const next=clone(doc),level=next.data.levels.find(item=>item.id===id);
+  if(!level)throw new Error("Architecture level not found.");
+  const merged={...level,...clone(patch),id};
+  if(typeof merged.name!=="string"||!merged.name.trim()||!finite(merged.elevation))throw new TypeError("Invalid architecture level properties.");
+  if(next.data.levels.some(item=>item.id!==id&&item.name===merged.name))throw new Error("Architecture level names must be unique.");
+  level.name=merged.name.trim();level.elevation=merged.elevation;
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
+export function removeArchitectureLevel(doc,id,{moveElementsTo}={}) {
+  ensureArchitecture(doc);
+  const next=clone(doc);
+  if(next.data.levels.length<=1)throw new Error("The last architecture level cannot be removed.");
+  const target=next.data.levels.find(level=>level.id===moveElementsTo);
+  if(next.data.elements.some(element=>element.levelId===id)&&!target)throw new Error("Choose a destination level before removing a level that contains elements.");
+  if(moveElementsTo===id)throw new Error("Destination level must be different.");
+  next.data.elements.forEach(element=>{if(element.levelId===id)element.levelId=moveElementsTo});
+  next.data.levels=next.data.levels.filter(level=>level.id!==id);
+  next.data.views=next.data.views.filter(view=>view.levelId!==id);
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
 export function snapCoordinate(value, grid) {
   if (!finite(value) || !finite(grid) || grid <= 0) throw new RangeError("Invalid coordinate or grid.");
   return Math.round(value / grid) * grid;
@@ -32,7 +67,7 @@ export function snapCoordinate(value, grid) {
 
 export function addArchitectureElement(doc, element) {
   ensureArchitecture(doc);
-  if (!element || !["wall", "door", "window", "column", "room"].includes(element.type))
+  if (!element || !ARCHITECTURE_ELEMENT_TYPES.includes(element.type))
     throw new TypeError("Unsupported architecture element.");
   const { x, y, width, height } = element;
   if (![x, y, width, height].every(finite) || width <= 0 || height <= 0)
@@ -45,7 +80,8 @@ export function addArchitectureElement(doc, element) {
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
     width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
     rotation: finite(element.rotation) ? element.rotation : 0,
-    properties: clone(element.properties || {})
+    properties: clone(element.properties || {}),
+    label: typeof element.label==="string"?element.label:""
   };
   if (normalized.width <= 0 || normalized.height <= 0) throw new RangeError("Element is smaller than the active grid.");
   const next = clone(doc);
@@ -84,14 +120,34 @@ export function calculateRoomArea(doc, roomId) {
   return room.width * room.height;
 }
 
+
+export function duplicateArchitectureElement(doc,id,{offsetX,offsetY}={}) {
+  ensureArchitecture(doc);
+  const item=doc.data.elements.find(entry=>entry.id===id);
+  if(!item)throw new Error("Architecture element not found.");
+  const step=doc.data.grid;
+  return addArchitectureElement(doc,{...clone(item),id:undefined,x:item.x+(finite(offsetX)?offsetX:step),y:item.y+(finite(offsetY)?offsetY:step)});
+}
+
+export function calculateArchitectureSummary(doc,levelId) {
+  ensureArchitecture(doc);
+  const elements=doc.data.elements.filter(item=>!levelId||item.levelId===levelId);
+  const rooms=elements.filter(item=>item.type==="room");
+  const counts=Object.fromEntries(ARCHITECTURE_ELEMENT_TYPES.map(type=>[type,elements.filter(item=>item.type===type).length]));
+  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.max(wall.width,wall.height),0),counts};
+}
+
 export function validateArchitectureModel(doc) {
   ensureArchitecture(doc);
   const errors = [], ids = new Set(), levels = new Set(doc.data.levels.map(level => level.id));
+  if(!doc.data.levels.length)errors.push("At least one architecture level is required.");
+  if(new Set(doc.data.levels.map(level=>level.id)).size!==doc.data.levels.length)errors.push("Duplicate architecture level id.");
+  for(const level of doc.data.levels)if(!level.id||!level.name||!finite(level.elevation))errors.push("Invalid architecture level.");
   for (const element of doc.data.elements) {
     if (ids.has(element.id)) errors.push("Duplicate element id: " + element.id);
     ids.add(element.id);
     if (!levels.has(element.levelId)) errors.push("Unknown level for element: " + element.id);
-    if (![element.x, element.y, element.width, element.height].every(finite) || element.width <= 0 || element.height <= 0)
+    if (!ARCHITECTURE_ELEMENT_TYPES.includes(element.type)||![element.x, element.y, element.width, element.height].every(finite) || element.width <= 0 || element.height <= 0)
       errors.push("Invalid geometry: " + element.id);
   }
   return { valid: errors.length === 0, errors, elementCount: doc.data.elements.length };
