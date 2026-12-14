@@ -17,7 +17,7 @@ export function validateDraftingDocument(doc) {
   else for(const [i,e] of doc.data.entities.entries()){
     if(!e||!DRAFTING_TOOLS.includes(e.type)||e.type==="select"||e.type==="eraser")errors.push("Invalid drafting entity at "+i+".");
     if(![e.x,e.y,e.x2,e.y2,e.width,e.height,e.rotation,e.cx,e.cy,e.radius,e.startAngle,e.endAngle].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates or rotation at "+i+".");
-    if(["pencil","polyline","curve"].includes(e.type)&&typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
+    if(["pencil","polyline","curve"].includes(e.type)){if(typeof e.path!=="string")errors.push("Drafting path is required at "+i+".");else try{parseDraftingPath(e.path)}catch{errors.push("Invalid editable path geometry at "+i+".")}}if(e.type==="arc"&&(!finite(e.cx)||!finite(e.cy)||!finite(e.radius)||e.radius<=0||!finite(e.startAngle)||!finite(e.endAngle)||e.startAngle===e.endAngle))errors.push("Invalid arc geometry at "+i+".");if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
   }
   return {valid:errors.length===0,errors};
 }
@@ -26,6 +26,8 @@ export function addDraftingEntity(doc,entity) {
   if(!entity||!DRAFTING_TOOLS.includes(entity.type)||["select","eraser"].includes(entity.type))throw new TypeError("Unsupported drafting entity type.");
   const values=[entity.x,entity.y,entity.x2,entity.y2,entity.width,entity.height,entity.cx,entity.cy,entity.radius,entity.startAngle,entity.endAngle].filter(v=>v!==undefined);
   if(!values.every(finite))throw new TypeError("Drafting coordinates must be finite.");
+  if(entity.type==="arc"&&(!(entity.radius>0)||entity.startAngle===entity.endAngle||!finite(entity.startAngle)||!finite(entity.endAngle)))throw new TypeError("Arc radius must be positive and its angles must differ.");
+  if(["pencil","polyline","curve"].includes(entity.type))parseDraftingPath(entity.path);
   const next=clone(doc);const id=entity.id||"draft-"+(next.data.entities.length+1);
   if(next.data.entities.some(e=>e.id===id))throw new Error("Duplicate drafting entity id.");
   const layerId=entity.layerId||next.data.activeLayerId;
@@ -39,6 +41,8 @@ export function updateDraftingEntity(doc,id,patch) {
   const merged={...item,...clone(patch),id};
   if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
   if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation,merged.cx,merged.cy,merged.radius,merged.startAngle,merged.endAngle].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite.");
+  if(merged.type==="arc"&&(!(merged.radius>0)||merged.startAngle===merged.endAngle))throw new TypeError("Arc radius must be positive and its angles must differ.");
+  if(["pencil","polyline","curve"].includes(merged.type))parseDraftingPath(merged.path);
   Object.assign(item,merged);for(const dimension of next.data.entities.filter(e=>e.type==="dimension"&&e.targetEntityId===id)){if(item.type==="line"){dimension.x=item.x;dimension.y=item.y;dimension.x2=item.x2;dimension.y2=item.y2}}next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function removeDraftingEntity(doc,id) {
