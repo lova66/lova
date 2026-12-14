@@ -64,3 +64,19 @@ export function translateDraftingEntity(doc,id,dx,dy) {
   if(typeof item.path==="string")item.path=item.path.replace(/([ML])\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g,(_,command,x,y)=>command+" "+(Number(x)+dx)+" "+(Number(y)+dy));
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
+
+export function findDraftingSnapPoint(doc,point,tolerance=14) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  if(!finite(point?.x)||!finite(point?.y)||!finite(tolerance)||tolerance<0)throw new TypeError("Snap point and tolerance must be finite.");
+  let nearest=null,best=tolerance;
+  for(const item of doc.data.entities){
+    const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
+    const candidates=[];
+    if(finite(item.x)&&finite(item.y))candidates.push({x:item.x,y:item.y,kind:"endpoint"});
+    if(finite(item.x2)&&finite(item.y2))candidates.push({x:item.x2,y:item.y2,kind:"endpoint"});
+    if(finite(item.x)&&finite(item.y)&&finite(item.x2)&&finite(item.y2))candidates.push({x:(item.x+item.x2)/2,y:(item.y+item.y2)/2,kind:"midpoint"});
+    if(finite(item.width)&&finite(item.height))candidates.push({x:item.x+item.width,y:item.y,kind:"corner"},{x:item.x,y:item.y+item.height,kind:"corner"},{x:item.x+item.width,y:item.y+item.height,kind:"corner"},{x:item.x+item.width/2,y:item.y+item.height/2,kind:"center"});
+    for(const candidate of candidates){const distance=Math.hypot(point.x-candidate.x,point.y-candidate.y);if(distance<best){best=distance;nearest={...candidate,entityId:item.id,distance}}}
+  }
+  return nearest;
+}
