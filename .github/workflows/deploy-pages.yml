@@ -36,7 +36,7 @@ jobs:
           node --input-type=module --check < editor-core.mjs
           node --input-type=module --check < drafting-engine.mjs
           node --input-type=module --check < architecture-engine.mjs
-          node --input-type=module --check < architecture-schedules.mjs
+          node --input-type=module --check < architecture-schedules.mjs\n          node --input-type=module --check < architecture-roofs.mjs
           node --input-type=module --check < interior-engine.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
@@ -50,7 +50,7 @@ jobs:
       - name: Test architecture and interior engines
         run: |
           node --test tests/architecture-engine.test.mjs
-          node --test tests/architecture-schedules.test.mjs
+          node --test tests/architecture-schedules.test.mjs\n          node --test tests/architecture-roofs.test.mjs
           node --test tests/interior-engine.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
