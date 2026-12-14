@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {calculateSimplySupportedBeam,calculateConcreteVolume,calculateRebarMass,calculateFootingBearingPressure,calculateColumnAxialStress,calculateEarthworkAverageEndArea,calculateSurveyCoordinate,calculateRoadCircularCurve} from "../civil-engine.mjs";
 test("simply supported beam returns reactions, shear, moment and elastic deflection",()=>{
  const r=calculateSimplySupportedBeam({spanM:6,udlKNPerM:5,pointLoadKN:10,elasticModulusGPa:25,inertiaCm4:50000});
- assert.equal(r.reactionKN,20);assert.equal(r.maximumShearKN,20);assert.equal(r.maximumMomentKNm,37.5);assert.ok(r.midspanDeflectionMm>0);
+ assert.equal(r.reactionKN,20);assert.equal(r.maximumShearKN,20);assert.equal(r.maximumMomentKNm,37.5);assert.ok(Math.abs(r.midspanDeflectionMm-10.35)<1e-9);assert.ok(r.maximumDeflectionMm>=Math.abs(r.midspanDeflectionMm));
 });
 test("beam analysis returns sampled shear and moment diagrams with the central point-load jump",()=>{
  const result=calculateSimplySupportedBeam({spanM:6,udlKNPerM:5,pointLoadKN:10});
