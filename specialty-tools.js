@@ -473,6 +473,19 @@ function showArchitecture(){
   if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر من نوع غرفة ليظهر جدول المساحات هنا.");row.append(cell);roomScheduleBody.append(row);return}
   for(const {item,level,area,perimeter} of rows){const row=node("tr");[level?.name||"—",item.label||"غرفة",item.width.toFixed(2),item.height.toFixed(2),area.toFixed(2),perimeter.toFixed(2)].forEach(value=>row.append(node("td",{},value)));roomScheduleBody.append(row)}
  }
+ const quantityPanel=node("section",{class:"architecture-opening-schedule architecture-quantity-schedule"});
+ const quantityHeading=node("div",{class:"architecture-schedule-heading"});
+ const quantityTitle=node("strong",{},"جدول الكميات التقديري");
+ const quantityExport=btn("تصدير جدول الكميات CSV",exportQuantitySchedule);
+ const quantityTable=node("table",{class:"architecture-schedule-table"});
+ const quantityHead=node("thead"),quantityBody=node("tbody"),quantityHeader=node("tr");
+ ["الطابق","البند","العدد","الطول (م)","المساحة (م²)","الحجم (م³)"].forEach(label=>quantityHeader.append(node("th",{},label)));
+ quantityHead.append(quantityHeader);quantityTable.append(quantityHead,quantityBody);
+ quantityHeading.append(quantityTitle,quantityExport);quantityPanel.append(quantityHeading,quantityTable);
+ quantityPanel.append(node("p",{class:"architecture-quantity-note"},"كميات تقديرية من أبعاد العناصر المسجلة؛ أحجام الجدران والإنشاءات إجمالية ولا تخصم الفتحات أو التداخلات، ولا تصلح وحدها للتسعير أو التنفيذ."));stage.append(quantityPanel);
+ function quantityRows(){const rows=[];for(const level of architectureModel.data.levels){const elements=architectureModel.data.elements.filter(item=>item.levelId===level.id);const add=(label,items,measure)=>{if(items.length)rows.push({level:level.name,label,count:items.length,total:items.reduce((sum,item)=>sum+measure(item),0)})};const walls=elements.filter(item=>item.type==="wall");add("الجدران — طول",walls,item=>Math.max(item.width,item.height));add("الجدران — حجم إجمالي",walls,item=>Math.max(item.width,item.height)*Math.min(item.width,item.height)*(item.properties?.zHeight??defaultHeightUI("wall")));const slabs=elements.filter(item=>item.type==="slab");add("البلاطات — مساحة",slabs,item=>item.width*item.height);add("البلاطات — حجم",slabs,item=>item.width*item.height*(item.properties?.zHeight??defaultHeightUI("slab")));for(const [type,label] of [["column","الأعمدة"],["beam","الكمرات"],["stair","السلالم"]])add(label+" — حجم تقديري",elements.filter(item=>item.type===type),item=>item.width*item.height*(item.properties?.zHeight??defaultHeightUI(type)));for(const [type,label] of [["door","الأبواب"],["window","النوافذ"]])add(label,elements.filter(item=>item.type===type),()=>1)}return rows}
+ function exportQuantitySchedule(){const rows=[["الطابق","البند","عدد العناصر","الكمية","الوحدة"]];for(const row of quantityRows()){const unit=row.label.includes("طول")?"م":row.label.includes("مساحة")?"م2":row.label.includes("حجم")?"م3":"قطعة";rows.push([row.level,row.label,row.count,row.total,unit])}const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};download("lova-architecture-quantity-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8")}
+ function renderQuantitySchedule(){quantityBody.replaceChildren();const rows=quantityRows();if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر معمارية ليظهر جدول الكميات.");row.append(cell);quantityBody.append(row);return}for(const entry of rows){const row=node("tr"),length=entry.label.includes("طول"),area=entry.label.includes("مساحة"),volume=entry.label.includes("حجم");[entry.level,entry.label,String(entry.count),length?entry.total.toFixed(2):"—",area?entry.total.toFixed(2):"—",volume?entry.total.toFixed(2):"—"].forEach(value=>row.append(node("td",{},value)));quantityBody.append(row)}}
  function openingRows(){return architectureModel.data.elements.filter(item=>item.type==="door"||item.type==="window").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId)}))}
  function exportOpeningSchedule(){
   const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","المنسوب م"]];
@@ -537,6 +550,7 @@ function showArchitecture(){
   info.textContent="العناصر في النطاق: "+visible.length+" • "+(validateArchitectureModel(architectureModel).valid?"بيانات سليمة":"يوجد خطأ في البيانات");
   renderOpeningSchedule();
   renderRoomSchedule();
+  renderQuantitySchedule();
  }
  function drawFrontElevation(){
   const group=document.createElementNS(ns,"g");group.dataset.archElevation="true";
