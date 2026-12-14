@@ -259,7 +259,9 @@ function showPhotoStudio(){
  const canvas=node("canvas",{class:"photo-studio-canvas","aria-label":"معاينة الصورة المعدلة"});canvas.style.width="100%";canvas.style.maxHeight="70vh";
  const preview=node("div",{class:"photo-studio-preview"});preview.append(canvas);
  const status=node("p",{class:"photo-studio-status","aria-live":"polite"},photoModel.imageDataUrl?"الصورة جاهزة للتحرير.":"استورد صورة لبدء التحرير.");
- const undo=btn("تراجع",()=>restoreSettings(history.undo()));\n const redo=btn("إعادة",()=>restoreSettings(history.redo()));\n const reset=btn("إعادة ضبط التعديلات",()=>{photoModel.settings={...createPhotoProject({id:photoModel.id}).settings};history.push(photoModel.settings);syncControls();render();save()});
+ const undo=btn("تراجع",()=>restoreSettings(history.undo()));
+ const redo=btn("إعادة",()=>restoreSettings(history.redo()));
+ const reset=btn("إعادة ضبط التعديلات",()=>{photoModel.settings={...createPhotoProject({id:photoModel.id}).settings};history.push(photoModel.settings);syncControls();render();save()});
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
