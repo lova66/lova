@@ -138,3 +138,8 @@ The Civil & Structural Studio now includes a simple horizontal circular-curve ca
 ## Standalone Brand Identity Studio
 
 LOVA now includes a dedicated brand identity editor for the brand-identity specialty. It creates an editable vector identity board from a brand name, tagline, geometric mark, horizontal/stacked lockup, font family, and four color tokens. It exports the board as SVG, design tokens as CSS, and the complete editable identity model as JSON. It is a brand-system builder, not an automatic trademark search or font licensing service.
+
+
+## Local Photography Studio
+
+A dedicated Photography Studio imports a local image through the browser FileReader (12 MB input limit), applies crop aspect ratios, rotation and flips, exposure, brightness, contrast, saturation, temperature and tint using pixel-level canvas processing, and exports PNG. Image pixels are processed in the browser and are not sent to an external image service. Large images are downsampled for preview; export renders at the cropped source resolution.
