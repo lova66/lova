@@ -229,7 +229,11 @@ async function ownerDashboard(req: Request) {
     signal: AbortSignal.timeout(6000)
   });
   if (response.status === 401 || response.status === 403) throw new Error("owner_only");
-  if (!response.ok) throw new Error("owner_metrics_unavailable");
+  if (!response.ok) {
+    const body = await response.text();
+    if (response.status === 401 || response.status === 403 || body.includes("owner_only")) throw new Error("owner_only");
+    throw new Error("owner_metrics_unavailable");
+  }
   return await response.json();
 }
 Deno.serve(async (req: Request) => {
