@@ -1473,7 +1473,7 @@ function showCivilStudio(){
  const line=(x1,y1,x2,y2,dash)=>{const el=document.createElementNS("http://www.w3.org/2000/svg","line");for(const [key,value] of Object.entries({x1,y1,x2,y2}))el.setAttribute(key,value);el.setAttribute("stroke","#9ca58f");el.setAttribute("stroke-width","1");if(dash)el.setAttribute("stroke-dasharray","5 5");svg.append(el)};
  const label=(x,y,value)=>{const el=document.createElementNS("http://www.w3.org/2000/svg","text");el.setAttribute("x",x);el.setAttribute("y",y);el.setAttribute("fill","#4e5c3c");el.setAttribute("font-size","13");el.textContent=value;svg.append(el)};
  const maxShear=Math.max(1e-9,...result.stations.map(p=>Math.abs(p.shearKN))),maxMoment=Math.max(1e-9,...result.stations.map(p=>Math.abs(p.momentKNm))),left=65,right=850,width=right-left,span=result.stations.at(-1).xM,xMap=x=>left+x/span*width;
- label(65,20,"مخطط قوة القص V (kN)");line(left,100,right,100);line(xMap(span/2),32,xMap(span/2),332,true);
+ label(65,20,"مخطط قوة القص V (kN)");line(left,100,right,100);const pointPosition=result.pointLoads.length?result.pointLoads[0].positionM:null;if(pointPosition!==null)line(xMap(pointPosition),32,xMap(pointPosition),332,true);
  const shearPoints=result.stations.map(p=>xMap(p.xM)+","+(100-p.shearKN/maxShear*55)).join(" ");
  const shear=document.createElementNS("http://www.w3.org/2000/svg","polyline");shear.setAttribute("points",shearPoints);shear.setAttribute("fill","none");shear.setAttribute("stroke","#687747");shear.setAttribute("stroke-width","3");svg.append(shear);
  label(65,190,"مخطط عزم الانحناء M (kN·m)");line(left,300,right,300);
@@ -1486,8 +1486,8 @@ function showCivilStudio(){
    let result,assumptions;
    if(calculator.value==="beam"){
     result=calculateSimplySupportedBeam(values);
-    addResult("رد الفعل الأيسر",result.leftReactionKN,"kN");addResult("رد الفعل الأيمن",result.rightReactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط عند المنتصف",result.midspanDeflectionMm,"mm");addResult("أقصى هبوط على البحر",result.maximumDeflectionMm,"mm");renderBeamDiagrams(result);
-    assumptions="كمرة بسيطة الارتكاز؛ حمل موزع منتظم على كامل البحر وحمل نقطي في المنتصف؛ تحليل مرن خطي ومقطع ثابت.";
+    addResult("رد الفعل الأيسر",result.leftReactionKN,"kN");addResult("رد الفعل الأيمن",result.rightReactionKN,"kN");addResult("أقصى قوة قص",result.maximumShearKN,"kN");addResult("أقصى عزم انحناء",result.maximumMomentKNm,"kN·m");addResult("الهبوط عند المنتصف",result.midspanDeflectionMm,"mm");addResult("أقصى هبوط على البحر (أخذ عينات)",result.maximumDeflectionMm,"mm");addResult("مجموع ردود الأفعال",result.leftReactionKN+result.rightReactionKN,"kN");addResult("مجموع الأحمال الرأسية",values.udlKNPerM*values.spanM+values.pointLoadKN,"kN");renderBeamDiagrams(result);
+    assumptions="كمرة بسيطة الارتكاز؛ حمل موزع منتظم على كامل البحر، وحمل نقطي عند الموضع المدخل a = "+values.pointLoadPositionM+" m من المسند الأيسر؛ تحليل مرن خطي ومقطع ثابت. الهبوط الأقصى مأخوذ من محطات أخذ عينات عددها 101 إضافة إلى مواضع الأحمال، لذلك قد لا يلتقط القيمة القصوى الدقيقة بين المحطات.";
    }else if(calculator.value==="concrete"){
     result=calculateConcreteVolume(values);addResult("حجم العنصر الواحد",result.unitVolumeM3,"m³");addResult("الحجم الإجمالي",result.totalVolumeM3,"m³");
     assumptions="أشكال منشورية مستطيلة دون خصم الفتحات أو حساب الهدر.";
