@@ -41,7 +41,7 @@ export function createArchitectureModel({ id, title = "مخطط معماري", u
     data: {
       domainSchema: ARCHITECTURE_SCHEMA, grid, layers: clone(ARCHITECTURE_LAYERS), site: {name:"", northAngle:0}, axes: [],
       levels: [{ id: "level-1", name: "الطابق الأرضي", elevation: 0 }],
-      elements: [], views: [{ id: "plan-ground", type: "plan", levelId: "level-1", name: "المسقط الأرضي" }]
+      elements: [], relationships: [], views: [{ id: "plan-ground", type: "plan", levelId: "level-1", name: "المسقط الأرضي" }]
     }
   });
   return document;
