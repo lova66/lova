@@ -101,3 +101,11 @@ test("Architecture Studio exposes an editable BIM relationship panel",async()=>{
  assert.match(source,/refreshBimRelations\(\)/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-bim-relation-row/);
 });
+
+test("BIM relationship data is available in an exportable element schedule",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/calculateArchitectureBimElementSchedule/);
+ assert.match(source,/جدول عناصر BIM وروابطها CSV/);
+ assert.match(source,/lova-bim-element-schedule\.csv/);
+ assert.match(source,/structuralSchedule,bimSchedule,modelAudit/);
+});
