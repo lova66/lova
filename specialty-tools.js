@@ -223,7 +223,7 @@ function showAgricultureStudio(){
  header("LOVA Agriculture Studio","حاسبات زراعية بوحدات واضحة: كثافة الزراعة، حجم مياه الري، كمية السماد ومعدل البذار المصحح. النتائج تقديرية وتحتاج مطابقة مع نوع المحصول والتربة والطقس ومصدر المياه.");
  const toolbar=node("div",{class:"integrated-editor-controls agriculture-studio-controls"}),calculator=node("select",{id:"agriCalculator","aria-label":"نوع الحساب الزراعي"});
  [["population","كثافة النباتات"],["irrigation","مياه الري"],["fertilizer","كمية السماد"],["seed","معدل البذار"]].forEach(([v,l])=>calculator.append(node("option",{value:v},l)));
- const fields=node("div",{class:"agriculture-studio-fields"}),results=node("div",{class:"agriculture-studio-results","aria-live":"polite"}),status=node("p",{class:"agriculture-studio-status","aria-live":"polite"});
+ const fields=node("div",{class:"lova-studio-fields agriculture-studio-fields"}),results=node("div",{class:"lova-studio-results agriculture-studio-results","aria-live":"polite"}),status=node("p",{class:"agriculture-studio-status","aria-live":"polite"});
  const definitions={population:[["rowSpacingM","المسافة بين الخطوط (م)",.75,.05,10,.01],["plantSpacingM","المسافة بين النباتات (م)",.3,.01,5,.01],["areaHa","المساحة (هكتار)",1,.001,100000,.01]],irrigation:[["areaHa","المساحة (هكتار)",1,.001,100000,.01],["depthMm","عمق الري الصافي (مم)",25,.1,1000,.1],["efficiencyPercent","كفاءة نظام الري (%)",80,1,100,1]],fertilizer:[["areaHa","المساحة (هكتار)",1,.001,100000,.01],["targetNkgPerHa","الاحتياج المستهدف من النيتروجين (كغ/هكتار)",120,.1,2000,.1],["fertilizerNPercent","نسبة النيتروجين في السماد (%)",46,.1,100,.1]],seed:[["areaHa","المساحة (هكتار)",1,.001,100000,.01],["recommendedSeedRateKgHa","معدل البذار الموصى به (كغ/هكتار)",100,.1,2000,.1],["germinationPercent","نسبة الإنبات (%)",90,.1,100,.1],["purityPercent","نقاوة البذار (%)",98,.1,100,.1]]};
  let lastReport=null;
  const calculate=btn("احسب النتائج",run),exportButton=btn("تصدير تقرير JSON",()=>{if(lastReport)download("lova-agriculture-report.json",JSON.stringify(lastReport,null,2),"application/json;charset=utf-8");else status.textContent="احسب النتائج أولاً."});
@@ -1385,7 +1385,7 @@ function showElectricalStudio(){
  header("LOVA Electrical & Electronics Studio","حاسبات كهربائية وإلكترونية تعليمية: قانون أوم، شبكات المقاومات، تحديد مقاومة LED، دوائر RC، والقدرة أحادية الطور. أدخل القيم بوحداتها الظاهرة واحفظ التقرير.");
  const toolbar=node("div",{class:"integrated-editor-controls electrical-studio-controls"}),calculator=node("select",{id:"electricalCalculator","aria-label":"نوع الحساب"});
  [["ohms","قانون أوم والقدرة"],["network","شبكة المقاومات"],["led","مقاومة LED"],["rc","دائرة RC"],["ac","القدرة أحادية الطور"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
- const fields=node("div",{class:"electrical-studio-fields"}),results=node("div",{class:"electrical-studio-results","aria-live":"polite"}),status=node("p",{class:"electrical-studio-status","aria-live":"polite"});
+ const fields=node("div",{class:"lova-studio-fields electrical-studio-fields"}),results=node("div",{class:"lova-studio-results electrical-studio-results","aria-live":"polite"}),status=node("p",{class:"electrical-studio-status","aria-live":"polite"});
  const definitions={
  ohms:[["voltageV","الجهد (V)",12,.001,1e6,.01],["resistanceOhm","المقاومة (Ω)",1000,.001,1e12,.1]],
  network:[["resistorsOhm","قيم المقاومات بالأوم — افصل بفاصلة","100, 220, 330",null,null,null],["connection","طريقة التوصيل — series أو parallel","series",null,null,null]],
@@ -1414,7 +1414,7 @@ function showMechanicalStudio(){
  header("LOVA Mechanical Engineering Studio","حاسبات ميكانيكية مبسطة بوحدات SI: نسب نقل التروس، التواء الأعمدة الدائرية، النوابض الحلزونية، وقدرة المحركات. النتائج تقديرية تعليمية وليست اعتماداً لتصميم آلة.");
  const toolbar=node("div",{class:"integrated-editor-controls mechanical-studio-controls"}),calculator=node("select",{id:"mechanicalCalculator","aria-label":"نوع الحساب"});
  [["gear","نقل الحركة بالتروس"],["shaft","التواء عمود دائري مصمت"],["spring","نابض حلزوني"],["motor","قدرة المحرك"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
- const fields=node("div",{class:"mechanical-studio-fields"}),results=node("div",{class:"mechanical-studio-results","aria-live":"polite"}),status=node("p",{class:"mechanical-studio-status","aria-live":"polite"});
+ const fields=node("div",{class:"lova-studio-fields mechanical-studio-fields"}),results=node("div",{class:"lova-studio-results mechanical-studio-results","aria-live":"polite"}),status=node("p",{class:"mechanical-studio-status","aria-live":"polite"});
  const definitions={
  gear:[["inputRpm","سرعة الإدخال (rpm)",1500,.01,100000,.1],["inputTorqueNm","عزم الإدخال (N·m)",20,0,1e7,.1],["driverTeeth","عدد أسنان الترس القائد",20,1,10000,1],["drivenTeeth","عدد أسنان الترس المقاد",60,1,10000,1],["efficiencyPercent","الكفاءة (%)",90,.01,100,.1]],
  shaft:[["torqueNm","عزم الالتواء (N·m)",100,0,1e8,.1],["diameterMm","قطر العمود (mm)",20,.01,10000,.01],["lengthM","طول العمود (m)",2,0,1e6,.01],["shearModulusGPa","معامل القص G (GPa)",80,.01,1000,.1]],
@@ -1445,7 +1445,7 @@ function showCivilStudio(){
  const toolbar=node("div",{class:"integrated-editor-controls civil-studio-controls"});
  const calculator=node("select",{id:"civilCalculator","aria-label":"نوع الحساب"});
  [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"],["roadCurve","الهندسة الأفقية للطرق — منحنى دائري"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
- const fields=node("div",{class:"civil-studio-fields"}),results=node("div",{class:"civil-studio-results","aria-live":"polite"}),status=node("p",{class:"civil-studio-status","aria-live":"polite"});
+ const fields=node("div",{class:"lova-studio-fields civil-studio-fields"}),results=node("div",{class:"lova-studio-results civil-studio-results","aria-live":"polite"}),status=node("p",{class:"civil-studio-status","aria-live":"polite"});
  const definitions={
   beam:[["spanM","البحر L (م)",6,.1,500,.1],["udlKNPerM","حمل موزع w (كيلو نيوتن/م)",5,0,100000,.1],["pointLoadKN","حمل نقطي P (كيلو نيوتن)",10,0,1000000,.1],["pointLoadPositionM","موضع الحمل النقطي a من المسند الأيسر (م)",3,0,500,.1],["elasticModulusGPa","معامل المرونة E (جيجا باسكال)",25,.1,500,.1],["inertiaCm4","عزم العطالة I (سم⁴)",50000,.001,1e12,1]],
   concrete:[["lengthM","الطول (م)",5,.01,10000,.01],["widthM","العرض (م)",4,.01,10000,.01],["heightM","السماكة / الارتفاع (م)",.15,.01,10000,.01],["quantity","عدد العناصر",1,1,100000,1]],
