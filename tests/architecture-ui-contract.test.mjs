@@ -324,6 +324,7 @@ test("Graphic Design Studio provides editable vector shapes, freehand paths, tex
  for(const op of ["function addShape(","function updateDrawing(","function addText(","function applyStyle(","function duplicateSelected(","function bringFront(","function sendBack(","function exportAsPng()"])assert.ok(source.includes(op),"Graphic operation missing: "+op);
  assert.match(source,/if\(kind==="freehand"\)/);
  assert.match(source,/graphicSvg/);
+ assert.match(source,/if\(tag==="text"\)copy\.textContent=source\.textContent\|\|""/);
  assert.match(source,/تصدير SVG/);assert.match(source,/تصدير PNG/);
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-graphic-studio-v1/);
 });

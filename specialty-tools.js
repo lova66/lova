@@ -227,6 +227,7 @@ function showGraphicStudio(){
   const tag=String(source.tagName||"").toLowerCase();if(!allowed.has(tag))return null;
   const copy=document.createElementNS(ns,tag);
   for(const attr of Array.from(source.attributes||[])){const name=attr.name.toLowerCase();if(name.startsWith("on")||["href","xlink:href","style"].includes(name))continue;if(!/^(id|class|x|y|x1|x2|y1|y2|cx|cy|rx|ry|r|width|height|points|d|fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|fill-opacity|opacity|font-size|font-family|font-weight|text-anchor|transform|data-item|data-kind|data-x|data-y)$/.test(name))continue;copy.setAttribute(attr.name,attr.value)}
+  if(tag==="text")copy.textContent=source.textContent||"";
   for(const child of Array.from(source.children||[])){const safe=safeClone(child);if(safe)copy.append(safe)}
   return copy;
  }
