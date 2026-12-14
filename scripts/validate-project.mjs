@@ -116,6 +116,8 @@ assert.ok(architectureTests.includes("supports dimension annotations")&&architec
 assert.ok(architectureEngine.includes("export function migrateArchitectureLayers")&&architectureEngine.includes("export function updateArchitectureLayer"),"Architecture layer migration and management are required.");
 assert.ok(specialtyTools.includes("refreshLayerPanel")&&specialtyTools.includes("hitLayer?.locked")&&specialtyTools.includes("layerSelect"),"Architecture workspace must expose layer visibility, locking, and assignment.");
 assert.ok(specialtyTools.includes("جدول الكميات CSV")&&specialtyTools.includes("طباعة / PDF")&&specialtyTools.includes("مقياس التكبير"),"Architecture workspace must provide quantity export, print, and viewport zoom.");
+assert.ok(specialtyTools.includes("الارتفاع الرأسي م")&&specialtyTools.includes("الحجم التقريبي م³")&&specialtyTools.includes("function draw3D()"),"Architecture schedules and axonometric view must include vertical heights and estimated volumes.");
+assert.ok(architectureTests.includes("calculates vertical massing volume from editable element heights"),"Architecture vertical volume regression test is required.");
 assert.ok(specialtyTools.includes('el.type==="door"')&&specialtyTools.includes('el.type==="window"')&&specialtyTools.includes('el.type==="stair"'),"Architecture drafting must render doors, windows, and stairs with dedicated symbols.");
 assert.ok(specialtyTools.includes('addEventListener("pointercancel"')&&specialtyTools.includes("drag.origin.x"),"Architecture pointer cancellation must restore the original element position.");
 assert.ok(specialtyTools.includes("wallThicknessInput")&&specialtyTools.includes('d.drawType==="wall"'),"Architecture wall drafting must honor the requested metric thickness.");
