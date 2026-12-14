@@ -5,6 +5,8 @@ on:
     paths:
       - "backend/**"
       - "deploy/**"
+      - "Dockerfile"
+      - "render.yaml"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
@@ -29,8 +31,11 @@ jobs:
           node --check backend/runtime.mjs
           node --check backend/providers.mjs
           node --check backend/gateway.mjs
+          node --check backend/start.mjs
       - name: Run backend integration tests
         working-directory: backend
         run: npm test
+      - name: Build deployable single-container image
+        run: docker build -t lova-platform-ci .
       - name: Validate compose configuration
         run: docker compose -f deploy/docker-compose.yml config --quiet
