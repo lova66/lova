@@ -1,6 +1,6 @@
 
 import { listSpecializations } from "./catalog-service.mjs";
-import { createDraftingDocument, addDraftingEntity, removeDraftingEntity, updateDraftingLayer, validateDraftingDocument } from "./drafting-engine.mjs";
+import { createDraftingDocument, addDraftingEntity, removeDraftingEntity, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, validateDraftingDocument } from "./drafting-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
 const $ = id => document.getElementById(id);
@@ -200,57 +200,94 @@ function showData(){
 
 
 let draftingDocument=null;
+
 function showDrafting(){
  const prior=saved("drafting");
  draftingDocument=prior.model||createDraftingDocument({id:(currentProject?.id||"draft")+"-drafting",title:(currentProject?.name||"مشروع معماري")+" — لوحة الرسم"});
  if(!validateDraftingDocument(draftingDocument).valid)draftingDocument=createDraftingDocument({id:(currentProject?.id||"draft")+"-drafting"});
- let activeLayer=draftingDocument.data.activeLayerId||"construction",selectedId="",start=null,preview=null;
- const width=1200,height=850,ns="http://www.w3.org/2000/svg";
- header("LOVA Drafting Studio","لوحة رسم معماري مستقلة. اضبط المقياس والطبقات، ثم ارسم بخطوط دقيقة وأبعاد وتسميات. جميع العناصر تبقى قابلة للتحرير داخل ملف المشروع.");
+ let activeLayer=draftingDocument.data.activeLayerId||"construction",selectedId="",start=null,preview=null,drag=null;
+ const width=1200,height=850,ns="http://www.w3.org/2000/svg",history=[structuredClone(draftingDocument)];let historyIndex=0;
+ const checkpoint=()=>{const snap=JSON.stringify(draftingDocument);if(JSON.stringify(history[historyIndex])===snap)return;history.splice(historyIndex+1);history.push(JSON.parse(snap));if(history.length>80)history.shift();historyIndex=history.length-1};
+ const restore=index=>{if(index<0||index>=history.length)return;historyIndex=index;draftingDocument=structuredClone(history[index]);selectedId="";render();renderLayers();renderProperties();save()};
+ header("LOVA Drafting Studio","رسم معماري متجهي قابل للتحرير: ارسم، حدّد، اسحب، اضبط الإحداثيات، استخدم الالتقاط الشبكي والطبقات، ثم صدّر اللوحة.");
  const controls=node("div",{class:"integrated-editor-controls"});
  const tool=node("select",{"aria-label":"أداة الرسم المعماري",id:"draftingTool"});
- [["select","تحديد"],["pencil","قلم حر"],["line","خط إنشائي"],["rectangle","مستطيل"],["ellipse","دائرة / بيضاوي"],["dimension","بُعد خطي"],["text","تسمية"],["eraser","ممحاة"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
- const scale=node("select",{"aria-label":"مقياس اللوحة"});[["1:20","1:20"],["1:50","1:50"],["1:100","1:100"],["1:200","1:200"]].forEach(([v,t])=>scale.append(node("option",{value:v},t)));scale.value=draftingDocument.data.sheet.scale||"1:100";scale.addEventListener("change",()=>{draftingDocument.data.sheet.scale=scale.value;save()});
+ [["select","تحديد وتحريك"],["pencil","قلم حر"],["line","خط إنشائي"],["rectangle","مستطيل"],["ellipse","دائرة / بيضاوي"],["dimension","بُعد خطي"],["text","تسمية"],["eraser","ممحاة"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
+ const scale=node("select",{"aria-label":"مقياس اللوحة"});[["1:20","1:20"],["1:50","1:50"],["1:100","1:100"],["1:200","1:200"]].forEach(([v,t])=>scale.append(node("option",{value:v},t)));scale.value=draftingDocument.data.sheet.scale||"1:100";scale.addEventListener("change",()=>{draftingDocument.data.sheet.scale=scale.value;checkpoint();save()});
+ const snapLabel=node("label",{class:"drafting-toggle"},"التقاط للشبكة");const snap=node("input",{type:"checkbox",checked:true,"aria-label":"التقاط للشبكة"});snapLabel.prepend(snap);
  const color=node("input",{type:"color",value:"#30352B","aria-label":"لون الخط"});
  const stroke=node("select",{"aria-label":"سماكة القلم"});[["1","رفيع"],["2","متوسط"],["4","سميك"],["6","ثقيل"]].forEach(([v,t])=>stroke.append(node("option",{value:v},t)));
- controls.append(tool,scale,color,stroke,btn("حذف المحدد",()=>{if(!selectedId)return;try{draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";render();save()}catch(e){setStatus(e.message)}}),btn("تصدير SVG",exportSvg),btn("تصدير JSON",()=>download("lova-drafting.json",JSON.stringify(draftingDocument,null,2),"application/json")));
+ controls.append(tool,scale,snapLabel,color,stroke,btn("تراجع",()=>restore(historyIndex-1)),btn("إعادة",()=>restore(historyIndex+1)),btn("حذف المحدد",()=>{if(!selectedId)return;try{draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}),btn("تصدير SVG",exportSvg),btn("تصدير JSON",()=>download("lova-drafting.json",JSON.stringify(draftingDocument,null,2),"application/json")));
  stage.append(controls);
  const layout=node("div",{class:"drafting-layout"}),layerPanel=node("aside",{class:"drafting-layers"});layerPanel.append(node("strong",{},"الطبقات"));
  const layerList=node("div",{class:"drafting-layer-list"});layerPanel.append(layerList);
- const canvasWrap=node("div",{class:"drafting-canvas-wrap"}),svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("role","img");svg.setAttribute("aria-label","لوحة الرسم المعماري");svg.classList.add("drafting-canvas");
+ const properties=node("section",{class:"drafting-properties"});properties.append(node("strong",{},"خصائص العنصر"));
+ const propFields=node("div",{class:"drafting-property-fields"});properties.append(propFields);layerPanel.append(properties);
+ const canvasWrap=node("div",{class:"drafting-canvas-wrap"}),svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("role","img");svg.setAttribute("aria-label","لوحة الرسم المعماري");svg.setAttribute("tabindex","0");svg.classList.add("drafting-canvas");
  svg.innerHTML='<defs><pattern id="draftGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e8e7df" stroke-width="1"/></pattern></defs><rect width="1200" height="850" fill="#fff"/><rect width="1200" height="850" fill="url(#draftGrid)"/><rect x="25" y="25" width="1150" height="800" fill="none" stroke="#b8b8a9" stroke-width="1.5"/>';
  canvasWrap.append(svg);layout.append(layerPanel,canvasWrap);stage.append(layout);
- const statusLine=node("p",{class:"drafting-status"},"A3 أفقي • الوحدات: مم • اختر أداة ثم اسحب على اللوحة.");stage.append(statusLine);
- function point(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());return{x:Math.round(q.x),y:Math.round(q.y)}}
+ const statusLine=node("p",{class:"drafting-status"},"A3 أفقي • وحدات الرسم الداخلية: 10 وحدات = متر واحد • الالتقاط الشبكي: 1 متر.");stage.append(statusLine);
+ function point(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());return{x:q.x,y:q.y}}
+ function snapped(p){return snap.checked?{x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10}:{x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10}}
  function el(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
  function render(){
   svg.querySelectorAll("[data-entity]").forEach(n=>n.remove());
   for(const item of draftingDocument.data.entities){
    const layer=draftingDocument.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
-   let shape;const common={fill:"none",stroke:item.color||"#30352B","stroke-width":item.stroke||2,"stroke-linecap":"round","stroke-linejoin":"round","data-entity":item.id};
+   let shape;const common={fill:"none",stroke:item.color||"#30352B","stroke-width":item.stroke||2,"stroke-linecap":"round","stroke-linejoin":"round","data-entity":item.id,"vector-effect":"non-scaling-stroke"};
    if(item.type==="line")shape=el("line",{...common,x1:item.x,y1:item.y,x2:item.x2,y2:item.y2});
    else if(item.type==="rectangle")shape=el("rect",{...common,x:item.x,y:item.y,width:item.width,height:item.height});
    else if(item.type==="ellipse")shape=el("ellipse",{...common,cx:item.x+item.width/2,cy:item.y+item.height/2,rx:Math.abs(item.width/2),ry:Math.abs(item.height/2)});
    else if(item.type==="pencil")shape=el("path",{...common,d:item.path||""});
-   else if(item.type==="dimension"){shape=el("g",{...common});shape.append(el("line",{x1:item.x,y1:item.y,x2:item.x2,y2:item.y2,stroke:item.color||"#687747","stroke-width":1.5}),el("line",{x1:item.x,y1:item.y-8,x2:item.x,y2:item.y+8,stroke:item.color||"#687747"}),el("line",{x1:item.x2,y1:item.y2-8,x2:item.x2,y2:item.y2+8,stroke:item.color||"#687747"}));const label=el("text",{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2-8,fill:item.color||"#687747","font-size":15,"text-anchor":"middle"});label.textContent=(Math.hypot(item.x2-item.x,item.y2-item.y)/10).toFixed(2)+" م";shape.append(label)}
+   else if(item.type==="dimension"){shape=el("g",{...common});shape.append(el("line",{x1:item.x,y1:item.y,x2:item.x2,y2:item.y2,stroke:item.color||"#687747","stroke-width":1.5}),el("line",{x1:item.x,y1:item.y-8,x2:item.x,y2:item.y+8,stroke:item.color||"#687747"}),el("line",{x1:item.x2,y1:item.y2-8,x2:item.x2,y2:item.y2+8,stroke:item.color||"#687747"}));const label=el("text",{x:(item.x+item.x2)/2,y:(item.y+item.y2)/2-8,fill:item.color||"#687747","font-size":15,"text-anchor":"middle",stroke:"none"});label.textContent=(Math.hypot(item.x2-item.x,item.y2-item.y)/10).toFixed(2)+" م";shape.append(label)}
    else if(item.type==="text"){shape=el("text",{...common,x:item.x,y:item.y,fill:item.color||"#30352B","font-size":item.fontSize||20,stroke:"none"});shape.textContent=item.text||"ملاحظة"}
-   if(shape){if(item.id===selectedId)shape.setAttribute("stroke","#E98235");svg.append(shape)}
+   if(shape){if(item.id===selectedId){shape.setAttribute("stroke","#E98235");shape.setAttribute("stroke-width",Math.max(3,Number(item.stroke||2)+1))}svg.append(shape)}
   }
  }
- function renderLayers(){layerList.replaceChildren();draftingDocument.data.layers.forEach(layer=>{const row=node("div",{class:"drafting-layer-row"});const pick=btn((activeLayer===layer.id?"● ":"○ ")+layer.name,()=>{activeLayer=layer.id;draftingDocument.data.activeLayerId=layer.id;renderLayers()});pick.classList.toggle("active",activeLayer===layer.id);const visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name});visible.checked=layer.visible;visible.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{visible:visible.checked});render()});const locked=node("input",{type:"checkbox","aria-label":"قفل "+layer.name});locked.checked=layer.locked;locked.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{locked:locked.checked});renderLayers()});row.append(pick,visible,locked);layerList.append(row)})}
- function exportSvg(){const cloneSvg=svg.cloneNode(true);cloneSvg.querySelectorAll("[data-entity]").forEach(n=>n.removeAttribute("data-entity"));download("lova-drafting.svg",new XMLSerializer().serializeToString(cloneSvg),"image/svg+xml")}
+ function renderProperties(){
+  propFields.replaceChildren();const item=draftingDocument.data.entities.find(e=>e.id===selectedId);
+  if(!item){propFields.append(node("p",{class:"drafting-empty"},"حدد عنصراً لعرض إحداثياته وتعديل أبعاده."));return}
+  const fields=["x","y","x2","y2","width","height"].filter(k=>Number.isFinite(item[k]));
+  fields.forEach(key=>{const label=node("label",{},({x:"X",y:"Y",x2:"X النهاية",y2:"Y النهاية",width:"العرض",height:"الارتفاع"})[key]);const input=node("input",{type:"number",step:"0.1",value:String(Math.round(item[key]*10)/10)});input.addEventListener("change",()=>{try{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{[key]:Number(input.value)});checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}});propFields.append(label,input)});
+  if(item.type==="text"){const label=node("label",{},"النص");const input=node("input",{type:"text",value:item.text||""});input.addEventListener("change",()=>{draftingDocument=updateDraftingEntity(draftingDocument,item.id,{text:input.value});checkpoint();render();save()});propFields.append(label,input)}
+  const hint=node("p",{class:"drafting-empty"},"اسحب العنصر لتحريكه. مفاتيح الأسهم تحركه بمقدار 0.1 متر؛ مع Shift بمقدار 1 متر.");propFields.append(hint);
+ }
+ function renderLayers(){layerList.replaceChildren();draftingDocument.data.layers.forEach(layer=>{const row=node("div",{class:"drafting-layer-row"});const pick=btn((activeLayer===layer.id?"● ":"○ ")+layer.name,()=>{activeLayer=layer.id;draftingDocument.data.activeLayerId=layer.id;renderLayers()});pick.classList.toggle("active",activeLayer===layer.id);const visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name});visible.checked=layer.visible;visible.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{visible:visible.checked});checkpoint();render();save()});const locked=node("input",{type:"checkbox","aria-label":"قفل "+layer.name});locked.checked=layer.locked;locked.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{locked:locked.checked});checkpoint();renderLayers();save()});row.append(pick,visible,locked);layerList.append(row)})}
+ function exportSvg(){const out=svg.cloneNode(true);out.querySelectorAll("[data-entity]").forEach(n=>n.removeAttribute("data-entity"));out.setAttribute("xmlns",ns);out.setAttribute("width","420mm");out.setAttribute("height","297mm");out.setAttribute("viewBox","0 0 1200 850");download("lova-drafting.svg",new XMLSerializer().serializeToString(out),"image/svg+xml")}
  svg.addEventListener("pointerdown",event=>{
-  const p=point(event),mode=tool.value;
-  if(mode==="text"){const text=prompt("اكتب التسمية المعمارية:");if(text){draftingDocument=addDraftingEntity(draftingDocument,{type:"text",x:p.x,y:p.y,text,color:color.value,layerId:activeLayer});render();save()}return}
-  if(mode==="select"){const hit=event.target.closest("[data-entity]");selectedId=hit?.getAttribute("data-entity")||"";render();return}
-  if(mode==="eraser"){const hit=event.target.closest("[data-entity]");if(hit){try{draftingDocument=removeDraftingEntity(draftingDocument,hit.getAttribute("data-entity"));render();save()}catch(e){setStatus(e.message)}}return}
+  const p=snapped(point(event)),mode=tool.value;
+  if(mode==="text"){const text=prompt("اكتب التسمية المعمارية:");if(text){draftingDocument=addDraftingEntity(draftingDocument,{type:"text",x:p.x,y:p.y,text,color:color.value,layerId:activeLayer});selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}return}
+  if(mode==="select"){
+   const hit=event.target.closest("[data-entity]");selectedId=hit?.getAttribute("data-entity")||"";render();renderProperties();
+   if(selectedId){const item=draftingDocument.data.entities.find(e=>e.id===selectedId);if(draftingDocument.data.layers.find(l=>l.id===item.layerId)?.locked){setStatus("العنصر في طبقة مقفلة؛ افتح الطبقة لتحريكه.");return}drag={id:selectedId,origin:p,base:structuredClone(draftingDocument)};svg.setPointerCapture(event.pointerId)}
+   return;
+  }
+  if(mode==="eraser"){const hit=event.target.closest("[data-entity]");if(hit){try{draftingDocument=removeDraftingEntity(draftingDocument,hit.getAttribute("data-entity"));selectedId="";checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}return}
   if(draftingDocument.data.layers.find(l=>l.id===activeLayer)?.locked){setStatus("هذه الطبقة مقفلة. افتحها قبل الرسم.");return}
   start=p;preview=mode==="pencil"?[p]:null;svg.setPointerCapture(event.pointerId);
  });
- svg.addEventListener("pointermove",event=>{if(!start)return;const p=point(event);if(tool.value==="pencil"){preview.push(p);drawPreview()}});
+ svg.addEventListener("pointermove",event=>{
+  const p=snapped(point(event));
+  if(drag){try{draftingDocument=translateDraftingEntity(drag.base,drag.id,p.x-drag.origin.x,p.y-drag.origin.y);render()}catch(e){setStatus(e.message)}return}
+  if(!start)return;if(tool.value==="pencil"){preview.push(p);drawPreview()}
+ });
  function drawPreview(){svg.querySelectorAll("[data-preview]").forEach(n=>n.remove());if(!preview?.length)return;svg.append(el("path",{d:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:color.value,"stroke-width":Number(stroke.value),"data-preview":"1"}))}
- svg.addEventListener("pointerup",event=>{if(!start)return;const end=point(event),mode=tool.value;let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}if(mode==="pencil")item={...item,path:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")};if(["line","rectangle","ellipse","dimension","pencil"].includes(mode)){try{draftingDocument=addDraftingEntity(draftingDocument,item);selectedId=draftingDocument.data.entities.at(-1).id;render();save()}catch(e){setStatus(e.message)}}start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())});
- renderLayers();render();
+ svg.addEventListener("pointerup",event=>{
+  if(drag){if(JSON.stringify(draftingDocument)!==JSON.stringify(drag.base)){checkpoint();save()}drag=null;renderProperties();return}
+  if(!start)return;const end=snapped(point(event)),mode=tool.value;let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};
+  if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}
+  if(mode==="pencil")item={...item,path:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")};
+  if(["line","rectangle","ellipse","dimension","pencil"].includes(mode)){try{draftingDocument=addDraftingEntity(draftingDocument,item);selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}
+  start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())
+ });
+ svg.addEventListener("keydown",event=>{
+  if(event.target!==svg)return;
+  if(event.key==="Delete"||event.key==="Backspace"){if(selectedId){try{draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderProperties();save();event.preventDefault()}catch(e){setStatus(e.message)}}return}
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)&&selectedId){const step=event.shiftKey?10:1,dx=event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0,dy=event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0;try{draftingDocument=translateDraftingEntity(draftingDocument,selectedId,dx,dy);checkpoint();render();renderProperties();save();event.preventDefault()}catch(e){setStatus(e.message)}}
+  if(event.ctrlKey&&event.key.toLowerCase()==="z"){restore(historyIndex-1);event.preventDefault()}
+  if(event.ctrlKey&&event.key.toLowerCase()==="y"){restore(historyIndex+1);event.preventDefault()}
+ });
+ renderLayers();render();renderProperties();
 }
 
 let architectureModel=null;
