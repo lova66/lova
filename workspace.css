@@ -33,3 +33,10 @@
 .inline-upload{display:inline-flex}
 .workspace-header-actions .local-pill{white-space:nowrap}
 @media(max-width:600px){.image-tools{display:grid;grid-template-columns:1fr 1fr}.image-tools .inline-upload{grid-column:1/-1}.image-tools button{grid-column:1/-1}}
+
+.mode-tool-panel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.mode-tool-panel[hidden]{display:none}
+.mode-tool-panel>span{font-size:11px;font-weight:700;color:var(--olive-dark);margin-left:4px}
+.mode-tool-panel .tool-choice{font-size:12px;min-height:32px;padding:7px 11px}
+.mode-tool-panel .tool-choice.active{background:#e9ecdf;border-color:var(--olive)}
+@media(max-width:600px){.mode-tool-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mode-tool-panel>span{grid-column:1/-1}}
