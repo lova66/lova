@@ -1,6 +1,6 @@
 
 import { listSpecializations } from "./catalog-service.mjs";
-import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
+import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
@@ -295,7 +295,7 @@ function showArchitecture(){
   const axis=facadeAxis.value,plane=Number(facadeY.value)||0,level=architectureModel.data.levels.find(item=>item.id===activeLevelId),baseY=690-(level?.elevation||0)*scale,background="#fff",alongY=axis==="y";
   const addRect=(x,y,w,h,fill,stroke="#53613c",width=1.5)=>{if(w<=0||h<=0)return;const r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",w);r.setAttribute("height",h);r.setAttribute("fill",fill);r.setAttribute("stroke",stroke);r.setAttribute("stroke-width",width);group.append(r)};
   const intersects=el=>Math.abs(((alongY?el.y:el.x)+(alongY?el.height:el.width)/2)-plane)<=Math.max(.15,(alongY?el.height:el.width)/2);
-  const facade=architectureModel.data.elements.filter(el=>el.levelId===activeLevelId&&architectureModel.data.layers.find(layer=>layer.id===el.layerId)?.visible!==false&&intersects(el));
+  const facade=selectArchitectureFacadeElements(architectureModel,activeLevelId,axis,plane);
   const walls=facade.filter(el=>el.type==="wall"&&(alongY?el.width>=el.height:el.height>el.width));
   for(const wall of walls){
    const start=(alongY?wall.x:wall.y)*scale,span=(alongY?wall.width:wall.height)*scale,h=(wall.properties?.zHeight||defaultHeightUI("wall"))*scale,x=start,w=span,y=baseY-h;
@@ -319,8 +319,8 @@ function showArchitecture(){
  }
  function drawSectionPlan(){
   const group=document.createElementNS(ns,"g");group.dataset.archSection="true";
-  const level=architectureModel.data.levels.find(item=>item.id===activeLevelId),cut=Number(sectionZ.value)||0,cutAbsolute=(level?.elevation||0)+cut,visible=architectureModel.data.elements.filter(el=>el.levelId===activeLevelId&&architectureModel.data.layers.find(layer=>layer.id===el.layerId)?.visible!==false);
-  const cuts=visible.filter(el=>{const z0=level?.elevation||0,z1=z0+(el.properties?.zHeight||defaultHeightUI(el.type));if(el.type==="window")return cutAbsolute>=z0+(el.properties?.sillHeight??.9)&&cutAbsolute<=z1;return cutAbsolute>=z0&&cutAbsolute<=z1});
+  const level=architectureModel.data.levels.find(item=>item.id===activeLevelId),cut=Number(sectionZ.value)||0;
+  const cuts=selectArchitectureSectionElements(architectureModel,activeLevelId,cut);
   const openings=cuts.filter(el=>el.type==="door"||el.type==="window");
   for(const el of cuts){
    if(el.type==="wall"){
