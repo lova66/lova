@@ -6,12 +6,19 @@ async function initWorkspace(){
 
 
  function setStatus(message){if(saveState)saveState.textContent=message}
+ let cloudSync=null;
+ try{
+  const cloudModule=await import("./workspace-cloud-sync.mjs");
+  cloudSync=cloudModule.createWorkspaceCloudSync({storage:LOVAStorage,onStatus:setStatus});
+  window.LOVACloudSync=cloudSync;
+  if(project)cloudSync.schedule();
+ }catch(error){console.warn("LOVA cloud autosync unavailable:",error);setStatus("الحفظ المحلي يعمل؛ تعذر تهيئة المزامنة السحابية.")}
  function setHistoryButtons(){document.getElementById("undoCanvas").disabled=undoStack.length===0;document.getElementById("redoCanvas").disabled=redoStack.length===0}
  function snapshot(){return canvas.toDataURL("image/png")}
  function pushUndo(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift();redoStack.length=0;setHistoryButtons()}
  function drawSnapshot(data,callback){const image=new Image();image.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);if(callback)callback()};image.onerror=()=>setStatus("تعذر تحميل صورة اللوحة المحفوظة");image.src=data}
  async function storeProjects(){await LOVAStorage.saveProject(project);projects=await LOVAStorage.getProjects()}
- async function saveProject(){if(!project)return;try{project.notes=document.getElementById("projectNotes").value;if(project.activeMode!=="decor"&&project.activeMode!=="decor3d")project.drawing=snapshot();if(project.activeMode==="decor"){project.decorObjects=decorObjects;project.decorFloor=decorFloorMaterial;}if(project.activeMode==="decor3d"&&window.LOVADecor3D)project.decor3d=window.LOVADecor3D.serialize();if(imageOriginal)project.imageOriginal=imageOriginal;project.updatedAt=new Date().toISOString();await storeProjects();setStatus("تم الحفظ على هذا الجهاز")}catch(error){setStatus(error.message||"تعذّر الحفظ — صدّر نسخة JSON للاحتفاظ بعملك")}}
+ async function saveProject(){if(!project)return;try{project.notes=document.getElementById("projectNotes").value;if(project.activeMode!=="decor"&&project.activeMode!=="decor3d")project.drawing=snapshot();if(project.activeMode==="decor"){project.decorObjects=decorObjects;project.decorFloor=decorFloorMaterial;}if(project.activeMode==="decor3d"&&window.LOVADecor3D)project.decor3d=window.LOVADecor3D.serialize();if(imageOriginal)project.imageOriginal=imageOriginal;project.updatedAt=new Date().toISOString();await storeProjects();setStatus("تم الحفظ على هذا الجهاز");cloudSync?.schedule()}catch(error){setStatus(error.message||"تعذّر الحفظ — صدّر نسخة JSON للاحتفاظ بعملك")}}
  function scheduleSave(){setStatus("جارٍ الحفظ…");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveProject()},450)}
  function point(event){const rect=canvas.getBoundingClientRect();let x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;const snap=document.getElementById("snapToggle"),activeMode=document.querySelector(".workspace-mode.active")?.dataset.mode;if(snap?.checked&&activeMode==="plan"){const step=28*canvas.width/rect.width;x=Math.round(x/step)*step;y=Math.round(y/step)*step}return{x,y}}
  function drawShape(from,to){
