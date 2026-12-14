@@ -229,7 +229,7 @@ function showArchitecture(){
  inspector.append(btn("تطبيق الخصائص",applyFields),info);layout.append(wrap,inspector);stage.append(layout);
  const summary=node("div",{class:"integrated-calculator-results"});stage.append(summary);
  function gridStep(){return Number(grid.value)||.1}
- function refreshLevels(){levels.replaceChildren();architectureModel.data.levels.forEach(l=>levels.append(node("option",{value:l.id},l.name+" · منسوب "+l.elevation+" م)));levels.value=activeLevelId}
+ function refreshLevels(){levels.replaceChildren();architectureModel.data.levels.forEach(l=>levels.append(node("option",{value:l.id},l.name+" · منسوب "+l.elevation+" م")));levels.value=activeLevelId}
  function loadFields(){const item=architectureModel.data.elements.find(x=>x.id===selectedId);if(!item)return;for(const k of Object.keys(fields))fields[k].value=item[k]??0}
  function applyFields(){if(!selectedId)return;const patch={};for(const k of ["x","y","width","height"])patch[k]=Number(fields[k].value);patch.rotation=Number(fields.rotation.value)||0;try{architectureModel=updateArchitectureElement(architectureModel,selectedId,patch);draw();save()}catch(e){setStatus(e.message)}}
  function point(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x/scale,y:q.y/scale}}
