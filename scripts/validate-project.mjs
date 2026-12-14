@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,32,"Expected the 32 currently registered internal editors.");
+assert.equal(editors.length,33,"Expected the 33 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -49,6 +49,7 @@ for(const editor of editors){
   if(editor.kind==="graphic")assert.ok(specialtyTools.includes("showGraphicStudio()")&&specialtyTools.includes("function addShape(")&&specialtyTools.includes("function exportAsPng()"),"Graphic Design Studio must provide editable vector creation and export.");
   if(editor.kind==="brand")assert.ok(specialtyTools.includes("showBrandStudio()")&&specialtyTools.includes("createBrandBoardSvg(brandModel)")&&specialtyTools.includes("createBrandCss(brandModel)"),"Brand Identity Studio must generate a validated brand board and CSS tokens.");
   if(editor.kind==="photo")assert.ok(specialtyTools.includes("showPhotoStudio()")&&specialtyTools.includes("applyPhotoAdjustments")&&specialtyTools.includes("calculatePhotoCropRect")&&specialtyTools.includes("exportPng"),"Photography Studio must apply local image adjustments, crop, and PNG export.");
+  if(editor.kind==="agriculture")assert.ok(specialtyTools.includes("showAgricultureStudio()")&&specialtyTools.includes("calculatePlantPopulation")&&specialtyTools.includes("calculateIrrigationVolume")&&specialtyTools.includes("calculateFertilizerRequirement")&&specialtyTools.includes("calculateSeedRate"),"Agriculture Studio must expose tested plant, irrigation, fertilizer, and seed-rate calculations.");
   if(editor.kind==="interior")assert.ok(specialtyTools.includes("showInterior()")&&specialtyTools.includes("addInteriorRug")&&specialtyTools.includes("calculateInteriorAreas"),"Interior Studio renderer, rug editing, and area calculations are required.");
   if(editor.kind)assert.ok(specialtyTools.includes('editor.kind==="'+editor.kind+'"'),"Renderer missing for "+editor.kind);
   else assert.ok(workspaceHtml.includes('data-mode="'+editor.mode+'"'),"Workspace mode missing for "+editor.mode);
