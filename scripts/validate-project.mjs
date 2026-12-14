@@ -103,6 +103,12 @@ assert.ok(editorCore.includes("export function serializeDocument")&&editorCore.i
 assert.ok(editorTests.includes("round-trips editable data")&&editorTests.includes("ordered insert/remove"),"Editor core regression tests are required.");
 assert.equal((workspaceDesign.match(/^### \d{2}\./gm)||[]).length,24,"All 24 specialties need a distinct professional workspace specification.");
 
+const draftingEngine=await read("drafting-engine.mjs");
+const draftingTests=await read("tests/drafting-engine.test.mjs");
+assert.ok(draftingEngine.includes("export function createDraftingDocument")&&draftingEngine.includes("export function addDraftingEntity")&&draftingEngine.includes("export function updateDraftingLayer"),"Drafting Studio must use an independent editable document engine.");
+assert.ok(draftingEngine.includes("DRAFTING_SCHEMA")&&draftingEngine.includes("locked")&&draftingTests.includes("locked layers"),"Drafting Studio must validate its schema and enforce layer locks.");
+assert.ok(draftingTests.includes("entities add, update and remove")&&draftingTests.includes("invalid coordinates"),"Drafting Studio regression tests are required.");
+
 const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
 assert.ok(architectureEngine.includes("export function createArchitectureModel")&&architectureEngine.includes("export function addArchitectureElement"),"Architecture Studio modeler is required.");
