@@ -474,8 +474,7 @@ test("Site & Landscape Studio exposes editable site features, planting layout, r
 test("Interior Studio exposes carpet and moquette materials, weave patterns and editable edge finishes",async()=>{
  const source=await read("specialty-tools.js");
  const start=source.indexOf("function showInterior()");
- const end=source.indexOf("\\nfunction showCad",start+20);
- const interior=source.slice(start,end>start?end:undefined);
+ const interior=source.slice(start,start+40000);
  for(const token of ["موكيت","خامة السجاد والموكيت","تشطيب حافة السجادة","ارتفاع الوبرة بالسنتيمتر","carpet-tile","sisal-rug","pileHeight","edgeStyle"])assert.ok(interior.includes(token),"missing carpet control "+token);
  assert.ok(interior.includes("material:rugMaterial.value"));assert.ok(interior.includes("patch.edgeStyle=edgeStyle.value"));assert.ok(interior.includes('rug.edgeStyle||"bound"'));
 });
