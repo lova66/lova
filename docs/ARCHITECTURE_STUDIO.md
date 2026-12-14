@@ -60,3 +60,8 @@ The selected-element inspector is divided into named sections: geometric positio
 ## Rotated geometry in facade and vertical-section selection
 
 Facade and vertical-section plane selection now uses each element's rotated axis-aligned half-extent rather than its unrotated width/height band. This prevents a rotated long wall or component from disappearing from a section simply because its unrotated narrow side is close to the cutting plane. The selector still uses a small metric tolerance and remains a geometric projection, not a code-certified construction section.
+
+
+## Door and window placement on walls
+
+When drawing a door or window, LOVA now searches visible walls on the active level, chooses the closest compatible wall within the snapping tolerance, aligns the opening to the wall centerline, and clamps its along-wall length to the wall span. If no suitable wall is found, the opening is not created and the user receives a clear instruction to draw/place the wall first. This snapping currently targets axis-aligned wall runs; it is not an automatic wall-join or BIM opening solver.
