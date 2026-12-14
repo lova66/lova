@@ -453,3 +453,8 @@ body.lova-program-focused[data-lova-editor="drafting"] .drafting-canvas [data-dr
 .architecture-room-schedule .architecture-schedule-table{min-width:620px}
 .architecture-room-schedule .architecture-schedule-table td:nth-child(5),
 .architecture-room-schedule .architecture-schedule-table th:nth-child(5){font-weight:800;color:#53643a}
+
+/* Architecture Studio — estimated quantity takeoff */
+.architecture-quantity-schedule{margin-top:14px}
+.architecture-quantity-schedule .architecture-schedule-table{min-width:680px}
+.architecture-quantity-note{margin:10px 0 0;color:var(--muted,#667085);font-size:.85rem;line-height:1.6}
