@@ -51,3 +51,19 @@ test("road circular curve geometry returns tangent, arc, external and long chord
  assert.throws(()=>calculateRoadCircularCurve({radiusM:100,deflectionAngleDeg:0}),/Deflection angle/);
  assert.throws(()=>calculateRoadCircularCurve({radiusM:100,deflectionAngleDeg:180}),/Deflection angle/);
 });
+
+
+test("beam analysis supports off-centre and multiple point loads with asymmetric reactions",()=>{
+ const single=calculateSimplySupportedBeam({spanM:6,pointLoadKN:10,pointLoadPositionM:2,udlKNPerM:0});
+ assert.ok(Math.abs(single.leftReactionKN-10*4/6)<1e-10);
+ assert.ok(Math.abs(single.rightReactionKN-10*2/6)<1e-10);
+ assert.ok(Math.abs(single.maximumMomentKNm-10*2*4/6)<1e-9);
+ assert.ok(single.maximumDeflectionMm>0);
+ const multiple=calculateSimplySupportedBeam({spanM:8,udlKNPerM:2,pointLoads:[{positionM:2,loadKN:6},{positionM:6,loadKN:10}]});
+ assert.ok(Math.abs(multiple.leftReactionKN+multiple.rightReactionKN-(2*8+16))<1e-10);
+ assert.equal(multiple.pointLoads.length,2);
+ assert.ok(multiple.stations.some(point=>point.side==="before-point-load"&&point.xM===2));
+ assert.ok(multiple.maximumMomentKNm>0);
+ assert.throws(()=>calculateSimplySupportedBeam({spanM:6,pointLoadKN:5,pointLoadPositionM:7}),/position/i);
+ assert.throws(()=>calculateSimplySupportedBeam({spanM:6,pointLoads:[{positionM:2,loadKN:-1}]}),/Point load/);
+});
