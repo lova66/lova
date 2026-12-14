@@ -19,7 +19,7 @@ export function migrateArchitectureLayers(doc) {
  if(!Array.isArray(next.data.layers))next.data.layers=clone(ARCHITECTURE_LAYERS);
  if(!next.data.site)next.data.site={name:"",northAngle:0};
  if(!Array.isArray(next.data.axes))next.data.axes=[];
- for(const element of next.data.elements){if(!element.layerId)element.layerId=layerForType(element.type);if(!element.properties||typeof element.properties!=="object"||Array.isArray(element.properties))element.properties={};if(!finite(element.properties.zHeight)||element.properties.zHeight<=0)element.properties.zHeight=defaultHeight(element.type);if(typeof element.label!=="string")element.label="";}
+ for(const element of next.data.elements){if(!element.layerId)element.layerId=layerForType(element.type);if(!element.properties||typeof element.properties!=="object"||Array.isArray(element.properties))element.properties={};if(!finite(element.properties.zHeight)||element.properties.zHeight<=0)element.properties.zHeight=defaultHeight(element.type);if(element.type==="window"&&(!finite(element.properties.sillHeight)||element.properties.sillHeight<0))element.properties.sillHeight=.9;if(typeof element.label!=="string")element.label="";}
  return next;
 }
 export function updateArchitectureLayer(doc,id,patch) {
@@ -128,7 +128,7 @@ export function addArchitectureElement(doc, element) {
   if(!selectedLayer)throw new Error("Architecture layer does not exist.");
   if(selectedLayer.locked)throw new Error("Architecture layer is locked.");
   if(!doc.data.levels.some(level=>level.id===selectedLevelId))throw new Error("Architecture level does not exist.");
-  const properties={zHeight:defaultHeight(element.type),...clone(element.properties||{})};
+  const properties={zHeight:defaultHeight(element.type),...(element.type==="window"?{sillHeight:.9}:{}),...clone(element.properties||{})};
   if(!finite(properties.zHeight)||properties.zHeight<=0)throw new RangeError("Element 3D height must be positive.");
   const normalized = {
     id: element.id || globalThis.crypto?.randomUUID?.() || "element-" + (doc.data.elements.length + 1),
@@ -166,6 +166,7 @@ export function updateArchitectureElement(doc, id, patch) {
   if(!finite(merged.rotation))throw new TypeError("Element rotation must be finite.");
   if(!merged.properties||typeof merged.properties!=="object"||Array.isArray(merged.properties))throw new TypeError("Element properties must be an object.");
   if(!finite(merged.properties.zHeight)||merged.properties.zHeight<=0)throw new RangeError("Element 3D height must be positive.");
+  if(merged.type==="window"&&(!finite(merged.properties.sillHeight)||merged.properties.sillHeight<0))throw new RangeError("Window sill height must be zero or greater.");
   if(typeof merged.label!=="string")throw new TypeError("Element label must be text.");
   for (const key of ["x", "y", "width", "height"]) merged[key] = snapCoordinate(merged[key], next.data.grid);
   next.data.elements[index] = merged;
@@ -246,6 +247,7 @@ export function validateArchitectureModel(doc) {
     if (!ARCHITECTURE_ELEMENT_TYPES.includes(element.type)||![element.x, element.y, element.width, element.height,element.rotation].every(finite) || element.width <= 0 || element.height <= 0)
       errors.push("Invalid geometry: " + element.id);
     if(!element.properties||typeof element.properties!=="object"||!finite(element.properties.zHeight)||element.properties.zHeight<=0)errors.push("Invalid vertical height: "+element.id);
+    if(element.type==="window"&&(!finite(element.properties.sillHeight)||element.properties.sillHeight<0))errors.push("Invalid window sill height: "+element.id);
     if(typeof element.label!=="string")errors.push("Invalid element label: "+element.id);
   }
   return { valid: errors.length === 0, errors, elementCount: doc.data.elements.length };
