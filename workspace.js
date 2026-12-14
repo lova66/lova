@@ -57,7 +57,7 @@ async function initWorkspace(){
  }
  function addDecor(type,label){const defaults={wall:[220,22],door:[76,76],window:[130,24],rug:[220,140],sofa:[190,85],bed:[180,130],table:[110,75],chair:[55,60],cabinet:[100,80],plant:[60,60],lamp:[55,85]};const [w,h]=defaults[type]||[100,70];const o={id:"d-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),type,x:Math.max(20,(canvas.width-w)/2),y:Math.max(20,(canvas.height-h)/2),w,h,fill:decorColor(),stroke:"#687747",label};decorObjects.push(o);selectedDecorId=o.id;updateDecorControls();renderDecor();scheduleSave()}
  function selectedDecor(){return decorObjects.find(o=>o.id===selectedDecorId)}
- function updateDecorControls(){const o=selectedDecor(),w=document.getElementById("decorWidth"),h=document.getElementById("decorHeight"),c=document.getElementById("decorColor"),name=document.getElementById("decorSelected");if(w)w.value=o?Math.round(o.w):"";if(h)h.value=o?Math.round(o.h):"";if(c&&o)c.value=o.fill||"#d9ddcb";if(name)name.textContent=o?("العنصر المحدد: "+o.type):"حدد عنصراً من اللوحة"}
+ function updateDecorControls(){const o=selectedDecor(),w=document.getElementById("decorWidth"),h=document.getElementById("decorHeight"),c=document.getElementById("decorColor"),rot=document.getElementById("decorRotation"),name=document.getElementById("decorSelected");if(w)w.value=o?Math.round(o.w):"";if(h)h.value=o?Math.round(o.h):"";if(c&&o)c.value=o.fill||"#d9ddcb";if(rot)rot.value=o?Math.round(o.rotation||0):0;if(name)name.textContent=o?("العنصر المحدد: "+o.type):"حدد عنصراً من اللوحة"}
  function decorHit(p){for(let i=decorObjects.length-1;i>=0;i--){const o=decorObjects[i];if(p.x>=o.x-8&&p.x<=o.x+o.w+8&&p.y>=o.y-8&&p.y<=o.y+o.h+8)return o}return null}
  function decorPointerDown(p){const o=decorHit(p);selectedDecorId=o?.id||null;decorDrag=o?{id:o.id,dx:p.x-o.x,dy:p.y-o.y}:null;updateDecorControls();renderDecor()}
  function decorPointerMove(p){if(!decorDrag)return;const o=selectedDecor();if(!o)return;o.x=Math.max(0,Math.min(canvas.width-o.w,p.x-decorDrag.dx));o.y=Math.max(0,Math.min(canvas.height-o.h,p.y-decorDrag.dy));renderDecor()}
@@ -111,6 +111,11 @@ async function initWorkspace(){
  document.getElementById("decorColor")?.addEventListener("input",event=>{const o=selectedDecor();if(o){o.fill=event.target.value;renderDecor();scheduleSave()}});
  for(const field of ["decorWidth","decorHeight"])document.getElementById(field)?.addEventListener("change",event=>{const o=selectedDecor();if(!o)return;const value=Math.max(12,Math.min(900,Number(event.target.value)||12));o[field==="decorWidth"?"w":"h"]=value;renderDecor();scheduleSave()});
  document.getElementById("decorDelete")?.addEventListener("click",()=>{decorObjects=decorObjects.filter(o=>o.id!==selectedDecorId);selectedDecorId=null;updateDecorControls();renderDecor();scheduleSave()});
+ document.getElementById("decorRotation")?.addEventListener("change",event=>{const o=selectedDecor();if(!o)return;o.rotation=(((Number(event.target.value)||0)%360)+360)%360;renderDecor();scheduleSave()});
+ function rotateSelectedDecor(degrees){const o=selectedDecor();if(!o)return;o.rotation=(((o.rotation||0)+degrees)%360+360)%360;updateDecorControls();renderDecor();scheduleSave()}
+ document.getElementById("decorRotateLeft")?.addEventListener("click",()=>rotateSelectedDecor(-15));
+ document.getElementById("decorRotateRight")?.addEventListener("click",()=>rotateSelectedDecor(15));
+
  document.getElementById("decorDuplicate")?.addEventListener("click",()=>{const o=selectedDecor();if(!o)return;const copy={...o,id:"d-"+Date.now(),x:o.x+24,y:o.y+24};decorObjects.push(copy);selectedDecorId=copy.id;updateDecorControls();renderDecor();scheduleSave()});
 
  document.getElementById("projectNotes").addEventListener("input",scheduleSave);window.addEventListener("beforeunload",()=>{clearTimeout(saveTimer);saveProject()});setHistoryButtons();
