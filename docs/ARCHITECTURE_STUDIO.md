@@ -47,3 +47,6 @@ The toolbar is divided into visibly titled groups so a new user can distinguish 
 - **استيراد وتصدير وطباعة** — import model JSON, export SVG/model JSON/quantity CSV, and print to PDF.
 
 Every control retains its own Arabic visible label or descriptive accessible name. The groups are responsive and become a two-column control layout on narrow screens. These labels describe the current function; they do not imply capabilities outside the scope limits above.
+
+
+The toolbar now adapts to the selected display mode: facade direction/position appears only for front elevation and vertical section; horizontal cut height appears only for the horizontal section plan; camera angle and zoom appear only for the 3D preview. This keeps unrelated controls out of the user's way.
