@@ -43,8 +43,9 @@ jobs:
         run: node --test tests/cloud-sync.test.mjs
       - name: Test native editor document core
         run: node --test tests/editor-core.test.mjs
-      - name: Test architecture engine
-        run: node --test tests/architecture-engine.test.mjs
+      - name: Test architecture and interior engines
+        run: |
+          node --test tests/architecture-engine.test.mjs
           node --test tests/interior-engine.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
