@@ -371,7 +371,7 @@ const dxfNumber=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):"
 const toDxfPoint=value=>dxfNumber(value*100);
 export function exportDraftingDxf(doc) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
-  const rows=["0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LTYPE","70","4","0","LTYPE","2","CONTINUOUS","70","0","3","Solid line","72","65","73","0","40","0","0","LTYPE","2","DASHED","70","0","3","Dashed __ __ __","72","65","73","2","40","1.0","49","0.6","74","0","49","-0.4","74","0","0","LTYPE","2","CENTER","70","0","3","Center ____ _ ____ _","72","65","73","4","40","2.0","49","1.25","74","0","49","-0.25","74","0","49","0.25","74","0","49","-0.25","74","0","0","LTYPE","2","DOT","70","0","3","Dotted . . . . .","72","65","73","2","40","0.5","49","0.1","74","0","49","-0.4","74","0","0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES"];
+  const rows=["0","SECTION","2","HEADER","9","$ACADVER","1","AC1015","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LTYPE","70","4","0","LTYPE","2","CONTINUOUS","70","0","3","Solid line","72","65","73","0","40","0","0","LTYPE","2","DASHED","70","0","3","Dashed __ __ __","72","65","73","2","40","1.0","49","0.6","74","0","49","-0.4","74","0","0","LTYPE","2","CENTER","70","0","3","Center ____ _ ____ _","72","65","73","4","40","2.0","49","1.25","74","0","49","-0.25","74","0","49","0.25","74","0","49","-0.25","74","0","0","LTYPE","2","DOT","70","0","3","Dotted . . . . .","72","65","73","2","40","0.5","49","0.1","74","0","49","-0.4","74","0","0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES"];
   const emit=(type,groups)=>{rows.push("0",type,...groups.flatMap(([code,value])=>[String(code),String(value)]))};
   for(const item of doc.data.entities){
     const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
@@ -384,6 +384,13 @@ export function exportDraftingDxf(doc) {
     else if(item.type==="arc")emit("ARC",[...base,[10,toDxfPoint(item.cx)],[20,toDxfPoint(item.cy)],[30,0],[40,toDxfPoint(item.radius)],[50,dxfNumber(item.startAngle)],[51,dxfNumber(item.endAngle)]]);
     else if(item.type==="text")emit("TEXT",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[40,dxfNumber((item.fontSize||20)*100)],[1,String(item.text||"").replace(/[\r\n]/g," ")]]);
     else if(item.type==="dimension"){emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);emit("TEXT",[...base,[10,toDxfPoint((item.x+item.x2)/2)],[20,toDxfPoint((item.y+item.y2)/2)],[30,0],[40,250],[1,dxfNumber(Math.hypot(item.x2-item.x,item.y2-item.y)*10)+" m"]])}
+    const hatchPoints=item.type==="rectangle"?[{x:item.x,y:item.y},{x:item.x+item.width,y:item.y},{x:item.x+item.width,y:item.y+item.height},{x:item.x,y:item.y+item.height}]:(["pencil","polyline","curve"].includes(item.type)&&item.closed?parseDraftingPath(item.path):null);
+    if(item.fillPattern&&item.fillPattern!=="none"&&hatchPoints?.length>=3){
+      const pattern=item.fillPattern==="solid"?"SOLID":item.fillPattern==="diagonal"?"ANSI31":"CROSS";
+      const families=pattern==="SOLID"?[]:pattern==="ANSI31"?[45]:[45,135];
+      const hatch=[[8,(layer?.name||"LOVA").replace(/[<>/\\":;?*|=,]/g,"_")],[2,pattern],[70,pattern==="SOLID"?1:0],[71,0],[91,1],[92,2],[72,1],[73,1],[93,hatchPoints.length],...hatchPoints.flatMap(p=>[[10,toDxfPoint(p.x)],[20,toDxfPoint(p.y)]]),[97,0],[75,0],[76,1],[52,0],[41,1],[77,0],[78,families.length],...families.flatMap(angle=>[[53,angle],[43,0],[44,0],[45,0],[46,3.175],[79,0]]),[98,0]];
+      emit("HATCH",hatch);
+    }
   }
   rows.push("0","ENDSEC","0","EOF");return rows.join("\n")+"\n";
 }
@@ -408,6 +415,21 @@ export function importDraftingDxf(doc,source) {
     else if(record.type==="ARC"){const r=coord(get(g,40)),start=get(g,50),end=get(g,51);if(r>0&&start!==end)add({type:"arc",cx:coord(get(g,10)),cy:coord(get(g,20)),radius:r,startAngle:start,endAngle:end,layerId})}
     else if(record.type==="TEXT"){const value=text(g,1);if(value)add({type:"text",x:coord(get(g,10)),y:coord(get(g,20)),text:value,fontSize:coord(get(g,40,250)),layerId})}
     else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>coord(Number(p[1]))),ys=g.filter(p=>p[0]===20).map(p=>coord(Number(p[1]))),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;let closed=(get(g,70)&1)===1;if(closed&&points.length>2&&Math.hypot(points[0].x-points.at(-1).x,points[0].y-points.at(-1).y)<1e-8)points.pop();const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2),layerId});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"polyline",x:points[0].x,y:points[0].y,path,closed,layerId})}}
+    else if(record.type==="HATCH"){
+      const patternName=text(g,2).trim().toUpperCase(),solid=get(g,70,0)===1;
+      const fillPattern=solid||patternName==="SOLID"?"solid":patternName==="ANSI31"?"diagonal":patternName==="CROSS"?"cross":null;
+      if(!fillPattern)continue;
+      const loopStart=g.findIndex(p=>p[0]===92),vertexCountIndex=loopStart>=0?g.findIndex((p,i)=>i>loopStart&&p[0]===93):-1;
+      if(vertexCountIndex<0)continue;
+      const count=Math.max(0,Math.min(10000,Number(g[vertexCountIndex][1])||0)),vertices=[];let cursor=vertexCountIndex+1;
+      while(cursor<g.length&&vertices.length<count){if(g[cursor][0]===97)break;if(g[cursor][0]===10){const x=coord(Number(g[cursor][1]));let yIndex=cursor+1;while(yIndex<g.length&&g[yIndex][0]!==20&&g[yIndex][0]!==10&&g[yIndex][0]!==97)yIndex++;if(yIndex<g.length&&g[yIndex][0]===20){const y=coord(Number(g[yIndex][1]));if(finite(x)&&finite(y))vertices.push({x,y});cursor=yIndex+1;continue}}cursor++}
+      if(vertices.length<3)continue;
+      const same=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-5;
+      const pointsFor=e=>e.type==="rectangle"?[{x:e.x,y:e.y},{x:e.x+e.width,y:e.y},{x:e.x+e.width,y:e.y+e.height},{x:e.x,y:e.y+e.height}]:(["pencil","polyline","curve"].includes(e.type)&&e.closed?parseDraftingPath(e.path):[]);
+      const matches=next.data.entities.find(e=>{if(e.layerId!==layerId)return false;const points=pointsFor(e);if(points.length>1&&same(points[0],points.at(-1)))points.pop();if(points.length!==vertices.length)return false;return vertices.every((p,i)=>same(p,points[i])||same(p,points[(points.length-i)%points.length]))});
+      if(matches)next=updateDraftingEntity(next,matches.id,{fillPattern});
+      else{const path=vertices.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+" L"+vertices[0].x+" "+vertices[0].y;add({type:"polyline",x:vertices[0].x,y:vertices[0].y,path,closed:true,fillPattern,layerId})}
+    }
   }
   return {document:next,imported};
 }
