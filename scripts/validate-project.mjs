@@ -207,5 +207,5 @@ assert.ok(architectureSheets.includes("export function createArchitectureSheetSv
 assert.ok(architectureSheetTests.includes("vector A3 architecture sheet")&&architectureSheetTests.includes("do not fit"),"Architecture sheet regression tests are required.");
 assert.ok(specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("إنشاء لوحة معمارية SVG"),"Architecture workspace must expose multi-view sheet export.");
 
-assert.ok(architectureSheets.includes("selectArchitectureSectionElements")&&architectureSheets.includes("sectionHeight")&&architectureSheetTests.includes("المقطع المعماري")&&architectureSheets.includes("1 m")&&architectureSheets.includes("north"),"Architecture sheets must include a tested, configurable section view.");
+assert.ok(architectureSheets.includes("selectArchitectureSectionElements")&&architectureSheets.includes("sectionHeight")&&architectureSheetTests.includes("المقطع المعماري")&&architectureSheets.includes("1 m")&&architectureSheets.includes(">N</text>"),"Architecture sheets must include a tested, configurable section view.");
 assert.ok(specialtyTools.includes("sectionCutHeight")&&specialtyTools.includes("sectionHeight:Number(sectionCutHeight.value)"),"Architecture sheet UI must expose the section cut height.");
