@@ -759,3 +759,13 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .architecture-left-rail .architecture-control-group-help{font-size:9px!important;line-height:1.45}
 @media(min-width:761px){.architecture-left-rail{overflow-y:auto!important;scrollbar-width:thin}.architecture-tools-program-switcher{position:sticky;top:0;z-index:2}}
 @media(max-width:760px){.architecture-tools-program-switcher{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Editable architectural mesh vertex inspector */
+.architecture-mesh-editor{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #dfe4d7;border-radius:12px;background:#f8f9f4}
+.architecture-mesh-editor>strong{font-size:13px;color:#52633a}
+.architecture-mesh-editor>small,.architecture-mesh-status{font-size:11px;line-height:1.6;color:#68715f}
+.architecture-mesh-vertex-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.architecture-mesh-editor select,.architecture-mesh-editor input{width:100%;min-width:0;box-sizing:border-box}
+.architecture-mesh-editor button{min-height:38px;border:0;border-radius:8px;background:#687747;color:#fff;padding:7px 12px;font-weight:700}
+.architecture-mesh-status{margin:0;overflow-wrap:anywhere}
+@media(max-width:760px){.architecture-mesh-editor{padding:10px}.architecture-mesh-vertex-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
