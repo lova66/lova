@@ -533,7 +533,7 @@ function showArchitecture(){
  function openingRows(){return architectureModel.data.elements.filter(item=>item.type==="door"||item.type==="window").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId)}))}
  function exportOpeningSchedule(){
   const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","منسوب الرأس م","المساحة م2"]];
-  for(const {item,level} of openingRows()){const sill=item.type==="window"?(item.properties?.sillHeight??.9):0,height=item.properties?.zHeight??defaultHeightUI(item.type);rows.push([level?.name||"",item.type==="door"?"باب":"نافذة",item.label||"",item.width,height,item.type==="window"?sill:"",(level?.elevation??0)+sill+height,item.width*height])}
+  for(const opening of calculateArchitectureOpeningSchedule(architectureModel))rows.push([opening.levelName,opening.type==="door"?"باب":"نافذة",opening.label,opening.width,opening.height,opening.type==="window"?opening.sillHeight:"",opening.headElevation,opening.area])
   const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   download("lova-opening-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
  }
@@ -541,7 +541,7 @@ function showArchitecture(){
   scheduleBody.replaceChildren();
   const rows=openingRows();
   if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"8"},"لا توجد أبواب أو نوافذ في هذا المشروع بعد.");row.append(cell);scheduleBody.append(row);return}
-  for(const {item,level} of rows){const row=node("tr");[level?.name||"—",item.type==="door"?"باب":"نافذة",item.label||"—",item.width.toFixed(2),(item.properties?.zHeight??defaultHeightUI(item.type)).toFixed(2),item.type==="window"?(item.properties?.sillHeight??.9).toFixed(2):"—",((level?.elevation??0)+(item.type==="window"?(item.properties?.sillHeight??.9):0)+(item.properties?.zHeight??defaultHeightUI(item.type))).toFixed(2),(item.width*(item.properties?.zHeight??defaultHeightUI(item.type))).toFixed(2)].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
+  for(const opening of calculateArchitectureOpeningSchedule(architectureModel)){const row=node("tr");[opening.levelName,opening.type==="door"?"باب":"نافذة",opening.label||"—",opening.width.toFixed(2),opening.height.toFixed(2),opening.type==="window"?opening.sillHeight.toFixed(2):"—",opening.headElevation.toFixed(2),opening.area.toFixed(2)].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
  }
 
  function gridStep(){return Number(grid.value)||.1}
