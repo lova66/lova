@@ -32,6 +32,7 @@ jobs:
           node --check account.js
           node --check owner.js
           node --check cloud-sync.mjs
+          node --check workspace-cloud-sync.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
           node --input-type=module --check < decor3d.js
