@@ -24,7 +24,7 @@ export function calculateArchitectureRoomFinishSchedule(model){
 }
 
 export function calculateArchitectureStructuralSchedule(model){
- const types=new Set(["column","beam","slab","stair"]);
+ const types=new Set(["column","beam","slab","roof","stair"]);
  return (Array.isArray(model?.data?.elements)?model.data.elements:[]).filter(item=>types.has(item?.type)).map(item=>{
   const level=levelOf(model,item.levelId),width=metric(item.width,"Structural plan width"),depth=metric(item.height,"Structural plan depth"),vertical=metric(item.properties?.zHeight??1,"Structural vertical height");
   if(width<=0||depth<=0||vertical<=0)throw new RangeError("Structural dimensions must be positive.");
