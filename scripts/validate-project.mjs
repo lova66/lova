@@ -140,6 +140,8 @@ const architectureEngine=await read("architecture-engine.mjs");
 const architectureTests=await read("tests/architecture-engine.test.mjs");
 const architectureSchedules=await read("architecture-schedules.mjs");
 const architectureScheduleTests=await read("tests/architecture-schedules.test.mjs");
+const architectureMesh=await read("architecture-mesh.mjs");
+const architectureMeshTests=await read("tests/architecture-mesh.test.mjs");
 assert.ok(architectureEngine.includes("export function createArchitectureModel")&&architectureEngine.includes("export function addArchitectureElement"),"Architecture Studio modeler is required.");
 assert.ok(architectureEngine.includes('"roof"')&&specialtyTools.includes('["roof","سطح سقف"]')&&architectureTests.includes("supports editable flat roof plate elements"),"Architecture Studio must support editable roof plate elements.");
 assert.ok(architectureEngine.includes("export function calculateRoomArea")&&architectureEngine.includes("export function validateArchitectureModel"),"Architecture geometry and validation operations are required.");
@@ -192,3 +194,8 @@ assert.ok(architectureEngine.includes("Target architecture layer is locked")&&ar
 assert.ok(architectureEngine.includes("export function updateArchitectureSite")&&architectureEngine.includes("export function addArchitectureAxis"),"Architecture site and axis model operations are required.");
 assert.ok(specialtyTools.includes("إعدادات الموقع والمحاور")&&specialtyTools.includes("إضافة محور")&&specialtyTools.includes("data-arch-north"),"Architecture workspace must expose site north orientation and editable grid axes.");
 assert.ok(architectureTests.includes("stores site north orientation and named snapped grid axes"),"Architecture site and axis regression tests are required.");
+
+assert.ok(architectureMesh.includes("export function createArchitectureSolid")&&architectureMesh.includes("export function moveArchitectureSolidVertex")&&architectureMesh.includes("export function validateArchitectureSolid"),"Native architecture solid mesh and validated vertex editing APIs are required.");
+assert.ok(architectureMeshTests.includes("creates a closed editable prism")&&architectureMeshTests.includes("rejects invalid indices"),"Native architecture mesh regression tests are required.");
+assert.ok(specialtyTools.includes('from "./architecture-mesh.mjs"')&&specialtyTools.includes("createArchitectureSolid(el,z0)"),"Architecture axonometric view must render native solid mesh faces.");
+assert.ok(architectureSchedules.includes("opening_outside_explicit_host")&&architectureScheduleTests.includes("openings beyond their explicit BIM host"),"BIM diagnostics must validate explicit host-wall span relationships.");
