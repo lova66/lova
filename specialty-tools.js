@@ -950,6 +950,15 @@ function showSelected(editorId){
 }
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
+function architectureProgramCard(editor){
+ const c=card(editor);c.classList.add("specialty-main-program-card");
+ const suite=node("div",{class:"specialty-subprograms"});
+ suite.append(node("strong",{},"أدوات وبرامج داخل Architecture Studio"));
+ suite.append(node("p",{},"افتح الأداة المطلوبة من داخل مساحة المشروع نفسها؛ لا توجد بطاقات برامج رئيسية مكررة."));
+ const ids=["drafting","cad","plan","decor3d","decor"];
+ ids.forEach(id=>{const child=editors.find(item=>item.id===id);if(!child)return;const action=btn(child.name,()=>showSelected(child.id));action.classList.add("specialty-subprogram-action");suite.append(action)});
+ c.append(suite);return c;
+}
 function render(){
  const term=(search.value||"").trim().toLowerCase();
  grid.replaceChildren();
@@ -958,19 +967,22 @@ function render(){
  const groups=specialtyView==="all"?specialties:[specialties.find(s=>s.slug===selectedSlug)].filter(Boolean);
  groups.forEach(s=>{
   let list=editors.filter(e=>e.specialties.includes(s.slug)&&matches(e));
-  if(s.slug==="architecture"){const priority=["architecture","drafting","cad","decor3d","decor","plan"];list.sort((x,y)=>(priority.indexOf(x.id)<0?999:priority.indexOf(x.id))-(priority.indexOf(y.id)<0?999:priority.indexOf(y.id)));}
+  if(s.slug==="architecture"){
+   const main=editors.find(e=>e.id==="architecture");
+   list=main&&matches(main)?[main]:[];
+  }
   if(!list.length)return;
   total+=list.length;
   const group=node("section",{class:"specialty-tool-group","data-specialty-group":s.slug});
   group.append(node("h3",{class:"specialty-tool-group-title"},s.name_ar+" — "+s.name_en));
   const cards=node("div",{class:"specialty-tool-group-grid"});
-  list.forEach(e=>cards.append(card(e)));
+  list.forEach(e=>cards.append(e.id==="architecture"?architectureProgramCard(e):card(e)));
   group.append(cards);grid.append(group);
  });
- count.textContent=total+" محرراً ضمن "+(specialtyView==="all"?"التخصصات الـ24":"التخصص المحدد");
- setStatus(specialtyView==="all"?"عرض شامل لأدوات التخصصات الـ24. اختر أي محرر لفتحه داخل مساحة المشروع.":"أدوات التخصص المحدد. اختر أي محرر لفتحه داخل مساحة المشروع.");
+ count.textContent=specialtyView==="all"?total+" برنامج رئيسي ظاهر":"برنامج رئيسي واحد — وأدواته الداخلية";
+ setStatus(specialtyView==="all"?"عرض البرامج الرئيسية حسب التخصص. افتح البرنامج الرئيسي للوصول إلى أدواته.":"هذا هو البرنامج الرئيسي للتخصص. أدوات الرسم وCAD و3D موجودة داخله كأدوات فرعية.");
  if(!total)grid.append(node("p",{class:"specialty-tools-empty"},"لا توجد أدوات مسجلة تطابق البحث في هذا العرض."));
 }
-async function init(){if(!select||!grid)return;try{const previewRoute=new URLSearchParams(location.search).get("preview")==="drafting";if(previewRoute){specialties=fallbackSpecialties;}else{const {listSpecializations}=await import("./catalog-service.mjs");specialties=await listSpecializations();}select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(p);const match=specialties.find(s=>s.slug===slug);selectedSlug=match?.slug||(specialties.some(s=>s.slug==="architecture")?"architecture":specialties[0]?.slug)||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});viewOne?.addEventListener("click",()=>{specialtyView="one";viewOne.classList.add("active");viewOne.setAttribute("aria-pressed","true");viewAll?.classList.remove("active");viewAll?.setAttribute("aria-pressed","false");select.disabled=false;render()});viewAll?.addEventListener("click",()=>{specialtyView="all";viewAll.classList.add("active");viewAll.setAttribute("aria-pressed","true");viewOne?.classList.remove("active");viewOne?.setAttribute("aria-pressed","false");select.disabled=true;render()});search.addEventListener("input",render);populate();render();if(p?.previewOnly)showSelected("drafting")}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
+async function init(){if(!select||!grid)return;try{const previewRoute=new URLSearchParams(location.search).get("preview")==="drafting";if(previewRoute){specialties=fallbackSpecialties;}else{const {listSpecializations}=await import("./catalog-service.mjs");specialties=await listSpecializations();}select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(p);const match=specialties.find(s=>s.slug===slug);selectedSlug=match?.slug||(specialties.some(s=>s.slug==="architecture")?"architecture":specialties[0]?.slug)||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});viewOne?.addEventListener("click",()=>{specialtyView="one";viewOne.classList.add("active");viewOne.setAttribute("aria-pressed","true");viewAll?.classList.remove("active");viewAll?.setAttribute("aria-pressed","false");select.disabled=false;render()});viewAll?.addEventListener("click",()=>{specialtyView="all";viewAll.classList.add("active");viewAll.setAttribute("aria-pressed","true");viewOne?.classList.remove("active");viewOne?.setAttribute("aria-pressed","false");select.disabled=true;render()});search.addEventListener("input",render);populate();render();if(p?.previewOnly)showSelected("drafting");else if(slug==="architecture"){document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();showSelected("architecture")}}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
 window.addEventListener("lova:project-ready",()=>{currentProject=window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(currentProject);const m=specialties.find(s=>s.slug===slug);if(m&&select){selectedSlug=m.slug;select.value=m.slug;populate();render()}if(currentProject?.previewOnly&&activeEditorId!=="drafting")showSelected("drafting")});
 init();
