@@ -233,3 +233,11 @@ test("selects section elements by vertical cut height and window sill",()=>{
  assert.deepEqual(selectArchitectureSectionElements(doc,"level-1",2.5).map(el=>el.id),["wall-cut"]);
  assert.throws(()=>selectArchitectureSectionElements(doc,"level-1",-1),/height/i);
 });
+
+test("supports editable flat roof plate elements in the architecture model",()=>{
+ const doc=createArchitectureModel({id:"roof-test"});
+ const roof=addArchitectureElement(doc,{id:"roof-1",type:"roof",x:0,y:0,width:8,height:6,levelId:"level-1",properties:{zHeight:.25,material:"concrete"}});
+ assert.equal(roof.data.elements[0].type,"roof");
+ assert.equal(roof.data.elements[0].properties.zHeight,.25);
+ assert.equal(validateArchitectureModel(roof).valid,true);
+});
