@@ -54,3 +54,13 @@ export function updateDraftingLayer(doc,id,patch) {
   if(patch.locked!==undefined)layer.locked=Boolean(patch.locked);
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
+
+export function translateDraftingEntity(doc,id,dx,dy) {
+  if(!finite(dx)||!finite(dy)) throw new TypeError("Translation offsets must be finite.");
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+  if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+  for(const key of ["x","y","x2","y2"])if(finite(item[key]))item[key]+=key==="x"||key==="x2"?dx:dy;
+  if(typeof item.path==="string")item.path=item.path.replace(/([ML])\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)/g,(_,command,x,y)=>command+" "+(Number(x)+dx)+" "+(Number(y)+dy));
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
