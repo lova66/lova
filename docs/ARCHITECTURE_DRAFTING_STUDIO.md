@@ -113,7 +113,7 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 
 
 ## Adjustable architectural print sheet and live preview
-- The sheet composer supports A3/A2 in landscape or portrait orientation, with selectable 8/10/12/15/20 mm page margins and a printable frame.
+- The sheet composer supports A0/A1/A2/A3 in landscape or portrait orientation, with selectable 8/10/12/15/20 mm page margins and a printable frame.
 - The title block contains project, drawing title, drawing number, designer, issue date, level/elevation, paper size, orientation, and drawing scale.
 - A live inline SVG preview is rendered inside the same Architecture Studio workspace before export. The fourth panel is explicitly a horizontal plan cut at the selected height (not a vertical building section); it filters walls, openings, and columns by their vertical intersection. The output remains vector SVG; this update does not claim native PDF generation or certified plotting.
 - The composer validates supported orientation/margin presets and escapes user-entered title-block text. Viewport overflow is rejected rather than silently rescaled.
