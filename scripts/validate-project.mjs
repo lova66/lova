@@ -204,5 +204,5 @@ assert.ok(specialtyTools.includes('from "./architecture-mesh.mjs"')&&specialtyTo
 assert.ok(architectureSchedules.includes("opening_outside_explicit_host")&&architectureScheduleTests.includes("explicit BIM host"),"BIM diagnostics must validate explicit host-wall span relationships.");
 
 assert.ok(architectureSheets.includes("export function createArchitectureSheetSvg")&&architectureSheets.includes("Choose A3/A2")&&architectureSheets.includes("exceeds its viewport"),"Native architecture sheet composition must validate paper formats and scale fit.");
-assert.ok(architectureSheetTests.includes("vector A3 architecture sheet")&&architectureSheetTests.includes("does not fit"),"Architecture sheet regression tests are required.");
+assert.ok(architectureSheetTests.includes("vector A3 architecture sheet")&&architectureSheetTests.includes("do not fit"),"Architecture sheet regression tests are required.");
 assert.ok(specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("إنشاء لوحة معمارية SVG"),"Architecture workspace must expose multi-view sheet export.");
