@@ -124,13 +124,15 @@ export function addArchitectureElement(doc, element) {
   if (![x, y, width, height].every(finite) || width <= 0 || height <= 0)
     throw new RangeError("Element geometry must use finite coordinates and positive dimensions.");
   const grid = doc.data.grid;
-  const selectedLayer=doc.data.layers?.find(layer=>layer.id===(element.layerId||layerForType(element.type)));
-  if(selectedLayer?.locked)throw new Error("Architecture layer is locked.");
+  const selectedLayerId=element.layerId||layerForType(element.type),selectedLayer=doc.data.layers?.find(layer=>layer.id===selectedLayerId),selectedLevelId=element.levelId||doc.data.levels[0].id;
+  if(!selectedLayer)throw new Error("Architecture layer does not exist.");
+  if(selectedLayer.locked)throw new Error("Architecture layer is locked.");
+  if(!doc.data.levels.some(level=>level.id===selectedLevelId))throw new Error("Architecture level does not exist.");
   const normalized = {
     id: element.id || globalThis.crypto?.randomUUID?.() || "element-" + (doc.data.elements.length + 1),
     type: element.type,
-    layerId: element.layerId || layerForType(element.type),
-    levelId: element.levelId || doc.data.levels[0].id,
+    layerId: selectedLayerId,
+    levelId: selectedLevelId,
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
     width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
     rotation: finite(element.rotation) ? element.rotation : 0,
@@ -150,8 +152,10 @@ export function updateArchitectureElement(doc, id, patch) {
   const next = clone(doc), index = next.data.elements.findIndex(item => item.id === id);
   if (index < 0) throw new Error("Architecture element not found.");
   const current = next.data.elements[index], merged = { ...current, ...clone(patch), id: current.id };
-  const currentLayer=next.data.layers?.find(layer=>layer.id===current.layerId);
+  const currentLayer=next.data.layers?.find(layer=>layer.id===current.layerId),targetLayer=next.data.layers?.find(layer=>layer.id===merged.layerId);
   if(currentLayer?.locked)throw new Error("Architecture layer is locked.");
+  if(!targetLayer)throw new Error("Target architecture layer does not exist.");
+  if(targetLayer.locked)throw new Error("Target architecture layer is locked.");
   for (const key of ["x", "y", "width", "height"]) if (!finite(merged[key])) throw new TypeError("Invalid geometry field: " + key);
   if (merged.width <= 0 || merged.height <= 0) throw new RangeError("Element dimensions must be positive.");
   if(!ARCHITECTURE_ELEMENT_TYPES.includes(merged.type))throw new TypeError("Unsupported architecture element type.");
@@ -167,6 +171,10 @@ export function updateArchitectureElement(doc, id, patch) {
 
 export function removeArchitectureElement(doc, id) {
   ensureArchitecture(doc);
+  const item=doc.data.elements.find(element=>element.id===id);
+  if(!item)throw new Error("Architecture element not found.");
+  const layer=doc.data.layers?.find(entry=>entry.id===item.layerId);
+  if(layer?.locked)throw new Error("Architecture layer is locked.");
   const next = clone(doc), before = next.data.elements.length;
   next.data.elements = next.data.elements.filter(item => item.id !== id);
   if (next.data.elements.length === before) throw new Error("Architecture element not found.");
