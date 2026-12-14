@@ -30,6 +30,12 @@ async function requireOwnerMfa(){
   const {data:{session},error}=await supabase.auth.getSession();
   if(error)throw error;
   if(!session){$("ownerStatus").textContent="لا توجد جلسة دخول. سجّل الدخول من صفحة الحساب أولاً ثم افتح لوحة المالك.";return false;}
+  const ownerCheck=await fetch(API+"/api/v1/owner/mfa-check",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+  const ownerCheckData=await ownerCheck.json();
+  if(ownerCheck.status===403&&ownerCheckData.error==="owner_only"){$("ownerStatus").textContent="تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.";return false;}
+  if(ownerCheck.status===401){$("ownerStatus").textContent="انتهت الجلسة. سجّل الدخول مجدداً من صفحة الحساب.";return false;}
+  if(!ownerCheck.ok)throw new Error(ownerCheckData.error||"تعذر التحقق من صلاحية المالك.");
+  if(ownerCheckData.mfa_required!==true)return true;
   const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if(assuranceError)throw assuranceError;
   if(assurance.currentLevel==="aal2")return true;
