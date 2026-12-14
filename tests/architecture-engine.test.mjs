@@ -241,3 +241,26 @@ test("supports editable flat roof plate elements in the architecture model",()=>
  assert.equal(roof.data.elements[0].properties.zHeight,.25);
  assert.equal(validateArchitectureModel(roof).valid,true);
 });
+
+
+test("persists explicit BIM host-wall relationships for snapped openings",()=>{
+ let doc=createArchitectureModel({id:"arch-bim-host"});
+ doc=addArchitectureElement(doc,{id:"host-wall",type:"wall",x:0,y:2,width:6,height:.2});
+ const snapped=snapArchitectureOpeningToWall(doc,{type:"door",levelId:"level-1",x:2,y:2.1,width:1,height:.1});
+ doc=addArchitectureElement(doc,{id:"host-door",type:"door",levelId:"level-1",...snapped});
+ assert.equal(doc.data.elements.find(item=>item.id==="host-door").wallId,"host-wall");
+ assert.equal(validateArchitectureModel(doc).valid,true);
+ assert.throws(()=>removeArchitectureElement(doc,"host-wall"),/hosts doors or windows/i);
+ doc=updateArchitectureElement(doc,"host-door",{wallId:null});
+ doc=removeArchitectureElement(doc,"host-wall");
+ assert.equal(doc.data.elements.some(item=>item.id==="host-wall"),false);
+});
+
+test("rejects opening host references to missing, non-wall, or different-level elements",()=>{
+ let doc=createArchitectureModel({id:"arch-bim-invalid-host"});
+ doc=addArchitectureLevel(doc,{id:"upper",name:"Upper",elevation:3});
+ doc=addArchitectureElement(doc,{id:"wall-ground",type:"wall",x:0,y:0,width:4,height:.2});
+ doc=addArchitectureElement(doc,{id:"wall-upper",type:"wall",levelId:"upper",x:0,y:0,width:4,height:.2});
+ assert.throws(()=>addArchitectureElement(doc,{id:"bad-host",type:"door",x:1,y:0,width:1,height:.1,wallId:"missing"}),/host/i);
+ assert.throws(()=>addArchitectureElement(doc,{id:"bad-level-host",type:"door",levelId:"upper",x:1,y:0,width:1,height:.1,wallId:"wall-ground"}),/host/i);
+});
