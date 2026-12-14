@@ -396,3 +396,5 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 .drafting-canvas{outline:none}
 .drafting-canvas:focus-visible{box-shadow:0 0 0 2px var(--orange),0 4px 20px #30352b12}
 @media(max-width:750px){.drafting-properties{grid-column:1/-1}.drafting-property-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.drafting-canvas [data-drafting-grip]{cursor:nwse-resize;pointer-events:all;filter:drop-shadow(0 1px 2px #30352b55)}
