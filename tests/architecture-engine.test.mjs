@@ -148,6 +148,6 @@ test("calculates vertical massing volume from editable element heights",()=>{
  doc=addArchitectureElement(doc,{id:"wall-volume",type:"wall",x:0,y:0,width:4,height:.2,properties:{zHeight:3}});
  doc=addArchitectureElement(doc,{id:"column-volume",type:"column",x:5,y:0,width:.4,height:.4,properties:{zHeight:3.5}});
  const summary=calculateArchitectureSummary(doc);
- assert.equal(summary.approximateVolume,2.96);
+ assert.ok(Math.abs(summary.approximateVolume-2.96)<1e-9);
  assert.equal(doc.data.elements[0].properties.zHeight,3);
 });
