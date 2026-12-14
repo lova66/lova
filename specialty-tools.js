@@ -446,7 +446,7 @@ function showArchitecture(){
  const scheduleTable=node("table",{class:"architecture-schedule-table"});
  const scheduleHead=node("thead"),scheduleBody=node("tbody");
  const headerRow=node("tr");
- ["المستوى","النوع","التسمية","العرض (م)","الارتفاع (م)","جلسة النافذة (م)"].forEach(label=>headerRow.append(node("th",{},label)));
+ ["المستوى","النوع","التسمية","العرض (م)","الارتفاع (م)","جلسة النافذة (م)","منسوب الرأس (م)","المساحة (م²)"].forEach(label=>headerRow.append(node("th",{},label)));
  scheduleHead.append(headerRow);scheduleTable.append(scheduleHead,scheduleBody);
  scheduleHeading.append(scheduleTitle,scheduleExport);
  schedulePanel.append(scheduleHeading,scheduleTable);
@@ -461,6 +461,53 @@ function showArchitecture(){
  roomScheduleHead.append(roomHeader);roomScheduleTable.append(roomScheduleHead,roomScheduleBody);
  roomScheduleHeading.append(roomScheduleTitle,roomScheduleExport);
  roomSchedulePanel.append(roomScheduleHeading,roomScheduleTable);stage.append(roomSchedulePanel);
+ const finishPanel=node("section",{class:"architecture-opening-schedule architecture-room-schedule"});
+ const finishHeading=node("div",{class:"architecture-schedule-heading"});
+ const finishTitle=node("strong",{},"جدول تشطيبات الغرف");
+ const finishExport=btn("تصدير جدول التشطيبات CSV",exportFinishSchedule);
+ const finishTable=node("table",{class:"architecture-schedule-table"});
+ const finishHead=node("thead"),finishBody=node("tbody"),finishHeader=node("tr");
+ ["الطابق","الغرفة","تشطيب الأرضية","تشطيب الجدران","تشطيب السقف","ارتفاع التشطيب (م)","مساحة الجدران التقديرية (م²)"].forEach(label=>finishHeader.append(node("th",{},label)));
+ finishHead.append(finishHeader);finishTable.append(finishHead,finishBody);
+ finishHeading.append(finishTitle,finishExport);finishPanel.append(finishHeading,finishTable);
+ finishPanel.append(node("p",{class:"architecture-quantity-note"},"التشطيبات تحفظ ضمن خصائص الغرفة. مساحة الجدران تقديرية = محيط الغرفة × ارتفاع التشطيب، ولا تخصم الأبواب والنوافذ أو التداخلات."));
+ stage.append(finishPanel);
+ const finishOptions={
+  floor:[["porcelain","بورسلان"],["ceramic","سيراميك"],["parquet","باركيه"],["stone","حجر طبيعي"],["concrete","خرسانة مصقولة"],["carpet","موكيت"],["other","أخرى"]],
+  wall:[["paint","دهان"],["ceramic","سيراميك"],["stone","حجر"],["wallpaper","ورق جدران"],["wood","كسوة خشبية"],["other","أخرى"]],
+  ceiling:[["paint","دهان"],["gypsum","جبس بورد"],["suspended","سقف مستعار"],["exposed","خرسانة ظاهرة"],["other","أخرى"]]
+ };
+ const finishName=(kind,value)=>finishOptions[kind].find(option=>option[0]===value)?.[1]||"غير محدد";
+ function renderFinishSchedule(){
+  finishBody.replaceChildren();
+  const rooms=architectureModel.data.elements.filter(item=>item.type==="room");
+  if(!rooms.length){const row=node("tr"),cell=node("td",{colspan:"7"},"أضف غرفاً إلى المسقط لإدارة تشطيباتها.");row.append(cell);finishBody.append(row);return}
+  for(const item of rooms){
+   const level=architectureModel.data.levels.find(entry=>entry.id===item.levelId),props=item.properties||{},row=node("tr");
+   const choose=(kind,label)=>{const key="finish"+kind[0].toUpperCase()+kind.slice(1),select=node("select",{"aria-label":label+" — "+(item.label||"غرفة")});select.append(node("option",{value:""},"غير محدد"));for(const [value,name] of finishOptions[kind])select.append(node("option",{value},name));select.value=props[key]||"";select.addEventListener("change",()=>saveRoomFinish(item.id,{[key]:select.value}));return select};
+   const height=node("input",{type:"number",min:"0.1",max:"20",step:"0.05",value:String(props.finishWallHeight??3),"aria-label":"ارتفاع تشطيب الجدران — "+(item.label||"غرفة")});
+   height.addEventListener("change",()=>{const value=Number(height.value);if(!Number.isFinite(value)||value<=0||value>20){setStatus("ارتفاع التشطيب يجب أن يكون بين 0.1 و20 متراً.");height.value=String(props.finishWallHeight??3);return}saveRoomFinish(item.id,{finishWallHeight:value})});
+   const wallArea=2*(item.width+item.height)*(Number(props.finishWallHeight)||3);
+   row.append(node("td",{},level?.name||"—"),node("td",{},item.label||"غرفة"));
+   for(const kind of ["floor","wall","ceiling"]){const cell=node("td");cell.append(choose(kind,"تشطيب "+kind));row.append(cell)}
+   const heightCell=node("td");heightCell.append(height);row.append(heightCell,node("td",{},wallArea.toFixed(2)));finishBody.append(row);
+  }
+ }
+ function saveRoomFinish(id,patch){
+  const item=architectureModel.data.elements.find(entry=>entry.id===id);if(!item)return;
+  try{architectureModel=updateArchitectureElement(architectureModel,id,{properties:{...item.properties,...patch}});renderFinishSchedule();save();recordHistory();setStatus("تم حفظ تشطيبات الغرفة ضمن المشروع.")}
+  catch(error){setStatus("تعذر حفظ التشطيبات: "+error.message)}
+ }
+ function exportFinishSchedule(){
+  const rows=[["الطابق","الغرفة","تشطيب الأرضية","تشطيب الجدران","تشطيب السقف","ارتفاع التشطيب م","مساحة الجدران التقديرية م2"]];
+  for(const item of architectureModel.data.elements.filter(entry=>entry.type==="room")){
+   const level=architectureModel.data.levels.find(entry=>entry.id===item.levelId),p=item.properties||{},height=Number(p.finishWallHeight)||3;
+   rows.push([level?.name||"",item.label||"غرفة",finishName("floor",p.finishFloor),finishName("wall",p.finishWall),finishName("ceiling",p.finishCeiling),height,(2*(item.width+item.height)*height).toFixed(2)]);
+  }
+  const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  download("lova-room-finishes.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
+ }
+
  function roomRows(){return architectureModel.data.elements.filter(item=>item.type==="room").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId),area:item.width*item.height,perimeter:2*(item.width+item.height)}))}
  function exportRoomSchedule(){
   const rows=[["الطابق","اسم الغرفة","العرض م","الطول م","المساحة م2","المحيط م"]];
@@ -488,16 +535,16 @@ function showArchitecture(){
  function renderQuantitySchedule(){quantityBody.replaceChildren();const rows=quantityRows();if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر معمارية ليظهر جدول الكميات.");row.append(cell);quantityBody.append(row);return}for(const entry of rows){const row=node("tr"),length=entry.label.includes("طول"),area=entry.label.includes("مساحة"),volume=entry.label.includes("حجم");[entry.level,entry.label,String(entry.count),length?entry.total.toFixed(2):"—",area?entry.total.toFixed(2):"—",volume?entry.total.toFixed(2):"—"].forEach(value=>row.append(node("td",{},value)));quantityBody.append(row)}}
  function openingRows(){return architectureModel.data.elements.filter(item=>item.type==="door"||item.type==="window").map(item=>({item,level:architectureModel.data.levels.find(level=>level.id===item.levelId)}))}
  function exportOpeningSchedule(){
-  const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","المنسوب م"]];
-  for(const {item,level} of openingRows())rows.push([level?.name||"",item.type==="door"?"باب":"نافذة",item.label||"",item.width,item.properties?.zHeight??defaultHeightUI(item.type),item.type==="window"?(item.properties?.sillHeight??.9):"",level?.elevation??0]);
+  const rows=[["المستوى","النوع","التسمية","العرض م","الارتفاع م","جلسة النافذة م","منسوب الرأس م","المساحة م2"]];
+  for(const {item,level} of openingRows()){const sill=item.type==="window"?(item.properties?.sillHeight??.9):0,height=item.properties?.zHeight??defaultHeightUI(item.type);rows.push([level?.name||"",item.type==="door"?"باب":"نافذة",item.label||"",item.width,height,item.type==="window"?sill:"",(level?.elevation??0)+sill+height,item.width*height])}
   const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   download("lova-opening-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
  }
  function renderOpeningSchedule(){
   scheduleBody.replaceChildren();
   const rows=openingRows();
-  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"لا توجد أبواب أو نوافذ في هذا المشروع بعد.");row.append(cell);scheduleBody.append(row);return}
-  for(const {item,level} of rows){const row=node("tr");[level?.name||"—",item.type==="door"?"باب":"نافذة",item.label||"—",item.width.toFixed(2),(item.properties?.zHeight??defaultHeightUI(item.type)).toFixed(2),item.type==="window"?(item.properties?.sillHeight??.9).toFixed(2):"—"].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
+  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"8"},"لا توجد أبواب أو نوافذ في هذا المشروع بعد.");row.append(cell);scheduleBody.append(row);return}
+  for(const {item,level} of rows){const row=node("tr");[level?.name||"—",item.type==="door"?"باب":"نافذة",item.label||"—",item.width.toFixed(2),(item.properties?.zHeight??defaultHeightUI(item.type)).toFixed(2),item.type==="window"?(item.properties?.sillHeight??.9).toFixed(2):"—",((level?.elevation??0)+(item.type==="window"?(item.properties?.sillHeight??.9):0)+(item.properties?.zHeight??defaultHeightUI(item.type))).toFixed(2),(item.width*(item.properties?.zHeight??defaultHeightUI(item.type))).toFixed(2)].forEach(value=>row.append(node("td",{},value)));scheduleBody.append(row)}
  }
 
  function gridStep(){return Number(grid.value)||.1}
@@ -551,6 +598,7 @@ function showArchitecture(){
   renderOpeningSchedule();
   renderRoomSchedule();
   renderQuantitySchedule();
+  renderFinishSchedule();
  }
  function drawProjectionDimension(group,x1,y1,x2,y2,label,vertical=false){
   const color="#b36b2e",line=(ax,ay,bx,by,width=1.25)=>{const item=document.createElementNS(ns,"line");item.setAttribute("x1",ax);item.setAttribute("y1",ay);item.setAttribute("x2",bx);item.setAttribute("y2",by);item.setAttribute("stroke",color);item.setAttribute("stroke-width",width);group.append(item)};
