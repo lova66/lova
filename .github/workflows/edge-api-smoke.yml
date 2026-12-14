@@ -37,5 +37,7 @@ jobs:
         run: |
           code=$(curl --silent --output /tmp/auth.json --write-out "%{http_code}" "$BASE/api/v1/auth/me")
           test "$code" = "401"
+          overview_code=$(curl --silent --output /tmp/overview.json --write-out "%{http_code}" "$BASE/api/v1/account/overview")
+          test "$overview_code" = "401"
         env:
           BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
