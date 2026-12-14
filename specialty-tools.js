@@ -1,7 +1,7 @@
 import { createDraftingDocument, updateDraftingSheet, calculateDraftingEntityMetrics, parseDraftingPath, insertDraftingPathPoint, removeDraftingPathPoint, addDraftingEntity, removeDraftingEntity, addDraftingLayer, removeDraftingLayer, updateDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, associateDraftingDimension, constrainDraftingPoint, rotateDraftingEntity, scaleDraftingEntity, mirrorDraftingEntity, duplicateDraftingEntity, offsetDraftingLine, trimDraftingLine, extendDraftingLine, chamferDraftingLines, filletDraftingLines, arrayDraftingEntity, exportDraftingDxf, importDraftingDxf, validateDraftingDocument } from "./drafting-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel } from "./interior-engine.mjs";
-import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule } from "./architecture-schedules.mjs";
+import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSchedule, calculateArchitectureStructuralSchedule } from "./architecture-schedules.mjs";
 const $ = id => document.getElementById(id);
 const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
 const viewOne=$("specialtyViewOne"),viewAll=$("specialtyViewAll");
@@ -527,6 +527,30 @@ function showArchitecture(){
  quantityHead.append(quantityHeader);quantityTable.append(quantityHead,quantityBody);
  quantityHeading.append(quantityTitle,quantityExport);quantityPanel.append(quantityHeading,quantityTable);
  quantityPanel.append(node("p",{class:"architecture-quantity-note"},"كميات تقديرية من أبعاد العناصر المسجلة؛ أحجام الجدران والإنشاءات إجمالية ولا تخصم الفتحات أو التداخلات، ولا تصلح وحدها للتسعير أو التنفيذ."));stage.append(quantityPanel);
+ const structuralPanel=node("section",{class:"architecture-opening-schedule architecture-quantity-schedule"});
+ const structuralHeading=node("div",{class:"architecture-schedule-heading"});
+ const structuralTitle=node("strong",{},"جدول العناصر الإنشائية وأبعادها");
+ const structuralExport=btn("تصدير جدول العناصر الإنشائية CSV",exportStructuralSchedule);
+ const structuralTable=node("table",{class:"architecture-schedule-table"});
+ const structuralHead=node("thead"),structuralBody=node("tbody"),structuralHeader=node("tr");
+ ["الطابق","العنصر","الاسم","العرض الأفقي (م)","العمق الأفقي (م)","الارتفاع الرأسي (م)","المسقط (م²)","الحجم الصندوقي (م³)"].forEach(label=>structuralHeader.append(node("th",{},label)));
+ structuralHead.append(structuralHeader);structuralTable.append(structuralHead,structuralBody);
+ structuralHeading.append(structuralTitle,structuralExport);structuralPanel.append(structuralHeading,structuralTable);
+ structuralPanel.append(node("p",{class:"architecture-quantity-note"},"الحجم الصندوقي تقدير هندسي أولي من أبعاد العنصر، وليس تحليلاً إنشائياً أو حجماً صافياً للخرسانة؛ لا يتضمن التسليح أو الوصلات أو الخصومات."));
+ stage.append(structuralPanel);
+ function renderStructuralSchedule(){
+  structuralBody.replaceChildren();
+  const rows=calculateArchitectureStructuralSchedule(architectureModel);
+  if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"8"},"أضف أعمدة أو كمرات أو بلاطات أو سلالم لإظهار الجدول.");row.append(cell);structuralBody.append(row);return}
+  for(const item of rows){const row=node("tr");[item.levelName,({column:"عمود",beam:"كمرة",slab:"بلاطة",stair:"درج"})[item.type]||item.type,item.label,item.width.toFixed(2),item.depth.toFixed(2),item.vertical.toFixed(2),item.footprintArea.toFixed(2),item.envelopeVolume.toFixed(3)].forEach(value=>row.append(node("td",{},value)));structuralBody.append(row)}
+ }
+ function exportStructuralSchedule(){
+  const rows=[["الطابق","العنصر","الاسم","العرض الأفقي م","العمق الأفقي م","الارتفاع الرأسي م","المسقط م2","الحجم الصندوقي م3"]];
+  for(const item of calculateArchitectureStructuralSchedule(architectureModel))rows.push([item.levelName,({column:"عمود",beam:"كمرة",slab:"بلاطة",stair:"درج"})[item.type]||item.type,item.label,item.width,item.depth,item.vertical,item.footprintArea,item.envelopeVolume]);
+  const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  download("lova-structural-elements.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8");
+ }
+
  function quantityRows(){const rows=[];for(const level of architectureModel.data.levels){const elements=architectureModel.data.elements.filter(item=>item.levelId===level.id);const add=(label,items,measure)=>{if(items.length)rows.push({level:level.name,label,count:items.length,total:items.reduce((sum,item)=>sum+measure(item),0)})};const walls=elements.filter(item=>item.type==="wall");add("الجدران — طول",walls,item=>Math.max(item.width,item.height));add("الجدران — حجم إجمالي",walls,item=>Math.max(item.width,item.height)*Math.min(item.width,item.height)*(item.properties?.zHeight??defaultHeightUI("wall")));const slabs=elements.filter(item=>item.type==="slab");add("البلاطات — مساحة",slabs,item=>item.width*item.height);add("البلاطات — حجم",slabs,item=>item.width*item.height*(item.properties?.zHeight??defaultHeightUI("slab")));for(const [type,label] of [["column","الأعمدة"],["beam","الكمرات"],["stair","السلالم"]])add(label+" — حجم تقديري",elements.filter(item=>item.type===type),item=>item.width*item.height*(item.properties?.zHeight??defaultHeightUI(type)));for(const [type,label] of [["door","الأبواب"],["window","النوافذ"]])add(label,elements.filter(item=>item.type===type),()=>1)}return rows}
  function exportQuantitySchedule(){const rows=[["الطابق","البند","عدد العناصر","الكمية","الوحدة"]];for(const row of quantityRows()){const unit=row.label.includes("طول")?"م":row.label.includes("مساحة")?"م2":row.label.includes("حجم")?"م3":"قطعة";rows.push([row.level,row.label,row.count,row.total,unit])}const safe=value=>{let v=String(value??"");if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};download("lova-architecture-quantity-schedule.csv","\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n"),"text/csv;charset=utf-8")}
  function renderQuantitySchedule(){quantityBody.replaceChildren();const rows=quantityRows();if(!rows.length){const row=node("tr"),cell=node("td",{colspan:"6"},"أضف عناصر معمارية ليظهر جدول الكميات.");row.append(cell);quantityBody.append(row);return}for(const entry of rows){const row=node("tr"),length=entry.label.includes("طول"),area=entry.label.includes("مساحة"),volume=entry.label.includes("حجم");[entry.level,entry.label,String(entry.count),length?entry.total.toFixed(2):"—",area?entry.total.toFixed(2):"—",volume?entry.total.toFixed(2):"—"].forEach(value=>row.append(node("td",{},value)));quantityBody.append(row)}}
@@ -596,6 +620,7 @@ function showArchitecture(){
   renderRoomSchedule();
   renderQuantitySchedule();
   renderFinishSchedule();
+  renderStructuralSchedule();
  }
  function drawProjectionDimension(group,x1,y1,x2,y2,label,vertical=false){
   const color="#b36b2e",line=(ax,ay,bx,by,width=1.25)=>{const item=document.createElementNS(ns,"line");item.setAttribute("x1",ax);item.setAttribute("y1",ay);item.setAttribute("x2",bx);item.setAttribute("y2",by);item.setAttribute("stroke",color);item.setAttribute("stroke-width",width);group.append(item)};
