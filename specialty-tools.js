@@ -10,6 +10,21 @@ const technical=["architecture","interior-design","civil-structural","landscape"
 const visual=["graphic-design","brand-identity","interior-design","fashion-design","photography","arts-drawing","film-production","education","business-marketing","product-design","game-development"];
 const dataFields=["agriculture","health-sciences","natural-sciences","industrial-engineering","environment-energy","education","business-marketing","geography-urban-planning","transport-automotive","civil-structural"];
 const codeFields=["software-development","game-development","electrical-electronics","industrial-engineering","education","business-marketing"];
+
+const legacySpecialtyAliases=new Map([
+ ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],["الهندسة المدنية والإنشائية","civil-structural"],
+ ["الحدائق والمناظر الطبيعية","landscape"],["التصميم الجرافيكي","graphic-design"],["الشعارات والهوية البصرية","brand-identity"],
+ ["البرمجة وتطوير التطبيقات","software-development"],["الزراعة","agriculture"],["الطب والعلوم الصحية","health-sciences"],
+ ["العلوم الطبيعية والكيمياء والفيزياء","natural-sciences"],["الهندسة الميكانيكية","mechanical-engineering"],["الهندسة الكهربائية والإلكترونية","electrical-electronics"],
+ ["الهندسة الصناعية","industrial-engineering"],["البيئة والطاقة","environment-energy"],["التصميم الصناعي والمنتجات","product-design"],
+ ["الأزياء","fashion-design"],["التصوير الفوتوغرافي","photography"],["الفنون والرسم","arts-drawing"],
+ ["السينما والإنتاج المرئي","film-production"],["التعليم والتصميم التعليمي","education"],["تطوير الألعاب","game-development"],
+ ["الأعمال والتسويق","business-marketing"],["النقل والسيارات","transport-automotive"],["الجغرافيا والتخطيط الحضري","geography-urban-planning"]
+]);
+function projectSpecialtySlug(project){
+ const value=project?.specialtySlug||project?.specialty||"";
+ return all.includes(value)?value:(legacySpecialtyAliases.get(value)||"");
+}
 const editors=[
 {id:"draw",name:"محرر الرسم والأشكال",description:"رسم حر وأشكال هندسية ونصوص مع تراجع وإعادة وحفظ محلي وتصدير PNG.",mode:"draw",tools:["قلم","ممحاة","خط","مستطيل وبيضاوي","نص","تراجع وإعادة","تصدير PNG"],specialties:all},
 {id:"plan",name:"محرر المخططات والقياسات 2D",description:"رسم الجدران والغرف والأبواب والنوافذ والقياسات التقريبية.",mode:"plan",tools:["جدار","باب","نافذة","غرفة","قياس بالمتر","مقياس الرسم","شبكة"],specialties:technical},
@@ -212,6 +227,6 @@ function showSelected(editorId){
 function populate(){const previous=activeEditorId;programButtons.replaceChildren();const list=specialtyEditors();list.forEach(e=>{const b=node("button",{type:"button",class:"integrated-program-button","data-editor-id":e.id,"aria-pressed":"false"},e.name);b.addEventListener("click",()=>showSelected(e.id));programButtons.append(b)});programCount.textContent=list.length+" محررات مدمجة لهذا التخصص";if(list.some(e=>e.id===previous))showSelected(previous);else{programPanel.hidden=true;stage.hidden=true;activeEditorId=""}}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"مساحة عمل مدمجة"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 function render(){const term=(search.value||"").trim().toLowerCase(),list=specialtyEditors().filter(e=>!term||[e.name,e.description,...e.tools].some(v=>v.toLowerCase().includes(term)));grid.replaceChildren();const group=node("section",{class:"specialty-tool-group"});group.append(node("h3",{class:"specialty-tool-group-title"},"المحررات والأدوات المدمجة فعلياً في LOVA"));const cards=node("div",{class:"specialty-tool-group-grid"});list.forEach(e=>cards.append(card(e)));group.append(cards);grid.append(group);count.textContent=list.length+" محررات مدمجة";setStatus("كل عنصر ظاهر هنا يعمل داخل LOVA ولا يفتح موقعاً خارجياً.");if(!list.length)grid.append(node("p",{class:"specialty-tools-empty"},"لا يوجد محرر مدمج مسجل لهذا التخصص حالياً."))}
-async function init(){if(!select||!grid)return;try{specialties=await listSpecializations();select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const match=specialties.find(s=>s.slug===p?.specialty||s.name_ar===p?.specialty||s.name_en===p?.specialty);selectedSlug=match?.slug||specialties[0]?.slug||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});search.addEventListener("input",render);populate();render()}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
-window.addEventListener("lova:project-ready",()=>{currentProject=window.LOVA_CURRENT_PROJECT;const m=specialties.find(s=>s.slug===currentProject?.specialty||s.name_ar===currentProject?.specialty||s.name_en===currentProject?.specialty);if(m&&select){selectedSlug=m.slug;select.value=m.slug;populate();render()}});
+async function init(){if(!select||!grid)return;try{specialties=await listSpecializations();select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(p);const match=specialties.find(s=>s.slug===slug);selectedSlug=match?.slug||specialties[0]?.slug||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});search.addEventListener("input",render);populate();render()}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
+window.addEventListener("lova:project-ready",()=>{currentProject=window.LOVA_CURRENT_PROJECT;const slug=projectSpecialtySlug(currentProject);const m=specialties.find(s=>s.slug===slug);if(m&&select){selectedSlug=m.slug;select.value=m.slug;populate();render()}});
 init();
