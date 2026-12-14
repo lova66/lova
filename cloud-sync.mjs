@@ -182,7 +182,7 @@ async function pushProject(local,remote,userId,supabase,storage,map,onProgress){
   await storage.saveProject(saved);
   return saved;
 }
-export async function syncProjectsBidirectional({supabase,storage,userId,specialtySlugs,onProgress=()=>{}}){
+export async function syncProjectsBidirectional({supabase,storage,userId,specialtySlugs,maxProjects=2,onProgress=()=>{}}){
   if(!userId)throw new Error("يجب تسجيل الدخول قبل المزامنة.");
   const {data:remoteRows,error:remoteError}=await supabase.from("lova_projects")
     .select("id,specialization_slug,name,description,workspace_state,created_at,updated_at,status")
@@ -198,9 +198,10 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
     if(remote)matchedRemote.add(remote.id);
     try{
       if(!remote){
+        if(activeCloudProjects>=projectLimit){summary.skipped++;onProgress("تم إيقاف رفع مشروع جديد لأن حد الخطة السحابية ("+projectLimit+") قد اكتمل.");continue;}
         onProgress("رفع المشروع "+(index+1)+" من "+localRows.length+"…");
         const saved=await pushProject(local,null,userId,supabase,storage,specialtySlugs,onProgress);
-        matchedRemote.add(saved.remoteId);summary.uploaded++;continue;
+        matchedRemote.add(saved.remoteId);summary.uploaded++;activeCloudProjects++;continue;
       }
       const state=remote.workspace_state||{};
       if(state.pending===true||(state.version===2&&!state.project)){
