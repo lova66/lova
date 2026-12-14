@@ -124,12 +124,20 @@ async function syncLocalProjects() {
   const projects = await LOVAStorage.getProjects();
   const { error: accountError } = await supabase.rpc("ensure_my_storage_account");
   if (accountError) { status("تعذر تهيئة مساحة الحساب: " + accountError.message); return; }
+  let maxProjects = 2;
+  try {
+    const overview = await getAccountOverview(sessionData.session.access_token);
+    maxProjects = Number(overview.max_projects ?? 2);
+  } catch (error) {
+    status("تعذر قراءة حد المشاريع من الخادم؛ أوقفنا المزامنة حتى لا نتجاوز حد الخطة: " + (error.message || "خطأ اتصال"));
+    return;
+  }
   if (!confirm("ستتم مقارنة مشاريع هذا الجهاز بمشاريع حسابك السحابية، ورفع التغييرات المحلية وتنزيل التغييرات السحابية. لن تُحذف النسخ المحلية. عند وجود تعديلين متعارضين سيُترك المشروع دون استبدال. هل تتابع؟")) return;
   $("syncProjects").disabled = true;
   try {
     status("جارٍ فحص المشاريع المحلية والسحابية…");
     const summary = await syncProjectsBidirectional({
-      supabase, storage: LOVAStorage, userId: user.id, specialtySlugs,
+      supabase, storage: LOVAStorage, userId: user.id, specialtySlugs, maxProjects,
       onProgress: message => status(message)
     });
     const parts = [
