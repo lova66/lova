@@ -870,3 +870,5 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
 .interior-wall-pattern-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.interior-wall-pattern-controls select,.interior-wall-pattern-controls input{max-width:150px}
 
 .graphic-studio-toolbar{align-items:center;flex-wrap:wrap}.graphic-studio-toolbar select,.graphic-studio-toolbar input{max-width:100%}
+
+.brand-identity-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.brand-identity-field{display:grid;gap:5px;min-width:145px;color:#52613b;font-size:12px;font-weight:700}.brand-identity-field input,.brand-identity-field select{width:100%;min-height:38px}.brand-identity-preview{width:100%;overflow:auto;border:1px solid #ded8c9;border-radius:14px;background:#f8f5ed}.brand-identity-preview svg{display:block;width:100%;height:auto;min-width:320px}.brand-identity-status{color:#687747}

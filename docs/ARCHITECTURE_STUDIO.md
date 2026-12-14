@@ -133,3 +133,8 @@ The Interior Design Studio also supports editable wall finish patterns (paint, t
 ## Civil road geometry calculator
 
 The Civil & Structural Studio now includes a simple horizontal circular-curve calculator for radius and deflection angle, returning tangent length, arc length, external distance, and long chord. The calculation validates its geometric domain and states that transition curves, superelevation, sight distance, and design-speed checks are outside this simplified tool. The existing earthwork and surveying calculations are explicitly imported into the UI bundle so their controls execute rather than failing at runtime.
+
+
+## Standalone Brand Identity Studio
+
+LOVA now includes a dedicated brand identity editor for the brand-identity specialty. It creates an editable vector identity board from a brand name, tagline, geometric mark, horizontal/stacked lockup, font family, and four color tokens. It exports the board as SVG, design tokens as CSS, and the complete editable identity model as JSON. It is a brand-system builder, not an automatic trademark search or font licensing service.
