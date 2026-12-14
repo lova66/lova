@@ -15,7 +15,7 @@ This document describes the current implementation boundary. It is not a claim t
 
 - Supabase project: existing LOVA project; do not create a replacement.
 - `lova_specializations`: canonical active specialty list.
-- `lova_specialty_tools`: catalog of software/services and official destination links.
+- `lova_specialty_tools`: catalog of software/services and official destination links. Latest verified inventory: 172 records across all 24 active specialties (5–8 records per specialty).
 - `lova_projects`: account-owned project records, subject to RLS and server quota rules.
 - Private Storage bucket: `lova-cloud`; uploads must go through reservation/completion functions.
 - Browser storage: IndexedDB is primary, with localStorage compatibility/migration. OPFS helpers exist but are not yet the primary asset store.
@@ -31,7 +31,7 @@ Each tool record contains:
 - free/open-source flags
 - access type and ordering
 
-The catalog lists official destinations; it does not mean the external software is embedded inside LOVA. A self-hosted open-source application may require a server and maintenance. Hosted tiers, usage limits, and licensing must be checked before promising unlimited free use.
+The catalog currently contains 172 records across 24 active specialties. The catalog lists official destinations; it does not mean the external software is embedded inside LOVA. A self-hosted open-source application may require a server and maintenance. Hosted tiers, usage limits, and licensing must be checked before promising unlimited free use.
 
 ## Security boundaries
 
