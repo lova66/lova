@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -74,4 +74,28 @@ test("wall material patterns are editable and reject unsupported patterns or inv
  assert.equal(doc.data.materials.find(item=>item.kind==="wall").repeat,3);
  assert.throws(()=>updateInteriorItem(doc,"materials",wall.id,{pattern:"noise"}),/Unsupported wall pattern/);
  assert.throws(()=>updateInteriorItem(doc,"materials",wall.id,{repeat:0}),/Wall pattern repeat/);
+});
+
+
+test("interior edit history supports undo, redo, branch replacement and immutable snapshots",()=>{
+ const initial=createInteriorModel({id:"int-history",roomWidth:5,roomLength:6});
+ const history=createInteriorHistory(initial,4);
+ const first=updateInteriorItem(initial,"materials","material-floor-default",{color:"#abcdef"});
+ assert.equal(history.push(first),true);
+ assert.equal(history.canUndo,true);
+ const second=updateInteriorItem(first,"materials","material-wall-default",{color:"#123456"});
+ history.push(second);
+ assert.equal(history.canRedo,false);
+ const undone=history.undo();
+ assert.equal(undone.data.materials.find(x=>x.id==="material-wall-default").color,"#eee9df");
+ assert.equal(history.canRedo,true);
+ const redone=history.redo();
+ assert.equal(redone.data.materials.find(x=>x.id==="material-wall-default").color,"#123456");
+ redone.data.room.width=999;
+ assert.equal(history.current().data.room.width,5);
+ history.undo();
+ const branch=updateInteriorItem(history.current(),"materials","material-wall-default",{color:"#fedcba"});
+ history.push(branch);
+ assert.equal(history.canRedo,false);
+ assert.throws(()=>createInteriorHistory(initial,1),/History limit/);
 });
