@@ -214,10 +214,10 @@ function showDrafting(){
  const tool=node("select",{"aria-label":"أداة الرسم المعماري",id:"draftingTool"});
  [["select","تحديد وتحريك"],["pencil","قلم حر"],["line","خط إنشائي"],["rectangle","مستطيل"],["ellipse","دائرة / بيضاوي"],["dimension","بُعد خطي"],["text","تسمية"],["eraser","ممحاة"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
  const scale=node("select",{"aria-label":"مقياس اللوحة الموثق","title":"يحفظ قيمة المقياس كبيان للوحة؛ لا يغير التحجيم الطباعي الفعلي بعد."});[["1:20","1:20"],["1:50","1:50"],["1:100","1:100"],["1:200","1:200"]].forEach(([v,t])=>scale.append(node("option",{value:v},t)));scale.value=draftingDocument.data.sheet.scale||"1:100";scale.addEventListener("change",()=>{draftingDocument.data.sheet.scale=scale.value;checkpoint();save()});
- const snapLabel=node("label",{class:"drafting-toggle"},"التقاط للشبكة");const snap=node("input",{type:"checkbox",checked:true,"aria-label":"التقاط للشبكة"});snapLabel.prepend(snap);
+ const snapLabel=node("label",{class:"drafting-toggle"},"التقاط للشبكة");const snap=node("input",{type:"checkbox",checked:true,"aria-label":"التقاط للشبكة"});snapLabel.prepend(snap);const objectSnapLabel=node("label",{class:"drafting-toggle"},"التقاط لنقاط العناصر");const objectSnap=node("input",{type:"checkbox",checked:true,"aria-label":"التقاط لنقاط العناصر"});objectSnapLabel.prepend(objectSnap);
  const color=node("input",{type:"color",value:"#30352B","aria-label":"لون الخط"});
  const stroke=node("select",{"aria-label":"سماكة القلم"});[["1","رفيع"],["2","متوسط"],["4","سميك"],["6","ثقيل"]].forEach(([v,t])=>stroke.append(node("option",{value:v},t)));
- controls.append(tool,scale,snapLabel,color,stroke,btn("تراجع",()=>restore(historyIndex-1)),btn("إعادة",()=>restore(historyIndex+1)),btn("حذف المحدد",()=>{if(!selectedId)return;try{draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}),btn("تصدير SVG",exportSvg),btn("تصدير JSON",()=>download("lova-drafting.json",JSON.stringify(draftingDocument,null,2),"application/json")));
+ controls.append(tool,scale,snapLabel,objectSnapLabel,color,stroke,btn("تراجع",()=>restore(historyIndex-1)),btn("إعادة",()=>restore(historyIndex+1)),btn("حذف المحدد",()=>{if(!selectedId)return;try{draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}),btn("تصدير SVG",exportSvg),btn("تصدير JSON",()=>download("lova-drafting.json",JSON.stringify(draftingDocument,null,2),"application/json")));
  stage.append(controls);
  const layout=node("div",{class:"drafting-layout"}),layerPanel=node("aside",{class:"drafting-layers"});layerPanel.append(node("strong",{},"الطبقات"));
  const layerList=node("div",{class:"drafting-layer-list"});layerPanel.append(layerList);
@@ -229,6 +229,16 @@ function showDrafting(){
  const statusLine=node("p",{class:"drafting-status"},"لوحة A3 مرجعية • 10 وحدات رسم = متر واحد • الالتقاط الشبكي: متر واحد. المقياس المختار محفوظ كبيان؛ إخراج الطباعة بمقياس هندسي حقيقي ما زال قيد التطوير.");stage.append(statusLine);
  function point(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());return{x:q.x,y:q.y}}
  function snapped(p){return snap.checked?{x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10}:{x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10}}
+ function objectSnapped(p){
+  if(!objectSnap.checked)return p;let best=null,bestDistance=14;
+  for(const item of draftingDocument.data.entities){const layer=draftingDocument.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
+   const candidates=[];if(Number.isFinite(item.x)&&Number.isFinite(item.y))candidates.push({x:item.x,y:item.y});
+   if(Number.isFinite(item.x2)&&Number.isFinite(item.y2))candidates.push({x:item.x2,y:item.y2});
+   if(Number.isFinite(item.x)&&Number.isFinite(item.y)&&Number.isFinite(item.x2)&&Number.isFinite(item.y2))candidates.push({x:(item.x+item.x2)/2,y:(item.y+item.y2)/2});
+   if(Number.isFinite(item.width)&&Number.isFinite(item.height)){candidates.push({x:item.x+item.width,y:item.y},{x:item.x,y:item.y+item.height},{x:item.x+item.width,y:item.y+item.height},{x:item.x+item.width/2,y:item.y+item.height/2})}
+   for(const q of candidates){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bestDistance){bestDistance=d;best=q}}
+  }return best||p;
+ }
  function el(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
  function render(){
   svg.querySelectorAll("[data-entity]").forEach(n=>n.remove());
@@ -255,7 +265,7 @@ function showDrafting(){
  function renderLayers(){layerList.replaceChildren();draftingDocument.data.layers.forEach(layer=>{const row=node("div",{class:"drafting-layer-row"});const pick=btn((activeLayer===layer.id?"● ":"○ ")+layer.name,()=>{activeLayer=layer.id;draftingDocument.data.activeLayerId=layer.id;renderLayers()});pick.classList.toggle("active",activeLayer===layer.id);const visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name});visible.checked=layer.visible;visible.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{visible:visible.checked});checkpoint();render();save()});const locked=node("input",{type:"checkbox","aria-label":"قفل "+layer.name});locked.checked=layer.locked;locked.addEventListener("change",()=>{draftingDocument=updateDraftingLayer(draftingDocument,layer.id,{locked:locked.checked});checkpoint();renderLayers();save()});row.append(pick,visible,locked);layerList.append(row)})}
  function exportSvg(){const out=svg.cloneNode(true);out.querySelectorAll("[data-entity]").forEach(n=>n.removeAttribute("data-entity"));out.setAttribute("xmlns",ns);out.setAttribute("width","1200");out.setAttribute("height","850");out.setAttribute("viewBox","0 0 1200 850");download("lova-drafting.svg",new XMLSerializer().serializeToString(out),"image/svg+xml")}
  svg.addEventListener("pointerdown",event=>{
-  const p=snapped(point(event)),mode=tool.value;
+  const p=objectSnapped(snapped(point(event))),mode=tool.value;
   if(mode==="text"){const text=prompt("اكتب التسمية المعمارية:");if(text){draftingDocument=addDraftingEntity(draftingDocument,{type:"text",x:p.x,y:p.y,text,color:color.value,layerId:activeLayer});selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}return}
   if(mode==="select"){
    const hit=event.target.closest("[data-entity]");selectedId=hit?.getAttribute("data-entity")||"";render();renderProperties();
@@ -274,7 +284,7 @@ function showDrafting(){
  function drawPreview(){svg.querySelectorAll("[data-preview]").forEach(n=>n.remove());if(!preview?.length)return;svg.append(el("path",{d:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:color.value,"stroke-width":Number(stroke.value),"data-preview":"1"}))}
  svg.addEventListener("pointerup",event=>{
   if(drag){if(JSON.stringify(draftingDocument)!==JSON.stringify(drag.base)){checkpoint();save()}drag=null;renderProperties();return}
-  if(!start)return;const end=snapped(point(event)),mode=tool.value;let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};
+  if(!start)return;const end=objectSnapped(snapped(point(event))),mode=tool.value;let item={type:mode,x:start.x,y:start.y,x2:end.x,y2:end.y,color:color.value,stroke:Number(stroke.value),layerId:activeLayer};
   if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}
   if(mode==="pencil")item={...item,path:preview.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")};
   if(["line","rectangle","ellipse","dimension","pencil"].includes(mode)){try{draftingDocument=addDraftingEntity(draftingDocument,item);selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}
