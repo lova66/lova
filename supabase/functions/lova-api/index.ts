@@ -211,7 +211,7 @@ async function accountOverview(req: Request, userId: string) {
     quota_bytes: override ?? Number(quota?.quota_bytes ?? 104857600)
   };
 }
-\nDeno.serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
     "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://zyndawd63-ops.github.io",
