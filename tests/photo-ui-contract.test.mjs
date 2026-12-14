@@ -11,3 +11,10 @@ test("Photography Studio exposes sharpening and vignette sliders",()=>{
  assert.match(photo,/applyPhotoAdjustments\(pixels,photoModel\.settings\)/);
  assert.match(photo,/createPhotoHistory\(photoModel\.settings,50\)/);
 });
+
+test("Photography Studio waits for the processed canvas before PNG export",()=>{
+ assert.match(photo,/function drawTo\(target,maxDimension=Infinity,onReady=null\)/);
+ assert.match(photo,/if\(typeof onReady==="function"\)onReady\(target\)/);
+ assert.match(photo,/drawTo\(out,Infinity,\(\)=>out\.toBlob/);
+ assert.doesNotMatch(photo,/const img=new Image\(\);img\.onload=finish/);
+});
