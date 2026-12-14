@@ -1,7 +1,7 @@
 import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const ARCHITECTURE_SCHEMA = "lova.architecture-model";
-export const ARCHITECTURE_ELEMENT_TYPES = Object.freeze(["wall","door","window","column","room","slab","beam","stair"]);
+export const ARCHITECTURE_ELEMENT_TYPES = Object.freeze(["wall","door","window","column","room","slab","beam","stair","dimension","text"]);
 const finite = n => Number.isFinite(n);
 const clone = v => structuredClone(v);
 
@@ -99,6 +99,9 @@ export function updateArchitectureElement(doc, id, patch) {
   const current = next.data.elements[index], merged = { ...current, ...clone(patch), id: current.id };
   for (const key of ["x", "y", "width", "height"]) if (!finite(merged[key])) throw new TypeError("Invalid geometry field: " + key);
   if (merged.width <= 0 || merged.height <= 0) throw new RangeError("Element dimensions must be positive.");
+  if(!ARCHITECTURE_ELEMENT_TYPES.includes(merged.type))throw new TypeError("Unsupported architecture element type.");
+  if(!doc.data.levels.some(level=>level.id===merged.levelId))throw new Error("Element level does not exist.");
+  if(!finite(merged.rotation))throw new TypeError("Element rotation must be finite.");
   for (const key of ["x", "y", "width", "height"]) merged[key] = snapCoordinate(merged[key], next.data.grid);
   next.data.elements[index] = merged;
   next.revision += 1; next.updatedAt = new Date().toISOString();
@@ -135,7 +138,7 @@ export function calculateArchitectureSummary(doc,levelId) {
   const elements=doc.data.elements.filter(item=>!levelId||item.levelId===levelId);
   const rooms=elements.filter(item=>item.type==="room");
   const counts=Object.fromEntries(ARCHITECTURE_ELEMENT_TYPES.map(type=>[type,elements.filter(item=>item.type===type).length]));
-  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.max(wall.width,wall.height),0),counts};
+  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),roomPerimeter:rooms.reduce((sum,room)=>sum+2*(room.width+room.height),0),slabArea:elements.filter(item=>item.type==="slab").reduce((sum,item)=>sum+item.width*item.height,0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.hypot(wall.width,wall.height),0),counts};
 }
 
 export function validateArchitectureModel(doc) {
@@ -148,7 +151,7 @@ export function validateArchitectureModel(doc) {
     if (ids.has(element.id)) errors.push("Duplicate element id: " + element.id);
     ids.add(element.id);
     if (!levels.has(element.levelId)) errors.push("Unknown level for element: " + element.id);
-    if (!ARCHITECTURE_ELEMENT_TYPES.includes(element.type)||![element.x, element.y, element.width, element.height].every(finite) || element.width <= 0 || element.height <= 0)
+    if (!ARCHITECTURE_ELEMENT_TYPES.includes(element.type)||![element.x, element.y, element.width, element.height,element.rotation].every(finite) || element.width <= 0 || element.height <= 0)
       errors.push("Invalid geometry: " + element.id);
   }
   return { valid: errors.length === 0, errors, elementCount: doc.data.elements.length };
