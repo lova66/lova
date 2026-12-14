@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#687747" />
+  <meta name="description" content="LOVA — مختبر رقمي لتحويل الأفكار إلى مشاريع قابلة للتطوير والتنفيذ." />
+  <title>LOVA | مختبر المشاريع الرقمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="announcement">مساحة واحدة للفكرة، والتصميم، والبناء، والتطوير</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="LOVA home"><span class="brand-mark">L</span><span>LOVA</span></a>
+    <nav aria-label="التنقل الرئيسي">
+      <a href="#specialties">التخصصات</a><a href="#workflow">كيف تعمل</a><a href="#workspace">مساحة العمل</a>
+    </nav>
+    <div class="header-actions"><button class="lang" id="langToggle" type="button">EN</button><a class="button button-small button-outline" href="#workspace">ابدأ مشروعك</a></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> مختبر المشاريع الرقمية</div>
+        <h1>من فكرة صغيرة<br><em>إلى مشروع متكامل.</em></h1>
+        <p>أنشئ مشروعك بالطريقة التي تناسبك: تحكّم يدوي كامل داخل مساحة عمل متخصصة، أو ابدأ بوصف فكرتك ودع الذكاء الاصطناعي يبني لك مسودة أولية قابلة للتحرير.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#workspace">أنشئ مشروعاً جديداً <span>↗</span></a><a class="text-link" href="#specialties">استكشف التخصصات <span>←</span></a></div>
+        <div class="hero-note"><span class="note-icon">✳</span><span>أدوات ومساحات عمل مصممة بحسب طبيعة كل تخصص.</span></div>
+      </div>
+      <div class="hero-visual" aria-label="معاينة مساحة عمل LOVA">
+        <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+        <div class="visual-card card-back"><span class="mini-label">PROJECT / 024</span><div class="wireframe"><i></i><i></i><i></i><b></b></div></div>
+        <div class="visual-card card-front"><div class="visual-top"><span class="live-dot"></span><span>WORKSPACE PREVIEW</span><span>•••</span></div><div class="plan-grid"><div class="plan-side"><span></span><span></span><span></span><span></span></div><div class="plan-drawing"><div class="room room-a"></div><div class="room room-b"></div><div class="room room-c"></div><div class="room room-d"></div></div></div><div class="visual-bottom"><span>Concept workspace</span><strong>01 — Design</strong></div></div>
+        <div class="floating-tag tag-top"><span>✦</span> فكرة ← مشروع</div><div class="floating-tag tag-bottom"><span class="tag-check">✓</span> قابل للتحرير والتطوير</div>
+      </div>
+    </section>
+    <section class="trust-strip"><span>منصة واحدة</span><i></i><span>24 تخصصاً</span><i></i><span>إنشاء يدوي أو بالذكاء الاصطناعي</span><i></i><span>مساحة عمل موحّدة</span></section>
+    <section class="section workspace-section" id="workspace">
+      <div class="section-heading"><div><div class="eyebrow">ابدأ من هنا</div><h2>كيف تريد إنشاء مشروعك؟</h2></div><p>اختر أسلوب العمل، ويمكنك الانتقال بينهما في أي وقت.</p></div>
+      <div class="creation-grid">
+        <article class="creation-card manual"><div class="card-icon">⌘</div><div class="card-kicker">01 / تحكّم كامل</div><h3>إنشاء يدوي</h3><p>ابدأ مساحة عمل فارغة، اختر تخصصك، واستخدم أدواته لبناء مشروعك خطوة بخطوة.</p><a href="#specialties" class="card-action">اختر التخصص والأدوات <span>↗</span></a><div class="card-decoration manual-decoration">▤</div></article>
+        <article class="creation-card ai"><div class="card-icon">✳</div><div class="card-kicker">02 / نقطة انطلاق ذكية</div><h3>إنشاء بالذكاء الاصطناعي</h3><p>اكتب وصف فكرتك لتحصل على تصور أولي منظم، ثم افتحه في مساحة العمل وعدّله بنفسك.</p><label class="idea-label" for="ideaInput">صف فكرتك باختصار</label><textarea id="ideaInput" placeholder="مثال: أريد تصميم منزل معاصر بمساحة 180 متراً..."></textarea><button class="button button-primary" id="ideaButton" type="button">جهّز وصف المشروع <span>↗</span></button><div class="card-decoration ai-decoration">✳</div></article>
+      </div>
+      <p class="prototype-note" id="ideaFeedback" role="status">ملاحظة: تجهيز المسودة الذكية يحتاج ربط مزوّد ذكاء اصطناعي فعلي؛ لا يتم إرسال بياناتك إلى خدمة غير مفعّلة.</p>
+    </section>
+    <section class="section specialties-section" id="specialties">
+      <div class="section-heading"><div><div class="eyebrow">مساحات متخصصة</div><h2>24 مجالاً، لكل مجال أدواته</h2></div><p>اختر المجال المناسب لفكرتك. ستُبنى مساحة العمل ومكتبة الأدوات بحسب التخصص.</p></div>
+      <div class="specialty-grid" id="specialtyGrid"></div>
+    </section>
+    <section class="workflow-section" id="workflow"><div class="workflow-inner"><div><div class="eyebrow light-eyebrow">منهجية LOVA</div><h2>الفكرة هي البداية.<br><em>والعمل الحقيقي هو الأساس.</em></h2></div><div class="workflow-steps"><div><b>01</b><span><strong>اختر المجال</strong><small>حدد نوع المشروع ومساحة العمل المناسبة.</small></span></div><div><b>02</b><span><strong>أنشئ وحرّر</strong><small>ابدأ يدوياً أو استخدم الذكاء الاصطناعي للمسودة الأولية.</small></span></div><div><b>03</b><span><strong>احفظ وطوّر</strong><small>نظّم ملفاتك وراجع الإصدارات وجهّز مخرجاتك.</small></span></div></div></div></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>LOVA</span></a><span>فكرة تدخل المنصة، ومشروع متكامل يخرج منها.</span><span>© LOVA</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
