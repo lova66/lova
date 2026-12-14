@@ -1,3 +1,5 @@
+import { calculateArchitectureRoofSummary } from "./architecture-roofs.mjs";
+
 const finite=value=>Number.isFinite(value);
 const rowsOf=(model,type)=>Array.isArray(model?.data?.elements)?model.data.elements.filter(item=>item?.type===type):[];
 const levelOf=(model,id)=>model?.data?.levels?.find(level=>level.id===id);
@@ -29,7 +31,8 @@ export function calculateArchitectureStructuralSchedule(model){
  return (Array.isArray(model?.data?.elements)?model.data.elements:[]).filter(item=>types.has(item?.type)).map(item=>{
   const level=levelOf(model,item.levelId),width=metric(item.width,"Structural plan width"),depth=metric(item.height,"Structural plan depth"),vertical=metric(item.properties?.zHeight??1,"Structural vertical height");
   if(width<=0||depth<=0||vertical<=0)throw new RangeError("Structural dimensions must be positive.");
-  return {id:item.id,levelName:level?.name||"—",type:item.type,label:item.label||item.type,width,depth,vertical,footprintArea:width*depth,envelopeVolume:width*depth*vertical};
+  const roof=item.type==="roof"?calculateArchitectureRoofSummary(item):null;
+  return {id:item.id,levelName:level?.name||"—",type:item.type,label:item.label||item.type,width,depth,vertical,footprintArea:width*depth,envelopeVolume:width*depth*vertical,roofProfile:roof?.profile||null,roofRise:roof?.rise??null,roofFaceCount:roof?.faceCount??null,roofSurfaceArea:roof?.slopedSurfaceArea??null};
  });
 }
 
