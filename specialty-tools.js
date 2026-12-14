@@ -231,6 +231,7 @@ function showDrafting(){
  function snapped(p){return snap.checked?{x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10}:{x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10}}
  function objectSnapped(p,excludeId=null){if(!objectSnap.checked)return p;const hit=findDraftingSnapPoint(draftingDocument,p,14,excludeId);return hit?{x:hit.x,y:hit.y}:p}
  function el(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
+ const snapIndicator=el("circle",{r:9,fill:"none",stroke:"#E98235","stroke-width":2,"stroke-dasharray":"3 2","data-snap-indicator":"1","pointer-events":"none"});snapIndicator.style.display="none";svg.append(snapIndicator);
  function render(){
   svg.querySelectorAll("[data-entity]").forEach(n=>n.remove());
   for(const item of draftingDocument.data.entities){
