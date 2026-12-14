@@ -127,6 +127,40 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
   return nearest;
 }
 
+
+export function parseDraftingPath(path){
+ if(typeof path!=="string"||!path.trim())throw new TypeError("Drafting path must be a non-empty string.");
+ const tokens=[...path.matchAll(/([ML])\s*(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s+(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)];
+ const residue=path.replace(/([ML])\s*(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s+(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi,"").replace(/[\s,]/g,"");
+ if(residue||tokens.length<2||tokens[0][1].toUpperCase()!=="M")throw new TypeError("Only absolute M/L drafting paths with at least two vertices are editable.");
+ const points=tokens.map((m,i)=>({command:i===0?"M":"L",x:Number(m[2]),y:Number(m[3])}));
+ if(!points.every(p=>finite(p.x)&&finite(p.y)))throw new TypeError("Drafting path contains invalid coordinates.");
+ return points;
+}
+function serializeDraftingPath(points){return points.map((p,i)=>(i?"L":"M")+" "+dxfNumber(p.x)+" "+dxfNumber(p.y)).join(" ")}
+export function updateDraftingPathPoint(doc,id,index,point){
+ if(!finite(point?.x)||!finite(point?.y)||!Number.isInteger(index))throw new TypeError("Path vertex and coordinates are invalid.");
+ const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||!["pencil","polyline","curve"].includes(item.type))throw new TypeError("Select an editable path entity.");
+ if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+ const points=parseDraftingPath(item.path);if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");
+ points[index]={...points[index],x:point.x,y:point.y};return updateDraftingEntity(doc,id,{path:serializeDraftingPath(points)});
+}
+export function insertDraftingPathPoint(doc,id,segmentIndex){
+ if(!Number.isInteger(segmentIndex))throw new TypeError("Path segment index must be an integer.");
+ const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||!["pencil","polyline","curve"].includes(item.type))throw new TypeError("Select an editable path entity.");
+ if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+ const points=parseDraftingPath(item.path);if(segmentIndex<0||segmentIndex>=points.length-1)throw new RangeError("Path segment index is outside the path.");
+ const a=points[segmentIndex],b=points[segmentIndex+1];points.splice(segmentIndex+1,0,{command:"L",x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ return updateDraftingEntity(doc,id,{path:serializeDraftingPath(points)});
+}
+export function removeDraftingPathPoint(doc,id,index){
+ if(!Number.isInteger(index))throw new TypeError("Path vertex index must be an integer.");
+ const item=doc?.data?.entities?.find(e=>e.id===id);if(!item||!["pencil","polyline","curve"].includes(item.type))throw new TypeError("Select an editable path entity.");
+ if(doc.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+ const points=parseDraftingPath(item.path);if(points.length<=2)throw new Error("A path must retain at least two vertices.");if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");
+ points.splice(index,1);return updateDraftingEntity(doc,id,{path:serializeDraftingPath(points)});
+}
+
 export function resizeDraftingEntity(doc,id,handle,point) {
   if(!finite(point?.x)||!finite(point?.y))throw new TypeError("Grip coordinates must be finite.");
   const item=doc?.data?.entities?.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
@@ -139,7 +173,7 @@ export function resizeDraftingEntity(doc,id,handle,point) {
     const oppositeX=handle.endsWith("w")?item.x+item.width:item.x;
     const oppositeY=handle.startsWith("n")?item.y+item.height:item.y;
     patch={x:Math.min(point.x,oppositeX),y:Math.min(point.y,oppositeY),width:Math.abs(point.x-oppositeX),height:Math.abs(point.y-oppositeY)};
-  }else throw new TypeError("This drafting entity has no resize grips.");
+  }else if(["pencil","polyline","curve"].includes(item.type)&&/^vertex-\\d+$/.test(handle)){const index=Number(handle.slice(7));const points=parseDraftingPath(item.path);if(index<0||index>=points.length)throw new RangeError("Path vertex index is outside the path.");points[index]={...points[index],x:point.x,y:point.y};patch={path:serializeDraftingPath(points)}}else throw new TypeError("This drafting entity has no resize grips.");
   return updateDraftingEntity(doc,id,patch);
 }
 
