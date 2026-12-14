@@ -70,6 +70,8 @@ async function syncLocalProjects() {
   await LOVAStorage.init();
   const projects = await LOVAStorage.getProjects();
   if (!projects.length) { status("لا توجد مشاريع محلية لمزامنتها."); return; }
+  const { error: accountError } = await supabase.rpc("ensure_my_storage_account");
+  if (accountError) { status("تعذر تهيئة مساحة الحساب: " + accountError.message); return; }
   if (!confirm("سيتم إنشاء/تحديث نسخ سحابية لمشاريعك الـ" + projects.length + ". لن تُحذف النسخ المحلية. هل تتابع؟")) return;
   $("syncProjects").disabled = true;
   let completed = 0;
