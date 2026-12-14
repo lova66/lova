@@ -63,3 +63,8 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - The selected drawing scale (1:20, 1:50, 1:100, 1:200) is applied as a real metric conversion. The composer refuses views that exceed their assigned viewport instead of silently shrinking them.
 - The Architecture Studio export controls now let users choose A3/A2 and scale, then download an SVG sheet. This is vector output, not a certified PDF plotting pipeline; users must inspect the output and print at actual size.
 - Automated tests cover A3/A2 layouts, included views and title block, invalid scales/formats, and overflow refusal.
+
+
+## Architectural preview lighting
+- The 3D preview now exposes sunlight azimuth, sunlight elevation, and ambient-light controls. Directional face shading is calculated from each mesh/roof face normal, so changing the light direction changes the rendered face values.
+- Material presets remain editable and saved on model elements. This is a lightweight architectural visualization preview; it is not physically based rendering, global illumination, shadow mapping, or a photorealistic renderer.
