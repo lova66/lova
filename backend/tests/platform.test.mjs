@@ -84,7 +84,7 @@ test("runtime reports provider inventory and only marks a responding worker heal
   const worker=http.createServer((req,res)=>{
     assert.equal(req.url,"/health/ready");
     res.writeHead(200,{"content-type":"application/json"});
-    res.end(JSON.stringify({capabilities:["remote_desktop"]}));
+    res.end(JSON.stringify({ok:true,capabilities:["remote_desktop"]}));
   });
   worker.listen(workerPort,"127.0.0.1");await once(worker,"listening");
   const runtime=spawn(process.execPath,[path.join(root,"runtime.mjs")],{env:{...process.env,PORT:String(runtimePort),DESKTOP_POOL_ENABLED:"true",ORACLE_WORKER_URL:"http://127.0.0.1:"+workerPort,GOOGLE_WORKER_URL:""},stdio:"ignore"});
@@ -101,4 +101,19 @@ test("runtime reports provider inventory and only marks a responding worker heal
   assert.equal(capabilities.desktop_sessions.available,false);
   assert.equal(capabilities.session_launch_enabled,false);
   assert.equal(capabilities.desktop_sessions.state,"worker_reachable_adapter_missing");
+});
+
+test("runtime rejects HTTP 200 workers that do not declare readiness",async t=>{
+  const workerPort=await freePort(),runtimePort=await freePort();
+  const worker=http.createServer((req,res)=>{
+    res.writeHead(200,{"content-type":"application/json"});
+    res.end(JSON.stringify({ok:false,state:"starting"}));
+  });
+  worker.listen(workerPort,"127.0.0.1");await once(worker,"listening");
+  const runtime=spawn(process.execPath,[path.join(root,"runtime.mjs")],{env:{...process.env,PORT:String(runtimePort),DESKTOP_POOL_ENABLED:"true",ORACLE_WORKER_URL:"",GOOGLE_WORKER_URL:"http://127.0.0.1:"+workerPort},stdio:"ignore"});
+  t.after(()=>{runtime.kill("SIGTERM");worker.close()});
+  await wait("http://127.0.0.1:"+runtimePort+"/health/live",runtime);
+  const body=await (await fetch("http://127.0.0.1:"+runtimePort+"/v1/providers")).json();
+  assert.equal(body.available_count,0);
+  assert.equal(body.providers.find(x=>x.provider==="google_cloud_run").state,"not_ready");
 });
