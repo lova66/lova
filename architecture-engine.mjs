@@ -10,6 +10,8 @@ export const ARCHITECTURE_LAYERS = Object.freeze([
  {id:"dimensions",name:"الأبعاد",visible:true,locked:false},
  {id:"annotations",name:"التسميات",visible:true,locked:false}
 ]);
+export const ARCHITECTURE_DEFAULT_HEIGHTS = Object.freeze({wall:3,door:2.1,window:1.2,column:3,slab:0.2,beam:0.4,stair:1.5,room:0.02,dimension:0.01,text:0.01});
+const defaultHeight = type => ARCHITECTURE_DEFAULT_HEIGHTS[type] ?? 1;
 const layerForType = type => ({wall:"walls",door:"openings",window:"openings",room:"spaces",column:"structure",slab:"structure",beam:"structure",stair:"structure",dimension:"dimensions",text:"annotations"})[type] || "annotations";
 export function migrateArchitectureLayers(doc) {
  ensureArchitecture(doc);
@@ -132,7 +134,7 @@ export function addArchitectureElement(doc, element) {
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
     width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
     rotation: finite(element.rotation) ? element.rotation : 0,
-    properties: clone(element.properties || {}),
+    properties: {zHeight:defaultHeight(element.type),...clone(element.properties || {})},
     label: typeof element.label==="string"?element.label:""
   };
   if (normalized.width <= 0 || normalized.height <= 0) throw new RangeError("Element is smaller than the active grid.");
@@ -156,6 +158,7 @@ export function updateArchitectureElement(doc, id, patch) {
   if(!doc.data.levels.some(level=>level.id===merged.levelId))throw new Error("Element level does not exist.");
   if(Array.isArray(doc.data.layers)&&!doc.data.layers.some(layer=>layer.id===merged.layerId))throw new Error("Element layer does not exist.");
   if(!finite(merged.rotation))throw new TypeError("Element rotation must be finite.");
+  if(merged.properties?.zHeight!==undefined&&(!finite(merged.properties.zHeight)||merged.properties.zHeight<=0))throw new RangeError("Element 3D height must be positive.");
   for (const key of ["x", "y", "width", "height"]) merged[key] = snapCoordinate(merged[key], next.data.grid);
   next.data.elements[index] = merged;
   next.revision += 1; next.updatedAt = new Date().toISOString();
@@ -192,7 +195,7 @@ export function calculateArchitectureSummary(doc,levelId) {
   const elements=doc.data.elements.filter(item=>!levelId||item.levelId===levelId);
   const rooms=elements.filter(item=>item.type==="room");
   const counts=Object.fromEntries(ARCHITECTURE_ELEMENT_TYPES.map(type=>[type,elements.filter(item=>item.type===type).length]));
-  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),roomPerimeter:rooms.reduce((sum,room)=>sum+2*(room.width+room.height),0),slabArea:elements.filter(item=>item.type==="slab").reduce((sum,item)=>sum+item.width*item.height,0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.max(wall.width,wall.height),0),counts};
+  return {elementCount:elements.length,roomCount:rooms.length,roomArea:rooms.reduce((sum,room)=>sum+room.width*room.height,0),roomPerimeter:rooms.reduce((sum,room)=>sum+2*(room.width+room.height),0),slabArea:elements.filter(item=>item.type==="slab").reduce((sum,item)=>sum+item.width*item.height,0),approximateVolume:elements.filter(item=>["wall","column","slab","beam"].includes(item.type)).reduce((sum,item)=>sum+item.width*item.height*(item.properties?.zHeight??defaultHeight(item.type)),0),wallLength:elements.filter(item=>item.type==="wall").reduce((sum,wall)=>sum+Math.max(wall.width,wall.height),0),counts};
 }
 
 export function validateArchitectureModel(doc) {
