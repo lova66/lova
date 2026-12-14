@@ -57,7 +57,11 @@ export function analyzeArchitectureModel(model){
   if(!supported)warnings.push({code:"opening_without_wall",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,message:"فتحة غير متصلة بجدار مطابق في هذا الطابق."});
   const sill=opening.type==="window"?Number(opening.properties?.sillHeight??.9):0;
   const top=sill+Number(opening.properties?.zHeight??(opening.type==="door"?2.1:1.2));
-  const host=walls.find(wall=>wall.levelId===opening.levelId&&Math.abs((wall.width>=wall.height?wall.y+wall.height/2:wall.x+wall.width/2)-crossCenter)<=(Math.min(wall.width,wall.height)+(alongHorizontal?opening.height:opening.width))/2+.15);
+  const host=walls.find(wall=>{
+   if(wall.levelId!==opening.levelId||(wall.width>=wall.height)!==alongHorizontal)return false;
+   const wallCross=alongHorizontal?wall.y+wall.height/2:wall.x+wall.width/2,band=Math.min(wall.width,wall.height),wallStart=alongHorizontal?wall.x:wall.y,wallEnd=wallStart+(alongHorizontal?wall.width:wall.height);
+   return Math.abs(wallCross-crossCenter)<=(band+(alongHorizontal?opening.height:opening.width))/2+.15&&Math.min(end,wallEnd)-Math.max(start,wallStart)>=.05;
+  });
   if(host&&top>Number(host.properties?.zHeight??3)+1e-8)warnings.push({code:"opening_exceeds_wall_height",severity:"warning",levelName:levelName(opening.levelId),elementId:opening.id,message:"ارتفاع الفتحة أو جلسة النافذة يتجاوز ارتفاع الجدار المحتمل."});
  }
  const rooms=elements.filter(item=>item.type==="room");
