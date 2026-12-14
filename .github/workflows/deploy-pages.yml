@@ -32,14 +32,17 @@ jobs:
           node --check account.js
           node --check owner.js
           node --check cloud-sync.mjs
-          node --check workspace-cloud-sync.mjs\n          node --input-type=module --check < editor-core.mjs
+          node --check workspace-cloud-sync.mjs
+          node --input-type=module --check < editor-core.mjs
           node --input-type=module --check < architecture-engine.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
           node --input-type=module --check < decor3d.js
       - name: Run cloud synchronization tests
         run: node --test tests/cloud-sync.test.mjs
-      - name: Test native editor document core\n        run: node --test tests/editor-core.test.mjs\n      - name: Test architecture engine
+      - name: Test native editor document core
+        run: node --test tests/editor-core.test.mjs
+      - name: Test architecture engine
         run: node --test tests/architecture-engine.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
