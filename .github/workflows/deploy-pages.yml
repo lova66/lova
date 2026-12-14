@@ -38,6 +38,7 @@ jobs:
           node --input-type=module --check < architecture-engine.mjs
           node --input-type=module --check < architecture-schedules.mjs
           node --input-type=module --check < architecture-roofs.mjs
+          node --input-type=module --check < architecture-mesh.mjs
           node --input-type=module --check < interior-engine.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < specialty-tools.js
