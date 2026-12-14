@@ -118,3 +118,13 @@ export function associateDraftingDimension(doc,dimensionId,targetEntityId) {
   d.targetEntityId=line.id;d.x=line.x;d.y=line.y;d.x2=line.x2;d.y2=line.y2;
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
+
+export function constrainDraftingPoint(start,end,mode="free") {
+  if(!finite(start?.x)||!finite(start?.y)||!finite(end?.x)||!finite(end?.y))throw new TypeError("Constraint coordinates must be finite.");
+  const dx=end.x-start.x,dy=end.y-start.y;
+  if(mode==="free")return {x:end.x,y:end.y};
+  if(mode==="horizontal")return {x:end.x,y:start.y};
+  if(mode==="vertical")return {x:start.x,y:end.y};
+  if(mode==="diagonal-45"){const length=Math.max(Math.abs(dx),Math.abs(dy));return {x:start.x+Math.sign(dx||1)*length,y:start.y+Math.sign(dy||1)*length}}
+  throw new TypeError("Unsupported geometric constraint.");
+}
