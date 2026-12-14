@@ -1,0 +1,56 @@
+import { createDocument, validateDocument } from "./editor-core.mjs";
+
+export const DRAFTING_SCHEMA = "lova.architectural-drafting";
+export const DRAFTING_TOOLS = Object.freeze(["select","pencil","line","rectangle","ellipse","dimension","text","eraser"]);
+const clone = value => structuredClone(value);
+const finite = value => Number.isFinite(value);
+
+export function createDraftingDocument({id,title="لوحة رسم معماري",width=420,height=297,scale="1:100"}={}) {
+  if(!id) throw new TypeError("Drafting document id is required.");
+  if(!finite(width)||width<=0||!finite(height)||height<=0) throw new RangeError("Sheet dimensions must be positive.");
+  return createDocument({id,specialty:"architecture",title,units:"mm",data:{domainSchema:DRAFTING_SCHEMA,sheet:{width,height,scale,orientation:width>=height?"landscape":"portrait"},layers:[{id:"construction",name:"خطوط الإنشاء",visible:true,locked:false},{id:"dimensions",name:"الأبعاد",visible:true,locked:false},{id:"annotations",name:"التسميات",visible:true,locked:false}],activeLayerId:"construction",entities:[]}});
+}
+export function validateDraftingDocument(doc) {
+  const base=validateDocument(doc);const errors=[...base.errors];
+  if(doc?.specialty!=="architecture"||doc?.data?.domainSchema!==DRAFTING_SCHEMA) errors.push("Not a LOVA Drafting Studio document.");
+  if(!Array.isArray(doc?.data?.entities)) errors.push("Drafting entities must be an array.");
+  else for(const [i,e] of doc.data.entities.entries()){
+    if(!e||!DRAFTING_TOOLS.includes(e.type)||e.type==="select"||e.type==="eraser")errors.push("Invalid drafting entity at "+i+".");
+    if(![e.x,e.y,e.x2,e.y2,e.width,e.height].filter(v=>v!==undefined).every(finite))errors.push("Invalid drafting coordinates at "+i+".");
+    if(typeof e.id!=="string"||!e.id)errors.push("Drafting entity id is required at "+i+".");
+  }
+  return {valid:errors.length===0,errors};
+}
+export function addDraftingEntity(doc,entity) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  if(!entity||!DRAFTING_TOOLS.includes(entity.type)||["select","eraser"].includes(entity.type))throw new TypeError("Unsupported drafting entity type.");
+  const values=[entity.x,entity.y,entity.x2,entity.y2,entity.width,entity.height].filter(v=>v!==undefined);
+  if(!values.every(finite))throw new TypeError("Drafting coordinates must be finite.");
+  const next=clone(doc);const id=entity.id||"draft-"+(next.data.entities.length+1);
+  if(next.data.entities.some(e=>e.id===id))throw new Error("Duplicate drafting entity id.");
+  const layerId=entity.layerId||next.data.activeLayerId;
+  const layer=next.data.layers.find(l=>l.id===layerId);if(!layer||layer.locked)throw new Error("The target drafting layer is unavailable or locked.");
+  next.data.entities.push({...clone(entity),id,layerId});next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function updateDraftingEntity(doc,id,patch) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)throw new Error("Drafting entity not found.");
+  const layer=next.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
+  const merged={...item,...clone(patch),id};
+  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates must be finite.");
+  Object.assign(item,merged);next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function removeDraftingEntity(doc,id) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  const next=clone(doc),item=next.data.entities.find(e=>e.id===id);if(!item)return next;
+  if(next.data.layers.find(l=>l.id===item.layerId)?.locked)throw new Error("The selected drafting layer is locked.");
+  next.data.entities=next.data.entities.filter(e=>e.id!==id);next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function updateDraftingLayer(doc,id,patch) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  const next=clone(doc),layer=next.data.layers.find(l=>l.id===id);if(!layer)throw new Error("Drafting layer not found.");
+  if(patch.name!==undefined){if(typeof patch.name!=="string"||!patch.name.trim())throw new TypeError("Layer name is required.");layer.name=patch.name.trim();}
+  if(patch.visible!==undefined)layer.visible=Boolean(patch.visible);
+  if(patch.locked!==undefined)layer.locked=Boolean(patch.locked);
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
