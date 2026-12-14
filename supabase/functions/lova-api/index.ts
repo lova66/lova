@@ -126,6 +126,22 @@ const apps = [
     "execution": "web_app",
     "state": "not_provisioned",
     "integration": "verified_web_host_or_library_integration_required"
+  },
+  {
+    "id": "mermaid",
+    "name": "Mermaid Diagram Studio",
+    "category": "diagrams",
+    "execution": "embedded",
+    "state": "available",
+    "integration": "lova_workspace_mermaid_editor"
+  },
+  {
+    "id": "pyodide",
+    "name": "Python Browser Runtime",
+    "category": "scientific_computing",
+    "execution": "embedded",
+    "state": "available",
+    "integration": "isolated_pyodide_webassembly_runtime"
   }
 ];
 const allowedOrigins = new Set(["https://zyndawd63-ops.github.io","http://localhost:5173","http://localhost:8080"]);
