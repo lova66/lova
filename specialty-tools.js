@@ -7,6 +7,14 @@ const access = $("specialtyAccessFilter");
 const grid = $("specialtyToolsGrid");
 const count = $("specialtyToolsCount");
 const status = $("specialtyToolsStatus");
+const programSelect = $("externalProgramSelect");
+const programCount = $("externalProgramCount");
+const programPanel = $("externalProgramPanel");
+const programName = $("externalProgramName");
+const programDescription = $("externalProgramDescription");
+const programSpecialties = $("externalProgramSpecialties");
+const programLaunch = $("externalProgramLaunch");
+let selectedProgramKey = "";
 let specialties = [];
 let catalogTools = [];
 let selectedSlug = "";
@@ -147,7 +155,7 @@ function render() {
   const filter=access?.value||"all";
   const specialty=specialties.find(item=>item.slug===selectedSlug);
   const editors=embeddedEditors.filter(item=>item.specialties.includes(selectedSlug));
-  const tools=catalogTools.filter(item=>item.specialties.includes(selectedSlug));
+  const tools=catalogTools;
   const matchingEditors=editors.filter(item=>!term||[item.name,item.description].some(value=>value.toLocaleLowerCase().includes(term)));
   const matchingTools=tools.filter(item=>(filter==="all"||filter===item.access_type)&&(!term||[item.name_ar,item.name_en,...item.aliases,...item.descriptions,item.platform].some(value=>String(value||"").toLocaleLowerCase().includes(term))));
   grid.replaceChildren();
@@ -170,16 +178,52 @@ function render() {
   const visible=(showEditors?matchingEditors.length:0)+(showExternal?matchingTools.length:0);
   count.textContent=visible+" أداة متاحة";
   setStatus(specialty
-    ? specialty.name_ar+": "+matchingEditors.length+" محررات داخلية و"+matchingTools.length+" أدوات خارجية بعد إزالة التكرار."
-    : "اختر تخصصاً لعرض أدواته.");
+    ? specialty.name_ar+": "+matchingEditors.length+" محررات داخلية و"+matchingTools.length+" برنامجاً خارجياً متاحاً لجميع التخصصات بعد إزالة التكرار."
+    : "اختر تخصصاً للمحررات الداخلية؛ البرامج الخارجية الموحدة متاحة لجميع التخصصات.");
   if(!visible){const empty=document.createElement("p");empty.className="specialty-tools-empty";empty.textContent="لا توجد أدوات مطابقة لهذا البحث أو الفلتر.";grid.append(empty)}
+}
+
+function showSelectedProgram() {
+  const key=programSelect?.value || "";
+  const tool=catalogTools.find(item=>item.key===key);
+  selectedProgramKey=key;
+  if(!programPanel)return;
+  if(!tool){programPanel.hidden=true;return}
+  programPanel.hidden=false;
+  if(programName)programName.textContent=tool.name_ar || tool.name_en || "برنامج خارجي";
+  if(programDescription)programDescription.textContent=tool.descriptions[0] || "لا يتوفر وصف تفصيلي مسجل لهذا البرنامج في الكتالوج.";
+  if(programSpecialties){
+    const labels=tool.specialties.map(slug=>specialties.find(item=>item.slug===slug)?.name_ar || slug);
+    programSpecialties.textContent="التخصصات المسجلة: "+(labels.length?labels.join("، "):"متاح في المكتبة العامة");
+  }
+  if(programLaunch){
+    if(tool.official_url){programLaunch.href=tool.official_url;programLaunch.hidden=false}
+    else{programLaunch.removeAttribute("href");programLaunch.hidden=true}
+  }
+}
+
+function populateProgramSwitcher(){
+  if(!programSelect)return;
+  programSelect.replaceChildren();
+  const placeholder=document.createElement("option");
+  placeholder.value="";placeholder.textContent="اختر برنامجاً من المكتبة الموحدة ("+catalogTools.length+")";
+  programSelect.append(placeholder);
+  for(const tool of catalogTools){
+    const option=document.createElement("option");
+    option.value=tool.key;
+    option.textContent=(tool.name_ar || tool.name_en || "برنامج")+(tool.name_en && tool.name_ar ? " — "+tool.name_en : "");
+    programSelect.append(option);
+  }
+  if(programCount)programCount.textContent=catalogTools.length+" برنامجاً خارجياً موحداً متاحاً لكل التخصصات";
+  programSelect.addEventListener("change",showSelectedProgram);
 }
 
 async function init(){
   if(!select||!grid)return;
   try{
     [specialties,catalogTools]=await Promise.all([listSpecializations(),listTools({limit:500})]);
-    catalogTools=mergeCatalogRows(catalogTools);
+    catalogTools=mergeCatalogRows(catalogTools).map((tool,index)=>({...tool,key:"program-"+index}));
+    populateProgramSwitcher();
     select.replaceChildren();
     for(const specialty of specialties){const option=document.createElement("option");option.value=specialty.slug;option.textContent=specialty.name_ar+" — "+specialty.name_en;select.append(option)}
     matchProjectSpecialty();
