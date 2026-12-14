@@ -255,4 +255,47 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
   }
   return summary;
 }
+
+export async function listProjectVersions({supabase,remoteId,limit=20}){
+  if(!UUID.test(String(remoteId||"")))throw new Error("معرّف المشروع السحابي غير صالح.");
+  const safeLimit=Math.max(1,Math.min(20,Number(limit)||20));
+  const {data,error}=await supabase.from("lova_project_versions")
+    .select("id,version_no,project_name,source_updated_at,created_at")
+    .eq("project_id",remoteId).order("version_no",{ascending:false}).limit(safeLimit);
+  if(error)throw error;
+  return Array.isArray(data)?data:[];
+}
+
+export async function restoreProjectVersion({supabase,storage,remoteId,localId,versionId}){
+  if(!UUID.test(String(remoteId||""))||!UUID.test(String(versionId||"")))throw new Error("معرّف النسخة أو المشروع غير صالح.");
+  const {data:version,error:versionError}=await supabase.from("lova_project_versions")
+    .select("id,project_id,project_name,workspace_state")
+    .eq("id",versionId).eq("project_id",remoteId).single();
+  if(versionError)throw versionError;
+  const state=version?.workspace_state;
+  if(!state||state.version!==2||!state.project||typeof state.project!=="object")throw new Error("صيغة النسخة غير مدعومة؛ لم نغيّر المشروع.");
+  const restored=await restoreAssets(state.project,supabase);
+  const localRows=await storage.getProjects();
+  const current=localRows.find(item=>item.id===localId||item.remoteId===remoteId);
+  if(!current)throw new Error("لم نعثر على النسخة المحلية المقابلة؛ لم نغيّر المشروع.");
+  const now=new Date().toISOString();
+  const payload={
+    name:String(version.project_name||restored.name||current.name||"مشروع دون اسم").slice(0,120),
+    description:String(restored.description??current.description??"").slice(0,12000),
+    specialization_slug:restored.specialtySlug||null,
+    workspace_state:state,
+    updated_at:now
+  };
+  const {data:updated,error:updateError}=await supabase.from("lova_projects")
+    .update(payload).eq("id",remoteId).select("updated_at").single();
+  if(updateError)throw updateError;
+  const project={
+    ...current,...restored,id:current.id,remoteId,name:payload.name,
+    createdAt:current.createdAt||restored.createdAt||now,
+    updatedAt:now,remoteSyncedAt:updated.updated_at,remoteSyncedLocalUpdatedAt:now
+  };
+  await storage.saveProject(project);
+  return project;
+}
+
 export const cloudSyncInternals={isDataUrl,isAssetMarker,externalizeAssets,restoreAssets,hashBlob};
