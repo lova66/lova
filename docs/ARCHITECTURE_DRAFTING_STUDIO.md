@@ -17,6 +17,7 @@ First native program in the architecture suite. It is implemented as an independ
 ## Deliberate limitations
 - The current scale selector records the drawing sheet scale; it does not yet convert pointer coordinates into calibrated physical measurements or guarantee print scale.
 - Entity selection and drag-to-move are implemented, including translation of freehand path geometry.
+- Direct SVG grip handles resize line/dimension endpoints and rectangle/ellipse corners. Grip edits pass through the drafting engine and respect locked layers.
 - Grid snapping is available at 1 m increments; disabling snapping retains tenths of the internal drawing unit.
 - Optional object snapping targets visible entity endpoints, line midpoints, rectangle corners, and centers. A tested geometry service ignores hidden layers and validates snap inputs.
 - A property inspector edits entity coordinates and dimensions. Arrow keys move a selected entity; Shift increases the movement increment. Delete removes it; Ctrl+Z/Ctrl+Y navigate the current editor history.
