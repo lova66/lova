@@ -128,3 +128,42 @@ export function constrainDraftingPoint(start,end,mode="free") {
   if(mode==="diagonal-45"){const length=Math.max(Math.abs(dx),Math.abs(dy));return {x:start.x+Math.sign(dx||1)*length,y:start.y+Math.sign(dy||1)*length}}
   throw new TypeError("Unsupported geometric constraint.");
 }
+
+const dxfNumber=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):"0";
+const toDxfPoint=value=>dxfNumber(value*100);
+export function exportDraftingDxf(doc) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  const rows=["0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","ENTITIES"];
+  const emit=(type,groups)=>{rows.push("0",type,...groups.flatMap(([code,value])=>[String(code),String(value)]))};
+  for(const item of doc.data.entities){
+    const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
+    const base=[[8,(layer?.name||"LOVA").replace(/[<>/\\":;?*|=,]/g,"_")]];
+    if(item.type==="line")emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);
+    else if(item.type==="rectangle"){const x=toDxfPoint(item.x),y=toDxfPoint(item.y),x2=toDxfPoint(item.x+item.width),y2=toDxfPoint(item.y+item.height);emit("LWPOLYLINE",[...base,[90,4],[70,1],[10,x],[20,y],[10,x2],[20,y],[10,x2],[20,y2],[10,x],[20,y2]])}
+    else if(item.type==="ellipse"){const rx=Math.abs(item.width)/2,ry=Math.abs(item.height)/2;if(rx>0&&ry>0)emit("ELLIPSE",[...base,[10,toDxfPoint(item.x+rx)],[20,toDxfPoint(item.y+ry)],[30,0],[11,toDxfPoint(rx)],[21,0],[31,0],[40,dxfNumber(ry/rx)]])}
+    else if(item.type==="pencil"){const points=Array.from((item.path||"").matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g),m=>[Number(m[1]),Number(m[2])]);if(points.length>1)emit("LWPOLYLINE",[...base,[90,points.length],[70,0],...points.flatMap(([x,y])=>[[10,toDxfPoint(x)],[20,toDxfPoint(y)]])])}
+    else if(item.type==="text")emit("TEXT",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[40,dxfNumber((item.fontSize||20)*100)],[1,String(item.text||"").replace(/[\r\n]/g," ")]]);
+    else if(item.type==="dimension"){emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);emit("TEXT",[...base,[10,toDxfPoint((item.x+item.x2)/2)],[20,toDxfPoint((item.y+item.y2)/2)],[30,0],[40,250],[1,dxfNumber(Math.hypot(item.x2-item.x,item.y2-item.y)*10)+" m"]])}
+  }
+  rows.push("0","ENDSEC","0","EOF");return rows.join("\n")+"\n";
+}
+export function importDraftingDxf(doc,source) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  if(typeof source!=="string"||source.length>20_000_000)throw new TypeError("DXF source must be a text file smaller than 20 MB.");
+  const lines=source.replace(/\r/g,"").split("\n");if(lines.length%2)lines.pop();
+  const pairs=[];for(let i=0;i<lines.length;i+=2){const code=Number(lines[i].trim());if(Number.isInteger(code))pairs.push([code,lines[i+1]??""])}
+  let inEntities=false,records=[],record=null;
+  for(const pair of pairs){if(pair[0]===2&&pair[1].trim().toUpperCase()==="ENTITIES"){inEntities=true;continue}if(inEntities&&pair[0]===0&&pair[1].trim().toUpperCase()==="ENDSEC"){if(record)records.push(record);break}if(!inEntities)continue;if(pair[0]===0){if(record)records.push(record);record={type:pair[1].trim().toUpperCase(),groups:[]}}else if(record)record.groups.push(pair)}
+  let next=doc;let imported=0;
+  const get=(groups,code,fallback=0)=>{const pair=groups.find(g=>g[0]===code);const value=pair?Number(pair[1]):fallback;return Number.isFinite(value)?value:fallback};
+  const text=(groups,code)=>groups.find(g=>g[0]===code)?.[1]??"";
+  const add=entity=>{next=addDraftingEntity(next,{...entity,id:"dxf-"+(next.data.entities.length+1),layerId:next.data.activeLayerId});imported++};
+  for(const record of records){const g=record.groups;
+    if(record.type==="LINE")add({type:"line",x:get(g,10)/100,y:get(g,20)/100,x2:get(g,11)/100,y2:get(g,21)/100});
+    else if(record.type==="CIRCLE"){const r=get(g,40)/100;if(r>0)add({type:"ellipse",x:(get(g,10)-r*100)/100,y:(get(g,20)-r*100)/100,width:2*r,height:2*r})}
+    else if(record.type==="ELLIPSE"){const cx=get(g,10)/100,cy=get(g,20)/100,rx=Math.hypot(get(g,11),get(g,21))/100,ratio=get(g,40);if(rx>0&&ratio>0&&Math.abs(get(g,21))<1e-6)add({type:"ellipse",x:cx-rx,y:cy-rx*ratio,width:2*rx,height:2*rx*ratio})}
+    else if(record.type==="TEXT"){const value=text(g,1);if(value)add({type:"text",x:get(g,10)/100,y:get(g,20)/100,text:value,fontSize:get(g,40,250)/100})}
+    else if(record.type==="LWPOLYLINE"){const xs=g.filter(p=>p[0]===10).map(p=>Number(p[1])/100),ys=g.filter(p=>p[0]===20).map(p=>Number(p[1])/100),points=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>finite(p.x)&&finite(p.y));if(points.length<2)continue;const closed=(get(g,70)&1)===1;const unique=points.length===4&&closed;const xs2=points.map(p=>p.x),ys2=points.map(p=>p.y),axis=unique&&new Set(xs2).size===2&&new Set(ys2).size===2;if(axis)add({type:"rectangle",x:Math.min(...xs2),y:Math.min(...ys2),width:Math.max(...xs2)-Math.min(...xs2),height:Math.max(...ys2)-Math.min(...ys2)});else{const path=points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")+(closed?" L"+points[0].x+" "+points[0].y:"");add({type:"pencil",x:points[0].x,y:points[0].y,path})}}
+  }
+  return {document:next,imported};
+}
