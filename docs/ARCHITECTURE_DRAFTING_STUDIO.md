@@ -15,6 +15,7 @@ First native program in the architecture suite. It is implemented as an independ
 - Automated engine tests cover document creation, edit lifecycle, layer locking, invalid input, snapping, grips, associative dimensions, DXF exchange, arc/path geometry, and CAD modification commands.
 
 ## Deliberate limitations
+- Front elevations and vertical sections now annotate each projected wall with automatic horizontal span and vertical height dimensions in metres. These are derived from editable wall geometry and height properties; review crowded or overlapping annotations manually before issuing drawings.
 - The scale selector drives calibrated A3 SVG sheet export; this is not a certified plotter/PDF pipeline.
 - Entity selection and drag-to-move are implemented, including translation of freehand path geometry.
 - Direct SVG grip handles resize line/dimension endpoints, rectangle/ellipse corners, arc centers/radii/end angles, and every editable M/L path vertex. Path vertices can also be inserted at segment midpoints or removed while retaining at least two points. Grip edits pass through the drafting engine and respect locked layers.
