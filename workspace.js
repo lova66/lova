@@ -41,7 +41,7 @@ async function initWorkspace(){
  const modeTools={draw:"pen",plan:"wall",diagram:"node",image:"pen"};
  function setWorkspaceMode(mode){document.querySelectorAll(".workspace-mode").forEach(item=>item.classList.toggle("active",item.dataset.mode===mode));const panel=document.getElementById("imageTools");if(panel)panel.hidden=mode!=="image";const planPanel=document.getElementById("planToolPanel"),diagramPanel=document.getElementById("diagramToolPanel");if(planPanel)planPanel.hidden=mode!=="plan";if(diagramPanel)diagramPanel.hidden=mode!=="diagram";const labels={draw:"محرر الرسم: استخدم القلم والأشكال والنصوص.",plan:"مخطط 2D: جدران وأبواب ونوافذ وغرف وقياسات تقريبية.",diagram:"المخططات: صناديق وعقد دائرية وأسهم ربط.",image:"تحرير الصور: أضف صورة واضبطها داخل المشروع."};activateTool(modeTools[mode]||"pen",mode);hint.textContent=labels[mode]||toolHints[tool]}
  document.querySelectorAll(".workspace-mode").forEach(button=>button.addEventListener("click",()=>setWorkspaceMode(button.dataset.mode)));
- if(project.activeTool&&toolHints[project.activeTool])activateTool(project.activeTool,project.activeMode);
+ if(["draw","plan","diagram","image"].includes(project.activeMode))setWorkspaceMode(project.activeMode);else if(project.activeTool&&toolHints[project.activeTool])activateTool(project.activeTool,project.activeMode);
 
  const imageImport=document.getElementById("imageImport");
  if(imageImport)imageImport.addEventListener("change",event=>{
