@@ -35,7 +35,7 @@ export function createArchitectureModel({ id, title = "مخطط معماري", u
   const document = createDocument({
     id, specialty: "architecture", title, units,
     data: {
-      domainSchema: ARCHITECTURE_SCHEMA, grid,
+      domainSchema: ARCHITECTURE_SCHEMA, grid, layers: clone(ARCHITECTURE_LAYERS),
       levels: [{ id: "level-1", name: "الطابق الأرضي", elevation: 0 }],
       elements: [], views: [{ id: "plan-ground", type: "plan", levelId: "level-1", name: "المسقط الأرضي" }]
     }
@@ -98,9 +98,12 @@ export function addArchitectureElement(doc, element) {
   if (![x, y, width, height].every(finite) || width <= 0 || height <= 0)
     throw new RangeError("Element geometry must use finite coordinates and positive dimensions.");
   const grid = doc.data.grid;
+  const selectedLayer=doc.data.layers?.find(layer=>layer.id===(element.layerId||layerForType(element.type)));
+  if(selectedLayer?.locked)throw new Error("Architecture layer is locked.");
   const normalized = {
     id: element.id || globalThis.crypto?.randomUUID?.() || "element-" + (doc.data.elements.length + 1),
     type: element.type,
+    layerId: element.layerId || layerForType(element.type),
     levelId: element.levelId || doc.data.levels[0].id,
     x: snapCoordinate(x, grid), y: snapCoordinate(y, grid),
     width: Math.max(grid, snapCoordinate(width, grid)), height: Math.max(grid, snapCoordinate(height, grid)),
@@ -121,6 +124,8 @@ export function updateArchitectureElement(doc, id, patch) {
   const next = clone(doc), index = next.data.elements.findIndex(item => item.id === id);
   if (index < 0) throw new Error("Architecture element not found.");
   const current = next.data.elements[index], merged = { ...current, ...clone(patch), id: current.id };
+  const currentLayer=next.data.layers?.find(layer=>layer.id===current.layerId);
+  if(currentLayer?.locked)throw new Error("Architecture layer is locked.");
   for (const key of ["x", "y", "width", "height"]) if (!finite(merged[key])) throw new TypeError("Invalid geometry field: " + key);
   if (merged.width <= 0 || merged.height <= 0) throw new RangeError("Element dimensions must be positive.");
   if(!ARCHITECTURE_ELEMENT_TYPES.includes(merged.type))throw new TypeError("Unsupported architecture element type.");
