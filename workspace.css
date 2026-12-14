@@ -184,3 +184,40 @@
 .integrated-data-table th input{width:100%;min-width:90px;box-sizing:border-box;font:inherit}
 .integrated-data-table td button{white-space:nowrap}
 @media(max-width:640px){.integrated-cad-wrap svg{min-width:720px}.integrated-cad-wrap{max-height:70vh}}
+
+
+/* Focused, application-like editor experience */
+body.lova-program-focused .work-title-row,
+body.lova-program-focused .workspace-switcher,
+body.lova-program-focused .integrated-program-switcher,
+body.lova-program-focused .integrated-program-panel,
+body.lova-program-focused .editor-hint,
+body.lova-program-focused .notes-panel{display:none!important}
+body.lova-program-focused .work-main{padding:18px clamp(12px,2.5vw,28px);min-height:calc(100vh - 70px)}
+body.lova-program-focused .workbench{min-height:calc(100vh - 70px)}
+body.lova-program-focused .lova-program-toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 12px;margin:0 0 14px;border:1px solid #e1e5d9;border-radius:12px;background:#fff;box-shadow:0 5px 18px #30352b0d}
+.lova-program-toolbar>strong{font-size:14px;color:var(--olive-dark);min-width:0;flex:1}
+.lova-program-toolbar .lova-program-back{white-space:nowrap;border:1px solid #dce2d2;border-radius:8px;background:#f4f6ef;color:#435331;padding:9px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.lova-program-toolbar .lova-program-back:hover{background:#e9eddf}
+.lova-program-autosave{font-size:10px;color:#6b705f;white-space:nowrap}
+body.lova-native-editor .work-sidebar{display:none!important}
+body.lova-native-editor .workbench{display:block}
+body.lova-native-editor .specialty-tools-panel{display:block!important;padding:0;border:0;background:transparent}
+body.lova-native-editor .specialty-tools-heading,
+body.lova-native-editor .specialty-tools-filters,
+body.lova-native-editor .specialty-tools-grid,
+body.lova-native-editor .specialty-tools-footnote,
+body.lova-native-editor .specialty-tools-disclaimer{display:none!important}
+body.lova-native-editor .integrated-editor-stage{display:grid!important;min-height:calc(100vh - 145px);margin:0;padding:clamp(10px,2vw,20px);border:0;border-radius:0;background:transparent;box-shadow:none}
+.lova-editor-tools{border:1px solid #e0e5d7;border-radius:10px;background:#fafbf7;padding:8px}
+.lova-editor-tools summary{cursor:pointer;color:var(--olive-dark);font-size:12px;font-weight:800;padding:5px}
+.lova-editor-tools[open]{background:#fff}
+.lova-editor-tools .integrated-editor-controls{padding:8px 2px 2px}
+body.lova-program-focused .canvas-shell{min-height:65vh}
+@media(max-width:750px){
+ body.lova-program-focused .work-main{padding:10px}
+ body.lova-program-focused .lova-program-toolbar{gap:7px;flex-wrap:wrap}
+ .lova-program-toolbar>strong{font-size:12px}
+ .lova-program-autosave{font-size:9px}
+ body.lova-native-editor .integrated-editor-stage{padding:8px;min-height:calc(100dvh - 135px)}
+}
