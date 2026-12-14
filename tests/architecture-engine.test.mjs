@@ -103,3 +103,13 @@ test("assigns elements to type-appropriate layers and rejects unknown layers",()
  assert.equal(doc.data.elements[0].layerId,"walls");
  assert.throws(()=>updateArchitectureElement(doc,"wall-layered",{layerId:"missing-layer"}));
 });
+
+test("prevents creating or editing elements on locked architecture layers",()=>{
+ let doc=createArchitectureModel({id:"arch-locked-layer"});
+ doc=updateArchitectureLayer(doc,"walls",{locked:true});
+ assert.throws(()=>addArchitectureElement(doc,{id:"blocked-wall",type:"wall",x:0,y:0,width:3,height:.2}),/locked/i);
+ let editable=createArchitectureModel({id:"arch-lock-existing"});
+ editable=addArchitectureElement(editable,{id:"wall-before-lock",type:"wall",x:0,y:0,width:3,height:.2});
+ editable=updateArchitectureLayer(editable,"walls",{locked:true});
+ assert.throws(()=>updateArchitectureElement(editable,"wall-before-lock",{x:1}),/locked/i);
+});
