@@ -45,3 +45,18 @@ test("Graphic alignment actions commit changes to undo history",()=>{
   assert.match(body,/commit\(\)/,name+" must be undoable");
  }
 });
+
+test("Graphic Design Studio supports additive multi-selection and group dragging",()=>{
+ assert.match(studio,/const selectedItems=new Set\(\)/);
+ assert.match(studio,/function choose\(group,additive=false\)/);
+ assert.match(studio,/choose\(hit,event\.shiftKey\|\|event\.ctrlKey\|\|event\.metaKey\)/);
+ assert.match(studio,/drag\.positions\.forEach/);
+});
+test("Graphic Design Studio distributes three or more selected objects evenly",()=>{
+ assert.match(studio,/function distributeItems\(axis\)/);
+ assert.match(studio,/distributeH=btn\("توزيع أفقي"/);
+ assert.match(studio,/distributeV=btn\("توزيع عمودي"/);
+ assert.match(studio,/selectedItems\.size<3/);
+ assert.match(studio,/moveGraphicItem\(entry\.item/);
+ assert.match(studio,/commit\(\);status\.textContent=axis==="x"/);
+});
