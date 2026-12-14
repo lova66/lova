@@ -221,3 +221,20 @@ body.lova-program-focused .canvas-shell{min-height:65vh}
  .lova-program-autosave{font-size:9px}
  body.lova-native-editor .integrated-editor-stage{padding:8px;min-height:calc(100dvh - 135px)}
 }
+
+
+/* Compact contextual tool drawers for complex modes */
+.decor3d-menu{margin:8px 0;border:1px solid #e0e5d7;border-radius:10px;background:#fff;padding:8px 10px}
+.decor3d-menu>summary{cursor:pointer;color:var(--olive-dark);font-size:12px;font-weight:800;padding:5px}
+.decor3d-menu[open]{background:#fbfcf8}
+.decor3d-menu .decor3d-toolbar{margin-top:8px}
+body.lova-program-focused:not([data-lova-editor="draw"]) .work-sidebar{display:none!important}
+body.lova-program-focused:not([data-lova-editor="draw"]) .workbench{display:block}
+body.lova-program-focused:not(.lova-native-editor) .work-main{max-width:none}
+body.lova-program-focused[data-lova-editor="decor3d"] .decor3d-library{margin:0}
+body.lova-program-focused[data-lova-editor="decor3d"] .decor3d-viewport{min-height:62vh}
+body.lova-program-focused[data-lova-editor="image"] .image-tools,
+body.lova-program-focused[data-lova-editor="plan"] #planToolPanel,
+body.lova-program-focused[data-lova-editor="diagram"] #diagramToolPanel,
+body.lova-program-focused[data-lova-editor="decor"] #decorToolPanel,
+body.lova-program-focused[data-lova-editor="decor3d"] #decor3dPanel{margin:0 0 12px}
