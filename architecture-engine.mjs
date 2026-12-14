@@ -35,7 +35,7 @@ export function createArchitectureModel({ id, title = "مخطط معماري", u
   const document = createDocument({
     id, specialty: "architecture", title, units,
     data: {
-      domainSchema: ARCHITECTURE_SCHEMA, grid, layers: clone(ARCHITECTURE_LAYERS),
+      domainSchema: ARCHITECTURE_SCHEMA, grid, layers: clone(ARCHITECTURE_LAYERS), site: {name:"", northAngle:0}, axes: [],
       levels: [{ id: "level-1", name: "الطابق الأرضي", elevation: 0 }],
       elements: [], views: [{ id: "plan-ground", type: "plan", levelId: "level-1", name: "المسقط الأرضي" }]
     }
@@ -83,6 +83,28 @@ export function removeArchitectureLevel(doc,id,{moveElementsTo}={}) {
   next.data.levels=next.data.levels.filter(level=>level.id!==id);
   next.data.views=next.data.views.filter(view=>view.levelId!==id);
   next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
+export function updateArchitectureSite(doc,patch) {
+ const next=clone(migrateArchitectureLayers(doc));
+ const site={...next.data.site,...clone(patch)};
+ if(typeof site.name!=="string")throw new TypeError("Site name must be text.");
+ if(!finite(site.northAngle)||site.northAngle<0||site.northAngle>=360)throw new RangeError("North angle must be between 0 and 359 degrees.");
+ next.data.site=site;next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function addArchitectureAxis(doc,{id,name,orientation,position}={}) {
+ const next=clone(migrateArchitectureLayers(doc));
+ if(!id||next.data.axes.some(axis=>axis.id===id))throw new Error("Axis id must be unique.");
+ if(typeof name!=="string"||!name.trim()||!["x","y"].includes(orientation)||!finite(position))throw new TypeError("Axis requires a name, x/y orientation, and finite metric position.");
+ if(next.data.axes.some(axis=>axis.name===name.trim()))throw new Error("Axis names must be unique.");
+ next.data.axes.push({id,name:name.trim(),orientation,position:snapCoordinate(position,next.data.grid)});
+ next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function removeArchitectureAxis(doc,id) {
+ const next=clone(migrateArchitectureLayers(doc)),before=next.data.axes.length;
+ next.data.axes=next.data.axes.filter(axis=>axis.id!==id);
+ if(next.data.axes.length===before)throw new Error("Architecture axis not found.");
+ next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
 export function snapCoordinate(value, grid) {
