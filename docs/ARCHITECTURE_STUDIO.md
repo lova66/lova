@@ -95,3 +95,8 @@ Rendering Studio now generates an actual closed boundary mesh for walls with hos
 ## Standalone LOVA 3D Modeling Studio
 
 A dedicated mesh-editing workspace now reads and writes the same Architecture model. It can generate closed meshes from supported architectural elements (including walls with hosted openings), edit any mesh vertex in metric X/Y/Z coordinates, translate the whole mesh, validate the resulting geometry, calculate surface area and volume, preview the faces in an isometric SVG view, regenerate from source element dimensions, and export the mesh JSON. Mesh changes are stored in the source element's meshData and synchronized back to the shared architecture model. This is a focused architectural mesh editor, not a general sculpting or arbitrary CAD Boolean package.
+
+
+## Existing 2D Decor and 3D Scene tools in the Architecture suite
+
+The Architecture suite also exposes the shared 2D Decor editor and the Three.js-based 3D scene editor. The 2D tool supports selectable/movable/resizable room objects, rotations, color and floor-material presets, imported texture images, layering, duplication, deletion, and local project saving. The 3D tool supports primitive furniture models, a small on-demand GLB asset library with license/credit metadata, local GLB import (20 MB cap), object selection and translate/rotate/scale controls, color and texture edits, duplication/deletion, project serialization, and GLB export. Their current automated coverage is source/UI contract and syntax validation; a real browser/WebGL interaction pass has not yet been executed in this workflow.

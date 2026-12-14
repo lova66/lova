@@ -279,3 +279,14 @@ test("Architecture suite exposes a native editable 3D Modeling Studio",async()=>
  const html=await read("workspace.html");assert.match(html,/specialty-tools\.js\?v=20261215-model3d-studio-v1/);
  const css=await read("workspace.css");assert.match(css,/\.architecture-model3d-preview/);
 });
+
+
+test("Architecture visual composition modes expose editable 2D decor and GLB 3D scene operations",async()=>{
+ const workspace=await read("workspace.js"),html=await read("workspace.html"),three=await read("decor3d.js");
+ for(const operation of ["function renderDecor()","function addDecor(","function decorPointerDown(","function decorPointerMove(","function renderFloorTexture()","function scheduleSave()"])assert.ok(workspace.includes(operation),"2D decor operation missing: "+operation);
+ for(const control of ['id="decorToolPanel"','data-decor-add="rug"','id="decorTextureImport"','id="decorFloorMaterial"','id="decor3dViewport"','id="decor3dImport"','id="decor3dExport"','id="decor3dTexture"','data-3d-transform="translate"','data-3d-transform="rotate"','data-3d-transform="scale"'])assert.ok(html.includes(control),"Visual editor control missing: "+control);
+ for(const operation of ["function build(kind)","function addNew(kind)","function removeSelected()","function duplicateSelected()","function applyTexture(","function loadAsset(","function serialize()","function loadProject(p)","new GLTFLoader()","new GLTFExporter()","exporter.parse(content"])assert.ok(three.includes(operation),"3D scene operation missing: "+operation);
+ assert.match(three,/document\.getElementById\("decor3dImport"\)\.addEventListener/);
+ assert.match(three,/document\.getElementById\("decor3dExport"\)\.addEventListener/);
+ assert.match(three,/window\.LOVADecor3D=\{serialize,loadProject,setVisible\}/);
+});
