@@ -261,3 +261,17 @@ body.lova-program-focused[data-lova-editor="draw"] .work-sidebar{align-self:star
 .version-entry small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
 .version-entry button{flex-shrink:0}
 @media(max-width:700px){.version-entry{align-items:flex-start;flex-direction:column}.version-entry button{width:100%}}
+
+.project-files-panel{margin:14px 0;padding:12px;border:1px solid #e6e1d5;border-radius:10px;background:#fff}
+.project-files-panel summary{cursor:pointer;font-weight:700;color:var(--olive-dark);font-size:13px}
+.project-files-panel>p{font-size:11px;line-height:1.8;color:var(--muted)}
+.project-files-upload{display:block;text-align:center;border:1px dashed #9aa47d;border-radius:8px;padding:12px;color:var(--olive-dark);font-weight:700;font-size:12px;cursor:pointer;background:#faf9f4}
+#projectFileStatus{font-size:11px;color:var(--muted);line-height:1.7;margin-top:8px}
+.project-file-list{display:grid;gap:8px;margin-top:10px}
+.project-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid #eee9df;border-radius:8px}
+.project-file-info{min-width:0}
+.project-file-info strong{display:block;font-size:11px;overflow-wrap:anywhere}
+.project-file-info small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.project-file-actions{display:flex;flex-wrap:wrap;gap:5px}
+.project-file-actions button{border:1px solid #d9ddcb;border-radius:6px;background:#f6f5ef;color:#53643a;padding:6px 8px;font:inherit;font-size:10px;cursor:pointer}
+@media(max-width:700px){.project-file-row{grid-template-columns:1fr}.project-file-actions button{flex:1}}
