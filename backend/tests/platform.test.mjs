@@ -52,6 +52,8 @@ test("gateway proxies catalog and exposes dependency readiness",async t=>{
   await wait("http://127.0.0.1:"+gatewayPort+"/health/live",gateway);
   const apps=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/apps");
   assert.equal(apps.status,200);assert.equal((await apps.json()).items.length,16);
+  const providers=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/providers");
+  assert.equal(providers.status,200);assert.equal((await providers.json()).available_count,0);
   const system=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/system");
   const state=await system.json();assert.equal(state.services.gateway,"online");assert.equal(state.compute.desktop_pool_configured,false);
 });
