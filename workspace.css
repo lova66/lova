@@ -161,3 +161,13 @@
 .integrated-reference-card button:hover,.integrated-editor-controls button:hover{border-color:var(--olive);background:#e9ecdf}
 .integrated-editor-controls input[type=file]{max-width:100%;font-size:11px}
 @media(max-width:600px){.integrated-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.integrated-reference-card{padding:8px}.integrated-reference-card img{height:115px}}
+
+/* Unified downloads panel */
+.download-center{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fbfaf6}
+.download-center summary{cursor:pointer;color:var(--olive-dark);font-size:12px;font-weight:800;list-style-position:inside;padding:5px}
+.download-center p,.download-center small{display:block;color:var(--muted);font-size:10px;line-height:1.8;margin:8px 2px}
+.download-center-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}
+.download-center-grid button{min-width:0;border:1px solid #dfe3d5;border-radius:7px;background:#fff;color:var(--olive-dark);padding:9px 5px;font:inherit;font-size:10px;cursor:pointer}
+.download-center-grid button:hover{border-color:var(--olive);background:#edf0e5}
+.download-center-grid button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media(max-width:750px){.download-center{grid-column:1/-1}.download-center-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
