@@ -76,3 +76,25 @@ test("gateway validates Supabase bearer sessions and never fakes a desktop launc
   const result=await launch.json();
   assert.equal(launch.status,503);assert.equal(result.error,"desktop_pool_unavailable");assert.equal(result.user_id,"00000000-0000-4000-8000-000000000001");
 });
+
+test("runtime reports provider inventory and only marks a responding worker healthy",async t=>{
+  const workerPort=await freePort(),runtimePort=await freePort();
+  const worker=http.createServer((req,res)=>{
+    assert.equal(req.url,"/health/ready");
+    res.writeHead(200,{"content-type":"application/json"});
+    res.end(JSON.stringify({capabilities:["remote_desktop"]}));
+  });
+  worker.listen(workerPort,"127.0.0.1");await once(worker,"listening");
+  const runtime=spawn(process.execPath,[path.join(root,"runtime.mjs")],{env:{...process.env,PORT:String(runtimePort),DESKTOP_POOL_ENABLED:"true",ORACLE_WORKER_URL:"http://127.0.0.1:"+workerPort,GOOGLE_WORKER_URL:""},stdio:"ignore"});
+  t.after(()=>{runtime.kill("SIGTERM");worker.close()});
+  await wait("http://127.0.0.1:"+runtimePort+"/health/live",runtime);
+  const response=await fetch("http://127.0.0.1:"+runtimePort+"/v1/providers");
+  const body=await response.json();
+  assert.equal(response.status,200);
+  assert.equal(body.available_count,1);
+  assert.equal(body.providers.find(x=>x.provider==="oracle").state,"healthy");
+  assert.deepEqual(body.providers.find(x=>x.provider==="oracle").capabilities,["remote_desktop"]);
+  assert.equal(body.providers.find(x=>x.provider==="google_cloud_run").state,"not_configured");
+  const capabilities=await (await fetch("http://127.0.0.1:"+runtimePort+"/v1/capabilities")).json();
+  assert.equal(capabilities.desktop_sessions.available,true);
+});
