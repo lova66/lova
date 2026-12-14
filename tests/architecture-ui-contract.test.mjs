@@ -144,3 +144,13 @@ test("Drafting Studio visual grid follows the selected metric snap interval",asy
  assert.match(source,/majorPattern\?\.setAttribute\("width",String\(major\)\)/);
  assert.match(source,/updateDraftingGridVisual\(\);checkpoint\(\);save\(\)/);
 });
+
+test("Drafting Studio includes a non-destructive two-point metric ruler",async()=>{
+ const source=await read("specialty-tools.js");
+ assert.match(source,/\["measure","مسطرة قياس"\]/);
+ assert.match(source,/if\(mode==="measure"\)/);
+ assert.match(source,/المسافة المقاسة/);
+ assert.match(source,/distance\/10\)\.toFixed\(2\)/);
+ assert.match(source,/data-measurement/);
+ assert.match(source,/tool\.value==="measure"\)return/);
+});
