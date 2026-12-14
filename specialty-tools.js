@@ -319,7 +319,7 @@ function showSelected(editorId){
  else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
 }
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
-function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"مساحة عمل مدمجة"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
+function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 function render(){
  const term=(search.value||"").trim().toLowerCase();
  grid.replaceChildren();
