@@ -71,10 +71,16 @@ const runtimeApps=[
 ];
 const runtimeGrid=$("lovaRuntimeGrid"),runtimeSearch=$("lovaRuntimeSearch"),runtimeFilter=$("lovaRuntimeFilter"),runtimeSummary=$("lovaRuntimeSummary");
 function openLovaEditor(id){
+ const generalModes={draw:"draw",plan:"plan",diagram:"diagram",image:"image",decor:"decor",decor3d:"decor3d"};
+ if(generalModes[id]){document.querySelector('.workspace-mode[data-mode="'+generalModes[id]+'"]')?.click();setStatus("تم فتح أداة LOVA الداخلية. هذه أداة مستقلة وليست البرنامج الأصلي.");return}
  const button=document.querySelector('.workspace-mode[data-mode="specialty"]');
  if(button)button.click();
- const tryOpen=()=>{const editor=document.querySelector('[data-editor-id="'+CSS.escape(id)+'"]');if(editor){editor.click();return true}return false};
- if(!tryOpen())setTimeout(()=>{if(!tryOpen())setStatus("تعذر العثور على المحرر الداخلي المطلوب في هذا التخصص.");},250);
+ const tryOpen=()=>{const editor=[...document.querySelectorAll("[data-editor-id]")].find(el=>el.getAttribute("data-editor-id")===id);if(editor){editor.click();return true}return false};
+ if(tryOpen())return;
+ const fallbackSpecialty={cad:"architecture",vector:"graphic-design",blocks:"software-development",mermaid:"software-development",python:"software-development",document:"education"};
+ const target=fallbackSpecialty[id],select=$("specialtyToolsSelect");
+ if(target&&select&&[...select.options].some(o=>o.value===target)){select.value=target;select.dispatchEvent(new Event("change",{bubbles:true}))}
+ setTimeout(()=>{if(!tryOpen())setStatus("تعذر فتح البديل الداخلي في هذا التخصص. اختر تخصصاً مناسباً من قائمة أدوات التخصص.");},350);
 }
 function renderRuntimeHub(){
  if(!runtimeGrid)return;
@@ -88,7 +94,7 @@ function renderRuntimeHub(){
   const label=app.status==="ready"?"يعمل داخل LOVA":app.status==="local"?"بديل داخلي متاح":app.status==="desktop"?"يتطلب خادم سطح مكتب":"يتطلب استضافة تطبيق";
   top.append(make("span",{class:"lova-runtime-badge "+app.status},label));
   card.append(top,make("p",{},app.description));
-  const action=make("button",{type:"button",class:"lova-runtime-action"},app.status==="ready"?"فتح المحرك المدمج":app.status==="local"?"فتح "+app.alternativeLabel:"متطلبات التشغيل");
+  const action=make("button",{type:"button",class:"lova-runtime-action"},app.status==="ready"?"فتح المحرك المدمج":app.alternative?"فتح "+app.alternativeLabel:"عرض متطلبات التشغيل");
   action.addEventListener("click",()=>{if(app.editor||app.alternative)openLovaEditor(app.editor||app.alternative);else{$("lovaRemoteDesktopUrl")?.scrollIntoView({behavior:"smooth",block:"center"});setStatus("هذا البرنامج يحتاج استضافة أو خادم سطح مكتب؛ لا يوجد محرك تشغيل متصل حالياً.")}});
   card.append(action);runtimeGrid.append(card);
  });
