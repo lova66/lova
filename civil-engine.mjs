@@ -16,8 +16,9 @@ export function calculateSimplySupportedBeam({spanM,udlKNPerM=0,pointLoadKN=0,po
  const rightReactionKN=w*L+totalPointLoad-leftReactionKN;
  const momentAt=x=>leftReactionKN*x-w*x*x/2-loads.reduce((sum,load)=>sum+load.loadKN*Math.max(0,x-load.positionM),0);
  const deflectionAt=x=>{
-  const integral=leftReactionKN*x*x*x/6-w*x*x*x*x/24-loads.reduce((sum,load)=>sum+load.loadKN*Math.pow(Math.max(0,x-load.positionM),3)/6,0);
-  const endIntegral=leftReactionKN*L*L*L/6-w*L*L*L*L/24-loads.reduce((sum,load)=>sum+load.loadKN*Math.pow(L-load.positionM,3)/6,0);
+  const reactionN=leftReactionKN*1000,uniformLoadNPerM=w*1000;
+  const integral=reactionN*x*x*x/6-uniformLoadNPerM*x*x*x*x/24-loads.reduce((sum,load)=>sum+load.loadKN*1000*Math.pow(Math.max(0,x-load.positionM),3)/6,0);
+  const endIntegral=reactionN*L*L*L/6-uniformLoadNPerM*L*L*L*L/24-loads.reduce((sum,load)=>sum+load.loadKN*1000*Math.pow(L-load.positionM,3)/6,0);
   return (endIntegral/L*x-integral)/(E*I)*1000;
  };
  const sampleXs=new Set(Array.from({length:101},(_,i)=>L*i/100));
