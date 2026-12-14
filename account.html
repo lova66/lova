@@ -22,6 +22,11 @@
 <div class="account-actions"><button class="button button-primary" id="signIn" type="button">تسجيل الدخول</button><button class="button button-outline" id="signUp" type="button">إنشاء حساب</button></div>
 </form>
 <div id="authStatus" class="account-status" role="status">جارٍ الاتصال بخدمة الحسابات…</div>
+<div class="sync-panel" aria-live="polite">
+<h2>حالة خادم LOVA</h2>
+<p class="account-muted" id="apiStatus">جارٍ فحص واجهة API…</p>
+<p class="account-muted" id="apiCatalog">جارٍ فحص كتالوج التطبيقات…</p>
+</div>
 <div id="signedInPanel" hidden>
 <div class="account-user" id="userEmail"></div>
 <div class="sync-panel"><h2>مزامنة مشاريعك بين الأجهزة</h2><p class="account-muted" id="localCount">جارٍ فحص المشاريع المحلية…</p>
