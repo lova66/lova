@@ -18,9 +18,12 @@ The lightweight LOVA API is deployed as a Supabase Edge Function in the existing
 | GET | `/api/v1/system` | Reports API/catalog availability and explicitly reports desktop runtime as not provisioned |
 | GET | `/api/v1/apps` | Returns the 16-entry application manifest |
 | GET | `/api/v1/auth/me` | Validates the supplied Supabase access token against Auth and returns the user identity |
+| GET | `/api/v1/account/overview` | Returns the signed-in user's plan, non-deleted cloud project count, project limit, and storage usage under RLS |
 | POST | `/api/v1/sessions` | Requires a valid user token; returns 503 until a real isolated desktop compute pool exists |
 
-The function has gateway JWT verification disabled only because it performs explicit user-token verification itself on protected routes. Public health and catalog routes do not need a user session. Never add privileged service-role credentials to this function or browser code.
+The function has gateway JWT verification disabled only because it performs explicit user-token verification itself on protected routes. Public health and catalog routes do not need a user session. Account overview reads Supabase REST using the caller's access token and publishable/anon key, so row-level security continues to scope results to the signed-in user. Never add privileged service-role credentials to this function or browser code.
+
+Cloud project limits are also enforced inside Postgres by `enforce_lova_project_limit()`. The trigger takes a transaction-scoped advisory lock per user before counting non-deleted projects, preventing simultaneous inserts from bypassing the plan limit. The browser sync check is a usability guard; the database trigger is authoritative.
 
 ## Limits and honest capability boundary
 
