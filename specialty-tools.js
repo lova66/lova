@@ -426,7 +426,7 @@ function showArchitecture(){
  controlGroup("levels","إدارة الطوابق","أضف الطوابق وسمّها وحدد منسوبها وانقل العناصر قبل حذف طابق يحتوي رسومات.",[levels,levelName,levelElevation,moveToLevel,levelAdd,levelRename,levelRemove]);
  controlGroup("edit","تعديل العنصر المحدد","حدد عنصراً في المسقط ثنائي الأبعاد لتفعيل أدوات التعديل.",[del,duplicate,undo,redo,rotateLeft,rotateRight]);
  controlGroup("export","استيراد وتصدير وطباعة","أنشئ لوحة متجهية A3/A2 بمساقط وواجهات ومقياس مضبوط، أو احفظ ملفات المشروع.",[importJson,exp,json,sheetFormat,sheetScale,sheetExport,csv,print]);
- function updateViewControls(){const mode=viewMode.value;for(const group of bar.querySelectorAll("[data-arch-group]")){const key=group.dataset.archGroup;const visible=key==="facade"?(mode==="front"||mode==="vsection"):key==="section"?mode==="section":key==="camera"||key==="lighting"?mode==="3d":true;group.hidden=!visible}}
+ function updateViewControls(){for(const group of bar.querySelectorAll("[data-arch-group]"))group.hidden=false}
  stage.append(bar);updateViewControls();
  const quickGuide=node("details",{class:"architecture-quick-guide"});quickGuide.append(node("summary",{},"دليل الاستخدام السريع واختصارات لوحة المفاتيح"));
  const guideText=node("div",{class:"architecture-quick-guide-content"});
