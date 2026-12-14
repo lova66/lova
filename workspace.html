@@ -12,7 +12,7 @@
   <aside class="work-sidebar">
     <div class="eyebrow">مساحة المشروع</div><h2 id="projectTitle">مشروع جديد</h2><p id="projectMeta"></p>
     <div class="sidebar-rule"></div>
-    <div class="tool-section-title">أدوات الرسم</div>
+    <div class="tool-section-title">أدوات مساحة العمل</div>
     <button class="tool-choice active" data-tool="pen" type="button">✎ <span>قلم حر</span></button>
     <button class="tool-choice" data-tool="eraser" type="button">⌫ <span>ممحاة</span></button>
     <button class="tool-choice" data-tool="line" type="button">／ <span>خط مستقيم</span></button>
@@ -35,10 +35,10 @@
   </aside>
   <section class="work-main">
     <div class="work-title-row"><div><div class="eyebrow">لوحة العمل / 01</div><h1>محرر الرسم والملاحظات</h1></div><span class="local-pill">أدوات محلية فعّالة</span></div>
-    <div class="editor-hint" id="toolHint">القلم الحر: اسحب بإصبعك أو الفأرة للرسم.</div>
+    <nav class="workspace-switcher" aria-label="أقسام أدوات المشروع"><button type="button" class="workspace-mode active" data-mode="draw">الرسم والتلوين</button><button type="button" class="workspace-mode" data-mode="shapes">الأشكال والمخططات</button><button type="button" class="workspace-mode" data-mode="text">النصوص والتعليقات</button><button type="button" class="workspace-mode" data-mode="erase">المسح والتنظيف</button></nav><div class="editor-hint" id="toolHint">القلم الحر: اسحب بإصبعك أو الفأرة للرسم.</div>
     <div class="canvas-shell"><canvas id="drawingCanvas" width="1400" height="760" aria-label="لوحة رسم قابلة للتحرير"></canvas></div>
     <div class="notes-panel"><label for="projectNotes">ملاحظات المشروع</label><textarea id="projectNotes" rows="4" placeholder="اكتب الأفكار، الأبعاد، المتطلبات أو الخطوات التالية..."></textarea></div>
-    <section class="catalog-panel" aria-labelledby="catalogTitle"><div class="catalog-heading"><div><div class="eyebrow">مكتبة التخصص</div><h2 id="catalogTitle">أدوات هذا التخصص</h2></div><span id="catalogCount" class="local-pill">جارٍ التحميل…</span></div><label class="catalog-search-label" for="catalogSearch">ابحث في الأدوات</label><input id="catalogSearch" class="catalog-search" type="search" placeholder="اسم الأداة أو وظيفتها…"><div id="specialtyTools" class="specialty-tools" aria-live="polite"><p>جارٍ تحميل الأدوات من مكتبة LOVA…</p></div><p class="catalog-disclaimer">هذه روابط رسمية لأدوات خارجية؛ ظهور الأداة هنا لا يعني أنها مدمجة داخل محرر LOVA أو أن خدماتها المدفوعة أصبحت مجانية.</p></section>
+    
   </section>
 </main>
 <script src="./storage.js"></script><script src="./workspace.js"></script>
