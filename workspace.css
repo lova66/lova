@@ -49,3 +49,6 @@
 .image-tools label{min-width:120px}
 .image-tools input[type=range]{accent-color:var(--olive)}
 @media(max-width:600px){.image-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.image-tools label{min-width:0;display:grid;gap:4px}.image-tools label input{width:100%}.image-tools button{font-size:10px;padding:8px 6px}}
+
+.image-tools .tool-choice{font-size:11px;min-height:auto;display:inline-flex;align-items:center;justify-content:center}
+.image-tools .tool-choice.active{background:#e9ecdf;border-color:var(--olive)}
