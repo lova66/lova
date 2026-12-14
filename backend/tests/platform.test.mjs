@@ -22,7 +22,10 @@ async function wait(url,child){
 }
 test("catalog exposes only declared app execution states",async t=>{
   const apps=JSON.parse(await readFile(path.join(root,"apps.json"),"utf8"));
-  assert.equal(apps.length,16);
+  assert.equal(apps.length,18);
+  assert.ok(apps.every(app=>app.launch_mode&&app.runtime_status));
+  assert.equal(apps.find(x=>x.id==="mermaid").runtime_status,"ready");
+  assert.equal(apps.find(x=>x.id==="pyodide").runtime_status,"ready");
   assert.equal(apps.find(x=>x.id==="blockly").state,"already_in_lova");
   assert.ok(apps.filter(x=>x.execution==="desktop").every(x=>x.state==="not_provisioned"));
   const port=await freePort();
@@ -31,7 +34,7 @@ test("catalog exposes only declared app execution states",async t=>{
   await wait("http://127.0.0.1:"+port+"/health/ready",child);
   const response=await fetch("http://127.0.0.1:"+port+"/v1/apps");
   const body=await response.json();
-  assert.equal(response.status,200);assert.equal(body.items.length,16);
+  assert.equal(response.status,200);assert.equal(body.items.length,18);
 });
 test("runtime reports desktop compute unavailable until explicitly configured",async t=>{
   const port=await freePort();
@@ -51,7 +54,7 @@ test("gateway proxies catalog and exposes dependency readiness",async t=>{
   await Promise.all([wait("http://127.0.0.1:"+catalogPort+"/health/ready",catalog),wait("http://127.0.0.1:"+runtimePort+"/health/live",runtime)]);
   await wait("http://127.0.0.1:"+gatewayPort+"/health/live",gateway);
   const apps=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/apps");
-  assert.equal(apps.status,200);assert.equal((await apps.json()).items.length,16);
+  assert.equal(apps.status,200);assert.equal((await apps.json()).items.length,18);
   const providers=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/providers");
   assert.equal(providers.status,200);assert.equal((await providers.json()).available_count,0);
   const system=await fetch("http://127.0.0.1:"+gatewayPort+"/api/v1/system");
