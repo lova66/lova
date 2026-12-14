@@ -1,7 +1,7 @@
 import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const ARCHITECTURE_SCHEMA = "lova.architecture-model";
-export const ARCHITECTURE_ELEMENT_TYPES = Object.freeze(["wall","door","window","column","room","slab","beam","stair","dimension","text"]);
+export const ARCHITECTURE_ELEMENT_TYPES = Object.freeze(["wall","door","window","column","room","slab","roof","beam","stair","dimension","text"]);
 export const ARCHITECTURE_LAYERS = Object.freeze([
  {id:"walls",name:"الجدران",visible:true,locked:false},
  {id:"openings",name:"الأبواب والنوافذ",visible:true,locked:false},
@@ -10,9 +10,9 @@ export const ARCHITECTURE_LAYERS = Object.freeze([
  {id:"dimensions",name:"الأبعاد",visible:true,locked:false},
  {id:"annotations",name:"التسميات",visible:true,locked:false}
 ]);
-export const ARCHITECTURE_DEFAULT_HEIGHTS = Object.freeze({wall:3,door:2.1,window:1.2,column:3,slab:0.2,beam:0.4,stair:1.5,room:0.02,dimension:0.01,text:0.01});
+export const ARCHITECTURE_DEFAULT_HEIGHTS = Object.freeze({wall:3,door:2.1,window:1.2,column:3,slab:0.2,roof:0.25,beam:0.4,stair:1.5,room:0.02,dimension:0.01,text:0.01});
 const defaultHeight = type => ARCHITECTURE_DEFAULT_HEIGHTS[type] ?? 1;
-const layerForType = type => ({wall:"walls",door:"openings",window:"openings",room:"spaces",column:"structure",slab:"structure",beam:"structure",stair:"structure",dimension:"dimensions",text:"annotations"})[type] || "annotations";
+const layerForType = type => ({wall:"walls",door:"openings",window:"openings",room:"spaces",column:"structure",slab:"structure",roof:"structure",beam:"structure",stair:"structure",dimension:"dimensions",text:"annotations"})[type] || "annotations";
 export function migrateArchitectureLayers(doc) {
  ensureArchitecture(doc);
  const next=clone(doc);
