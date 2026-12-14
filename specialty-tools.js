@@ -210,7 +210,7 @@ function showDrafting(){
  const controls=node("div",{class:"integrated-editor-controls"});
  const tool=node("select",{"aria-label":"أداة الرسم المعماري",id:"draftingTool"});
  [["select","تحديد"],["pencil","قلم حر"],["line","خط إنشائي"],["rectangle","مستطيل"],["ellipse","دائرة / بيضاوي"],["dimension","بُعد خطي"],["text","تسمية"],["eraser","ممحاة"]].forEach(([v,t])=>tool.append(node("option",{value:v},t)));
- const scale=node("select",{"aria-label":"مقياس اللوحة"});[["1:20","1:20"],["1:50","1:50"],["1:100","1:100"],["1:200","1:200"]].forEach(([v,t])=>scale.append(node("option",{value:v},t)));scale.value=draftingDocument.data.sheet.scale||"1:100";
+ const scale=node("select",{"aria-label":"مقياس اللوحة"});[["1:20","1:20"],["1:50","1:50"],["1:100","1:100"],["1:200","1:200"]].forEach(([v,t])=>scale.append(node("option",{value:v},t)));scale.value=draftingDocument.data.sheet.scale||"1:100";scale.addEventListener("change",()=>{draftingDocument.data.sheet.scale=scale.value;save()});
  const color=node("input",{type:"color",value:"#30352B","aria-label":"لون الخط"});
  const stroke=node("select",{"aria-label":"سماكة القلم"});[["1","رفيع"],["2","متوسط"],["4","سميك"],["6","ثقيل"]].forEach(([v,t])=>stroke.append(node("option",{value:v},t)));
  controls.append(tool,scale,color,stroke,btn("حذف المحدد",()=>{if(!selectedId)return;try{draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";render();save()}catch(e){setStatus(e.message)}}),btn("تصدير SVG",exportSvg),btn("تصدير JSON",()=>download("lova-drafting.json",JSON.stringify(draftingDocument,null,2),"application/json")));
