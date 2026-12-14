@@ -56,3 +56,10 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - Automated tests cover mesh construction, rotated/elevated geometry, vertex editing, invalid/degenerate edits, translation, and volume preservation.
 - Scope boundary: this is a native parametric prism mesh foundation, not yet a general-purpose arbitrary topology editor, Boolean kernel, curved-surface modeller, or interactive 3D vertex-grip UI. The current 3D viewport remains a selection and property-editing preview.
 - BIM QA now checks whether a door/window lies inside the explicit host wall span and flags rotated-host cutout preview limitations rather than implying full cut geometry.
+
+
+## Multi-view architectural sheet output
+- Added a native A3/A2 vector sheet composer with plan, front elevation, side elevation, project/level metadata, and title block.
+- The selected drawing scale (1:20, 1:50, 1:100, 1:200) is applied as a real metric conversion. The composer refuses views that exceed their assigned viewport instead of silently shrinking them.
+- The Architecture Studio export controls now let users choose A3/A2 and scale, then download an SVG sheet. This is vector output, not a certified PDF plotting pipeline; users must inspect the output and print at actual size.
+- Automated tests cover A3/A2 layouts, included views and title block, invalid scales/formats, and overflow refusal.
