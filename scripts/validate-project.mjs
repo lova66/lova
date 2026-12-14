@@ -30,7 +30,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,16,"Expected the 16 currently registered internal editors.");
+assert.equal(editors.length,17,"Expected the 17 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
