@@ -80,3 +80,24 @@ test("DXF preserves standard drafting line types on export and import",()=>{
 test("closed drafting shapes persist validated solid and hatch fill patterns",()=>{let d=createDraftingDocument({id:"fill-patterns"});d=addDraftingEntity(d,{id:"solid-room",type:"rectangle",x:0,y:0,width:40,height:30,fillPattern:"solid"});d=addDraftingEntity(d,{id:"hatched-room",type:"polyline",x:0,y:0,path:"M 0 0 L 40 0 L 20 30",closed:true,fillPattern:"diagonal"});d=addDraftingEntity(d,{id:"cross-room",type:"ellipse",x:0,y:0,width:30,height:20,fillPattern:"cross"});assert.equal(validateDraftingDocument(d).valid,true);assert.deepEqual(d.data.entities.map(e=>e.fillPattern),["solid","diagonal","cross"]);assert.throws(()=>addDraftingEntity(d,{id:"bad-line",type:"line",x:0,y:0,x2:10,y2:0,fillPattern:"cross"}),/closed drafting shape/);assert.throws(()=>addDraftingEntity(d,{id:"bad-pattern",type:"rectangle",x:0,y:0,width:10,height:10,fillPattern:"brick"}),/Unsupported drafting fill pattern/);d=updateDraftingEntity(d,"solid-room",{fillPattern:"cross"});assert.equal(d.data.entities[0].fillPattern,"cross");});
 
 test("plotted line weights validate and round-trip through DXF",()=>{let d=createDraftingDocument({id:"plot-weights"});d=addDraftingEntity(d,{id:"wall-line",type:"line",x:0,y:0,x2:100,y2:0,lineWeightMm:0.35});assert.equal(validateDraftingDocument(d).valid,true);assert.throws(()=>addDraftingEntity(d,{id:"bad-weight",type:"line",x:0,y:0,x2:20,y2:0,lineWeightMm:3}),/between 0.05 and 2 mm/);const source=exportDraftingDxf(d);assert.match(source,/370\n35/);const restored=importDraftingDxf(createDraftingDocument({id:"plot-import"}),source).document;assert.equal(restored.data.entities[0].lineWeightMm,0.35);});
+
+test("DXF HATCH exports and round-trips SOLID, ANSI31 and CROSS fills on closed boundaries",()=>{
+ let d=createDraftingDocument({id:"dxf-hatch-roundtrip"});
+ d=addDraftingEntity(d,{id:"solid-rect",type:"rectangle",x:0,y:0,width:40,height:30,fillPattern:"solid"});
+ d=addDraftingEntity(d,{id:"ansi-room",type:"polyline",x:60,y:0,path:"M 60 0 L 100 0 L 80 30",closed:true,fillPattern:"diagonal"});
+ d=addDraftingEntity(d,{id:"cross-room",type:"polyline",x:120,y:0,path:"M 120 0 L 160 0 L 140 30",closed:true,fillPattern:"cross"});
+ const dxf=exportDraftingDxf(d);
+ assert.match(dxf,/\nHATCH\n/);assert.match(dxf,/\nSOLID\n/);assert.match(dxf,/\nANSI31\n/);assert.match(dxf,/\nCROSS\n/);
+ const restored=importDraftingDxf(createDraftingDocument({id:"dxf-hatch-restored"}),dxf);
+ assert.equal(restored.imported,3);
+ assert.deepEqual(restored.document.data.entities.map(e=>e.fillPattern),["solid","diagonal","cross"]);
+ assert.equal(restored.document.data.entities.length,3);
+});
+test("DXF HATCH imports an independent closed polyline boundary and ignores unsupported patterns",()=>{
+ const source=["0","SECTION","2","ENTITIES","0","HATCH","8","Walls","2","ANSI31","70","0","91","1","92","2","72","1","73","1","93","3","10","0","20","0","10","4000","20","0","10","2000","20","3000","97","0","75","0","76","1","78","1","53","45","43","0","44","0","45","0","46","317.5","79","0","98","0","0","ENDSEC","0","EOF"].join("\n");
+ const restored=importDraftingDxf(createDraftingDocument({id:"dxf-hatch-external"}),source);
+ assert.equal(restored.imported,1);assert.equal(restored.document.data.entities[0].fillPattern,"diagonal");assert.equal(restored.document.data.entities[0].closed,true);
+ const unsupported=source.replace("ANSI31","USER_PATTERN");
+ const ignored=importDraftingDxf(createDraftingDocument({id:"dxf-hatch-unsupported"}),unsupported);
+ assert.equal(ignored.imported,0);
+});
