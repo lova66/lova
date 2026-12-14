@@ -115,4 +115,6 @@ assert.ok(specialtyTools.includes("تراجع")&&specialtyTools.includes("إعا
 assert.ok(architectureTests.includes("supports dimension annotations")&&architectureTests.includes("room perimeter and slab area"),"Architecture annotation and quantity regression tests are required.");
 assert.ok(architectureEngine.includes("export function migrateArchitectureLayers")&&architectureEngine.includes("export function updateArchitectureLayer"),"Architecture layer migration and management are required.");
 assert.ok(specialtyTools.includes("refreshLayerPanel")&&specialtyTools.includes("hitLayer?.locked")&&specialtyTools.includes("layerSelect"),"Architecture workspace must expose layer visibility, locking, and assignment.");
+assert.ok(specialtyTools.includes("جدول الكميات CSV")&&specialtyTools.includes("طباعة / PDF")&&specialtyTools.includes("مقياس التكبير"),"Architecture workspace must provide quantity export, print, and viewport zoom.");
+assert.ok(specialtyTools.includes('el.type==="door"')&&specialtyTools.includes('el.type==="window"')&&specialtyTools.includes('el.type==="stair"'),"Architecture drafting must render doors, windows, and stairs with dedicated symbols.");
 assert.ok(architectureTests.includes("migrates legacy architecture documents")&&architectureTests.includes("layer visibility and locking"),"Architecture layer regression tests are required.");
