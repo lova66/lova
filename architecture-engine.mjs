@@ -182,6 +182,27 @@ export function removeArchitectureElement(doc, id) {
   return next;
 }
 
+export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
+ if(!wall||wall.type!=="wall"||![wall.x,wall.y,wall.width,wall.height].every(finite))throw new TypeError("A valid wall element is required.");
+ if(!Array.isArray(openings)||!finite(tolerance)||tolerance<0)throw new TypeError("Invalid wall opening collection or tolerance.");
+ const horizontal=wall.width>=wall.height,start=horizontal?wall.x:wall.y,end=start+(horizontal?wall.width:wall.height),center=horizontal?wall.y+wall.height/2:wall.x+wall.width/2,wallBand=horizontal?wall.height:wall.width;
+ const cuts=[];
+ for(const opening of openings){
+  if(!opening||![ "door","window" ].includes(opening.type)||opening.levelId!==wall.levelId)continue;
+  const alongStart=horizontal?opening.x:opening.y,alongEnd=alongStart+(horizontal?opening.width:opening.height),crossCenter=horizontal?opening.y+opening.height/2:opening.x+opening.width/2,crossBand=horizontal?opening.height:opening.width;
+  if(Math.abs(crossCenter-center)>(wallBand+crossBand)/2+tolerance)continue;
+  const a=Math.max(start,alongStart),b=Math.min(end,alongEnd);
+  if(b>a)cuts.push([a,b]);
+ }
+ cuts.sort((a,b)=>a[0]-b[0]);
+ const merged=[];
+ for(const cut of cuts){const last=merged.at(-1);if(last&&cut[0]<=last[1])last[1]=Math.max(last[1],cut[1]);else merged.push([...cut]);}
+ const segments=[];let cursor=start;
+ for(const [a,b] of merged){if(a>cursor)segments.push([cursor,a]);cursor=Math.max(cursor,b)}
+ if(cursor<end)segments.push([cursor,end]);
+ return segments;
+}
+
 export function calculateRoomArea(doc, roomId) {
   ensureArchitecture(doc);
   const room = doc.data.elements.find(item => item.id === roomId && item.type === "room");
