@@ -2,17 +2,18 @@ import {selectArchitectureSectionElements} from "./architecture-engine.mjs";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 const rect=(x,y,w,h,stroke,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".025"/>';
 function view(model,kind,levelId,x,y,w,h,scale,sectionHeight=1.2){
- const els=model.data.elements.filter(e=>e.levelId===levelId),walls=els.filter(e=>e.type==="wall"),rooms=els.filter(e=>e.type==="room"),openings=els.filter(e=>["door","window"].includes(e.type));
+ const all=model.data.elements.filter(e=>e.levelId===levelId),els=kind==="section"?selectArchitectureSectionElements(model,levelId,sectionHeight):all,walls=els.filter(e=>e.type==="wall"),rooms=all.filter(e=>e.type==="room"),openings=els.filter(e=>["door","window"].includes(e.type)),columns=els.filter(e=>e.type==="column");
  let minX=0,maxX=10,minY=0,maxY=3;
- if(kind==="plan"&&els.length){minX=Math.min(...els.map(e=>e.x));maxX=Math.max(...els.map(e=>e.x+e.width));minY=Math.min(...els.map(e=>e.y));maxY=Math.max(...els.map(e=>e.y+e.height));}
+ if((kind==="plan"||kind==="section")&&els.length){minX=Math.min(...els.map(e=>e.x));maxX=Math.max(...els.map(e=>e.x+e.width));minY=Math.min(...els.map(e=>e.y));maxY=Math.max(...els.map(e=>e.y+e.height));}
  if(kind==="front"){const a=walls.filter(e=>e.width>=e.height);if(a.length){minX=Math.min(...a.map(e=>e.x));maxX=Math.max(...a.map(e=>e.x+e.width));}maxY=Math.max(3,...walls.map(e=>e.properties?.zHeight||3));}
  if(kind==="side"){const a=walls.filter(e=>e.width<e.height);if(a.length){minX=Math.min(...a.map(e=>e.y));maxX=Math.max(...a.map(e=>e.y+e.height));}maxY=Math.max(3,...walls.map(e=>e.properties?.zHeight||3));}
- if(kind==="section"){const cut=selectArchitectureSectionElements(model,levelId,sectionHeight);const a=cut.filter(e=>e.type==="wall"&&e.width>=e.height);if(a.length){minX=Math.min(...a.map(e=>e.x));maxX=Math.max(...a.map(e=>e.x+e.width));}maxY=Math.max(3,...walls.map(e=>e.properties?.zHeight||3));}
+ 
  const f=1000/scale;if((maxX-minX)*f>w-12||(maxY-minY)*f>h-12)throw new RangeError(kind+" view exceeds its viewport at 1:"+scale);
  const cx=(minX+maxX)/2,cy=(minY+maxY)/2;let body="";
- if(kind==="plan"){
+ if(kind==="plan"||kind==="section"){
   for(const r of rooms)body+=rect(r.x,r.y,r.width,r.height,"#9da58f","#f3eedf");
-  for(const a of walls)body+=rect(a.x,a.y,a.width,a.height,"#26352b","#687747");
+  for(const a of walls)body+=rect(a.x,a.y,a.width,a.height,"#26352b",kind==="section"?"#465b32":"#687747");
+  for(const c of columns)body+=rect(c.x,c.y,c.width,c.height,"#26352b","#d66f25");
   for(const o of openings){const host=walls.find(w=>w.id===o.wallId);if(!host)continue;const horizontal=host.width>=host.height;body+=rect(horizontal?o.x:host.x+host.width/2,horizontal?host.y+host.height/2:o.y,horizontal?o.width:.04,horizontal?.04:o.height,o.type==="door"?"#d66f25":"#4386a1","none");}
   for(const r of rooms)body+='<text x="'+(r.x+r.width/2)+'" y="'+(r.y+r.height/2)+'" font-size=".18" text-anchor="middle">'+esc(r.label||"غرفة")+"</text>";
  }else{
@@ -20,8 +21,8 @@ function view(model,kind,levelId,x,y,w,h,scale,sectionHeight=1.2){
   for(const wall of ws){const start=horizontal?wall.x:wall.y,len=horizontal?wall.width:wall.height;body+=rect(start,0,len,wall.properties?.zHeight||3,"#26352b","#dfe3d8");}
   for(const o of openings){const host=ws.find(w=>w.id===o.wallId);if(!host)continue;body+=rect(horizontal?o.x:o.y,o.type==="window"?(o.properties?.sillHeight||.9):0,horizontal?o.width:o.height,o.properties?.zHeight||(o.type==="door"?2.1:1.2),o.type==="door"?"#d66f25":"#4386a1","#fff");}
  }
- const title=kind==="plan"?"المسقط الأفقي":kind==="front"?"الواجهة الأمامية":kind==="side"?"الواجهة الجانبية":"المقطع المعماري · ارتفاع القطع "+sectionHeight+" م";
- const northAngle=Number(model.data.site?.northAngle)||0;const annotations=kind==="plan"?'<g stroke="#34432d" fill="#34432d" transform="rotate('+northAngle+' '+(x+w-13)+' '+(y+13)+')"><path d="M '+(x+w-13)+' '+(y+17)+' l 0 -9 m -3 4 l 3 -4 l 3 4" stroke-width=".7" fill="none"/><text x="'+(x+w-13)+'" y="'+(y+6)+'" text-anchor="middle" font-size="3.2">N</text></g><g stroke="#34432d" fill="#34432d"><path d="M '+(x+6)+' '+(y+h-8)+' h '+(1000/scale)+'" stroke-width=".8"/><path d="M '+(x+6)+' '+(y+h-10)+' v 4 m '+(1000/scale)+' -4 v 4" stroke-width=".5"/><text x="'+(x+6+500/scale)+'" y="'+(y+h-11)+'" text-anchor="middle" font-size="2.8">1 m</text></g>':"";return '<g transform="translate('+(x+w/2)+' '+(y+h/2)+') scale('+f+' '+(-f)+') translate('+(-cx)+' '+(-cy)+')">'+body+'</g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#aab09f" stroke-width=".25"/><text x="'+(x+3)+'" y="'+(y+6)+'" font-size="3.2">'+title+" · 1:"+scale+"</text>"+annotations;
+ const title=kind==="plan"?"المسقط الأفقي":kind==="front"?"الواجهة الأمامية":kind==="side"?"الواجهة الجانبية":"المسقط الأفقي عند مستوى القطع · "+sectionHeight+" م";
+ const northAngle=Number(model.data.site?.northAngle)||0;const annotations=(kind==="plan"||kind==="section")?'<g stroke="#34432d" fill="#34432d" transform="rotate('+northAngle+' '+(x+w-13)+' '+(y+13)+')"><path d="M '+(x+w-13)+' '+(y+17)+' l 0 -9 m -3 4 l 3 -4 l 3 4" stroke-width=".7" fill="none"/><text x="'+(x+w-13)+'" y="'+(y+6)+'" text-anchor="middle" font-size="3.2">N</text></g><g stroke="#34432d" fill="#34432d"><path d="M '+(x+6)+' '+(y+h-8)+' h '+(1000/scale)+'" stroke-width=".8"/><path d="M '+(x+6)+' '+(y+h-10)+' v 4 m '+(1000/scale)+' -4 v 4" stroke-width=".5"/><text x="'+(x+6+500/scale)+'" y="'+(y+h-11)+'" text-anchor="middle" font-size="2.8">1 m</text></g>':"";return '<g transform="translate('+(x+w/2)+' '+(y+h/2)+') scale('+f+' '+(-f)+') translate('+(-cx)+' '+(-cy)+')">'+body+'</g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#aab09f" stroke-width=".25"/><text x="'+(x+3)+'" y="'+(y+6)+'" font-size="3.2">'+title+" · 1:"+scale+"</text>"+annotations;
 }
 export function createArchitectureSheetSvg(model,{format="A3",orientation="landscape",margin=12,scale=100,levelId,sectionHeight=1.2,title="لوحة معمارية",projectName=model?.title||"مشروع LOVA",drawingNumber="A-001",designer="",issueDate=new Date().toISOString().slice(0,10)}={}){
  if(!model||model.specialty!=="architecture"||!model.data||!Array.isArray(model.data.elements)||!Array.isArray(model.data.levels))throw new TypeError("A valid architecture model is required.");
