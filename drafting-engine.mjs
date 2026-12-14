@@ -219,7 +219,7 @@ export function chamferDraftingLines(doc,idA,idB,distance){
  const a=requireDraftingLine(doc,idA),b=requireDraftingLine(doc,idB),hit=draftingLineIntersection(a,b);
  if(!hit)throw new Error("The lines do not intersect.");
  const endA=closestDraftingEndpoint(a,hit),endB=closestDraftingEndpoint(b,hit);
- const unit=(line,end)=>{const p=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<distance)throw new Error("Chamfer distance exceeds the available line segment.");return{x:dx/len,y:dy/len}};
+ const unit=(line,end)=>{const current=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},other=end==="start"?{x:line.x2,y:line.y2}:{x:line.x,y:line.y},p=Math.hypot(current.x-hit.x,current.y-hit.y)>1e-8?current:other,dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<distance)throw new Error("Chamfer distance exceeds the available line segment.");return{x:dx/len,y:dy/len}};
  const ua=unit(a,endA),ub=unit(b,endB),pa={x:hit.x+ua.x*distance,y:hit.y+ua.y*distance},pb={x:hit.x+ub.x*distance,y:hit.y+ub.y*distance};
  let next=updateDraftingEntity(doc,idA,endA==="start"?{x:pa.x,y:pa.y}:{x2:pa.x,y2:pa.y});
  next=updateDraftingEntity(next,idB,endB==="start"?{x:pb.x,y:pb.y}:{x2:pb.x,y2:pb.y});
@@ -230,7 +230,7 @@ export function filletDraftingLines(doc,idA,idB,radius){
  const a=requireDraftingLine(doc,idA),b=requireDraftingLine(doc,idB),hit=draftingLineIntersection(a,b);
  if(!hit)throw new Error("The lines do not intersect.");
  const endA=closestDraftingEndpoint(a,hit),endB=closestDraftingEndpoint(b,hit);
- const direction=(line,end)=>{const p=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<1e-8)throw new Error("Fillet requires non-zero line segments.");return{x:dx/len,y:dy/len,len}};
+ const direction=(line,end)=>{const current=end==="start"?{x:line.x,y:line.y}:{x:line.x2,y:line.y2},other=end==="start"?{x:line.x2,y:line.y2}:{x:line.x,y:line.y},p=Math.hypot(current.x-hit.x,current.y-hit.y)>1e-8?current:other,dx=p.x-hit.x,dy=p.y-hit.y,len=Math.hypot(dx,dy);if(len<1e-8)throw new Error("Fillet requires non-zero line segments.");return{x:dx/len,y:dy/len,len}};
  const u=direction(a,endA),v=direction(b,endB),dot=Math.max(-1,Math.min(1,u.x*v.x+u.y*v.y)),theta=Math.acos(dot);
  if(theta<1e-4||Math.PI-theta<1e-4)throw new Error("Fillet cannot be created for parallel or opposite lines.");
  const tangent=radius/Math.tan(theta/2),centerDistance=radius/Math.sin(theta/2);
