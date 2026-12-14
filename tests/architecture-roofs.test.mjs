@@ -12,12 +12,22 @@ test("mono-pitch roof creates a single sloped surface",()=>{
  assert.equal(faces.length,1);
  assert.notEqual(faces[0].vertices[0].z,faces[0].vertices[1].z);
 });
-test("gable and hip roofs create multiple surfaces above the eaves",()=>{
- for(const profile of ["gable","hip"]){
-  const faces=calculateArchitectureRoofFaces(roof({roofType:profile,roofRise:1.5}),0);
-  assert.ok(faces.length>=3);
-  assert.ok(faces.flatMap(f=>f.vertices).some(p=>p.z>1.7));
+test("gable roofs create two clean slopes and hip roofs create four clean slopes",()=>{
+ const gable=calculateArchitectureRoofFaces(roof({roofType:"gable",roofRise:1.5}),0);
+ const hip=calculateArchitectureRoofFaces(roof({roofType:"hip",roofRise:1.5}),0);
+ assert.equal(gable.length,2);assert.equal(hip.length,4);
+ for(const faces of [gable,hip])for(const face of faces){
+  const points=face.vertices.map(p=>[p.x,p.y,p.z].join(","));
+  assert.equal(new Set(points).size,points.length,"Roof faces must not contain duplicate vertices.");
+  assert.ok(face.vertices.every(p=>p.z>=.25));
  }
+ assert.ok(gable.flatMap(f=>f.vertices).some(p=>p.z>1.7));
+ assert.ok(hip.flatMap(f=>f.vertices).some(p=>p.z>1.7));
+});
+test("gable and hip roofs support ridge orientation along the Y axis",()=>{
+ const base={type:"roof",x:0,y:0,width:6,height:12,rotation:0,properties:{zHeight:.25,roofRise:1.5}};
+ assert.equal(calculateArchitectureRoofFaces({...base,properties:{...base.properties,roofType:"gable"}}).length,2);
+ assert.equal(calculateArchitectureRoofFaces({...base,properties:{...base.properties,roofType:"hip"}}).length,4);
 });
 test("roof rotation preserves surface count and finite coordinates",()=>{
  const faces=calculateArchitectureRoofFaces({...roof({roofType:"gable",roofRise:1}),rotation:37},2);
