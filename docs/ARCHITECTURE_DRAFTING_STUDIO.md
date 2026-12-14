@@ -68,3 +68,5 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 ## Architectural preview lighting
 - The 3D preview now exposes sunlight azimuth, sunlight elevation, and ambient-light controls. Directional face shading is calculated from each mesh/roof face normal, so changing the light direction changes the rendered face values.
 - Material presets remain editable and saved on model elements. This is a lightweight architectural visualization preview; it is not physically based rendering, global illumination, shadow mapping, or a photorealistic renderer.
+
+- The plan viewport includes a north arrow and a one-metre metric scale bar; orientation is currently a fixed north-up symbol and does not yet read the project's site north-angle setting.
