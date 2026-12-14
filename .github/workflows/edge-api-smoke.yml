@@ -1,0 +1,32 @@
+name: LOVA Edge API smoke test
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/lova-api/**"
+      - ".github/workflows/edge-api-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public health endpoint
+        run: |
+          curl --fail --silent --show-error "$BASE/health/live" | tee /tmp/health.json
+          node -e "const x=require('/tmp/health.json'); if(x.ok!==true || x.service!=='lova-api-edge') process.exit(1)"
+        env:
+          BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
+      - name: Check application catalog
+        run: |
+          curl --fail --silent --show-error "$BASE/api/v1/apps" | tee /tmp/apps.json
+          node -e "const x=require('/tmp/apps.json'); if(!Array.isArray(x.items) || x.items.length!==16 || !x.items.some(a=>a.id==='blockly')) process.exit(1)"
+        env:
+          BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
+      - name: Check protected routes reject anonymous access
+        run: |
+          code=$(curl --silent --output /tmp/auth.json --write-out "%{http_code}" "$BASE/api/v1/auth/me")
+          test "$code" = "401"
+        env:
+          BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
