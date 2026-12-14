@@ -31,7 +31,7 @@ const editors=editorLines.map(line=>{
   }
   return{id,kind,mode,mapped,line};
 });
-assert.equal(editors.length,34,"Expected the 34 currently registered internal editors.");
+assert.equal(editors.length,35,"Expected the 35 currently registered internal editors.");
 assert.equal(new Set(editors.map(e=>e.id)).size,editors.length,"Editor IDs must be unique.");
 
 for(const editor of editors){
@@ -44,6 +44,7 @@ for(const editor of editors){
   if(editor.kind==="sheets")assert.ok(specialtyTools.includes("showSheetsStudio()")&&specialtyTools.includes("createArchitectureSheetSvg")&&specialtyTools.includes("تصدير اللوحة SVG"),"Sheets Studio must generate and export architectural sheet SVG.");
   if(editor.kind==="environment")assert.ok(specialtyTools.includes("showEnvironmentStudio()")&&specialtyTools.includes("calculateSolarPosition")&&specialtyTools.includes("تصدير تقرير الدراسة JSON"),"Environmental Analysis Studio must calculate solar position and export its study report.");
   if(editor.kind==="model3d")assert.ok(specialtyTools.includes("showModel3DStudio()")&&specialtyTools.includes("moveArchitectureSolidVertex")&&specialtyTools.includes("translateArchitectureSolid")&&specialtyTools.includes("calculateArchitectureSolidMetrics"),"3D Modeling Studio must edit, translate, measure, and validate real mesh geometry.");
+  if(editor.kind==="modelmaking")assert.ok(specialtyTools.includes("showModelMakingStudio()")&&specialtyTools.includes("createModelMakingDocument")&&specialtyTools.includes("addModelPart")&&specialtyTools.includes("layoutModelCutSheet"),"Model Making Studio must edit scaled parts, calculate cut lists, and lay out cutting sheets.");
   if(editor.kind==="electrical")assert.ok(specialtyTools.includes("showElectricalStudio()")&&specialtyTools.includes("calculateOhmsLaw")&&specialtyTools.includes("calculateResistorNetwork")&&specialtyTools.includes("calculateLedResistor")&&specialtyTools.includes("calculateRcTimeConstant")&&specialtyTools.includes("calculateSinglePhaseAcPower"),"Electrical Studio must expose tested circuit calculations.");
   if(editor.kind==="mechanical")assert.ok(specialtyTools.includes("showMechanicalStudio()")&&specialtyTools.includes("calculateGearDrive")&&specialtyTools.includes("calculateShaftTorsion")&&specialtyTools.includes("calculateHelicalSpring")&&specialtyTools.includes("calculateMotorPower"),"Mechanical Studio must expose tested machine-design calculations.");
   if(editor.kind==="civil")assert.ok(specialtyTools.includes("showCivilStudio()")&&specialtyTools.includes("calculateSimplySupportedBeam")&&specialtyTools.includes("calculateConcreteVolume")&&specialtyTools.includes("calculateRebarMass")&&specialtyTools.includes("calculateFootingBearingPressure")&&specialtyTools.includes("calculateColumnAxialStress")&&specialtyTools.includes("calculateEarthworkAverageEndArea")&&specialtyTools.includes("calculateSurveyCoordinate")&&specialtyTools.includes("calculateRoadCircularCurve"),"Civil Studio must expose its tested engineering calculation functions.");
