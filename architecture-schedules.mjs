@@ -22,3 +22,12 @@ export function calculateArchitectureRoomFinishSchedule(model){
   return {id:item.id,levelId:item.levelId,levelName:level?.name||"—",roomName:item.label||"غرفة",floorFinish:finish("floor"),wallFinish:finish("wall"),ceilingFinish:finish("ceiling"),wallHeight,perimeter:2*(width+depth),floorArea:width*depth,ceilingArea:width*depth,wallFinishArea:2*(width+depth)*wallHeight};
  });
 }
+
+export function calculateArchitectureStructuralSchedule(model){
+ const types=new Set(["column","beam","slab","stair"]);
+ return (Array.isArray(model?.data?.elements)?model.data.elements:[]).filter(item=>types.has(item?.type)).map(item=>{
+  const level=levelOf(model,item.levelId),width=metric(item.width,"Structural plan width"),depth=metric(item.height,"Structural plan depth"),vertical=metric(item.properties?.zHeight??1,"Structural vertical height");
+  if(width<=0||depth<=0||vertical<=0)throw new RangeError("Structural dimensions must be positive.");
+  return {id:item.id,levelName:level?.name||"—",type:item.type,label:item.label||item.type,width,depth,vertical,footprintArea:width*depth,envelopeVolume:width*depth*vertical};
+ });
+}
