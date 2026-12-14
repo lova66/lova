@@ -244,7 +244,8 @@ let photoModel=null;
 function showPhotoStudio(){
  const prior=saved("photo").model;
  photoModel=prior||createPhotoProject({id:currentProject?.id||"photo-project"});
- if(!validatePhotoSettings(photoModel.settings).valid)photoModel=createPhotoProject({id:currentProject?.id||"photo-project-recovered"});\n const history=createPhotoHistory(photoModel.settings,50);
+ if(!validatePhotoSettings(photoModel.settings).valid)photoModel=createPhotoProject({id:currentProject?.id||"photo-project-recovered"});
+ const history=createPhotoHistory(photoModel.settings,50);
  header("LOVA Photography Studio","حرّر صورك داخل LOVA دون رفعها إلى خدمة خارجية. اختر الصورة، اضبط القص والتعريض والألوان والدوران، ثم صدّر نسخة PNG.");
  const toolbar=node("div",{class:"integrated-editor-controls photo-studio-controls"});
  const file=node("input",{type:"file",accept:"image/*","aria-label":"استيراد صورة"});
