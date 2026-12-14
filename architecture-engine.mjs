@@ -208,6 +208,31 @@ export function calculateWallOpeningSegments(wall, openings, tolerance=0.15) {
  return segments;
 }
 
+export function snapArchitectureOpeningToWall(doc,opening,tolerance=0.6) {
+ ensureArchitecture(doc);
+ if(!opening||!["door","window"].includes(opening.type)||![opening.x,opening.y,opening.width,opening.height].every(finite)||opening.width<=0||opening.height<=0||!finite(tolerance)||tolerance<0)throw new TypeError("A valid door/window and snapping tolerance are required.");
+ const levelId=opening.levelId||doc.data.levels[0]?.id;
+ const alongCenterX=opening.x+opening.width/2,alongCenterY=opening.y+opening.height/2;
+ const candidates=[];
+ for(const wall of doc.data.elements){
+  if(wall.type!=="wall"||wall.levelId!==levelId)continue;
+  const layer=doc.data.layers?.find(item=>item.id===wall.layerId);if(layer?.visible===false)continue;
+  const angle=((wall.rotation||0)%180+180)%180,rad=angle*Math.PI/180,longSide=Math.max(wall.width,wall.height),thickness=Math.min(wall.width,wall.height);
+  const localLongAngle=angle+(wall.width>=wall.height?0:90),horizontal=Math.abs(Math.cos(localLongAngle*Math.PI/180))>=Math.abs(Math.sin(localLongAngle*Math.PI/180));
+  if(Math.min(Math.abs(localLongAngle%180),Math.abs(180-localLongAngle%180),Math.abs(90-localLongAngle%180))>10)continue;
+  const cx=wall.x+wall.width/2,cy=wall.y+wall.height/2;
+  const cross=horizontal?alongCenterY:alongCenterX,wallCross=horizontal?cy:cx,distance=Math.abs(cross-wallCross);
+  if(distance>tolerance+(thickness+(horizontal?opening.height:opening.width))/2)continue;
+  const alongCenter=horizontal?alongCenterX:alongCenterY,alongMin=(horizontal?cx:cy)-longSide/2,alongMax=(horizontal?cx:cy)+longSide/2;
+  const requested=horizontal?opening.width:opening.height,span=Math.min(requested,longSide),start=Math.max(alongMin,Math.min(alongMax-span,alongCenter-span/2));
+  if(span<.05||Math.min(alongMax,start+span)-Math.max(alongMin,start)<.05)continue;
+  candidates.push({wallId:wall.id,horizontal,distance,thickness,start,span,cx,cy});
+ }
+ candidates.sort((a,b)=>a.distance-b.distance);
+ const best=candidates[0];if(!best)throw new Error("ضع الباب أو النافذة فوق جدار قريب أولاً؛ لم يتم العثور على جدار مناسب.");
+ return best.horizontal?{x:best.start,y:best.cy-best.thickness/2,width:best.span,height:best.thickness,rotation:0,wallId:best.wallId}:{x:best.cx-best.thickness/2,y:best.start,width:best.thickness,height:best.span,rotation:0,wallId:best.wallId};
+}
+
 export function selectArchitectureFacadeElements(doc,levelId,axis,position,tolerance=0.15) {
  ensureArchitecture(doc);
  if(!doc.data.levels.some(level=>level.id===levelId))throw new Error("Architecture level not found.");
