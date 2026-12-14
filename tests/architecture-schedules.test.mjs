@@ -71,3 +71,13 @@ test("model diagnostics detect overlapping rooms and openings taller than their 
  assert.ok(warnings.some(item=>item.code==="overlapping_rooms"));
  assert.ok(warnings.some(item=>item.code==="opening_exceeds_wall_height"));
 });
+
+
+test("opening schedule exposes the real BIM host wall identity",()=>{
+ const hosted=structuredClone(model);
+ hosted.data.elements.push({id:"host-wall",type:"wall",levelId:"g",x:0,y:0,width:5,height:.2,properties:{zHeight:3},label:"واجهة شمالية"});
+ hosted.data.elements[0].wallId="host-wall";
+ const door=calculateArchitectureOpeningSchedule(hosted).find(row=>row.id==="d1");
+ assert.equal(door.hostWallId,"host-wall");
+ assert.equal(door.hostWallLabel,"واجهة شمالية");
+});
