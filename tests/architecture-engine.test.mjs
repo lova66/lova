@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments,snapArchitectureOpeningToWall,selectArchitectureFacadeElements,selectArchitectureSectionElements} from "../architecture-engine.mjs";
+import {createArchitectureModel,addArchitectureElement,updateArchitectureElement,removeArchitectureElement,calculateRoomArea,validateArchitectureModel,snapCoordinate,addArchitectureLevel,updateArchitectureLevel,removeArchitectureLevel,duplicateArchitectureElement,calculateArchitectureSummary,migrateArchitectureLayers,updateArchitectureLayer,updateArchitectureSite,addArchitectureAxis,removeArchitectureAxis,calculateWallOpeningSegments,calculateArchitectureWallElevationPanels,snapArchitectureOpeningToWall,selectArchitectureFacadeElements,selectArchitectureSectionElements} from "../architecture-engine.mjs";
 
 test("creates a level-based architecture model",()=>{
  const doc=createArchitectureModel({id:"arch-1",grid:0.5});
@@ -272,4 +272,27 @@ test("wall segmentation respects explicit BIM host wall ids",()=>{
  const opening={id:"door-hosted",type:"door",levelId:"level-1",x:2,y:0,width:1,height:.2,wallId:"primary"};
  assert.deepEqual(calculateWallOpeningSegments(primary,[opening]),[[0,2],[3,8]]);
  assert.deepEqual(calculateWallOpeningSegments(nearby,[opening]),[[0,8]]);
+});
+
+test("wall elevation panels leave real voids for explicitly hosted doors and windows",()=>{
+ const wall={id:"wall-a",type:"wall",levelId:"g",x:0,y:0,width:6,height:.2,properties:{zHeight:3}};
+ const openings=[
+  {id:"door-a",type:"door",wallId:"wall-a",levelId:"g",x:1,y:0,width:1,height:.2,properties:{zHeight:2.1}},
+  {id:"window-a",type:"window",wallId:"wall-a",levelId:"g",x:3,y:0,width:1.5,height:.2,properties:{zHeight:1.2,sillHeight:.9}},
+  {id:"unhosted",type:"door",levelId:"g",x:4.8,y:0,width:.8,height:.2,properties:{zHeight:2}}
+ ];
+ const panels=calculateArchitectureWallElevationPanels(wall,openings);
+ const covers=(x,z)=>panels.some(p=>x>p.start&&x<p.end&&z>p.bottom&&z<p.top);
+ assert.equal(covers(1.5,1),false);
+ assert.equal(covers(3.5,1.2),false);
+ assert.equal(covers(3.5,.4),true);
+ assert.equal(covers(3.5,2.5),true);
+ assert.equal(covers(5.2,1),true);
+ assert.equal(covers(.5,1),true);
+});
+test("wall elevation panels support vertical walls and ignore openings hosted elsewhere",()=>{
+ const wall={id:"wall-v",type:"wall",levelId:"g",x:0,y:0,width:.2,height:5,properties:{zHeight:3}};
+ const panels=calculateArchitectureWallElevationPanels(wall,[{type:"door",wallId:"other",levelId:"g",x:0,y:1,width:.2,height:1,properties:{zHeight:2}}]);
+ assert.equal(panels.length,1);
+ assert.deepEqual(panels[0],{start:0,end:5,bottom:0,top:3});
 });
