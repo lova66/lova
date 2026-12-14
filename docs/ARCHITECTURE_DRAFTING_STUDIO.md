@@ -104,3 +104,9 @@ The GitHub Actions workflow includes JavaScript syntax validation, a dedicated d
 - Added a fill-style selector to the Drafting Studio toolbar: no fill, solid fill, diagonal hatch, and cross hatch.
 - New rectangles, ellipses, compass circles, and closed triangle/polygon paths store the selected fill style in the editable entity. The SVG workspace renders the fill as vector patterns; JSON project saves preserve the fill property.
 - Open paths and line entities reject hatch fills. The fill is currently an LOVA SVG rendering property; DXF HATCH entity export/import is not implemented, so DXF exchange does not preserve this fill style yet.
+
+
+## Technical inking and plotted line weights
+- Added six print line-weight presets (0.13, 0.18, 0.25, 0.35, 0.50, and 0.70 mm) for newly drawn entities, plus per-entity adjustment in the properties panel.
+- The plotted weight is stored separately from the on-screen stroke width, used when generating scaled print SVG sheets, and exported/imported through DXF group code 370 in hundredths of a millimetre.
+- Existing layer visibility and locking controls remain active; hidden layers are excluded from the drawing and print sheet, while locked layers cannot be edited.

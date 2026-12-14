@@ -176,3 +176,5 @@ test("Drafting Studio triangle stencil and editable line styles are integrated",
 });
 
 test("Drafting Studio provides persistent fill pattern controls for closed editable geometry",async()=>{const source=await read("specialty-tools.js");for(const value of ["نمط التعبئة","draftFillDiagonal","draftFillCross","fillPattern:fillPattern.value"])assert.ok(source.includes(value),value+" must be integrated");const engine=await read("drafting-engine.mjs");assert.match(engine,/DRAFTING_FILL_PATTERNS/);});
+
+test("Drafting Studio exposes plotted line-weight presets and per-entity editing",async()=>{const source=await read("specialty-tools.js");for(const value of ["سماكة الطباعة بالملليمتر","0.13 مم","0.70 مم","سماكة الطباعة للعنصر","lineWeightMm:Number(plotWeight.value)"])assert.ok(source.includes(value),value+" must be integrated");assert.match(source,/visible\[index\]\.lineWeightMm/);});
