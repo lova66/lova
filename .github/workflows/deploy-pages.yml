@@ -30,6 +30,7 @@ jobs:
           node --check create.js
           node --check workspace.js
           node --check account.js
+          node --check catalog-service.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
