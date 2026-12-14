@@ -43,18 +43,17 @@ async function requireOwnerMfa(){
     $("mfaQrWrap").hidden=true;
     return false;
   }
-  let unverified=(factorData.all||[]).find(f=>f.factor_type==="totp"&&f.status!=="verified");
-  if(!unverified){
-    const {data,error:enrollError}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"LOVA Owner Console"});
-    if(enrollError)throw enrollError;
-    unverified=data;
-    $("mfaQr").src=data.totp.qr_code;
-    $("mfaSecret").textContent=data.totp.secret;
-    $("mfaQrWrap").hidden=false;
-  }else{
-    setMfaMessage("يوجد إعداد تحقق غير مكتمل. أكمل تسجيل العامل باستخدام الرمز المعروض من تطبيق المصادقة أو أعد بدء الإعداد من إعدادات الحساب.");
-    $("mfaQrWrap").hidden=true;
+  const unverified=(factorData.all||[]).find(f=>f.factor_type==="totp"&&f.status!=="verified");
+  if(unverified){
+    const {error:removeError}=await supabase.auth.mfa.unenroll({factorId:unverified.id});
+    if(removeError)throw removeError;
   }
+  const {data:enrolled,error:enrollError}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"LOVA Owner Console"});
+  if(enrollError)throw enrollError;
+  const factor=enrolled;
+  $("mfaQr").src=factor.totp.qr_code;
+  $("mfaSecret").textContent=factor.totp.secret;
+  $("mfaQrWrap").hidden=false;
   pendingFactorId=unverified.id;
   setMfaMessage("إعداد أول عامل تحقق للمالك. امسح رمز QR ثم أدخل الرمز المكوّن من 6 أرقام.");
   return false;
