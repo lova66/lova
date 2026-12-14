@@ -26,3 +26,11 @@ test("rejects furniture or rugs outside the room", () => {
  assert.throws(()=>addInteriorObject(doc,{type:"furniture",x:3,y:3,width:2,depth:2}));
  assert.throws(()=>addInteriorRug(doc,{name:"كبيرة",x:0,y:0,width:5,depth:2}));
 });
+
+test("accepts only rug patterns supported by the actual SVG renderer",()=>{
+ const doc=createInteriorModel({id:"int-patterns",roomWidth:5,roomLength:6});
+ assert.throws(()=>addInteriorRug(doc,{name:"Bad pattern",x:0,y:0,width:1,depth:1,pattern:"noise"}),/Unsupported rug pattern/);
+ const valid=addInteriorRug(doc,{id:"rug-pattern",name:"Pattern",x:0,y:0,width:1,depth:1,pattern:"dots"});
+ assert.equal(valid.data.rugs[0].pattern,"dots");
+ assert.throws(()=>updateInteriorItem(valid,"rugs","rug-pattern",{pattern:"unknown"}),/Unsupported rug pattern/);
+});

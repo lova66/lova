@@ -1,6 +1,7 @@
 import { createDocument, validateDocument } from "./editor-core.mjs";
 
 export const INTERIOR_SCHEMA = "lova.interior-model";
+export const INTERIOR_RUG_PATTERNS = Object.freeze(["solid","stripes","grid","dots","geometric"]);
 const finite = Number.isFinite;
 const clone = value => structuredClone(value);
 
@@ -38,10 +39,12 @@ export function addInteriorRug(doc, rug) {
   ensure(doc);
   if (!rug || typeof rug.name !== "string" || !rug.name.trim()) throw new TypeError("Rug name is required.");
   const { x, y, width, depth, repeat = 1 } = rug;
+  const pattern = rug.pattern || "solid";
+  if (!INTERIOR_RUG_PATTERNS.includes(pattern)) throw new TypeError("Unsupported rug pattern.");
   if (![x, y, width, depth, repeat].every(finite) || x < 0 || y < 0 || width <= 0 || depth <= 0 || repeat <= 0 || x + width > doc.data.room.width || y + depth > doc.data.room.length) throw new RangeError("Rug dimensions, position, or pattern repeat are invalid.");
   const next = clone(doc), id = rug.id || "rug-" + (next.data.rugs.length + 1);
   unique(next.data.rugs, id);
-  next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern: rug.pattern || "solid", repeat, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation: finite(rug.rotation) ? rug.rotation : 0 });
+  next.data.rugs.push({ id, name: rug.name.trim(), x, y, width, depth, color: rug.color || "#a88a65", pattern, repeat, borderColor: rug.borderColor || "#6d5943", borderWidth: finite(rug.borderWidth) && rug.borderWidth >= 0 ? rug.borderWidth : 0.05, rotation: finite(rug.rotation) ? rug.rotation : 0 });
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
 export function updateInteriorItem(doc, collection, id, patch) {
@@ -50,6 +53,7 @@ export function updateInteriorItem(doc, collection, id, patch) {
   const next = clone(doc), item = next.data[collection].find(entry => entry.id === id);
   if (!item) throw new Error("Interior item not found.");
   const merged = { ...item, ...clone(patch), id };
+  if (collection === "rugs" && !INTERIOR_RUG_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported rug pattern.");
   if (collection === "rugs" && (![merged.x, merged.y, merged.width, merged.depth, merged.repeat].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.repeat <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated rug is outside the room or has invalid dimensions.");
   if (collection === "objects" && (![merged.x, merged.y, merged.width, merged.depth].every(finite) || merged.width <= 0 || merged.depth <= 0 || merged.x < 0 || merged.y < 0 || merged.x + merged.width > next.data.room.width || merged.y + merged.depth > next.data.room.length)) throw new RangeError("Updated object is outside the room or has invalid dimensions.");
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
