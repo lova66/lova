@@ -1,150 +1,73 @@
+
 import { listSpecializations } from "./catalog-service.mjs";
-
-const $ = (id) => document.getElementById(id);
-const select = $("specialtyToolsSelect");
-const search = $("specialtyToolsSearch");
-const access = $("specialtyAccessFilter");
-const grid = $("specialtyToolsGrid");
-const count = $("specialtyToolsCount");
-const status = $("specialtyToolsStatus");
-const programSelect = $("integratedProgramSelect");
-const programCount = $("integratedProgramCount");
-const programPanel = $("integratedProgramPanel");
-const programName = $("integratedProgramName");
-const programDescription = $("integratedProgramDescription");
-const programTools = $("integratedProgramTools");
-let specialties = [];
-let selectedSlug = "";
-
-// Only capabilities already implemented inside LOVA are listed here.
-// No external destination, iframe, or unverified integration is exposed.
-const embeddedEditors = [
-  { id:"draw", name:"محرر الرسم والأشكال", description:"رسم حر وأشكال هندسية ونصوص مع تراجع وإعادة وحفظ محلي وتصدير PNG.", mode:"draw", tools:["قلم حر","ممحاة","خط مستقيم","مستطيل وبيضاوي","إضافة نص","تراجع وإعادة","تصدير PNG"], specialties:["architecture","interior-design","civil-structural","landscape","graphic-design","brand-identity","software-development","agriculture","health-sciences","natural-sciences","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","fashion-design","photography","arts-drawing","film-production","education","game-development","business-marketing","transport-automotive","geography-urban-planning"] },
-  { id:"plan", name:"محرر المخططات والقياسات 2D", description:"رسم الجدران والغرف والأبواب والنوافذ والقياسات التقريبية مع الشبكة والمحاذاة.", mode:"plan", tools:["جدار","باب","نافذة","غرفة","قياس بالمتر","مقياس الرسم","شبكة ومحاذاة"], specialties:["architecture","interior-design","civil-structural","landscape","agriculture","mechanical-engineering","industrial-engineering","product-design","transport-automotive","geography-urban-planning"] },
-  { id:"diagram", name:"محرر المخططات الانسيابية", description:"إنشاء صناديق وعقد دائرية وأسهم لتمثيل التدفقات والأنظمة والأفكار.", mode:"diagram", tools:["صندوق","عقدة دائرية","سهم رابط","تسمية العناصر","حفظ ضمن المشروع"], specialties:["software-development","agriculture","electrical-electronics","industrial-engineering","natural-sciences","health-sciences","education","business-marketing","environment-energy","game-development","transport-automotive"] },
-  { id:"image", name:"محرر الصور", description:"استيراد صورة وتعديل خصائصها الأساسية واقتصاصها داخل المشروع.", mode:"image", tools:["استيراد صورة","السطوع","التباين","التشبّع","تدوير","عكس أفقي","اقتصاص","استعادة الأصل"], specialties:["graphic-design","brand-identity","photography","arts-drawing","fashion-design","film-production","education","business-marketing"] },
-  { id:"decor", name:"محرر الديكور والتكوين 2D", description:"تكوين غرف وعناصر أثاث وخامات قابلة للتحريك والتغيير وتعديل الطبقات.", mode:"decor", tools:["جدران وأبواب ونوافذ","سجاد وموكيت","أرائك وأسرّة","طاولات وكراسٍ وخزائن","نباتات ومصابيح","خامات وألوان","تحريك وتدوير وتحجيم","طبقات ونسخ وحذف"], specialties:["architecture","interior-design","landscape","product-design","fashion-design"] },
-  { id:"decor3d", name:"استوديو النمذجة ثلاثية الأبعاد", description:"مشهد ثلاثي الأبعاد داخل LOVA مع مجسمات قابلة للتحويل واستيراد وتصدير GLB.", mode:"decor3d", tools:["مكتبة مجسمات GLB","إضافة أثاث ثلاثي الأبعاد","تحريك","دوران","تحجيم","تغيير اللون","استيراد GLB","رفع صورة خامة","تصدير المشهد GLB"], specialties:["architecture","interior-design","civil-structural","mechanical-engineering","product-design","fashion-design","film-production","game-development","transport-automotive","landscape"] }
+const $ = id => document.getElementById(id);
+const select=$("specialtyToolsSelect"), search=$("specialtyToolsSearch"), grid=$("specialtyToolsGrid"), count=$("specialtyToolsCount"), status=$("specialtyToolsStatus");
+const programSelect=$("integratedProgramSelect"), programCount=$("integratedProgramCount"), programPanel=$("integratedProgramPanel");
+const programName=$("integratedProgramName"), programDescription=$("integratedProgramDescription"), programTools=$("integratedProgramTools"), stage=$("integratedEditorStage");
+let specialties=[], selectedSlug="", activeEditorId="", currentProject=null, saveTimer=null;
+const all=["architecture","interior-design","civil-structural","landscape","graphic-design","brand-identity","software-development","agriculture","health-sciences","natural-sciences","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","fashion-design","photography","arts-drawing","film-production","education","game-development","business-marketing","transport-automotive","geography-urban-planning"];
+const technical=["architecture","interior-design","civil-structural","landscape","agriculture","mechanical-engineering","electrical-electronics","industrial-engineering","environment-energy","product-design","transport-automotive","geography-urban-planning"];
+const visual=["graphic-design","brand-identity","interior-design","fashion-design","photography","arts-drawing","film-production","education","business-marketing","product-design","game-development"];
+const dataFields=["agriculture","health-sciences","natural-sciences","industrial-engineering","environment-energy","education","business-marketing","geography-urban-planning","transport-automotive","civil-structural"];
+const codeFields=["software-development","game-development","electrical-electronics","industrial-engineering","education","business-marketing"];
+const editors=[
+{id:"draw",name:"محرر الرسم والأشكال",description:"رسم حر وأشكال هندسية ونصوص مع تراجع وإعادة وحفظ محلي وتصدير PNG.",mode:"draw",tools:["قلم","ممحاة","خط","مستطيل وبيضاوي","نص","تراجع وإعادة","تصدير PNG"],specialties:all},
+{id:"plan",name:"محرر المخططات والقياسات 2D",description:"رسم الجدران والغرف والأبواب والنوافذ والقياسات التقريبية.",mode:"plan",tools:["جدار","باب","نافذة","غرفة","قياس بالمتر","مقياس الرسم","شبكة"],specialties:technical},
+{id:"diagram",name:"محرر المخططات الانسيابية",description:"إنشاء صناديق وعقد دائرية وأسهم لتمثيل التدفقات والأنظمة.",mode:"diagram",tools:["صندوق","عقدة دائرية","سهم رابط","تسمية العناصر"],specialties:["software-development","agriculture","electrical-electronics","industrial-engineering","natural-sciences","health-sciences","education","business-marketing","environment-energy","game-development","transport-automotive"]},
+{id:"image",name:"محرر الصور",description:"استيراد صورة وتعديل خصائصها الأساسية واقتصاصها.",mode:"image",tools:["استيراد صورة","سطوع","تباين","تشبّع","تدوير","عكس","اقتصاص"],specialties:visual},
+{id:"decor",name:"محرر الديكور والتكوين 2D",description:"تكوين غرف وأثاث وخامات قابلة للتحريك والتغيير.",mode:"decor",tools:["جدران وأبواب","سجاد وموكيت","أرائك وأسرّة","طاولات وكراسٍ","خامات وألوان","طبقات"],specialties:["architecture","interior-design","landscape","product-design","fashion-design"]},
+{id:"decor3d",name:"استوديو النمذجة ثلاثية الأبعاد",description:"مشهد ثلاثي الأبعاد مع مجسمات قابلة للتحويل واستيراد وتصدير GLB.",mode:"decor3d",tools:["مجسمات GLB","تحريك ودوران وتحجيم","تغيير اللون","استيراد GLB","صورة خامة","تصدير GLB"],specialties:["architecture","interior-design","civil-structural","mechanical-engineering","product-design","fashion-design","film-production","game-development","transport-automotive","landscape"]},
+{id:"code",name:"استوديو البرمجة والمعاينة",description:"كتابة HTML وCSS وJavaScript ومعاينة النتيجة داخل LOVA وتنزيل ملفات المصدر.",mode:"specialty",kind:"code",tools:["HTML","CSS","JavaScript","معاينة معزولة","تنزيل المصدر"],specialties:codeFields},
+{id:"vector",name:"استوديو الرسوم المتجهة SVG",description:"إنشاء أشكال ونصوص متجهة قابلة للتعديل وتصدير SVG.",mode:"specialty",kind:"vector",tools:["مستطيل","دائرة","نص","لون","حذف","تصدير SVG"],specialties:visual},
+{id:"data",name:"استوديو الجداول والبيانات",description:"جدول بيانات قابل للتحرير مع صفوف وأعمدة وحسابات وتصدير CSV.",mode:"specialty",kind:"data",tools:["خلايا قابلة للتحرير","إضافة صف وعمود","مجموع","متوسط","تصدير CSV"],specialties:dataFields},
+{id:"calculator",name:"الحاسبة الهندسية والقياسية",description:"حساب المساحة والمحيط والحجم وتحويل الوحدات.",mode:"specialty",kind:"calculator",tools:["مساحة","محيط","حجم","تحويل وحدات"],specialties:technical}
 ];
-
-function setStatus(message) { if (status) status.textContent = message; }
-
-function getSpecialtyEditors() {
-  return embeddedEditors.filter(editor => editor.specialties.includes(selectedSlug));
+function setStatus(s){if(status)status.textContent=s}
+function specialtyEditors(){return editors.filter(e=>e.specialties.includes(selectedSlug))}
+function node(tag,attrs={},txt=""){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==="class")n.className=v;else n.setAttribute(k,v)});if(txt)n.textContent=txt;return n}
+function btn(txt,fn){const b=node("button",{type:"button",class:"integrated-action"},txt);b.addEventListener("click",fn);return b}
+function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=node("a",{href:u,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function state(){if(!stage)return{};if(activeEditorId==="code")return{html:$("codeHtml")?.value||"",css:$("codeCss")?.value||"",js:$("codeJs")?.value||""};if(activeEditorId==="vector")return{svg:$("vectorSvg")?.innerHTML||""};if(activeEditorId==="data")return{rows:Array.from(stage.querySelectorAll("tbody tr")).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))};if(activeEditorId==="calculator")return{l:$("calcL")?.value||"",w:$("calcW")?.value||"",h:$("calcH")?.value||"",unit:$("calcUnit")?.value||"m"};return{}}
+function save(){if(!currentProject||!window.LOVAStorage)return;currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace[activeEditorId]=state();currentProject.updatedAt=new Date().toISOString();clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await window.LOVAStorage.saveProject(currentProject);setStatus("تم حفظ تعديلات المحرر داخل المشروع على هذا الجهاز.")}catch(e){setStatus("تعذر حفظ التعديلات: "+(e.message||"خطأ"))}},450)}
+function header(title,desc){const h=node("div",{class:"integrated-editor-header"});h.append(node("strong",{},title),node("p",{},desc),btn("حفظ داخل المشروع",save));stage.append(h)}
+function saved(id){return currentProject?.specialtyWorkspace?.[id]||{}}
+function showCode(){
+ const s=saved("code");header("استوديو البرمجة","محرر HTML وCSS وJavaScript محلي، مع معاينة داخل إطار معزول.");
+ const bar=node("div",{class:"integrated-editor-controls"});
+ bar.append(btn("تشغيل المعاينة",run),btn("تنزيل HTML",()=>download("index.html",$("codeHtml").value,"text/html")),btn("تنزيل CSS",()=>download("style.css",$("codeCss").value,"text/css")),btn("تنزيل JavaScript",()=>download("app.js",$("codeJs").value,"text/javascript")));stage.append(bar);
+ const fields=node("div",{class:"code-editor-fields"});
+ [["codeHtml","HTML",s.html||'<!doctype html>\n<html lang="ar"><head><meta charset="utf-8"><title>مشروعي</title></head><body><h1>مشروعي</h1><p>ابدأ التحرير هنا.</p></body></html>'],["codeCss","CSS",s.css||"body{font-family:sans-serif;padding:24px} h1{color:#687747}"],["codeJs","JavaScript",s.js||"document.querySelector('h1')?.addEventListener('click',()=>alert('مرحباً'));"]].forEach(([id,label,value])=>{const wrap=node("label",{class:"code-editor-field"});wrap.append(node("strong",{},label));const area=node("textarea",{id,rows:"12"});area.value=value;area.addEventListener("input",save);wrap.append(area);fields.append(wrap)});
+ stage.append(fields);const preview=node("iframe",{id:"codePreview",title:"معاينة المشروع"});preview.setAttribute("sandbox","allow-scripts");preview.referrerPolicy="no-referrer";stage.append(preview);run();
+ function run(){const html=$("codeHtml").value,css=$("codeCss").value,js=$("codeJs").value;let doc=html;const style="<style>"+css.replace(/<\/style/gi,"")+"</style>";const script="<script>"+js.replace(/<\/script/gi,"")+"</script>";if(doc.includes("</head>"))doc=doc.replace("</head>",style+"</head>");else doc=style+doc;if(doc.includes("</body>"))doc=doc.replace("</body>",script+"</body>");else doc+=script;$("codePreview").srcdoc=doc;save()}
 }
-
-function showSelectedProgram() {
-  const editor = embeddedEditors.find(item => item.id === programSelect?.value);
-  if (!editor) { if (programPanel) programPanel.hidden = true; return; }
-  if (programPanel) programPanel.hidden = false;
-  if (programName) programName.textContent = editor.name;
-  if (programDescription) programDescription.textContent = editor.description;
-  if (programTools) programTools.textContent = "أدوات هذا المحرر: " + editor.tools.join(" • ");
-  const modeButton = document.querySelector('.workspace-mode[data-mode="' + editor.mode + '"]');
-  if (modeButton) modeButton.click();
+function showVector(){
+ const s=saved("vector");header("استوديو الرسوم المتجهة SVG","أضف مستطيلاً أو دائرة أو نصاً، ثم انقر العنصر لتغيير لونه. صدّر العمل كملف SVG.");
+ const bar=node("div",{class:"integrated-editor-controls"}),color=node("input",{id:"vectorColor",type:"color",value:"#687747"}),txt=node("input",{id:"vectorText",placeholder:"النص المراد إضافته"});
+ bar.append(node("label",{},"اللون "),color,txt,btn("مستطيل",()=>add("rect")),btn("دائرة",()=>add("circle")),btn("نص",()=>add("text")),btn("تصدير SVG",()=>download("lova-design.svg",new XMLSerializer().serializeToString($("vectorSvg")),"image/svg+xml")));stage.append(bar);
+ const svg=node("svg",{id:"vectorSvg",class:"vector-canvas",viewBox:"0 0 900 520",xmlns:"http://www.w3.org/2000/svg"});svg.innerHTML='<rect width="900" height="520" fill="white"/>'+(s.svg||"");stage.append(svg);
+ function add(type){const el=document.createElementNS("http://www.w3.org/2000/svg",type);const index=svg.querySelectorAll("[data-item]").length;const x=70+index*25,y=90+index*25;if(type==="rect"){el.setAttribute("x",x);el.setAttribute("y",y);el.setAttribute("width","180");el.setAttribute("height","110");el.setAttribute("rx","8")}if(type==="circle"){el.setAttribute("cx",x);el.setAttribute("cy",y);el.setAttribute("r","55")}if(type==="text"){el.setAttribute("x",x);el.setAttribute("y",y);el.setAttribute("font-size","30");el.textContent=$("vectorText").value||"نص جديد"}el.setAttribute("fill",color.value);el.dataset.item="1";el.style.cursor="pointer";el.addEventListener("click",()=>{const v=prompt("أدخل اللون بصيغة HEX",el.getAttribute("fill"));if(v&&/^#[0-9a-f]{6}$/i.test(v)){el.setAttribute("fill",v);save()}});svg.append(el);save()}
 }
-
-function populateProgramSwitcher() {
-  if (!programSelect) return;
-  const previous = programSelect.value;
-  programSelect.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "اختر محرراً مدمجاً في LOVA";
-  programSelect.append(placeholder);
-  const editors = getSpecialtyEditors();
-  for (const editor of editors) {
-    const option = document.createElement("option");
-    option.value = editor.id;
-    option.textContent = editor.name;
-    programSelect.append(option);
-  }
-  if (programCount) programCount.textContent = editors.length + " محررات مدمجة لهذا التخصص";
-  if (editors.some(editor => editor.id === previous)) programSelect.value = previous;
-  else {
-    programSelect.value = "";
-    if (programPanel) programPanel.hidden = true;
-  }
+function showData(){
+ const s=saved("data");header("استوديو الجداول والبيانات","حرّر الخلايا وأضف صفوفاً وأعمدة واحسب مجموع أو متوسط العمود الأول ثم صدّر CSV.");
+ const bar=node("div",{class:"integrated-editor-controls"});bar.append(btn("إضافة صف",addRow),btn("إضافة عمود",addCol),btn("مجموع العمود الأول",()=>calc("sum")),btn("متوسط العمود الأول",()=>calc("avg")),btn("تصدير CSV",exportCsv));stage.append(bar);
+ const table=node("table",{class:"integrated-data-table"}),head=node("thead"),tr=node("tr");for(let i=0;i<Math.max(3,s.rows?.[0]?.length||3);i++)tr.append(node("th",{},"عمود "+(i+1)));head.append(tr);table.append(head);const body=node("tbody");table.append(body);stage.append(table);const summary=node("p",{class:"integrated-data-summary"},"ستظهر نتيجة الحساب هنا.");stage.append(summary);
+ (s.rows?.length?s.rows:[["البند","الكمية","القيمة"],["","",""],["","",""],["","",""]]).forEach(addRow);
+ function addRow(values=[]){const row=node("tr");for(let i=0;i<table.tHead.rows[0].cells.length;i++){const td=node("td"),input=node("input",{type:"text","aria-label":"خلية "+(i+1)});input.value=values[i]||"";input.addEventListener("input",save);td.append(input);row.append(td)}body.append(row);save()}
+ function addCol(){const n=table.tHead.rows[0].cells.length+1;table.tHead.rows[0].append(node("th",{},"عمود "+n));body.querySelectorAll("tr").forEach(row=>{const td=node("td"),input=node("input",{type:"text"});input.addEventListener("input",save);td.append(input);row.append(td)});save()}
+ function calc(mode){const values=Array.from(body.querySelectorAll("tr")).slice(1).map(r=>Number(r.cells[0]?.querySelector("input")?.value)).filter(Number.isFinite);const total=values.reduce((a,b)=>a+b,0);summary.textContent=(mode==="sum"?"المجموع: ":"المتوسط: ")+(mode==="sum"?total:values.length?total/values.length:0)}
+ function exportCsv(){const rows=[Array.from(table.tHead.rows[0].cells).map(c=>c.textContent),...Array.from(body.rows).map(r=>Array.from(r.querySelectorAll("input")).map(i=>i.value))];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("lova-data.csv",csv,"text/csv;charset=utf-8")}
 }
-
-function createEditorCard(editor) {
-  const card = document.createElement("article");
-  card.className = "specialty-tool-card specialty-tool-card-embedded";
-  const title = document.createElement("h3"); title.textContent = editor.name;
-  const description = document.createElement("p"); description.textContent = editor.description;
-  const meta = document.createElement("div"); meta.className = "specialty-tool-meta";
-  const badge = document.createElement("span"); badge.textContent = "يعمل داخل LOVA"; meta.append(badge);
-  const tools = document.createElement("p"); tools.textContent = "الأدوات: " + editor.tools.join("، ");
-  const action = document.createElement("button"); action.type = "button"; action.className = "specialty-tool-open";
-  action.textContent = "تشغيل المحرر في مساحة العمل";
-  action.addEventListener("click", () => {
-    if (programSelect) programSelect.value = editor.id;
-    showSelectedProgram();
-  });
-  card.append(title, description, meta, tools, action);
-  return card;
+function showCalculator(){
+ const s=saved("calculator");header("الحاسبة الهندسية والقياسية","حساب مساحة المستطيل ومحيطه وحجم متوازي المستطيلات وتحويل الأبعاد إلى الوحدات المترية.");
+ const box=node("div",{class:"integrated-calculator-grid"});[["calcL","الطول",s.l||"5"],["calcW","العرض",s.w||"4"],["calcH","الارتفاع",s.h||"3"]].forEach(([id,label,value])=>{const wrap=node("label",{},label),input=node("input",{id,type:"number",min:"0",step:"any"});input.value=value;input.addEventListener("input",calculate);wrap.append(input);box.append(wrap)});
+ const unit=node("select",{id:"calcUnit"});[["m","متر"],["cm","سم"],["mm","مم"]].forEach(([v,t])=>unit.append(node("option",{value:v},t)));unit.value=s.unit||"m";unit.addEventListener("change",calculate);const uw=node("label",{},"وحدة الإدخال ");uw.append(unit);box.append(uw);stage.append(box);const result=node("div",{class:"integrated-calculator-results",id:"calcResults"});stage.append(result);calculate();
+ function calculate(){const f=unit.value==="m"?1:unit.value==="cm"?.01:.001,l=(Number($("calcL").value)||0)*f,w=(Number($("calcW").value)||0)*f,h=(Number($("calcH").value)||0)*f;result.replaceChildren();[["المساحة",(l*w).toFixed(4)+" م²"],["المحيط",(2*(l+w)).toFixed(4)+" م"],["الحجم",(l*w*h).toFixed(4)+" م³"],["الطول بالمليمتر",(l*1000).toFixed(2)+" مم"]].forEach(([k,v])=>{const item=node("div",{class:"integrated-calculator-result"});item.append(node("span",{},k),node("strong",{},v));result.append(item)});save()}
 }
-
-function render() {
-  if (!grid || !select) return;
-  const term = (search?.value || "").trim().toLocaleLowerCase();
-  const editors = getSpecialtyEditors().filter(editor =>
-    !term || [editor.name, editor.description, ...editor.tools].some(value => value.toLocaleLowerCase().includes(term))
-  );
-  grid.replaceChildren();
-  const group = document.createElement("section"); group.className = "specialty-tool-group";
-  const heading = document.createElement("h3"); heading.className = "specialty-tool-group-title";
-  heading.textContent = "المحررات والأدوات المدمجة فعلياً في LOVA";
-  const cards = document.createElement("div"); cards.className = "specialty-tool-group-grid";
-  editors.forEach(editor => cards.append(createEditorCard(editor)));
-  group.append(heading, cards); grid.append(group);
-  count.textContent = editors.length + " محررات مدمجة";
-  setStatus("كل عنصر ظاهر هنا يفتح أدواته داخل مساحة العمل. لا توجد روابط تشغيل خارجية في هذه المكتبة.");
-  if (!editors.length) {
-    const empty = document.createElement("p"); empty.className = "specialty-tools-empty";
-    empty.textContent = "لا يوجد محرر مدمج مسجل لهذا التخصص حالياً.";
-    grid.append(empty);
-  }
-}
-
-async function init() {
-  if (!select || !grid) return;
-  try {
-    specialties = await listSpecializations();
-    select.replaceChildren();
-    for (const specialty of specialties) {
-      const option = document.createElement("option");
-      option.value = specialty.slug;
-      option.textContent = specialty.name_ar + " — " + specialty.name_en;
-      select.append(option);
-    }
-    const project = window.LOVA_CURRENT_PROJECT;
-    const projectSpecialty = project?.specialty;
-    const matched = specialties.find(item => item.slug === projectSpecialty || item.name_ar === projectSpecialty || item.name_en === projectSpecialty);
-    selectedSlug = matched?.slug || specialties[0]?.slug || "";
-    select.value = selectedSlug;
-    select.addEventListener("change", () => {
-      selectedSlug = select.value;
-      populateProgramSwitcher();
-      render();
-    });
-    search?.addEventListener("input", render);
-    programSelect?.addEventListener("change", showSelectedProgram);
-    populateProgramSwitcher();
-    render();
-  } catch (error) {
-    count.textContent = "تعذر تحميل التخصصات";
-    setStatus("تعذر تحميل قائمة التخصصات: " + (error?.message || "خطأ غير معروف"));
-  }
-}
+function renderEditor(editor){activeEditorId=editor.id;stage.replaceChildren();stage.hidden=false;if(editor.kind==="code")showCode();else if(editor.kind==="vector")showVector();else if(editor.kind==="data")showData();else if(editor.kind==="calculator")showCalculator()}
+function showSelected(){const editor=editors.find(e=>e.id===programSelect.value);if(!editor){programPanel.hidden=true;stage.hidden=true;return}programPanel.hidden=false;programName.textContent=editor.name;programDescription.textContent=editor.description;programTools.textContent="أدوات هذا المحرر: "+editor.tools.join(" • ");if(editor.kind){document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor)}else{stage.hidden=true;document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click()}}
+function populate(){const previous=programSelect.value;programSelect.replaceChildren(node("option",{value:""},"اختر محرراً مدمجاً في LOVA"));const list=specialtyEditors();list.forEach(e=>programSelect.append(node("option",{value:e.id},e.name)));programCount.textContent=list.length+" محررات مدمجة لهذا التخصص";if(list.some(e=>e.id===previous))programSelect.value=previous;else{programSelect.value="";programPanel.hidden=true;stage.hidden=true}}
+function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"يعمل داخل LOVA"));c.append(meta,node("p",{},"الأدوات: "+editor.tools.join("، ")),btn("تشغيل المحرر في مساحة العمل",()=>{programSelect.value=editor.id;showSelected()}));return c}
+function render(){const term=(search.value||"").trim().toLowerCase(),list=specialtyEditors().filter(e=>!term||[e.name,e.description,...e.tools].some(v=>v.toLowerCase().includes(term)));grid.replaceChildren();const group=node("section",{class:"specialty-tool-group"});group.append(node("h3",{class:"specialty-tool-group-title"},"المحررات والأدوات المدمجة فعلياً في LOVA"));const cards=node("div",{class:"specialty-tool-group-grid"});list.forEach(e=>cards.append(card(e)));group.append(cards);grid.append(group);count.textContent=list.length+" محررات مدمجة";setStatus("كل عنصر ظاهر هنا يعمل داخل LOVA ولا يفتح موقعاً خارجياً.");if(!list.length)grid.append(node("p",{class:"specialty-tools-empty"},"لا يوجد محرر مدمج مسجل لهذا التخصص حالياً."))}
+async function init(){if(!select||!grid)return;try{specialties=await listSpecializations();select.replaceChildren();specialties.forEach(s=>select.append(node("option",{value:s.slug},s.name_ar+" — "+s.name_en)));const p=currentProject||window.LOVA_CURRENT_PROJECT;const match=specialties.find(s=>s.slug===p?.specialty||s.name_ar===p?.specialty||s.name_en===p?.specialty);selectedSlug=match?.slug||specialties[0]?.slug||"";select.value=selectedSlug;select.addEventListener("change",()=>{selectedSlug=select.value;populate();render()});search.addEventListener("input",render);programSelect.addEventListener("change",showSelected);populate();render()}catch(e){count.textContent="تعذر تحميل التخصصات";setStatus("تعذر تحميل التخصصات: "+(e.message||"خطأ"))}}
+window.addEventListener("lova:project-ready",()=>{currentProject=window.LOVA_CURRENT_PROJECT;const m=specialties.find(s=>s.slug===currentProject?.specialty||s.name_ar===currentProject?.specialty||s.name_en===currentProject?.specialty);if(m&&select){selectedSlug=m.slug;select.value=m.slug;populate();render()}});
 init();
-window.addEventListener("lova:project-ready", () => {
-  const project = window.LOVA_CURRENT_PROJECT;
-  const matched = specialties.find(item => item.slug === project?.specialty || item.name_ar === project?.specialty || item.name_en === project?.specialty);
-  if (matched && select) {
-    selectedSlug = matched.slug;
-    select.value = selectedSlug;
-    populateProgramSwitcher();
-    render();
-  }
-});
