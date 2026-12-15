@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, configureInteriorFloorLayout, calculateInteriorFlooringTakeoff, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -64,6 +64,18 @@ test("rotated furniture and rugs must fit the room by their actual rotated footp
  assert.throws(()=>addInteriorRug(doc,{name:"خارج الحدود",x:0,y:0,width:2,depth:1,rotation:45}),/rotated footprint/i);
  assert.throws(()=>addInteriorObject(doc,{type:"furniture",x:0,y:0,width:2,depth:1,rotation:45}),/rotated footprint/i);
  assert.throws(()=>updateInteriorItem(rug,"rugs","rug-rotated",{x:0,y:0}),/rotated footprint/i);
+});
+
+test("floor layout validates installation geometry and calculates tile quantities, boxes and grout joints",()=>{
+ let doc=createInteriorModel({id:"floor-takeoff",roomWidth:4,roomLength:5});
+ doc=configureInteriorFloorLayout(doc,{installation:"diagonal",tileWidth:.5,tileLength:.5,jointWidth:.004,orientation:45,wastePercent:12,piecesPerBox:8});
+ const q=calculateInteriorFlooringTakeoff(doc);
+ assert.equal(q.area,20);assert.equal(q.tileArea,.25);assert.equal(q.installation,"diagonal");assert.equal(q.pieces,90);assert.equal(q.boxes,12);assert.ok(q.estimatedGroutJointLength>0);
+ assert.equal(doc.data.materials.find(x=>x.kind==="floor").layout.orientation,45);
+ assert.throws(()=>configureInteriorFloorLayout(doc,{installation:"spiral"}),/installation pattern/i);
+ assert.throws(()=>configureInteriorFloorLayout(doc,{tileWidth:0}),/dimensions/i);
+ assert.throws(()=>configureInteriorFloorLayout(doc,{wastePercent:51}),/waste/i);
+ assert.throws(()=>configureInteriorFloorLayout(doc,{piecesPerBox:0}),/pieces per box/i);
 });
 
 test("wall material patterns are editable and reject unsupported patterns or invalid repeat density",()=>{
