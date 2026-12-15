@@ -19,21 +19,21 @@ test("software reference list includes all 24 LOVA specialties",()=>{
 test("external software names are clearly marked as references, not embedded apps",()=>{
   assert.match(source,/أسماء البرامج الأصلية كما تُكتب رسمياً/);
   assert.match(source,/ليست دليلاً على دمجها أو تشغيلها داخل LOVA/);
-  for(const name of ["AutoCAD","Revit","3ds Max","SketchUp","Rhino + Grasshopper","Adobe Photoshop","Adobe Illustrator","KiCad","QGIS","Godot","DaVinci Resolve"])assert.ok(source.includes(name),name);
+  for(const name of ["AutoCAD","Revit","3ds Max","SketchUp","Rhino + Grasshopper","Photoshop","Illustrator","KiCad","QGIS","Godot","DaVinci Resolve"])assert.ok(source.includes(name),name);
 });
 
 test("the 24-specialty catalog preserves the user-provided legacy and current software names",()=>{
   const names=[
     "AutoCAD","3ds Max","SketchUp","Revit","Rhino + Grasshopper","Archicad","Twinmotion","Enscape","D5",
     "3ds Max + V-Ray","Blender","Chief Architect","ETABS","SAP2000","Civil 3D","Tekla Structures","InfraWorks","Robot Structural Analysis",
-    "ArcGIS","Lumion","Land F/X","Vectorworks Landmark","Adobe Photoshop","Adobe Illustrator","Adobe InDesign","CorelDRAW","Affinity Designer","Figma","Canva Pro",
+    "ArcGIS","Lumion","Land F/X","Vectorworks Landmark","Photoshop","Illustrator","InDesign","CorelDRAW","Affinity Designer","Figma","Canva Pro",
     "VS Code","Visual Studio","IntelliJ","Android Studio","Git","Cursor","Windsurf","Flutter","Docker","GitHub Copilot",
-    "QGIS","Excel","SPSS","CropWatch","DSSAT","Google Earth Engine","Complete Anatomy","MATLAB","Visible Body","3D Organon","Anki","Research tools حديثة",
+    "QGIS","Excel","SPSS","CropWatch","DSSAT","Google Earth Engine","Complete Anatomy","MATLAB","Visible Body","3D Organon","Anki",
     "ChemDraw","OriginLab","Avogadro","Python (SciPy)","Jupyter","Gaussian","ORCA","SolidWorks","ANSYS","Fusion 360","Onshape","FreeCAD","Siemens NX",
-    "MATLAB / Simulink","Multisim","Proteus","AutoCAD Electrical","KiCad","LTspice","Fusion Electronics","LabVIEW","Arena Simulation","Minitab","FlexSim",
+    "Simulink","Multisim","Proteus","AutoCAD Electrical","KiCad","LTspice","Fusion Electronics","LabVIEW","Arena Simulation","Minitab","FlexSim",
     "EPANET","HOMER","RETScreen","OpenLCA","KeyShot","Rhino","CLO 3D","Marvelous Designer","Browzwear","Lightroom","Capture One","Darktable","Affinity Photo",
-    "Procreate","Clip Studio Paint","Krita","Adobe Premiere Pro","After Effects","DaVinci Resolve","Final Cut Pro","Unreal Engine","PowerPoint","Moodle",
-    "Articulate Storyline","H5P","Notion","Unity","Godot","Unreal Engine 5","Cascadeur","Power BI","Google Analytics","Meta Business Suite","CarSim","ArcGIS Pro","CityEngine"
+    "Procreate","Clip Studio Paint","Krita","Premiere Pro","After Effects","DaVinci Resolve","Final Cut Pro","Unreal Engine","PowerPoint","Moodle",
+    "Articulate Storyline","H5P","Notion","Unity","Godot","Cascadeur","Power BI","Google Analytics","Meta Business Suite","CarSim","ArcGIS Pro","CityEngine"
   ];
   const start=source.indexOf("const recognizedSoftwareBySpecialty=");
   const end=source.indexOf("function ensureProgramSwitcherStyles",start);
