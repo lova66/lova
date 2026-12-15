@@ -157,7 +157,7 @@ test("Interior decor creates editable rug curtain TV stand and bookshelf geometr
  const rug=addInteriorDecorItem(room,{kind:"rug",x:1,y:1,z:.02,width:2.4,depth:1.8,height:.025,color:"#334455"});
  const rugEntity=rug.entities.find(e=>e.id.startsWith("interior-decor-rug-"));
  assert.ok(rugEntity);assert.equal(rugEntity.material.color,"#334455");
- assert.ok(Math.abs(Math.max(...rugEntity.vertices.map(v=>v.x))-2.4)<1e-8);
+ assert.ok(Math.abs(Math.max(...rugEntity.vertices.map(v=>v.x+ rugEntity.transform.x))-3.4)<1e-8);
  const curtain=addInteriorDecorItem(rug,{kind:"curtain",x:2,y:.2,z:0,width:1.8,depth:.03,height:2.4,color:"#eeeeee"});
  assert.ok(curtain.entities.some(e=>e.id.startsWith("interior-decor-curtain-")));
  const tv=addInteriorDecorItem(curtain,{kind:"tvStand",x:4,y:1,z:.02,width:1.8,depth:.45,height:.65});
