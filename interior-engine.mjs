@@ -134,7 +134,7 @@ export function updateInteriorItem(doc, collection, id, patch) {
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
-export function buildInteriorIsometricScene(doc) {
+export function buildInteriorIsometricScene(doc, { showCeiling = false } = {}) {
   ensure(doc);
   const project = (x,y,z=0) => ({ x: 500 + (x-y)*42, y: 135 + (x+y)*21 - z*42 });
   const pointList = points => points.map(([x,y,z]) => project(x,y,z));
@@ -143,6 +143,7 @@ export function buildInteriorIsometricScene(doc) {
   faces.push({id:"room-floor",kind:"floor",label:"الأرضية",fill:doc.data.materials.find(x=>x.kind==="floor")?.color||"#d8c8ad",points:pointList([[0,0,0],[width,0,0],[width,length,0],[0,length,0]])});
   faces.push({id:"room-wall-back",kind:"wall",label:"الجدار الخلفي",fill:doc.data.materials.find(x=>x.kind==="wall")?.color||"#eee9df",points:pointList([[0,0,0],[width,0,0],[width,0,height],[0,0,height]])});
   faces.push({id:"room-wall-side",kind:"wall",label:"الجدار الجانبي",fill:"#d6d0c4",points:pointList([[0,0,0],[0,length,0],[0,length,height],[0,0,height]])});
+  if(showCeiling)faces.push({id:"room-ceiling",kind:"ceiling",label:"السقف",fill:doc.data.materials.find(x=>x.kind==="ceiling")?.color||"#f3f0e8",points:pointList([[0,0,height],[width,0,height],[width,length,height],[0,length,height]])});
   for (const rug of doc.data.rugs) faces.push({id:rug.id,kind:"rug",label:rug.name,fill:rug.color||"#b8a58d",points:pointList([[rug.x,rug.y,.025],[rug.x+rug.width,rug.y,.025],[rug.x+rug.width,rug.y+rug.depth,.025],[rug.x,rug.y+rug.depth,.025]])});
   for (const item of doc.data.objects) {
     const angle=(item.rotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle),cx=item.x+item.width/2,cy=item.y+item.depth/2;

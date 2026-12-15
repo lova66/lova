@@ -160,3 +160,9 @@ test("legacy interior projects migrate missing ceiling material, wall height and
  let doc=createInteriorModel({id:"interior-legacy"});doc.data.materials=doc.data.materials.filter(x=>x.kind!=="ceiling");delete doc.data.estimates;delete doc.data.room.wallHeight;
  const migrated=migrateInteriorModel(doc);assert.ok(migrated.data.materials.some(x=>x.kind==="ceiling"));assert.equal(migrated.data.room.wallHeight,2.8);assert.equal(migrated.data.estimates.currency,"USD");assert.equal(migrated.data.estimates.rates.ceiling,0);assert.equal(doc.data.materials.length,2);
 });
+
+
+test("isometric scene can display the selected ceiling finish as a translucent overhead plane",()=>{
+ const doc=createInteriorModel({id:"interior-iso-ceiling"});const hidden=buildInteriorIsometricScene(doc);const visible=buildInteriorIsometricScene(doc,{showCeiling:true});
+ assert.equal(hidden.faces.some(face=>face.kind==="ceiling"),false);const ceiling=visible.faces.find(face=>face.kind==="ceiling");assert.ok(ceiling);assert.equal(ceiling.fill,"#f3f0e8");assert.equal(ceiling.points.length,4);
+});
