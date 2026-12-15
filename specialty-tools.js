@@ -250,11 +250,16 @@ let photoModel=null;
 function showPhotoStudio(){
  const prior=saved("photo").model;
  photoModel=prior||createPhotoProject({id:currentProject?.id||"photo-project"});
+ if(!Array.isArray(photoModel.layers))photoModel.layers=[];
+ photoModel.layers=photoModel.layers.filter(layer=>layer&&typeof layer.id==="string"&&typeof layer.imageDataUrl==="string").map((layer,index)=>({id:layer.id,name:String(layer.name||"طبقة صورة "+(index+1)),imageDataUrl:layer.imageDataUrl,visible:layer.visible!==false,opacity:Number.isFinite(layer.opacity)?Math.max(0,Math.min(1,layer.opacity)):1}));
  if(!validatePhotoSettings(photoModel.settings).valid)photoModel=createPhotoProject({id:currentProject?.id||"photo-project-recovered"});
  const history=createPhotoHistory(photoModel.settings,50);
  header("LOVA Photography Studio","حرّر صورك داخل LOVA دون رفعها إلى خدمة خارجية. اختر الصورة، اضبط القص والتعريض والألوان والدوران، ثم صدّر نسخة PNG.");
  const toolbar=node("div",{class:"integrated-editor-controls photo-studio-controls"});
  const file=node("input",{type:"file",accept:"image/*","aria-label":"استيراد صورة"});
+ const layerFile=node("input",{type:"file",accept:"image/*","aria-label":"إضافة طبقة صورة"});layerFile.hidden=true;
+ const layerPanel=node("section",{class:"photo-layer-panel","aria-label":"لوحة الطبقات"}),layerList=node("div",{class:"photo-layer-list"});
+ const addLayerButton=btn("إضافة طبقة صورة",()=>layerFile.click());layerPanel.append(node("h3",{},"الطبقات"),addLayerButton,layerList);
  const aspect=node("select",{"aria-label":"نسبة القص"});[["free","قص حر / كامل"],["1:1","مربع 1:1"],["4:5","عمودي 4:5"],["3:2","أفقي 3:2"],["16:9","عريض 16:9"]].forEach(([value,label])=>aspect.append(node("option",{value},label)));aspect.value=photoModel.settings.aspect||"free";
  const rotation=node("select",{"aria-label":"تدوير الصورة"});[[0,"0°"],[90,"90°"],[180,"180°"],[270,"270°"]].forEach(([value,label])=>rotation.append(node("option",{value:String(value)},label)));rotation.value=String(photoModel.settings.rotation||0);
  const flipX=node("input",{type:"checkbox","aria-label":"عكس أفقي"}),flipY=node("input",{type:"checkbox","aria-label":"عكس عمودي"});flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);
@@ -271,7 +276,7 @@ function showPhotoStudio(){
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
- toolbar.append(undo,redo,reset,exportButton);stage.append(toolbar,preview,status);
+ toolbar.append(undo,redo,reset,exportButton);stage.append(toolbar,layerPanel,preview,status);
  function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
  function syncControls(){aspect.value=photoModel.settings.aspect||"free";rotation.value=String(photoModel.settings.rotation||0);flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);for(const key of Object.keys(sliders))sliders[key].value=String(photoModel.settings[key])}
  function drawTo(target,maxDimension=Infinity,onReady=null){
@@ -281,15 +286,22 @@ function showPhotoStudio(){
    target.width=swap?h:w;target.height=swap?w:h;
    const ctx=target.getContext("2d",{willReadFrequently:true});ctx.clearRect(0,0,target.width,target.height);ctx.save();ctx.translate(target.width/2,target.height/2);ctx.rotate(rot*Math.PI/180);ctx.scale(photoModel.settings.flipX?-1:1,photoModel.settings.flipY?-1:1);ctx.drawImage(img,crop.x,crop.y,crop.width,crop.height,-w/2,-h/2,w,h);ctx.restore();
    const pixels=ctx.getImageData(0,0,target.width,target.height),adjusted=applyPhotoAdjustments(pixels,photoModel.settings);ctx.putImageData(adjusted,0,0);
-   if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}if(typeof onReady==="function")onReady(target);
+   drawPhotoLayers(target,()=>{if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}if(typeof onReady==="function")onReady(target)});
   };img.onerror=()=>{status.textContent="تعذر قراءة الصورة. اختر ملف صورة صالحاً."};img.src=photoModel.imageDataUrl;return true;
  }
+ function drawPhotoLayers(target,done){
+  const visible=photoModel.layers.filter(layer=>layer.visible&&layer.imageDataUrl);if(!visible.length){done();return}let remaining=visible.length;
+  for(const layer of visible){const image=new Image();image.onload=()=>{const ctx=target.getContext("2d");ctx.save();ctx.globalAlpha=layer.opacity;ctx.drawImage(image,0,0,target.width,target.height);ctx.restore();if(--remaining===0)done()};image.onerror=()=>{status.textContent="تعذر تحميل إحدى طبقات الصور.";if(--remaining===0)done()};image.src=layer.imageDataUrl}
+ }
+ function renderLayers(){layerList.replaceChildren();if(!photoModel.layers.length){layerList.append(node("p",{},"لا توجد طبقات إضافية. أضف صورة شفافة أو عنصرًا بصريًا كطبقة مستقلة."));return}photoModel.layers.forEach((layer,index)=>{const row=node("div",{class:"photo-layer-row"}),visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name}),name=node("span",{},layer.name),opacity=node("input",{type:"range",min:"0",max:"1",step:"0.05",value:String(layer.opacity),"aria-label":"شفافية "+layer.name}),up=btn("↑",()=>moveLayer(index,-1)),down=btn("↓",()=>moveLayer(index,1)),remove=btn("حذف",()=>{photoModel.layers.splice(index,1);renderLayers();render();save()});visible.checked=layer.visible;visible.addEventListener("change",()=>{layer.visible=visible.checked;render();save()});opacity.addEventListener("input",()=>{layer.opacity=Number(opacity.value);render();save()});row.append(visible,name,opacity,up,down,remove);layerList.append(row)})}
+ function moveLayer(index,delta){const next=index+delta;if(next<0||next>=photoModel.layers.length)return;const [layer]=photoModel.layers.splice(index,1);photoModel.layers.splice(next,0,layer);renderLayers();render();save()}
  function render(){if(!photoModel.imageDataUrl){canvas.width=900;canvas.height=520;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,900,520);ctx.fillStyle="#687747";ctx.font="24px Arial";ctx.textAlign="center";ctx.fillText("استورد صورة لعرض أدوات التحرير",450,260);exportButton.disabled=true;return}drawTo(canvas,1800)}
  function updateSettings(){photoModel.settings={...photoModel.settings,aspect:aspect.value,rotation:Number(rotation.value),flipX:flipX.checked,flipY:flipY.checked,...Object.fromEntries(Object.entries(sliders).map(([key,input])=>[key,Number(input.value)]))};const check=validatePhotoSettings(photoModel.settings);if(!check.valid){status.textContent=check.errors.join(" ");return}history.push(photoModel.settings);render();save()}
  file.addEventListener("change",()=>{const picked=file.files?.[0];if(!picked)return;if(!picked.type.startsWith("image/")||picked.size>12*1024*1024){status.textContent="اختر صورة مدعومة لا يتجاوز حجمها 12 MB.";return}const reader=new FileReader();reader.onload=()=>{photoModel.imageDataUrl=String(reader.result);photoModel.fileName=picked.name;render();save()};reader.onerror=()=>{status.textContent="تعذر قراءة الملف محلياً."};reader.readAsDataURL(picked)});
+ layerFile.addEventListener("change",()=>{const picked=layerFile.files?.[0];if(!picked)return;if(!picked.type.startsWith("image/")||picked.size>12*1024*1024){status.textContent="اختر صورة طبقة مدعومة لا يتجاوز حجمها 12 MB.";return}const reader=new FileReader();reader.onload=()=>{photoModel.layers.push({id:"layer-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name:picked.name,imageDataUrl:String(reader.result),visible:true,opacity:1});renderLayers();render();save();layerFile.value=""};reader.onerror=()=>{status.textContent="تعذر قراءة ملف الطبقة."};reader.readAsDataURL(picked)});
  [aspect,rotation,flipX,flipY,...Object.values(sliders)].forEach(input=>input.addEventListener("input",updateSettings));
  function exportPng(){if(!photoModel.imageDataUrl){status.textContent="استورد صورة أولاً.";return}const out=document.createElement("canvas");drawTo(out,Infinity,()=>out.toBlob(blob=>{if(blob)download("lova-photo-edit.png",blob,"image/png");else status.textContent="تعذر إنشاء ملف PNG."},"image/png"))}
- render();
+ renderLayers();render();
 }
 let brandModel=null;
 function showBrandStudio(){
