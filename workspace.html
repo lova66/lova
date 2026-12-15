@@ -14,7 +14,17 @@
       <div class="workspace-command-divider" aria-hidden="true"></div>
       <div class="workspace-command-group"><span class="workspace-command-label">المشروع</span><button class="workspace-command-button" id="exportProject" type="button">حفظ نسخة المشروع</button><button class="workspace-command-button workspace-command-primary" id="exportCanvas" type="button">تصدير PNG</button></div>
       <div class="workspace-command-divider" aria-hidden="true"></div>
-      <div class="workspace-command-group"><span class="workspace-command-label">العرض</span><span class="workspace-command-note">مساحة تحرير واحدة؛ تتبدل الأدوات والخصائص حسب وضع العمل.</span></div>
+      <div class="workspace-command-group workspace-quick-tools" aria-label="أدوات الرسم السريعة">
+        <span class="workspace-command-label">أدوات سريعة</span>
+        <button class="workspace-command-button" type="button" data-tool="pen" title="قلم حر">✎ قلم</button>
+        <button class="workspace-command-button" type="button" data-tool="brush" title="فرشاة">🖌 فرشاة</button>
+        <button class="workspace-command-button" type="button" data-tool="eraser" title="ممحاة">⌫ ممحاة</button>
+        <button class="workspace-command-button" type="button" data-tool="line" title="خط">／ خط</button>
+        <button class="workspace-command-button" type="button" data-tool="arrow" title="سهم">↗ سهم</button>
+        <button class="workspace-command-button" type="button" data-tool="rect" title="مستطيل">▱ مستطيل</button>
+        <button class="workspace-command-button" type="button" data-tool="ellipse" title="دائرة">◯ دائرة</button>
+        <button class="workspace-command-button" type="button" data-tool="text" title="نص">T نص</button>
+      </div>
     </nav>
 </div></details>
   <aside class="work-sidebar"><details class="workspace-rail-fold" open><summary>ملفات المشروع والتنقل</summary><div class="workspace-rail-fold-content">
@@ -114,13 +124,25 @@
  <p class="specialty-tools-disclaimer">لا تظهر هنا روابط لبرامج خارجية. تُبنى أدوات LOVA داخلياً لكل تخصص، ولا تعتمد مساحة العمل على دمج برامج خارجية.</p>
 </section>
         <details class="draw-tool-drawer"><summary>أدوات الرسم والتعديل</summary><div class="draw-tool-drawer-body"><div class="tool-section-title">أدوات مساحة العمل</div>
+    <div class="tool-palette-grid" aria-label="أدوات الرسم">
     <button class="tool-choice active" data-tool="pen" type="button">✎ <span>قلم حر</span></button>
+    <button class="tool-choice" data-tool="pencil" type="button">✐ <span>قلم رصاص</span></button>
+    <button class="tool-choice" data-tool="brush" type="button">🖌 <span>فرشاة</span></button>
+    <button class="tool-choice" data-tool="marker" type="button">▰ <span>قلم تحديد</span></button>
+    <button class="tool-choice" data-tool="highlighter" type="button">▱ <span>تمييز</span></button>
     <button class="tool-choice" data-tool="eraser" type="button">⌫ <span>ممحاة</span></button>
     <button class="tool-choice" data-tool="line" type="button">／ <span>خط مستقيم</span></button>
+    <button class="tool-choice" data-tool="arrow" type="button">↗ <span>سهم</span></button>
     <button class="tool-choice" data-tool="rect" type="button">▱ <span>مستطيل</span></button>
+    <button class="tool-choice" data-tool="roundedRect" type="button">▢ <span>مستطيل دائري</span></button>
     <button class="tool-choice" data-tool="ellipse" type="button">◯ <span>دائرة / بيضاوي</span></button>
+    <button class="tool-choice" data-tool="triangle" type="button">△ <span>مثلث</span></button>
+    <button class="tool-choice" data-tool="polygon" type="button">⬡ <span>مضلع</span></button>
+    <button class="tool-choice" data-tool="star" type="button">☆ <span>نجمة</span></button>
     <button class="tool-choice" data-tool="text" type="button">T <span>إضافة نص</span></button>
-    
+    <button class="tool-choice" data-tool="eyedropper" type="button">◉ <span>قطّارة اللون</span></button>
+    <button class="tool-choice" data-tool="crop" type="button">▣ <span>اقتصاص</span></button>
+    </div>
     <button class="tool-choice" id="clearCanvas" type="button">↺ <span>مسح اللوحة</span></button>
     </div></details>
 
