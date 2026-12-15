@@ -51,7 +51,8 @@ test("Interior SketchUp cuts real door and window openings by rebuilding wall ge
  const doorParts=door.model.entities.filter(e=>door.opening.segments.includes(e.id));
  assert.equal(doorParts.length,3);
  const centerX=1+.45,centerY=.075,centerZ=1;
- assert.equal(doorParts.some(e=>e.vertices.every(p=>p.x+e.transform.x>=centerX-.01&&p.x+e.transform.x<=centerX+.01&&p.y+e.transform.y>=centerY-.1&&p.y+e.transform.y<=centerY+.1&&p.z+e.transform.z>=centerZ-.1&&p.z+e.transform.z<=centerZ+.1)),false);
+ const coversPoint=e=>{const xs=e.vertices.map(p=>p.x+e.transform.x),ys=e.vertices.map(p=>p.y+e.transform.y),zs=e.vertices.map(p=>p.z+e.transform.z);return Math.min(...xs)<=centerX&&Math.max(...xs)>=centerX&&Math.min(...ys)<=centerY&&Math.max(...ys)>=centerY&&Math.min(...zs)<=centerZ&&Math.max(...zs)>=centerZ;};
+ assert.equal(doorParts.some(coversPoint),false,"the doorway center must remain empty geometry");
  const south=door.model.entities.find(e=>e.id.startsWith("interior-wall-south-"));
  const window=cutInteriorSketchUpWallOpening(door.model,south.id,{type:"window",offset:1.2,width:1.4,height:1.1,sillHeight:.9});
  assert.equal(window.opening.segments.length,4);
