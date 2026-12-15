@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap,moveInteriorFurnitureAssembly,addInteriorDecorItem} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap,moveInteriorFurnitureAssembly,addInteriorDecorItem,addSketchUpLight,updateSketchUpLight,removeSketchUpLight} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -172,4 +172,23 @@ test("Interior decor validates type dimensions color and room bounds",()=>{
  assert.throws(()=>addInteriorDecorItem(room,{kind:"rug",width:0}),/أبعاد أو لون/);
  assert.throws(()=>addInteriorDecorItem(room,{kind:"rug",x:4.5,y:1,width:1,depth:1}),/يتجاوز حدود الغرفة/);
  assert.throws(()=>addInteriorDecorItem(room,{kind:"curtain",color:"red"}),/أبعاد أو لون/);
+});
+
+test("SketchUp scene lights validate, persist as model data, update and delete independently",()=>{
+ let model=createSketchUpModel();
+ model=addSketchUpLight(model,{id:"ceiling-light",type:"point",name:"ضوء السقف",x:2,y:2,z:2.7,color:"#ffcc88",intensity:2.5,range:6});
+ assert.equal(model.lights.length,1);
+ assert.equal(model.lights[0].color,"#ffcc88");
+ assert.equal(validateSketchUpModel(model).valid,true);
+ const svg=renderSketchUpSvg(model);
+ assert.match(svg,/data-light-id="ceiling-light"/);
+ model=updateSketchUpLight(model,"ceiling-light",{type:"spot",color:"#88aaff",intensity:3});
+ assert.equal(model.lights[0].type,"spot");
+ assert.equal(model.lights[0].color,"#88aaff");
+ assert.throws(()=>updateSketchUpLight(model,"ceiling-light",{intensity:11}),/غير صالحة/);
+ assert.throws(()=>addSketchUpLight(model,{color:"orange"}),/غير صالحة/);
+ model=removeSketchUpLight(model,"ceiling-light");
+ assert.equal(model.lights.length,0);
+ assert.throws(()=>removeSketchUpLight(model,"missing"),/غير موجود/);
+ assert.equal(validateSketchUpModel(model).valid,true);
 });
