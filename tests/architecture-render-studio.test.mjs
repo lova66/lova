@@ -17,3 +17,17 @@ test("Enscape and Twinmotion initialize with distinct saved-ready interior and c
  assert.match(studio,/cameraPreset\.value=profileName==="Enscape"\?"interior":profileName==="Twinmotion"\?"dramatic"/);
  assert.match(studio,/saved\(editorId\)\.camera/);
 });
+
+test("Enscape studio supports independent custom element colors saved in the project model",()=>{
+ assert.match(studio,/renderCustomColor/);
+ assert.match(studio,/تطبيق اللون المخصص/);
+ assert.match(studio,/renderColor/);
+ assert.match(studio,/properties\.renderColor/);
+});
+test("Enscape exposure compensation affects rendered surface brightness and persists in saved scenes",()=>{
+ assert.match(studio,/renderExposure/);
+ assert.match(studio,/Math\.pow\(2,Number\(exposure\.value\)\)/);
+ assert.match(studio,/exposure:exposure\.value/);
+ assert.match(studio,/exposure\.value=c\.exposure/);
+ assert.match(ui.result.content,/exposure:\$\("renderExposure"\)/);
+});
