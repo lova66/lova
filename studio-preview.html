@@ -21,6 +21,7 @@
 <main class="workspace">
   <aside class="left-panel" id="leftPanel">
     <div class="panel-heading"><strong>أدوات الرسم</strong><span>01</span></div>
+    <div class="program-switcher"><label for="programSelect">تبديل البرنامج</label><select id="programSelect" aria-label="تبديل البرنامج داخل مساحة العمل"></select><small id="programAvailability">البرنامج الحالي في هذه المعاينة</small></div>
     <div class="tool-grid" role="toolbar" aria-label="أدوات الرسم">
       <button class="tool active" data-tool="select" title="تحديد"><b>↖</b><span>تحديد</span></button>
       <button class="tool" data-tool="rect" title="مستطيل"><b>▱</b><span>مستطيل</span></button>
@@ -29,6 +30,7 @@
       <button class="tool" data-tool="text" title="نص"><b>T</b><span>نص</span></button>
       <button class="tool" data-tool="measure" title="قياس"><b>↔</b><span>قياس</span></button>
     </div>
+    <details class="software-reference"><summary>أسماء البرامج الأصلية المعروفة</summary><p>هذه أسماء برامج مستقلة معروفة في المجال، وليست برامج مدمجة أو مشغّلة داخل هذه المعاينة.</p><ul id="softwareNames"></ul></details>
     <div class="panel-separator"></div>
     <div class="panel-heading"><strong>مكتبة العناصر</strong><span>02</span></div>
     <button class="library-item" data-insert="door"><span class="library-symbol">▯</span><span><b>باب</b><small>عنصر معماري</small></span><span>＋</span></button>
