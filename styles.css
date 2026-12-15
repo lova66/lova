@@ -64,3 +64,8 @@ button,a,.button{touch-action:manipulation}
 .photo-studio-controls{align-items:center}
 .photo-studio-controls .photo-studio-field{min-width:110px}
 @media(max-width:760px){.photo-studio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-studio-controls button{width:100%;min-width:0}}
+
+.photo-text-panel{min-width:0}
+.photo-text-row{grid-template-columns:auto minmax(100px,1fr) 42px minmax(70px,.8fr) minmax(90px,.8fr) auto}
+.photo-text-row input[type="text"],.photo-text-row select{min-width:0;width:100%}
+@media(max-width:760px){.photo-text-row{grid-template-columns:auto minmax(0,1fr) 42px}.photo-text-row input[type="range"],.photo-text-row select{grid-column:span 1}}
