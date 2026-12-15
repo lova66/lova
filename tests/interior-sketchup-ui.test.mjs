@@ -74,6 +74,8 @@ test("interior SketchUp exposes furniture rotation, alignment and gap measuremen
  assert.match(source,/transformTarget/);
  assert.match(source,/alignSource/);
  assert.match(source,/alignTarget/);
+ assert.match(source,/alignReferenceEdge/);
+ assert.match(source,/sourceEdge:alignEdge\.value,targetEdge:alignReferenceEdge\.value/);
 });
 
 test("interior SketchUp exposes safe furniture assembly repositioning controls",async()=>{
