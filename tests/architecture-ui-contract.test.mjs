@@ -373,7 +373,7 @@ test("Interior Design Studio provides editable floor material patterns with adju
 
 test("Interior Studio validates rotated furniture and rug bounds when resizing or dragging",async()=>{
  const source=await read("specialty-tools.js");
- assert.match(source,/interiorItemFitsRoom\(x,\{width:w,length:l\}\)/);
+ assert.match(source,/updateInteriorRoom\(interiorModel,\{width:Number\(roomW\.value\),length:Number\(roomL\.value\),wallHeight:Number\(roomH\.value\)\}\)/);
  assert.match(source,/const angle=\(item\.rotation\|\|0\)\*Math\.PI\/180/);
  assert.match(source,/halfX-item\.width\/2/);
 });
