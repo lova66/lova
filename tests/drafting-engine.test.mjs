@@ -191,7 +191,6 @@ test("object snap finds nearest points on finite lines and ellipse quadrants wit
  hit=findDraftingSnapPoint(d,{x:42,y:4},5);
  assert.equal(hit,null);
 });
-updateDraftingSheet,calculateDraftingEntityMetrics,parseDraftingPath,updateDraftingPathPoint,insertDraftingPathPoint,removeDraftingPathPoint,addDraftingEntity,updateDraftingEntity,removeDraftingEntity,addDraftingLayer,removeDraftingLayer,updateDraftingLayer,reorderDraftingLayer,translateDraftingEntity,findDraftingSnapPoint,resizeDraftingEntity,associateDraftingDimension,constrainDraftingPoint,rotateDraftingEntity,scaleDraftingEntity,mirrorDraftingEntity,duplicateDraftingEntity,offsetDraftingLine,trimDraftingLine,extendDraftingLine,chamferDraftingLines,filletDraftingLines,arrayDraftingEntity,exportDraftingDxf,importDraftingDxf,validateDraftingDocument,updateDraftingGridSpacing} from "../drafting-engine.mjs";
 test("associative dimensions follow their source line through edits and transforms, then detach safely",()=>{
  let d=createDraftingDocument({id:"associative-dimension"});
  d=addDraftingEntity(d,{id:"wall",type:"line",x:0,y:0,x2:100,y2:0});
