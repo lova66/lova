@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657548"><title>LOVA Studio — نموذج بيئة العمل</title>
+<link rel="stylesheet" href="./studio-preview.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="العودة إلى LOVA"><span class="mark">L</span><span>LOVA</span></a>
+  <div class="project-title"><small>المشروع الحالي</small><strong contenteditable="true" id="projectTitle" spellcheck="false">مخطط منزل معاصر</strong></div>
+  <label class="program-switch"><span>التخصص / البرنامج</span><select id="specialtySelect" aria-label="اختيار التخصص"></select></label>
+  <nav class="menus" aria-label="القوائم الرئيسية"><button data-menu="file">ملف</button><button data-menu="edit">تحرير</button><button data-menu="view">عرض</button><button data-menu="insert">إدراج</button><button data-menu="help">مساعدة</button></nav>
+  <div class="top-actions"><span id="saveState" class="save-state">محفوظ محلياً</span><button id="saveBtn" class="primary">حفظ</button><button id="exportBtn">تصدير SVG</button></div>
+</header>
+<div class="subbar">
+  <div class="quick-tools"><button data-action="undo" title="تراجع">↶</button><button data-action="redo" title="إعادة">↷</button><i></i><button data-action="zoomOut">−</button><span id="zoomLabel">100%</span><button data-action="zoomIn">+</button><i></i><button data-action="fit">ملاءمة</button></div>
+  <div class="context-info"><span class="status-dot"></span><span id="contextLabel">أداة التحديد · جاهز</span></div>
+  <div class="sub-actions"><button id="toggleLeft" title="إخفاء لوحة الأدوات">لوحة الأدوات</button><button id="toggleRight" title="إخفاء الخصائص">الخصائص</button></div>
+</div>
+<main class="workspace">
+  <aside class="left-panel" id="leftPanel">
+    <div class="panel-heading"><strong>أدوات الرسم</strong><span>01</span></div>
+    <div class="tool-grid" role="toolbar" aria-label="أدوات الرسم">
+      <button class="tool active" data-tool="select" title="تحديد"><b>↖</b><span>تحديد</span></button>
+      <button class="tool" data-tool="rect" title="مستطيل"><b>▱</b><span>مستطيل</span></button>
+      <button class="tool" data-tool="line" title="خط"><b>／</b><span>خط</span></button>
+      <button class="tool" data-tool="wall" title="جدار"><b>▰</b><span>جدار</span></button>
+      <button class="tool" data-tool="text" title="نص"><b>T</b><span>نص</span></button>
+      <button class="tool" data-tool="measure" title="قياس"><b>↔</b><span>قياس</span></button>
+    </div>
+    <div class="panel-separator"></div>
+    <div class="panel-heading"><strong>مكتبة العناصر</strong><span>02</span></div>
+    <button class="library-item" data-insert="door"><span class="library-symbol">▯</span><span><b>باب</b><small>عنصر معماري</small></span><span>＋</span></button>
+    <button class="library-item" data-insert="window"><span class="library-symbol">▤</span><span><b>نافذة</b><small>عنصر معماري</small></span><span>＋</span></button>
+    <button class="library-item" data-insert="room"><span class="library-symbol">▦</span><span><b>غرفة</b><small>مساحة مستطيلة</small></span><span>＋</span></button>
+    <div class="left-hint">اختر أداة ثم ارسم داخل مساحة العمل. اسحب العنصر لتغيير موضعه.</div>
+  </aside>
+  <section class="canvas-area" aria-label="لوحة الرسم">
+    <div class="canvas-toolbar"><span class="canvas-breadcrumb">المشروع <b>/</b> لوحة الرسم <b>/</b> المسقط الأفقي</span><span id="canvasDimensions">وحدات: متر · شبكة 0.5</span></div>
+    <div class="canvas-viewport" id="canvasViewport">
+      <div class="drawing-sheet" id="drawingSheet">
+        <div class="sheet-label"><b>LOVA</b><span>مخطط مبدئي — قابل للتحرير</span></div>
+        <svg id="drawingCanvas" viewBox="0 0 1000 650" role="img" aria-label="لوحة رسم هندسي تفاعلية"></svg>
+        <div class="sheet-footer"><span>مقياس الرسم 1:100</span><span id="elementCount">0 عناصر</span><span>LOVA Studio Preview</span></div>
+      </div>
+    </div>
+    <div class="bottom-status"><span id="cursorStatus">X: — &nbsp; Y: —</span><span id="selectionStatus">لا يوجد عنصر محدد</span><span>شبكة ذكية مفعّلة</span></div>
+  </section>
+  <aside class="right-panel" id="rightPanel">
+    <div class="panel-tabs"><button class="selected" data-tab="properties">الخصائص</button><button data-tab="layers">الطبقات</button><button data-tab="project">المشروع</button></div>
+    <section class="inspector" id="propertiesTab">
+      <div class="panel-heading"><strong>خصائص العنصر</strong><span>03</span></div>
+      <div id="emptyInspector" class="empty-inspector">حدد عنصراً من لوحة الرسم لعرض خصائصه وتعديلها.</div>
+      <div id="elementInspector" hidden>
+        <label class="field-label">اسم العنصر<input id="elementName" type="text"></label>
+        <div class="field-row"><label class="field-label">العرض<input id="elementWidth" type="number" min="1" max="900"></label><label class="field-label">الارتفاع<input id="elementHeight" type="number" min="1" max="600"></label></div>
+        <div class="field-row"><label class="field-label">الموضع X<input id="elementX" type="number"></label><label class="field-label">الموضع Y<input id="elementY" type="number"></label></div>
+        <label class="field-label">لون العنصر<input id="elementColor" type="color" value="#687747"></label>
+        <button id="deleteElement" class="danger-button">حذف العنصر المحدد</button>
+      </div>
+    </section>
+    <section class="layers-tab" id="layersTab" hidden><div class="panel-heading"><strong>طبقات الرسم</strong><span id="layerCount">0</span></div><div id="layerList" class="layer-list"></div></section>
+    <section class="project-tab" id="projectTab" hidden><div class="panel-heading"><strong>ملف المشروع</strong></div><div class="project-meta"><span>الحفظ</span><b>على هذا الجهاز</b></div><div class="project-meta"><span>صيغة التصدير</span><b>SVG قابل للتحرير</b></div><div class="project-meta"><span>حالة النموذج</span><b>نموذج تفاعلي أولي</b></div><button id="resetBtn" class="danger-button">إعادة ضبط لوحة الرسم</button></section>
+  </aside>
+</main>
+<footer class="app-footer"><span>LOVA · بيئة عمل هندسية موحدة</span><span>النموذج الأولي — لا يغيّر ملفات المشاريع الحالية</span><span>إصدار المعاينة 0.1</span></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./studio-preview.js"></script>
+</body></html>
