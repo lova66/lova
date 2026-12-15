@@ -47,3 +47,9 @@ test("Render materials expose transmission and index of refraction",()=>{assert.
 test("Material presets assign physically based defaults including glass refraction",()=>{assert.match(studio,/pbrDefaults=\{concrete:\{roughness:\.88,pattern:"concrete"\}/);assert.match(studio,/glass:\{roughness:\.05,metalness:0,transmission:\.96,ior:1\.52\}/);assert.match(studio,/timber:\{roughness:\.68,pattern:"wood"\}/);assert.match(studio,/metal:\{roughness:\.28,metalness:\.85\}/)});
 
 test("Render workbench exposes denoising control",()=>{assert.match(studio,/renderDenoise/);assert.match(studio,/denoise:denoise\.checked/)});
+
+test("Render workbench exposes per-element Albedo, Normal, AO and Roughness image maps",()=>{
+ for(const key of ["renderAlbedoTexture","renderNormalTexture","renderAoTexture","renderRoughTexture","attachMaterialMap","albedoMap","normalMap","aoMap","roughnessMap"])assert.ok(studio.includes(key),key);
+ assert.match(studio,/file\.size>8\*1024\*1024/);
+ assert.match(studio,/normalStrength:Number\(normalStrength\.value\)/);
+});
