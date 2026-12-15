@@ -147,7 +147,7 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
   let nearest=null,best=tolerance;
   for(const item of doc.data.entities){
     if(item.id===excludeEntityId)continue;
-    const layer=doc.data.layers.find(l=>l.id===item.layerId);
+    const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
     const candidates=[];
     if(finite(item.x)&&finite(item.y))candidates.push({x:item.x,y:item.y,kind:"endpoint"});if(item.type==="arc"){for(const angle of [item.startAngle,item.endAngle]){const radians=angle*Math.PI/180;candidates.push({x:item.cx+item.radius*Math.cos(radians),y:item.cy+item.radius*Math.sin(radians),kind:"endpoint"})}candidates.push({x:item.cx,y:item.cy,kind:"center"})}if(typeof item.path==="string"){for(const match of item.path.matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g))candidates.push({x:Number(match[1]),y:Number(match[2]),kind:"vertex"})}
     if(finite(item.x2)&&finite(item.y2))candidates.push({x:item.x2,y:item.y2,kind:"endpoint"});
@@ -392,7 +392,7 @@ export function exportDraftingDxf(doc) {
   const rows=["0","SECTION","2","HEADER","9","$ACADVER","1","AC1015","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LTYPE","70","4","0","LTYPE","2","CONTINUOUS","70","0","3","Solid line","72","65","73","0","40","0","0","LTYPE","2","DASHED","70","0","3","Dashed __ __ __","72","65","73","2","40","1.0","49","0.6","74","0","49","-0.4","74","0","0","LTYPE","2","CENTER","70","0","3","Center ____ _ ____ _","72","65","73","4","40","2.0","49","1.25","74","0","49","-0.25","74","0","49","0.25","74","0","49","-0.25","74","0","0","LTYPE","2","DOT","70","0","3","Dotted . . . . .","72","65","73","2","40","0.5","49","0.1","74","0","49","-0.4","74","0","0","ENDTAB","0","TABLE","2","LAYER","70",String(doc.data.layers.length),...doc.data.layers.flatMap(layer=>{const name=layer.name.replace(/[<>/\\":;?*|=,]/g,"_"),rgb=/^#?([0-9a-f]{6})$/i.exec(layer.color||"#30352B"),trueColor=rgb?parseInt(rgb[1],16):0x30352B,flags=(layer.visible?0:1)|(layer.locked?4:0);return ["0","LAYER","2",name,"70",String(flags),"62",String(layer.visible?7:-7),"6","CONTINUOUS","420",String(trueColor)]}),"0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES"];
   const emit=(type,groups)=>{rows.push("0",type,...groups.flatMap(([code,value])=>[String(code),String(value)]))};
   for(const item of doc.data.entities){
-    const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
+    const layer=doc.data.layers.find(l=>l.id===item.layerId);
     const colorMatch=/^#?([0-9a-f]{6})$/i.exec(item.color||layer?.color||""),trueColor=colorMatch?parseInt(colorMatch[1],16):null,lineWeight=Math.round((item.lineWeightMm||({1:0.13,2:0.25,4:0.50,6:0.70})[item.stroke||2]||0.25)*100);
     const linetype=({continuous:"CONTINUOUS",dashed:"DASHED",center:"CENTER",dotted:"DOT"})[item.lineStyle]||"CONTINUOUS";const base=[[8,(layer?.name||"LOVA").replace(/[<>/\\":;?*|=,]/g,"_")],[6,linetype],[62,7],[370,lineWeight],...(trueColor===null?[]:[[420,trueColor]])];
     if(item.type==="line")emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);
