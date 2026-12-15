@@ -19,7 +19,7 @@ test("software reference list includes all 24 LOVA specialties",()=>{
 test("external software names are clearly marked as references, not embedded apps",()=>{
   assert.match(source,/أسماء البرامج الأصلية كما تُكتب رسمياً/);
   assert.match(source,/ليست دليلاً على دمجها أو تشغيلها داخل LOVA/);
-  for(const name of ["AutoCAD","Autodesk Revit","SketchUp","FreeCAD","Inkscape","GIMP","KiCad","QGIS","Godot Engine","Kdenlive"])assert.ok(source.includes(name),name);
+  for(const name of ["AutoCAD","Revit","3ds Max","SketchUp","Rhino + Grasshopper","Adobe Photoshop","Adobe Illustrator","KiCad","QGIS","Godot","DaVinci Resolve"])assert.ok(source.includes(name),name);
 });
 
 test("the 24-specialty catalog preserves the user-provided legacy and current software names",()=>{
@@ -47,4 +47,10 @@ test("architecture program picker routes every listed program to a named LOVA wo
   assert.match(source,/Twinmotion/);
   assert.match(source,/ليست نسخاً أصلية من البرامج التجارية/);
   for(const editor of ["drafting","model3d","architecture","bim","render"])assert.ok(source.includes('editor:"'+editor+'"'),editor);
+});
+
+test("architecture toolbar keeps a dedicated switcher for the original program workflows",()=>{
+  assert.match(source,/التبديل بين برامج الهندسة المعمارية/);
+  assert.match(source,/architectureProgramRoutes\.forEach/);
+  assert.match(source,/اختيار سير عمل معماري داخل LOVA/);
 });
