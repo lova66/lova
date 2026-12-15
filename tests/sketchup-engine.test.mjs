@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -101,4 +101,27 @@ test("Interior furniture details create independently editable sofa, bed, table 
   assert.ok(m.entities.some(e=>e.id.startsWith(base.id+"-")),kind+" component ids");
   assert.equal(validateSketchUpModel(m).valid,true);
  }
+});
+
+test("Interior furniture rotation preserves its center and validates angles",()=>{
+ let m=addInteriorSketchUpFurniture(createSketchUpModel(),{kind:"sofa",x:1,y:1});
+ const item=m.entities.find(e=>e.id.startsWith("interior-furniture-sofa-"));
+ const center=()=>{const e=m.entities.find(x=>x.id===item.id),xs=e.vertices.map(p=>p.x+e.transform.x),ys=e.vertices.map(p=>p.y+e.transform.y);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];};
+ const before=center();m=rotateSketchUpEntityZ(m,item.id,90);const after=center();
+ assert.ok(Math.abs(before[0]-after[0])<1e-8);assert.ok(Math.abs(before[1]-after[1])<1e-8);
+ assert.equal(validateSketchUpModel(m).valid,true);
+ assert.throws(()=>rotateSketchUpEntityZ(m,item.id,Infinity),/finite/);
+});
+test("Interior furniture alignment and gap measurement use world-space bounds",()=>{
+ let m=addInteriorSketchUpFurniture(createSketchUpModel(),{kind:"sofa",x:1,y:1});
+ m=addInteriorSketchUpFurniture(m,{kind:"table",x:4,y:1});
+ const sofa=m.entities.find(e=>e.id.startsWith("interior-furniture-sofa-")),table=m.entities.find(e=>e.id.startsWith("interior-furniture-table-"));
+ const gap=measureSketchUpEntityGap(m,sofa.id,table.id,"x");
+ assert.ok(gap>0);
+ m=alignSketchUpEntities(m,table.id,sofa.id,{axis:"y",edge:"center"});
+ const moved=m.entities.find(e=>e.id===table.id);
+ const cy=e=>(Math.min(...e.vertices.map(p=>p.y+e.transform.y))+Math.max(...e.vertices.map(p=>p.y+e.transform.y)))/2;
+ assert.ok(Math.abs(cy(moved)-cy(m.entities.find(e=>e.id===sofa.id)))<1e-8);
+ assert.ok(measureSketchUpEntityGap(m,sofa.id,table.id,"y")<1e-8);
+ assert.throws(()=>alignSketchUpEntities(m,sofa.id,sofa.id),/مختلفين/);
 });
