@@ -31,7 +31,7 @@ test("Interior SketchUp inserts editable furniture solids with separate top geom
  m=addInteriorSketchUpFurniture(m,{kind:"sofa",x:1,y:1});
  assert.equal(m.entities.length,2);
  assert.equal(m.entities[0].type,"group");
- assert.equal(m.entities[0].name,"أريكة");
+ assert.equal(m.entities[0].name,"أريكة — مجسم");
  assert.equal(validateSketchUpModel(m).valid,true);
  assert.throws(()=>addInteriorSketchUpFurniture(m,{kind:"unknown"}),/Unsupported/);
 });
