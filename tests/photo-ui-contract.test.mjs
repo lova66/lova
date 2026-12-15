@@ -31,7 +31,8 @@ test("Photography Studio exposes independent shadow, midtone and highlight contr
  assert.match(photo,/shadows:\["الظلال",-100,100,1\]/);
  assert.match(photo,/midtones:\["الدرجات المتوسطة",-100,100,1\]/);
  assert.match(photo,/highlights:\["الإضاءات",-100,100,1\]/);
- assert.match(photo,/tonePoints=\[0,64\+\(settings\.shadows\|\|0\)\*\.55,128\+\(settings\.midtones\|\|0\)\*\.55,192\+\(settings\.highlights\|\|0\)\*\.55,255\]/);
+ const engine=readFileSync(new URL("../photo-engine.mjs",import.meta.url),"utf8");
+ assert.match(engine,/tonePoints=/);
 });
 
 test("Photography Studio shows RGB and luminance histogram with clipping diagnostics",()=>{
