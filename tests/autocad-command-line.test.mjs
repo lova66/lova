@@ -14,6 +14,8 @@ test("AutoCAD workbench exposes executable coordinate command line", async () =>
     'RECTANGLE:{count:4,type:"rectangle"}',
     'raw.split(/[\\s,]+/)',
     'CIRCLE:{count:3,type:"ellipse"}',
+    'ARC:{count:5,type:"arc"}',
+    'type:"arc",cx,cy,radius,startAngle,endAngle',
     'command==="UNDO"',
     'command==="REDO"',
     'addDraftingEntity(draftingDocument',
