@@ -290,8 +290,13 @@ function showPhotoStudio(){
   };img.onerror=()=>{status.textContent="تعذر قراءة الصورة. اختر ملف صورة صالحاً."};img.src=photoModel.imageDataUrl;return true;
  }
  function drawPhotoLayers(target,done){
-  const visible=photoModel.layers.filter(layer=>layer.visible&&layer.imageDataUrl);if(!visible.length){done();return}let remaining=visible.length;
-  for(const layer of visible){const image=new Image();image.onload=()=>{const ctx=target.getContext("2d");ctx.save();ctx.globalAlpha=layer.opacity;ctx.drawImage(image,0,0,target.width,target.height);ctx.restore();if(--remaining===0)done()};image.onerror=()=>{status.textContent="تعذر تحميل إحدى طبقات الصور.";if(--remaining===0)done()};image.src=layer.imageDataUrl}
+  const visible=photoModel.layers.filter(layer=>layer.visible&&layer.imageDataUrl);
+  if(!visible.length){done();return}
+  Promise.all(visible.map(layer=>new Promise(resolve=>{const image=new Image();image.onload=()=>resolve({layer,image});image.onerror=()=>{status.textContent="تعذر تحميل إحدى طبقات الصور.";resolve(null)};image.src=layer.imageDataUrl}))).then(loaded=>{
+   const ctx=target.getContext("2d");
+   for(const entry of loaded){if(!entry)continue;ctx.save();ctx.globalAlpha=entry.layer.opacity;ctx.drawImage(entry.image,0,0,target.width,target.height);ctx.restore()}
+   done();
+  });
  }
  function renderLayers(){layerList.replaceChildren();if(!photoModel.layers.length){layerList.append(node("p",{},"لا توجد طبقات إضافية. أضف صورة شفافة أو عنصرًا بصريًا كطبقة مستقلة."));return}photoModel.layers.forEach((layer,index)=>{const row=node("div",{class:"photo-layer-row"}),visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name}),name=node("span",{},layer.name),opacity=node("input",{type:"range",min:"0",max:"1",step:"0.05",value:String(layer.opacity),"aria-label":"شفافية "+layer.name}),up=btn("↑",()=>moveLayer(index,-1)),down=btn("↓",()=>moveLayer(index,1)),remove=btn("حذف",()=>{photoModel.layers.splice(index,1);renderLayers();render();save()});visible.checked=layer.visible;visible.addEventListener("change",()=>{layer.visible=visible.checked;render();save()});opacity.addEventListener("input",()=>{layer.opacity=Number(opacity.value);render();save()});row.append(visible,name,opacity,up,down,remove);layerList.append(row)})}
  function moveLayer(index,delta){const next=index+delta;if(next<0||next>=photoModel.layers.length)return;const [layer]=photoModel.layers.splice(index,1);photoModel.layers.splice(next,0,layer);renderLayers();render();save()}
