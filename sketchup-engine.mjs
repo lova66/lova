@@ -157,3 +157,78 @@ export function addSketchUpDimension(model,start,end,{id,label,unit="m"}={}) {
  const value=measureSketchUpDistance(start,end);const next=clone(model);next.dimensions=next.dimensions||[];const dimensionId=id||"dimension-"+(next.revision+1);if(next.dimensions.some(d=>d.id===dimensionId))throw new Error("Duplicate dimension id.");
  next.dimensions.push({id:dimensionId,start:clone(start),end:clone(end),value,label:label||value.toFixed(3)+" "+unit,unit});next.revision++;return next;
 }
+
+
+export function setSketchUpCameraPreset(model,preset) {
+ const presets={
+  isometric:{orbitX:35,orbitY:45,panX:0,panY:0,zoom:1},
+  top:{orbitX:0,orbitY:0,panX:0,panY:0,zoom:1},
+  front:{orbitX:90,orbitY:0,panX:0,panY:0,zoom:1},
+  right:{orbitX:90,orbitY:90,panX:0,panY:0,zoom:1},
+  back:{orbitX:90,orbitY:180,panX:0,panY:0,zoom:1},
+  left:{orbitX:90,orbitY:270,panX:0,panY:0,zoom:1}
+ };
+ if(!presets[preset])throw new RangeError("Unknown camera preset.");
+ return updateSketchUpCamera(model,presets[preset]);
+}
+
+export function importSketchUpObj(model,text,{maxBytes=10*1024*1024}={}) {
+ if(typeof text!=="string"||!text.trim())throw new TypeError("OBJ content is empty.");
+ if(new TextEncoder().encode(text).byteLength>maxBytes)throw new RangeError("OBJ file exceeds the 10 MB import limit.");
+ const current=validateSketchUpModel(model);if(!current.valid)throw new TypeError(current.errors.join(" "));
+ const vertices=[],groups=[];let currentGroup={name:"Imported mesh",faces:[]};groups.push(currentGroup);
+ for(const raw of text.split(/\r?\n/)){
+  const line=raw.trim();if(!line||line.startsWith("#"))continue;
+  const parts=line.split(/\s+/),kind=parts.shift();
+  if(kind==="v"){
+   if(parts.length<3)throw new Error("OBJ vertex must contain x, y and z.");
+   const p=parts.slice(0,3).map(Number);if(!p.every(finite))throw new Error("OBJ contains a non-finite vertex.");
+   vertices.push({x:p[0],y:p[1],z:p[2]});
+  }else if(kind==="o"||kind==="g"){
+   const name=parts.join(" ").trim()||"Imported mesh";
+   if(currentGroup.faces.length||currentGroup.name!=="Imported mesh") {currentGroup={name,faces:[]};groups.push(currentGroup);}
+   else currentGroup.name=name;
+  }else if(kind==="f"){
+   if(parts.length<3)throw new Error("OBJ face requires at least three vertices.");
+   const face=parts.map(token=>{
+    const rawIndex=Number(token.split("/")[0]);if(!Number.isInteger(rawIndex)||rawIndex===0)throw new Error("OBJ face has an invalid vertex index.");
+    const index=rawIndex>0?rawIndex-1:vertices.length+rawIndex;
+    if(index<0||index>=vertices.length)throw new Error("OBJ face references a missing vertex.");
+    return index;
+   });
+   currentGroup.faces.push(face);
+  }
+ }
+ if(!vertices.length||!groups.some(g=>g.faces.length))throw new Error("OBJ contains no usable mesh faces.");
+ const next=clone(model);let created=0;
+ groups.filter(g=>g.faces.length).forEach((g,index)=>{
+  const used=[...new Set(g.faces.flat())],map=new Map(used.map((old,i)=>[old,i]));
+  const entityVertices=used.map(i=>clone(vertices[i]));
+  const entityFaces=g.faces.map(face=>face.map(i=>map.get(i)));
+  const id="obj-"+(model.revision+1)+"-"+(index+1);
+  if(next.entities.some(e=>e.id===id))throw new Error("Imported OBJ entity id already exists.");
+  next.entities.push({id,name:g.name,type:"group",vertices:entityVertices,faces:entityFaces,transform:{x:0,y:0,z:0},material:{color:"#c8c9bf",roughness:.7,metalness:0},members:[]});
+  created++;
+ });
+ next.revision++;const check=validateSketchUpModel(next);if(!check.valid)throw new Error(check.errors.join(" "));
+ return {model:next,importedEntities:created,vertexCount:vertices.length};
+}
+
+export function exportSketchUpStl(model,{name="LOVA SketchUp model"}={}) {
+ const check=validateSketchUpModel(model);if(!check.valid)throw new TypeError(check.errors.join(" "));
+ const safeName=String(name).replace(/[^a-zA-Z0-9 _-]/g,"_").slice(0,80)||"LOVA model";
+ const triangles=[];
+ for(const entity of model.entities)for(const face of entity.faces){
+  const pts=face.map(i=>({x:entity.vertices[i].x+entity.transform.x,y:entity.vertices[i].y+entity.transform.y,z:entity.vertices[i].z+entity.transform.z}));
+  for(let i=1;i<pts.length-1;i++){
+   const a=pts[0],b=pts[i],c=pts[i+1],u={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z},v={x:c.x-a.x,y:c.y-a.y,z:c.z-a.z};
+   let n={x:u.y*v.z-u.z*v.y,y:u.z*v.x-u.x*v.z,z:u.x*v.y-u.y*v.x};const len=Math.hypot(n.x,n.y,n.z);
+   if(len<1e-12)throw new Error("Cannot export a degenerate triangle to STL.");
+   n={x:n.x/len,y:n.y/len,z:n.z/len};
+   triangles.push({n,a,b,c});
+  }
+ }
+ if(!triangles.length)throw new Error("There are no faces to export.");
+ const fmt=p=>[p.x,p.y,p.z].map(v=>Number(v).toPrecision(8)).join(" ");
+ return "solid "+safeName+"\n"+triangles.map(t=>" facet normal "+fmt(t.n)+"\n  outer loop\n   vertex "+fmt(t.a)+"\n   vertex "+fmt(t.b)+"\n   vertex "+fmt(t.c)+"\n  endloop\n endfacet").join("\n")+"\nendsolid "+safeName+"\n";
+}
