@@ -1980,11 +1980,36 @@ function showSelected(editorId){
 }
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
+const architectureProgramRoutes=[
+ {name:"AutoCAD",editor:"drafting",workflow:"رسم CAD ثنائي الأبعاد وطبقات وأبعاد"},
+ {name:"3ds Max",editor:"model3d",workflow:"نمذجة المجسمات المعمارية"},
+ {name:"SketchUp",editor:"architecture",workflow:"بناء وتحرير عناصر النموذج المعماري"},
+ {name:"Revit",editor:"bim",workflow:"العناصر والعلاقات وجداول BIM"},
+ {name:"Rhino + Grasshopper",editor:"model3d",workflow:"تحرير المجسمات؛ النمذجة البارامترية الكاملة غير متاحة بعد"},
+ {name:"Archicad",editor:"bim",workflow:"تنظيم عناصر BIM وجداولها"},
+ {name:"Twinmotion",editor:"render",workflow:"إعداد عرض وإظهار معماري"},
+ {name:"Enscape",editor:"render",workflow:"إعداد عرض وإظهار معماري"},
+ {name:"D5",editor:"render",workflow:"إعداد عرض وإظهار معماري"}
+];
 function architectureProgramCard(editor){
  const c=card(editor);c.classList.add("specialty-main-program-card");
  const suite=node("div",{class:"specialty-subprograms"});
- suite.append(node("strong",{},"أدوات وبرامج داخل Architecture Studio"));
- suite.append(node("p",{},"افتح الأداة المطلوبة من داخل مساحة المشروع نفسها؛ لا توجد بطاقات برامج رئيسية مكررة."));
+ suite.append(node("strong",{},"اختر برنامج العمل المعماري"));
+ suite.append(node("p",{},"اختر الاسم الذي اعتدت استخدامه؛ ستفتح مساحة LOVA الداخلية الأقرب إلى سير عمله. هذه ليست نسخاً أصلية من البرامج التجارية ولا تشغّل ملفاتها التنفيذية."));
+ const label=node("label",{class:"lova-architecture-program-picker"});
+ label.append(node("span",{},"البرنامج المطلوب"));
+ const picker=node("select",{"aria-label":"اختيار برنامج العمل للهندسة المعمارية"});
+ picker.append(node("option",{value:""},"اختر برنامجاً…"));
+ architectureProgramRoutes.forEach(route=>picker.append(node("option",{value:route.name},route.name)));
+ const note=node("p",{class:"lova-architecture-program-note","aria-live":"polite"},"ستظهر هنا مساحة LOVA المرتبطة بالبرنامج المختار.");
+ picker.addEventListener("change",()=>{
+  const route=architectureProgramRoutes.find(item=>item.name===picker.value);
+  if(!route)return;
+  const target=editors.find(item=>item.id===route.editor);
+  note.textContent=route.name+" ← "+(target?.name||"مساحة غير متاحة")+" · "+route.workflow+". هذه محاكاة لسير العمل داخل LOVA وليست البرنامج الأصلي.";
+  if(target)showSelected(target.id);
+ });
+ label.append(picker);suite.append(label,note);
  const ids=["drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","site","decor3d","decor"];
  ids.forEach(id=>{const child=editors.find(item=>item.id===id);if(!child)return;const action=btn(child.name,()=>showSelected(child.id));action.classList.add("specialty-subprogram-action");suite.append(action)});
  c.append(suite);return c;
