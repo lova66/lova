@@ -18,3 +18,10 @@ test("Photography Studio waits for the processed canvas before PNG export",()=>{
  assert.match(photo,/drawTo\(out,Infinity,\(\)=>out\.toBlob/);
  assert.doesNotMatch(photo,/const img=new Image\(\);img\.onload=finish/);
 });
+
+
+test("Photography Studio exposes percentile auto levels as an export-consistent filter",()=>{
+ assert.match(photo,/\["auto-levels","مستويات تلقائية"\]/);
+ assert.match(photo,/if\(preset==="auto-levels"\)return applyPhotoAutoLevels\(imageData\)/);
+ assert.match(source,/applyPhotoAutoLevels/);
+});
