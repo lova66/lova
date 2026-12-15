@@ -1902,15 +1902,60 @@ function leaveProgram(){
  document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();
  stage.hidden=true;grid.hidden=false;activeEditorId='';
 }
+const recognizedSoftwareBySpecialty={
+ architecture:["AutoCAD","Autodesk Revit","SketchUp","FreeCAD","Blender"],
+ "interior-design":["SketchUp","Sweet Home 3D","Blender","FreeCAD","LibreCAD"],
+ "civil-structural":["Autodesk Civil 3D","ETABS","SAP2000","OpenSees","FreeCAD"],
+ landscape:["QGIS","QField","GRASS GIS","Blender","FreeCAD"],
+ "graphic-design":["Inkscape","GIMP","Krita","Scribus","Penpot"],
+ "brand-identity":["Inkscape","Penpot","GIMP","Krita"],
+ "software-development":["Visual Studio Code","VSCodium","Git","Node.js","Python"],
+ agriculture:["QGIS","QField","LibreOffice Calc","R","Python"],
+ "health-sciences":["3D Slicer","ImageJ","Fiji","R","JASP"],
+ "natural-sciences":["GNU Octave","R","ImageJ","Fiji","QGIS"],
+ "mechanical-engineering":["FreeCAD","OpenSCAD","Blender","CalculiX","Gmsh"],
+ "electrical-electronics":["KiCad","FreeCAD","QElectroTech","LTspice","ngspice"],
+ "industrial-engineering":["FreeCAD","LibreOffice Calc","R","Python","OpenModelica"],
+ "environment-energy":["QGIS","QField","EnergyPlus","OpenModelica","GRASS GIS"],
+ "product-design":["FreeCAD","OpenSCAD","Blender","KiCad","Inkscape"],
+ "fashion-design":["Seamly2D","Valentina","Blender","Inkscape","Krita"],
+ photography:["darktable","RawTherapee","GIMP","Krita","digiKam"],
+ "arts-drawing":["Krita","GIMP","Inkscape","Blender","MyPaint"],
+ "film-production":["Kdenlive","Shotcut","Blender","Audacity","OBS Studio"],
+ education:["Moodle","H5P","LibreOffice","OBS Studio","GCompris"],
+ "game-development":["Godot Engine","Blender","Krita","GIMP","Audacity"],
+ "business-marketing":["LibreOffice","Metabase","ERPNext","SuiteCRM","Odoo"],
+ "transport-automotive":["SUMO","QGIS","FreeCAD","OpenSCAD","Blender"],
+ "geography-urban-planning":["QGIS","GRASS GIS","SAGA GIS","QField","PostGIS"]
+};
+function ensureProgramSwitcherStyles(){
+ if(document.getElementById("lova-program-switcher-styles"))return;
+ const style=node("style",{id:"lova-program-switcher-styles"});
+ style.textContent=`.lova-program-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 12px;background:#f6f4ec;border:1px solid #e5e0d5;border-radius:10px;position:relative;z-index:5}.lova-program-toolbar>strong{font-size:12px;color:#4d5b36}.lova-program-back,.lova-program-switch-select,.lova-known-software summary{border:1px solid #dcd7ca;border-radius:7px;background:#fff;padding:8px 10px;font:inherit;font-size:11px}.lova-program-switch-select{max-width:min(330px,70vw);color:#4d5b36}.lova-program-autosave{font-size:10px;color:#77796d;margin-inline-start:auto}.lova-known-software{position:relative}.lova-known-software summary{cursor:pointer;list-style:none}.lova-known-software summary::-webkit-details-marker{display:none}.lova-known-software[open] .lova-known-software-list{display:block}.lova-known-software-list{display:none;position:absolute;top:calc(100% + 5px);inset-inline-start:0;width:min(330px,80vw);max-height:260px;overflow:auto;padding:12px;background:#fff;border:1px solid #e5e0d5;border-radius:9px;box-shadow:0 10px 28px #25251520;z-index:20}.lova-known-software-list p{margin:0 0 8px;color:#77796d;font-size:10px;line-height:1.7}.lova-known-software-list ul{margin:0;padding-inline-start:20px;columns:2;line-height:1.9;font-size:11px}.lova-program-toolbar button:focus-visible,.lova-program-toolbar select:focus-visible{outline:2px solid #e98235;outline-offset:2px}@media(max-width:700px){.lova-program-toolbar{gap:6px;padding:8px}.lova-program-toolbar>strong{order:3;width:100%}.lova-program-back,.lova-program-switch-select,.lova-known-software summary{padding:8px;font-size:10px}.lova-program-autosave{order:4;width:100%;margin:0}.lova-known-software-list{inset-inline-start:auto;inset-inline-end:0}}`;
+ document.head.append(style);
+}
 function enterProgramChrome(editor,target){
- const bar=node('div',{class:'lova-program-toolbar'}),back=btn('← كل البرامج',leaveProgram);
- back.classList.add('lova-program-back');bar.append(back,node('strong',{},editor.name),node('span',{class:'lova-program-autosave'},'حفظ تلقائي داخل المشروع'));
- const architectureIds=new Set(["architecture","drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","site","decor3d","decor","interior"]);
- if(architectureIds.has(editor.id)&&editor.id!=="architecture"){
-  const switcher=node("nav",{class:"lova-architecture-global-switcher","aria-label":"التبديل بين برامج العمارة"});
-  [["architecture","Architecture"],["drafting","Drafting"],["cad","CAD"],["plan","Plans"],["bim","BIM"],["quantities","Quantities"],["render","Render"],["model3d","3D Model"],["sheets","Sheets"],["environment","Environment"],["site","Site & Landscape"],["decor3d","3D"],["decor","Visual Design"],["interior","Interior"]].forEach(([id,label])=>{const action=btn(label,()=>showSelected(id));action.classList.add("lova-architecture-switch-button");if(id===editor.id)action.classList.add("is-active");switcher.append(action)});
-  bar.append(switcher);
- }
+ ensureProgramSwitcherStyles();
+ const bar=node("div",{class:"lova-program-toolbar"});
+ const back=btn("← كل البرامج",leaveProgram);back.classList.add("lova-program-back");
+ const title=node("strong",{},editor.name);
+ const available=specialtyEditors().filter(item=>item.id!==editor.id);
+ const switchLabel=node("label",{class:"lova-program-switch-label"});
+ const switchSelect=node("select",{class:"lova-program-switch-select","aria-label":"تبديل البرنامج داخل التخصص"});
+ switchSelect.append(node("option",{value:""},"تبديل البرنامج…"));
+ specialtyEditors().forEach(item=>switchSelect.append(node("option",{value:item.id},item.name)));
+ switchSelect.value=editor.id;
+ switchSelect.addEventListener("change",()=>{if(switchSelect.value&&switchSelect.value!==activeEditorId)showSelected(switchSelect.value)});
+ switchLabel.append(switchSelect);
+ const names=recognizedSoftwareBySpecialty[selectedSlug]||[];
+ const known=node("details",{class:"lova-known-software"});
+ const summary=node("summary",{},"أسماء برامج معروفة");
+ const list=node("div",{class:"lova-known-software-list"});
+ list.append(node("p",{},"أسماء البرامج الأصلية كما تُكتب رسمياً. هذه قائمة مرجعية وليست دليلاً على دمجها أو تشغيلها داخل LOVA."));
+ const ul=node("ul");names.forEach(name=>ul.append(node("li",{},name)));
+ list.append(ul);known.append(summary,list);
+ const autosave=node("span",{class:"lova-program-autosave"},"حفظ تلقائي داخل المشروع");
+ bar.append(back,title,switchLabel,known,autosave);
  target.prepend(bar);
 }
 function compactEditorTools(){
