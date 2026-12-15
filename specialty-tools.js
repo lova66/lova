@@ -115,7 +115,7 @@ async function saveNow(){
  try{
   currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};
   currentProject.specialtyWorkspace[editorId]=snapshot;
-  if(["bim","quantities","render","enscape","twinmotion","sheets","model3d","blender"].includes(editorId))currentProject.specialtyWorkspace.architecture={model:snapshot.model||snapshot.scene};
+  if(["bim","quantities","render","enscape","twinmotion","sheets","model3d"].includes(editorId))currentProject.specialtyWorkspace.architecture={model:snapshot.model};
   currentProject.specialtyWorkspaceActive=editorId;
   recordLovaWorkspaceActivity(currentProject,editorId);
   currentProject.updatedAt=new Date().toISOString();
@@ -2436,7 +2436,7 @@ function importSharedProjectPackage(file){
  if(!currentProject||currentProject.previewOnly){setStatus("استيراد الحزمة يتطلب مشروعاً محفوظاً، وليس معاينة مؤقتة.");return}
  if(!window.LOVAStorage?.saveProject){setStatus("التخزين المحلي غير متاح؛ لم يتم استيراد الحزمة.");return}
  if(file.size>50*1024*1024){setStatus("حجم حزمة المشروع يتجاوز 50 MB.");return}
- const reader=new FileReader();reader.onload=async()=>{try{if(!await saveNow())return;const incoming=String(reader.result||"");const next=mergeLovaWorkspacePackage(currentProject,incoming);await window.LOVAStorage.saveProject(next);currentProject=next;window.LOVACloudSync?.schedule();setStatus("تم دمج مساحات البرامج في المشروع الحالي. أعد فتح البرنامج المطلوب لاستعادة بياناته.");const summary=getLovaWorkspaceSummary(currentProject);hubCount.textContent="مساحات محفوظة: "+summary.editorCount;}catch(error){setStatus("تعذر استيراد حزمة المشروع: "+error.message)}};reader.onerror=()=>setStatus("تعذر قراءة ملف الحزمة.");reader.readAsText(file);
+ const reader=new FileReader();reader.onload=async()=>{try{if(!await saveNow())return;const incoming=String(reader.result||"");const next=mergeLovaWorkspacePackage(currentProject,incoming);await window.LOVAStorage.saveProject(next);currentProject=next;window.LOVACloudSync?.schedule();setStatus("تم دمج مساحات البرامج في المشروع الحالي. أعد فتح البرنامج المطلوب لاستعادة بياناته.");}catch(error){setStatus("تعذر استيراد حزمة المشروع: "+error.message)}};reader.onerror=()=>setStatus("تعذر قراءة ملف الحزمة.");reader.readAsText(file);
 }
 function enterProgramChrome(editor,target){
  ensureProgramSwitcherStyles();
