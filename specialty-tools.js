@@ -551,10 +551,25 @@ function showDrafting(){
    if(command==="OFFSET"){draftingDocument=offsetDraftingLine(draftingDocument,selectedId,values[0]);selectedId=draftingDocument.data.entities.at(-1).id;}
    checkpoint();render();renderLayers();renderProperties();save();setStatus("تم تنفيذ "+command+" على العنصر المحدد.");
   }
+  else if(["TRIM","EXTEND","CHAMFER","FILLET"].includes(command)){
+   if(!selectedId)throw new Error("حدد الخط الأول في مساحة الرسم.");
+   const cutterId=parts[0],other=parts[1];
+   if(!cutterId||cutterId===selectedId)throw new Error("اكتب معرّف الخط الثاني بعد الأمر.");
+   if(command==="TRIM"||command==="EXTEND"){
+    const side=other|| (command==="TRIM"?"start":"end");
+    draftingDocument=command==="TRIM"?trimDraftingLine(draftingDocument,selectedId,cutterId,side):extendDraftingLine(draftingDocument,selectedId,cutterId,side);
+   }else{
+    const distance=Number(other);
+    if(parts.length!==2||!Number.isFinite(distance)||distance<=0)throw new Error("أدخل معرّف الخط الثاني ومسافة موجبة.");
+    draftingDocument=command==="CHAMFER"?chamferDraftingLines(draftingDocument,selectedId,cutterId,distance):filletDraftingLines(draftingDocument,selectedId,cutterId,distance);
+    selectedId=draftingDocument.data.entities.at(-1).id;
+   }
+   checkpoint();render();renderLayers();renderProperties();save();setStatus("تم تنفيذ "+command+" بنجاح.");
+  }
   else if(command==="DELETE"||command==="ERASE"){if(!selectedId)throw new Error("حدد عنصرًا أولًا.");draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderLayers();renderProperties();save();}
   else {
    const specs={LINE:{count:4,type:"line"},RECTANGLE:{count:4,type:"rectangle"},RECT:{count:4,type:"rectangle"},CIRCLE:{count:3,type:"ellipse"},ARC:{count:5,type:"arc"}};
-   const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, CIRCLE, ARC, MOVE, COPY, ROTATE, SCALE, MIRROR, OFFSET, ZOOM EXTENTS, UNDO, REDO, DELETE.");
+   const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, CIRCLE, ARC, MOVE, COPY, ROTATE, SCALE, MIRROR, OFFSET, TRIM, EXTEND, CHAMFER, FILLET, ZOOM EXTENTS, UNDO, REDO, DELETE.");
    if(values.length!==spec.count||!values.every(Number.isFinite))throw new Error("عدد الإحداثيات غير صحيح أو يحتوي قيمة غير رقمية.");
    const [x,y,a,b]=values;let entity;
    if(spec.type==="line")entity={type:"line",x,y,x2:a,y2:b};
