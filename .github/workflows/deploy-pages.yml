@@ -73,6 +73,8 @@ jobs:
         run: node --test tests/modeling-3d-engine.test.mjs
       - name: Test Blender mesh editing engine
         run: node --test tests/blender-engine.test.mjs
+      - name: Test Blender workbench integration
+        run: node --test tests/blender-ui.test.mjs
       - name: Test SketchUp modeling engine
         run: node --test tests/sketchup-engine.test.mjs
       - name: Test interior SketchUp workbench integration
