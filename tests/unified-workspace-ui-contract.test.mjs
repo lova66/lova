@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [html, css, tools, workspace] = await Promise.all([
+const [html, css, redesign, tools, workspace] = await Promise.all([
   readFile(new URL("../workspace.html", import.meta.url), "utf8"),
   readFile(new URL("../workspace.css", import.meta.url), "utf8"),
+  readFile(new URL("../workspace-redesign.css", import.meta.url), "utf8"),
   readFile(new URL("../specialty-tools.js", import.meta.url), "utf8"),
   readFile(new URL("../workspace.js", import.meta.url), "utf8")
 ]);
@@ -125,4 +126,20 @@ test("workspace assets use a fresh cache key after responsive layout corrections
   assert.match(html, /workspace\\.css\\?v=20261215-ide-1920-v8/);
   assert.match(html, /workspace\\.js\\?v=20261215-ide-1920-v8/);
   assert.match(html, /workspace=ide-1920-v8/);
+});
+
+
+test("approved laptop workspace dimensions preserve the existing editors and project rails", () => {
+  assert.match(html, /workspace-redesign\\.css\\?v=20261215-laptop-layout-v5/);
+  assert.match(redesign, /height:56px;min-height:56px;max-height:56px/);
+  assert.match(redesign, /grid-template-rows:44px 40px minmax\\(0,1fr\\)/);
+  assert.match(redesign, /grid-template-columns:340px minmax\\(0,1fr\\) 340px/);
+  assert.match(redesign, /grid-template-columns:260px minmax\\(0,1fr\\) 260px/);
+  assert.match(redesign, /height:32px;min-height:32px;max-height:32px/);
+  assert.match(redesign, /background-size:20px 20px,20px 20px,100px 100px,100px 100px/);
+  assert.match(redesign, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "tools canvas files"/);
+  assert.match(html, /id="drawingCanvas"/);
+  assert.match(html, /id="integratedEditorStage"/);
+  assert.match(html, /id="projectTaskList"/);
+  assert.match(html, /id="projectFileList"/);
 });
