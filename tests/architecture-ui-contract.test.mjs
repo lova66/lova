@@ -478,3 +478,10 @@ test("Interior Studio exposes carpet and moquette materials, weave patterns and 
  for(const token of ["موكيت","خامة السجاد والموكيت","تشطيب حافة السجادة","ارتفاع الوبرة بالسنتيمتر","carpet-tile","sisal-rug","pileHeight","edgeStyle"])assert.ok(interior.includes(token),"missing carpet control "+token);
  assert.ok(interior.includes("material:rugMaterial.value"));assert.ok(interior.includes("patch.edgeStyle=edgeStyle.value"));assert.ok(interior.includes('rug.edgeStyle||"bound"'));
 });
+
+
+test("Interior Studio includes kitchen and bathroom catalogues, editable finishes and room height controls",async()=>{
+ const source=await read("specialty-tools.js");const start=source.indexOf("function showInterior()");const interior=source.slice(start,start+50000);
+ for(const token of ["خزانة سفلية للمطبخ","خزانة علوية للمطبخ","جزيرة مطبخ","غسالة صحون","موقد طبخ","شفاط مطبخ","خزانة مغسلة حمام","حاجز دش زجاجي","تشطيب سطح الأثاث والتجهيزات","ارتفاع الغرفة بالمتر","updateInteriorRoom"])assert.ok(interior.includes(token),"missing Interior Studio feature: "+token);
+ assert.ok(interior.includes("finish:surfaceFinish.value"));assert.ok(interior.includes("item.properties?.finish"));
+});

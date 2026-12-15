@@ -36,6 +36,18 @@ export function interiorItemFitsRoom(item,room){
  return cx-halfX>=-1e-9&&cy-halfY>=-1e-9&&cx+halfX<=room.width+1e-9&&cy+halfY<=room.length+1e-9;
 }
 
+export function updateInteriorRoom(doc, patch) {
+  ensure(doc);
+  const room = { ...clone(doc.data.room), ...clone(patch) };
+  if (![room.width, room.length, room.wallHeight].every(finite) || room.width <= 0 || room.length <= 0 || room.wallHeight <= 0 || room.wallHeight > 20) throw new RangeError("Room width, length and wall height must be positive; wall height cannot exceed 20 m.");
+  if ([...doc.data.objects, ...doc.data.rugs].some(item => !interiorItemFitsRoom(item, room))) throw new RangeError("Room cannot be resized because an object or rug would be outside its boundaries.");
+  const next = clone(doc);
+  next.data.room = room;
+  next.revision++;
+  next.updatedAt = new Date().toISOString();
+  return next;
+}
+
 export function addInteriorObject(doc, item) {
   ensure(doc);
   if (!item || !["furniture", "fixture", "decoration"].includes(item.type)) throw new TypeError("Unsupported interior object type.");

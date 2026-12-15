@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, updateInteriorRoom, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -107,4 +107,16 @@ test("rug and moquette material, weave, pile and edge finish are editable and va
  doc=updateInteriorItem(doc,"rugs",rug.id,{material:"sisal",pattern:"sisal",edgeStyle:"fringe",pileHeight:2.1});
  assert.equal(doc.data.rugs[0].material,"sisal");assert.equal(doc.data.rugs[0].edgeStyle,"fringe");assert.throws(()=>addInteriorRug(doc,{name:"Bad",x:0,y:0,width:1,depth:1,material:"unknown"}),/Unsupported rug material/);
  assert.throws(()=>updateInteriorItem(doc,"rugs",rug.id,{edgeStyle:"glued"}),/Unsupported rug edge style/);assert.throws(()=>updateInteriorItem(doc,"rugs",rug.id,{pileHeight:8}),/pile height/);
+});
+
+
+test("room dimensions and wall height update atomically without stranding placed elements",()=>{
+ let doc=createInteriorModel({id:"interior-room-dimensions",roomWidth:5,roomLength:6});
+ doc=addInteriorObject(doc,{id:"kitchen-island",type:"furniture",name:"جزيرة مطبخ",x:1,y:1,width:1.8,depth:.9});
+ const updated=updateInteriorRoom(doc,{width:6,length:7,wallHeight:3.2});
+ assert.equal(updated.data.room.width,6);assert.equal(updated.data.room.length,7);assert.equal(updated.data.room.wallHeight,3.2);
+ assert.equal(doc.data.room.width,5,"the source model remains unchanged");
+ assert.throws(()=>updateInteriorRoom(updated,{width:1,length:1}),/outside its boundaries/);
+ assert.throws(()=>updateInteriorRoom(updated,{wallHeight:0}),/wall height/);
+ assert.throws(()=>updateInteriorRoom(updated,{wallHeight:21}),/20 m/);
 });
