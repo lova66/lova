@@ -1,20 +1,33 @@
-i\nexport function transformDraftingComponent(doc,componentId,{moveX=0,moveY=0,rotate=0,scale=1,mirror=null,mirrorCoordinate=null}={}) {
- const members=doc?.data?.entities?.filter(entity=>entity.blockId===componentId)||[];if(!members.length)throw new Error("Drafting component not found.");
- if(![moveX,moveY,rotate,scale].every(finite)||scale<=0||!([null,"vertical","horizontal"].includes(mirror))||(mirrorCoordinate!==null&&!finite(mirrorCoordinate)))throw new TypeError("Invalid component transformation.");
- for(const entity of members){const layer=doc.data.layers.find(entry=>entry.id===entity.layerId);if(layer?.locked)throw new Error("A component layer is locked.");}
- const points=[];
- for(const item of members){
-  for(const [xKey,yKey] of [["x","y"],["x2","y2"],["cx","cy"]])if(finite(item[xKey])&&finite(item[yKey]))points.push({x:item[xKey],y:item[yKey]});
-  if(item.type==="rectangle"||item.type==="ellipse"){points.push({x:item.x+item.width,y:item.y},{x:item.x,y:item.y+item.height},{x:item.x+item.width,y:item.y+item.height});}
-  if(item.type==="arc"){points.push({x:item.cx-item.radius,y:item.cy-item.radius},{x:item.cx+item.radius,y:item.cy+item.radius});}
-  if(typeof item.path==="string")points.push(...parseDraftingPath(item.path));
- }
- const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y));
- const pivot={x:(minX+maxX)/2,y:(minY+maxY)/2};
- const axisCoordinate=mirrorCoordinate??(mirror==="vertical"?pivot.x:pivot.y);
- let next=doc;
- for(const entity of members){if(scale!==1)next=scaleDraftingEntity(next,entity.id,scale,pivot);if(rotate!==0)next=rotateDraftingEntity(next,entity.id,rotate,pivot);if(mirror)next=mirrorDraftingEntity(next,entity.id,mirror,axisCoordinate);if(moveX!==0||moveY!==0)next=translateDraftingEntity(next,entity.id,moveX,moveY);}
- return next;
+import { createDocument, validateDocument } from "./editor-core.mjs";
+
+export const DRAFTING_SCHEMA = "lova.architectural-drafting";
+export const DRAFTING_TOOLS = Object.freeze(["select","pencil","polyline","curve","arc","line","rectangle","ellipse","dimension","text","eraser"]);
+export const DRAFTING_FILL_PATTERNS = Object.freeze(["none","solid","diagonal","cross"]);
+export const DRAFTING_COMPONENT_TYPES = Object.freeze(["door","window","column","staircase"]);
+export function insertDraftingComponent(doc,{type,x,y,width=90,height=210,layerId=doc?.data?.activeLayerId,id}={}) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  if(!DRAFTING_COMPONENT_TYPES.includes(type))throw new TypeError("Unsupported drafting component.");
+  if(![x,y,width,height].every(finite)||width<=0||height<=0)throw new TypeError("Component position and dimensions must be finite and positive.");
+  const layer=doc.data.layers.find(entry=>entry.id===layerId);if(!layer||layer.locked)throw new Error("The target component layer is unavailable or locked.");
+  const base=id||("component-"+type+"-"+(doc.revision+1));
+  if(doc.data.entities.some(entity=>entity.blockId===base))throw new Error("Component identifier already exists.");
+  const common={layerId,blockId:base,componentType:type};
+  let shapes=[];
+  if(type==="door"){
+    shapes=[{type:"line",x,y,x2:x,y2:y+height},{type:"line",x,y,x2:x+width,y2:y},{type:"arc",cx:x,cy:y,radius:width,startAngle:0,endAngle:90}];
+  } else if(type==="window"){
+    shapes=[{type:"line",x,y,x2:x+width,y2:y},{type:"line",x,y:y+height,x2:x+width,y2:y+height},{type:"line",x,y:y+height*.18,x2:x+width,y2:y+height*.18},{type:"line",x,y:y+height*.82,x2:x+width,y2:y+height*.82}];
+  } else if(type==="column"){
+    shapes=[{type:"rectangle",x,y,width,height,fillPattern:"none"}];
+  } else {
+    const count=Math.max(3,Math.min(20,Math.floor(height/25)));
+    shapes=[{type:"line",x,y,x2:x+width,y2:y}];
+    for(let i=1;i<count;i++){const yy=y+height*i/count;shapes.push({type:"line",x,y:yy,x2:x+width,y2:yy});}
+    shapes.push({type:"line",x,y:y+height,x2:x+width,y2:y+height});
+  }
+  let next=doc;const entityIds=[];
+  for(let i=0;i<shapes.length;i++){const entityId=base+"-"+(i+1);next=addDraftingEntity(next,{...common,...shapes[i],id:entityId});entityIds.push(entityId);}
+  return {document:next,componentId:base,entityIds};
 }
 
 const clone = value => structuredClone(value);
@@ -399,6 +412,31 @@ export function filletDraftingLines(doc,idA,idB,radius){
 export function arrayDraftingEntity(doc,id,count,dx,dy){
  if(!Number.isInteger(count)||count<1||count>100||!finite(dx)||!finite(dy))throw new TypeError("Array count must be 1–100 and spacing must be finite.");
  let next=doc;for(let i=1;i<=count;i++)next=duplicateDraftingEntity(next,id,dx*i,dy*i);return next;
+}
+
+export function transformDraftingComponent(doc,componentId,{moveX=0,moveY=0,rotate=0,scale=1,mirror=null,mirrorCoordinate=null}={}) {
+ const members=doc?.data?.entities?.filter(entity=>entity.blockId===componentId)||[];
+ if(!members.length)throw new Error("Drafting component not found.");
+ if(![moveX,moveY,rotate,scale].every(finite)||scale<=0||!([null,"vertical","horizontal"].includes(mirror))||(mirrorCoordinate!==null&&!finite(mirrorCoordinate)))throw new TypeError("Invalid component transformation.");
+ for(const entity of members){const layer=doc.data.layers.find(entry=>entry.id===entity.layerId);if(layer?.locked)throw new Error("A component layer is locked.");}
+ const points=[];
+ for(const item of members){
+  for(const [xKey,yKey] of [["x","y"],["x2","y2"],["cx","cy"]])if(finite(item[xKey])&&finite(item[yKey]))points.push({x:item[xKey],y:item[yKey]});
+  if(item.type==="rectangle"||item.type==="ellipse")points.push({x:item.x+item.width,y:item.y},{x:item.x,y:item.y+item.height},{x:item.x+item.width,y:item.y+item.height});
+  if(item.type==="arc")points.push({x:item.cx-item.radius,y:item.cy-item.radius},{x:item.cx+item.radius,y:item.cy+item.radius});
+  if(typeof item.path==="string")points.push(...parseDraftingPath(item.path));
+ }
+ const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y));
+ const pivot={x:(minX+maxX)/2,y:(minY+maxY)/2};
+ const axisCoordinate=mirrorCoordinate??(mirror==="vertical"?pivot.x:pivot.y);
+ let next=doc;
+ for(const entity of members){
+  if(scale!==1)next=scaleDraftingEntity(next,entity.id,scale,pivot);
+  if(rotate!==0)next=rotateDraftingEntity(next,entity.id,rotate,pivot);
+  if(mirror)next=mirrorDraftingEntity(next,entity.id,mirror,axisCoordinate);
+  if(moveX!==0||moveY!==0)next=translateDraftingEntity(next,entity.id,moveX,moveY);
+ }
+ return next;
 }
 
 const dxfNumber=value=>Number.isFinite(value)?String(Number(value.toFixed(4))):"0";
