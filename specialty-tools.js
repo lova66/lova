@@ -18,7 +18,7 @@ import { extrudeBlenderFace, insetBlenderFace, triangulateBlenderMesh, mergeBlen
 import { createArchitectureSolid, createArchitectureWallSolidWithOpenings, moveArchitectureSolidVertex, translateArchitectureSolid, calculateArchitectureSolidMetrics, validateArchitectureSolid, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
 import { createArchitectureSheetSvg } from "./architecture-sheets.mjs";
 import { createBrandIdentity, updateBrandIdentity, validateBrandIdentity, createBrandBoardSvg, createBrandCss, calculateBrandContrast } from "./brand-identity-engine.mjs";
-import { createPhotoProject, createPhotoHistory, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments } from "./photo-engine.mjs";
+import { createPhotoProject, createPhotoHistory, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments, calculatePhotoHistogram } from "./photo-engine.mjs";
 import { calculatePlantPopulation, calculateIrrigationVolume, calculateFertilizerRequirement, calculateSeedRate } from "./agriculture-engine.mjs";
 import { addArchitectureBimRelationship, removeArchitectureBimRelationship, validateArchitectureBimRelationships, calculateArchitectureBimGraph } from "./architecture-bim.mjs";
 import { createModelMakingDocument, addModelPart, createModelCutList, summarizeModelMaterials, layoutModelCutSheet } from "./model-making-engine.mjs";
@@ -311,6 +311,7 @@ function showPhotoStudio(){
  const field=(label,input)=>{const wrap=node("label",{class:"photo-studio-field"},label);wrap.append(input);return wrap};
  const canvas=node("canvas",{class:"photo-studio-canvas","aria-label":"معاينة الصورة المعدلة"});canvas.style.width="100%";canvas.style.maxHeight="70vh";
  const preview=node("div",{class:"photo-studio-preview"});preview.append(canvas);
+ const histogramPanel=node("section",{class:"photo-histogram-panel","aria-label":"مدرج توزيع درجات الصورة"}),histogramTitle=node("h3",{},"مدرج الألوان والإضاءة"),histogramCanvas=node("canvas",{class:"photo-histogram-canvas","aria-label":"مدرج RGB والسطوع"});histogramCanvas.width=512;histogramCanvas.height=128;histogramPanel.append(histogramTitle,histogramCanvas);
  const status=node("p",{class:"photo-studio-status","aria-live":"polite"},photoModel.imageDataUrl?"الصورة جاهزة للتحرير.":"استورد صورة لبدء التحرير.");
  const undo=btn("تراجع",()=>restoreSettings(history.undo()));
  const redo=btn("إعادة",()=>restoreSettings(history.redo()));
@@ -318,7 +319,7 @@ function showPhotoStudio(){
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("المرشح اللوني",filterPreset),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
- toolbar.append(field("أداة الرسم",paintTool),field("لون الفرشاة",paintColor),field("حجم الفرشاة",paintSize),undoPaint,clearPaint,field("وضع القناع",maskMode),field("أداة القناع",maskTool),undoMask,clearMask,field("تحديد وقص",selectionMode),applyCrop,undo,redo,reset,exportButton);stage.append(toolbar,layerPanel,textPanel,preview,status);
+ toolbar.append(field("أداة الرسم",paintTool),field("لون الفرشاة",paintColor),field("حجم الفرشاة",paintSize),undoPaint,clearPaint,field("وضع القناع",maskMode),field("أداة القناع",maskTool),undoMask,clearMask,field("تحديد وقص",selectionMode),applyCrop,undo,redo,reset,exportButton);stage.append(toolbar,layerPanel,textPanel,histogramPanel,preview,status);
  function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
  function syncControls(){aspect.value=photoModel.settings.aspect||"free";rotation.value=String(photoModel.settings.rotation||0);flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);for(const key of Object.keys(sliders))sliders[key].value=String(photoModel.settings[key])}
  function drawTo(target,maxDimension=Infinity,onReady=null){
@@ -328,8 +329,16 @@ function showPhotoStudio(){
    target.width=swap?h:w;target.height=swap?w:h;
    const ctx=target.getContext("2d",{willReadFrequently:true});ctx.clearRect(0,0,target.width,target.height);ctx.save();ctx.translate(target.width/2,target.height/2);ctx.rotate(rot*Math.PI/180);ctx.scale(photoModel.settings.flipX?-1:1,photoModel.settings.flipY?-1:1);ctx.drawImage(img,crop.x,crop.y,crop.width,crop.height,-w/2,-h/2,w,h);ctx.restore();
    const pixels=ctx.getImageData(0,0,target.width,target.height),adjusted=applyPhotoAdjustments(pixels,photoModel.settings);ctx.putImageData(applyPhotoFilterPreset(adjusted,photoModel.filterPreset||"none"),0,0);
+   if(target===canvas)drawHistogram(ctx.getImageData(0,0,target.width,target.height));
    drawPhotoLayers(target,()=>{drawPaintStrokes(target);drawPhotoText(target);drawPhotoMask(target);if(target===canvas)drawSelection(target);if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}if(typeof onReady==="function")onReady(target)});
   };img.onerror=()=>{status.textContent="تعذر قراءة الصورة. اختر ملف صورة صالحاً."};img.src=photoModel.imageDataUrl;return true;
+ }
+ function drawHistogram(imageData){
+  const histogram=calculatePhotoHistogram(imageData,128),ctx=histogramCanvas.getContext("2d");ctx.clearRect(0,0,512,128);ctx.fillStyle="#f1eadb";ctx.fillRect(0,0,512,128);
+  const max=Math.max(1,...histogram.red,...histogram.green,...histogram.blue);
+  const series=[["red","#c85d48"],["green","#71864b"],["blue","#547fa5"]];
+  for(const [key,color] of series){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.5;histogram[key].forEach((value,index)=>{const x=index/(histogram.bins-1)*512,y=126-value/max*116;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()}
+  ctx.strokeStyle="#b77b35";ctx.lineWidth=2;ctx.beginPath();histogram.luminance.forEach((value,index)=>{const x=index/(histogram.bins-1)*512,y=126-value/max*116;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();
  }
  function drawPaintStrokes(target){
   if(!photoModel.paintStrokes.length)return;
