@@ -192,3 +192,35 @@ body.app-page.lova-workspace-v2{overflow-x:hidden}
 @media(prefers-reduced-motion:no-preference){
  .workspace-mode,.workspace-command-button,.workspace-specialty-tabs button,.work-sidebar button,.workspace-inspector button{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 }
+
+
+/* Top command rail: file actions and program switcher share one row; drawing tools occupy the former switcher row. */
+.workspace-topbar-content{display:flex!important;flex-direction:column;gap:7px;padding:0!important}
+.workspace-commandbar{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:1px 0 5px}
+.workspace-file-group{flex:0 0 auto}
+.workspace-program-switcher{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto;padding:0;border:0}
+.workspace-switcher{display:flex;flex:1 1 auto;gap:5px;min-width:0;overflow-x:auto;flex-wrap:nowrap;margin:0;padding:0 0 3px;scrollbar-width:thin}
+.workspace-mode{flex:0 0 auto;min-height:32px;padding:6px 10px}
+.draw-tool-drawer{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:5px 0 2px;border:0;border-top:1px solid var(--lova-line);border-radius:0;background:transparent;overflow:hidden}
+.draw-tool-drawer>summary{flex:0 0 auto;list-style:none;padding:7px 10px;border:1px solid var(--lova-line);border-radius:8px;background:var(--lova-olive-soft);color:var(--lova-olive-dark);font-size:11px;font-weight:900;cursor:pointer}
+.draw-tool-drawer>summary::-webkit-details-marker{display:none}
+.draw-tool-drawer[open],.draw-tool-drawer:not([open]){display:flex}
+.draw-tool-drawer-body{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:thin}
+.draw-tool-drawer-body>.tool-section-title{display:none}
+.draw-tool-drawer-body .tool-palette-grid{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;min-width:max-content}
+.draw-tool-drawer-body .tool-choice{flex:0 0 auto;min-height:32px;margin:0;padding:5px 9px;border:1px solid var(--lova-line);border-radius:8px;background:#fff;color:var(--lova-olive-dark);font-size:11px;white-space:nowrap}
+.draw-tool-drawer-body .tool-choice span{font-size:10px}
+.draw-tool-drawer-body .tool-choice.active{border-color:var(--lova-olive);background:var(--lova-olive-soft)}
+.draw-tool-drawer-body>#clearCanvas{flex:0 0 auto;min-height:32px;margin:0}
+@media(max-width:1100px){
+ .workspace-commandbar{flex-wrap:nowrap}
+ .workspace-program-switcher{flex:0 0 auto}
+ .draw-tool-drawer{align-items:flex-start}
+}
+@media(max-width:760px){
+ .workspace-commandbar{align-items:flex-start;flex-direction:column;overflow:visible}
+ .workspace-program-switcher{width:100%;align-items:flex-start;flex-direction:column}
+ .workspace-switcher{width:100%}
+ .draw-tool-drawer{align-items:flex-start;flex-direction:column;overflow:visible}
+ .draw-tool-drawer-body{width:100%}
+}
