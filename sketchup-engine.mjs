@@ -266,3 +266,46 @@ export function addInteriorSketchUpFurniture(model,{kind="sofa",x=1,y=1,z=.04,co
  if(p.seatHeight>0)next=addSketchUpPrism(next,{id:"interior-furniture-"+kind+"-top-"+base,name:p.name+" — سطح",x:x+.08*scale,y:y+.08*scale,z:z+p.seatHeight*scale,width:Math.max(.1,p.width-.16)*scale,depth:Math.max(.1,p.seatDepth-.16)*scale,height:.08*scale,color:"#d8c8a7"});
  return next;
 }
+
+
+export function cutInteriorSketchUpWallOpening(model,wallId,{type="door",offset=1,width=.9,height=2.1,sillHeight=0}={}) {
+ const check=validateSketchUpModel(model);if(!check.valid)throw new TypeError(check.errors.join(" "));
+ if(!["door","window"].includes(type))throw new RangeError("Opening type must be door or window.");
+ if(![offset,width,height,sillHeight].every(finite)||offset<0||width<=0||height<=0||sillHeight<0)throw new RangeError("Opening dimensions and offset must be finite and positive.");
+ const wall=model.entities.find(e=>e.id===wallId);
+ if(!wall||!wall.name?.startsWith("جدار"))throw new Error("اختر جداراً داخلياً صالحاً أولاً.");
+ if(wall.type!=="group"||wall.vertices.length!==8||wall.transform.x!==0||wall.transform.y!==0||wall.transform.z!==0)throw new Error("الفتحات تتطلب جداراً مستطيلاً رأسياً غير محوّل.");
+ const xs=wall.vertices.map(p=>p.x),ys=wall.vertices.map(p=>p.y),zs=wall.vertices.map(p=>p.z);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+ const sx=maxX-minX,sy=maxY-minY,wallHeight=maxZ-minZ;
+ const alongX=sx>=sy,length=alongX?sx:sy,thickness=alongX?sy:sx;
+ if(thickness<=0||wallHeight<=0||Math.abs((alongX?sy:sx)-thickness)>1e-8)throw new Error("الجدار غير صالح هندسياً.");
+ if(offset+width>=length-1e-6)throw new RangeError("فتحة الباب أو النافذة تتجاوز طول الجدار.");
+ if(sillHeight+height>wallHeight+1e-8)throw new RangeError("ارتفاع الفتحة يتجاوز ارتفاع الجدار.");
+ if(type==="door"&&sillHeight!==0)throw new RangeError("عتبة الباب يجب أن تبدأ من أرضية الغرفة.");
+ const start=(alongX?minX:minY)+offset,end=start+width,openingBottom=minZ+sillHeight,openingTop=openingBottom+height;
+ const color=wall.material?.color||"#e6dfcf",roughness=wall.material?.roughness??.7,metalness=wall.material?.metalness??0;
+ const parts=[];
+ const pushPart=(suffix,lo,hi,z0,z1)=>{
+  if(hi-lo<1e-7||z1-z0<1e-7)return;
+  parts.push({id:wall.id+"-"+suffix,name:wall.name+" — "+suffix,x:alongX?lo:minX,y:alongX?minY:lo,z:z0,width:alongX?hi-lo:sx,depth:alongX?sy:hi-lo,height:z1-z0,color});
+ };
+ pushPart("قبل الفتحة",alongX?minX:minY,start,minZ,maxZ);
+ pushPart("بعد الفتحة",end,alongX?maxX:maxY,minZ,maxZ);
+ if(type==="window"&&sillHeight>0)pushPart("أسفل النافذة",start,end,minZ,openingBottom);
+ pushPart("أعلى الفتحة",start,end,openingTop,maxZ);
+ if(parts.length<2)throw new Error("تعذر تقسيم الجدار حول الفتحة.");
+ let next=clone(model);
+ const index=next.entities.findIndex(e=>e.id===wallId);
+ next.entities.splice(index,1);
+ for(const part of parts){
+  const before=next.entities.length;
+  next=addSketchUpPrism(next,part);
+  const created=next.entities[before];
+  created.material={...created.material,roughness,metalness};
+  created.openingSegment=true;
+ }
+ next.revision++;
+ const result=validateSketchUpModel(next);if(!result.valid)throw new Error(result.errors.join(" "));
+ return {model:next,opening:{type,wallId,offset,width,height,sillHeight,segments:parts.map(p=>p.id)}};
+}
