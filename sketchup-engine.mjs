@@ -17,7 +17,8 @@ export function validateSketchUpModel(model) {
   if(e.members!==undefined&&(!Array.isArray(e.members)||e.members.some(id=>typeof id!=="string")))errors.push("Invalid group members: "+e.id);
   if(e.children!==undefined&&(!Array.isArray(e.children)||e.children.some(child=>!child||typeof child.id!=="string")))errors.push("Invalid group children: "+e.id);
  }
- if((model.dimensions||[]).some(d=>!d||typeof d.id!=="string"||!d.start||!d.end||![d.start.x,d.start.y,d.start.z,d.end.x,d.end.y,d.end.z,d.value].every(finite)||d.value<0))errors.push("Invalid dimension annotation.");\n if(model.scenes.some(s=>!s||typeof s.id!=="string"||!s.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(s.camera[k]))||s.camera.zoom<=0))errors.push("Invalid saved scene.");
+ if((model.dimensions||[]).some(d=>!d||typeof d.id!=="string"||!d.start||!d.end||![d.start.x,d.start.y,d.start.z,d.end.x,d.end.y,d.end.z,d.value].every(finite)||d.value<0))errors.push("Invalid dimension annotation.");
+ if(model.scenes.some(s=>!s||typeof s.id!=="string"||!s.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(s.camera[k]))||s.camera.zoom<=0))errors.push("Invalid saved scene.");
  if(!model.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(model.camera[k]))||model.camera.zoom<=0)errors.push("Invalid camera.");
  return {valid:errors.length===0,errors,entityCount:model.entities.length};
 }
