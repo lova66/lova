@@ -1,3 +1,4 @@
+import { createLovaWorkspacePackage, mergeLovaWorkspacePackage, recordLovaWorkspaceActivity, getLovaWorkspaceSummary } from "./workspace-bridge.mjs";
 import { createArchicadProject, validateArchicadProject, addArchicadStory, addArchicadElement, updateArchicadElement, removeArchicadElement, addArchicadComposite, assignArchicadComposite, addArchicadZone, calculateArchicadSchedule, calculateArchicadZones, createArchicadView, createArchicadLayout, renderArchicadPlanSvg, renderArchicadElevationSvg, renderArchicadSectionSvg, renderArchicad3dSvg, exportArchicadProject, importArchicadProject } from "./archicad-engine.mjs";
 import { createRevitModel, validateRevitModel, addRevitLevel, addRevitElement, updateRevitElement, removeRevitElement, calculateRevitSchedule, calculateRevitQuantities, exportRevitModel, renderRevitPlanSvg, addRevitType, assignRevitType, createRevitView, createRevitSheet, importRevitModel, renderRevitElevationSvg, renderRevitSectionSvg, exportRevitScheduleCsv } from "./revit-engine.mjs";
 import { createRhinoModel, validateRhinoModel, addRhinoBox, addRhinoCylinder, addRhinoSphere, addRhinoPolyline, extrudeRhinoCurve, translateRhinoObject, scaleRhinoObject, rotateRhinoObject, duplicateRhinoObject, removeRhinoObject, setRhinoObjectColor, getRhinoModelMetrics, importRhinoObj, exportRhinoStl, addGrasshopperNode, updateGrasshopperNode, evaluateGrasshopperGraph, solveGrasshopperToRhino, exportRhinoObj, exportRhinoModel, renderRhinoSvg } from "./rhino-grasshopper-engine.mjs";
@@ -114,8 +115,9 @@ async function saveNow(){
  try{
   currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};
   currentProject.specialtyWorkspace[editorId]=snapshot;
-  if(["bim","quantities","render","sheets","model3d"].includes(editorId))currentProject.specialtyWorkspace.architecture={model:snapshot.model};
+  if(["bim","quantities","render","enscape","twinmotion","sheets","model3d","blender"].includes(editorId))currentProject.specialtyWorkspace.architecture={model:snapshot.model||snapshot.scene};
   currentProject.specialtyWorkspaceActive=editorId;
+  recordLovaWorkspaceActivity(currentProject,editorId);
   currentProject.updatedAt=new Date().toISOString();
   await window.LOVAStorage.saveProject(currentProject);
   window.LOVACloudSync?.schedule();
@@ -2426,6 +2428,16 @@ function ensureProgramSwitcherStyles(){
  style.textContent=`.lova-program-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 12px;background:#f6f4ec;border:1px solid #e5e0d5;border-radius:10px;position:relative;z-index:5}.lova-program-toolbar>strong{font-size:12px;color:#4d5b36}.lova-program-back,.lova-program-switch-select,.lova-known-software summary{border:1px solid #dcd7ca;border-radius:7px;background:#fff;padding:8px 10px;font:inherit;font-size:11px}.lova-program-switch-select{max-width:min(330px,70vw);color:#4d5b36}.lova-program-autosave{font-size:10px;color:#77796d;margin-inline-start:auto}.lova-known-software{position:relative}.lova-known-software summary{cursor:pointer;list-style:none}.lova-known-software summary::-webkit-details-marker{display:none}.lova-known-software[open] .lova-known-software-list{display:block}.lova-known-software-list{display:none;position:absolute;top:calc(100% + 5px);inset-inline-start:0;width:min(330px,80vw);max-height:260px;overflow:auto;padding:12px;background:#fff;border:1px solid #e5e0d5;border-radius:9px;box-shadow:0 10px 28px #25251520;z-index:20}.lova-known-software-list p{margin:0 0 8px;color:#77796d;font-size:10px;line-height:1.7}.lova-known-software-list ul{margin:0;padding-inline-start:20px;columns:2;line-height:1.9;font-size:11px}.lova-program-toolbar button:focus-visible,.lova-program-toolbar select:focus-visible{outline:2px solid #e98235;outline-offset:2px}@media(max-width:700px){.lova-program-toolbar{gap:6px;padding:8px}.lova-program-toolbar>strong{order:3;width:100%}.lova-program-back,.lova-program-switch-select,.lova-known-software summary{padding:8px;font-size:10px}.lova-program-autosave{order:4;width:100%;margin:0}.lova-known-software-list{inset-inline-start:auto;inset-inline-end:0}}`;
  document.head.append(style);
 }
+function exportSharedProjectPackage(){
+ if(!currentProject){setStatus("لا يوجد مشروع نشط لتصديره.");return}
+ try{const pack=createLovaWorkspacePackage(currentProject,{activeEditorId});const safe=String(currentProject.name||"lova-project").trim().replace(/[^a-z0-9\u0600-\u06ff_-]+/gi,"-").slice(0,60)||"lova-project";download(safe+"-workspace.lova.json",JSON.stringify(pack,null,2),"application/json;charset=utf-8");setStatus("تم تصدير حزمة المشروع مع مساحات البرامج المحفوظة.");}catch(error){setStatus("تعذر إنشاء حزمة المشروع: "+error.message)}
+}
+function importSharedProjectPackage(file){
+ if(!currentProject||currentProject.previewOnly){setStatus("استيراد الحزمة يتطلب مشروعاً محفوظاً، وليس معاينة مؤقتة.");return}
+ if(!window.LOVAStorage?.saveProject){setStatus("التخزين المحلي غير متاح؛ لم يتم استيراد الحزمة.");return}
+ if(file.size>50*1024*1024){setStatus("حجم حزمة المشروع يتجاوز 50 MB.");return}
+ const reader=new FileReader();reader.onload=async()=>{try{if(!await saveNow())return;const incoming=String(reader.result||"");const next=mergeLovaWorkspacePackage(currentProject,incoming);await window.LOVAStorage.saveProject(next);currentProject=next;window.LOVACloudSync?.schedule();setStatus("تم دمج مساحات البرامج في المشروع الحالي. أعد فتح البرنامج المطلوب لاستعادة بياناته.");const summary=getLovaWorkspaceSummary(currentProject);hubCount.textContent="مساحات محفوظة: "+summary.editorCount;}catch(error){setStatus("تعذر استيراد حزمة المشروع: "+error.message)}};reader.onerror=()=>setStatus("تعذر قراءة ملف الحزمة.");reader.readAsText(file);
+}
 function enterProgramChrome(editor,target){
  ensureProgramSwitcherStyles();
  const bar=node("div",{class:"lova-program-toolbar"});
@@ -2470,7 +2482,14 @@ function enterProgramChrome(editor,target){
  const ul=node("ul");names.forEach(name=>ul.append(node("li",{},name)));
  list.append(ul);known.append(summary,list);
  const autosave=node("span",{class:"lova-program-autosave"},"حفظ تلقائي داخل المشروع");
- bar.append(back,title,switchLabel,known,autosave);
+ const hub=node("details",{class:"lova-workspace-hub"}),hubSummary=node("summary",{},"المشروع ومساحات العمل");
+ const hubCount=node("p",{class:"lova-workspace-hub-count"});const refreshHubCount=()=>{const summary=getLovaWorkspaceSummary(currentProject);hubCount.textContent="المشروع: "+summary.projectName+" · مساحات محفوظة: "+summary.editorCount+" · النشطة: "+(summary.activeEditorId||activeEditorId)};refreshHubCount();
+ const exportPackage=btn("تصدير حزمة المشروع كاملة",exportSharedProjectPackage);
+ const importFile=node("input",{type:"file",accept:".json,application/json","aria-label":"استيراد حزمة مشروع LOVA"});importFile.hidden=true;importFile.addEventListener("change",()=>{const file=importFile.files?.[0];if(file)importSharedProjectPackage(file);importFile.value="";});
+ const importPackage=btn("استيراد ودمج حزمة مشروع",()=>importFile.click());
+ const hubNote=node("p",{},"تجمع الحزمة لقطات البرامج المحفوظة داخل هذا المشروع. الاستيراد يدمج المساحات المناظرة ويحافظ على بقية بيانات المشروع.");
+ hub.append(hubSummary,hubCount,hubNote,exportPackage,importPackage,importFile);
+ bar.append(back,title,switchLabel,known,autosave,hub);
  target.prepend(bar);
 }
 function compactEditorTools(){
