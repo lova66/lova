@@ -6,7 +6,7 @@ export function createSketchUpModel({id="lova-sketchup",name="مشروع SketchU
 export function validateSketchUpModel(model) {
  const errors=[];
  if(!model||model.schema!=="lova.sketchup-model"||!Array.isArray(model.entities)||!Array.isArray(model.scenes)||(model.dimensions!==undefined&&!Array.isArray(model.dimensions))||(model.lights!==undefined&&!Array.isArray(model.lights)))return {valid:false,errors:["Invalid SketchUp model schema."]};
- for(const light of model.lights||[]){if(!light||typeof light.id!=="string"||!light.id||!["point","spot","ambient"].includes(light.type)||![light.x,light.y,light.z,light.intensity,light.range].every(finite)||light.intensity<0||light.intensity>10||light.range<=0||light.range>100||!/^#[0-9a-f]{6}$/i.test(light.color||""))errors.push("Invalid scene light.");}
+ for(const light of model.lights||[]){if(!light||typeof light.id!=="string"||!light.id||!["point","spot","ambient"].includes(light.type)||![light.x,light.y,light.z,light.intensity,light.range,light.directionX??0,light.directionY??0,light.directionZ??-1,light.coneAngle??35].every(finite)||Math.hypot(light.directionX??0,light.directionY??0,light.directionZ??-1)<.0001||(light.coneAngle??35)<5||(light.coneAngle??35)>85||light.intensity<0||light.intensity>10||light.range<=0||light.range>100||!/^#[0-9a-f]{6}$/i.test(light.color||""))errors.push("Invalid scene light.");}
  const ids=new Set();
  for(const e of model.entities){
   if(!e||typeof e.id!=="string"||!e.id||ids.has(e.id)){errors.push("Entity ids must be unique.");continue;}ids.add(e.id);
