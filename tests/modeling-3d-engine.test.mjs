@@ -39,3 +39,15 @@ test("OBJ import validates topology and SVG renderer returns a shaded vector sce
  const svg=renderModelingSceneSvg(s,{width:800,height:600});assert.match(svg,/<svg/);assert.match(svg,/<polygon/);
  assert.throws(()=>importModelingObj("v 0 0 0"),/at least four/);
 });
+
+test("ambient light color and perspective camera affect SVG render output",async()=>{
+ const {updateModelingLighting,updateModelingCamera,renderModelingSceneSvg}=await import("../modeling-3d-engine.mjs");
+ let s=addModelingObject(createModelingScene(),{id:"rendered"});
+ const base=renderModelingSceneSvg(s,{width:800,height:600});
+ s=updateModelingLighting(s,{type:"ambient",intensity:2,color:"#ffccaa"});
+ const lit=renderModelingSceneSvg(s,{width:800,height:600});
+ assert.notEqual(lit,base);
+ s=updateModelingCamera(s,{projection:"perspective",x:4,y:-5,z:7,zoom:1});
+ const perspective=renderModelingSceneSvg(s,{width:800,height:600});
+ assert.notEqual(perspective,lit);
+});
