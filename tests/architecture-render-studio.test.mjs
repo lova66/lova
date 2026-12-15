@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const ui=readFileSync(new URL("../specialty-tools.js",import.meta.url),"utf8");
 const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
-const start=ui.indexOf("function showRenderStudio()");
+const start=ui.indexOf("function showRenderStudio(");
 const end=ui.indexOf("\nfunction ",start+12);
 const studio=ui.slice(start,end);
 test("Architectural visualization provides camera presets and day, dusk and night environments",()=>{for(const phrase of ["isometric","dramatic","interior","renderEnvironment","نهار","غروب","ليل","renderGround","renderShadows"])assert.ok(studio.includes(phrase),phrase)});
