@@ -51,3 +51,14 @@ test("interior SketchUp exposes finish presets and detailed furniture assembly c
  assert.match(source,/addInteriorFurnitureDetails/);
  assert.match(source,/إضافة تفاصيل ومكوّنات الأثاث/);
 });
+
+test("interior SketchUp allows unrestricted per-element custom colors and material properties",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/customFinishColor=input\("color"/);
+ assert.match(source,/تطبيق لون وخامة مخصصة/);
+ assert.match(source,/color:customFinishColor\.value/);
+ assert.match(source,/finishTarget\.value/);
+ assert.match(source,/خشونة الخامة المخصصة/);
+ assert.match(source,/معدنية الخامة المخصصة/);
+ assert.match(source,/يمكنك اختيار لون مختلف لكل عنصر/);
+});
