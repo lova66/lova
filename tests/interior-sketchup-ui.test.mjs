@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("interior design has a dedicated SketchUp workbench and isolated project snapshot", async () => {
+  const source = await readFile(new URL("../specialty-tools.js", import.meta.url), "utf8");
+  assert.match(source, /id:"interiorSketchUp",name:"LOVA Interior SketchUp Studio"/);
+  assert.match(source, /function showSketchUpStudio\(editorId="sketchup"\)/);
+  assert.match(source, /const interiorMode=editorId==="interiorSketchUp"/);
+  assert.match(source, /const prior=saved\(editorId\)/);
+  assert.match(source, /interiorMode\?"-interior-sketchup":""/);
+  assert.match(source, /activeEditorId==="sketchup"\|\|activeEditorId==="interiorSketchUp"/);
+  assert.match(source, /editor.kind==="interiorSketchUp"\)showSketchUpStudio\("interiorSketchUp"\)/);
+  assert.match(source, /name:"SketchUp",editor:"interiorSketchUp"/);
+  assert.match(source, /نمذجة فراغات التصميم الداخلي/);
+});
+
+test("interior SketchUp is not presented as the commercial SketchUp application", async () => {
+  const source = await readFile(new URL("../specialty-tools.js", import.meta.url), "utf8");
+  assert.match(source, /هذه ليست نسخاً أصلية من البرامج التجارية/);
+  assert.match(source, /قائمة مرجعية وليست دليلاً على دمجها أو تشغيلها/);
+});
