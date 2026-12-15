@@ -211,6 +211,8 @@ test("SketchUp scene lights validate, persist as model data, update and delete i
  model=updateSketchUpLight(model,"ceiling-light",{directionX:1,directionY:0,directionZ:-1,coneAngle:24});
  assert.equal(model.lights[0].directionX,1);
  assert.equal(model.lights[0].coneAngle,24);
+ assert.match(renderSketchUpSvg(model),/data-light-cone="ceiling-light"/);
+
 
  assert.throws(()=>addSketchUpLight(model,{color:"orange"}),/غير صالحة/);
  model=removeSketchUpLight(model,"ceiling-light");
