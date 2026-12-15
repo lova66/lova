@@ -1,3 +1,48 @@
+// One-time, app-scoped refresh. Never clears project data or loops on reload.
+(function runLOVASafeRefresh(){
+  const key = "lova-safe-refresh-20261215-v8";
+  try {
+    if (sessionStorage.getItem(key) === "done") {
+      const current = new URL(location.href);
+      if (current.searchParams.has("_refresh")) {
+        current.searchParams.delete("_refresh");
+        history.replaceState(null, "", current.pathname + current.search + current.hash);
+      }
+      return;
+    }
+    sessionStorage.setItem(key, "done");
+  } catch (_) { return; }
+
+  (async () => {
+    try {
+      if ("serviceWorker" in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        const appPath = new URL(".", location.href).pathname;
+        await Promise.all(registrations
+          .filter(reg => {
+            try {
+              const scope = new URL(reg.scope);
+              return scope.origin === location.origin &&
+                (scope.pathname === appPath || scope.pathname.startsWith(appPath));
+            } catch (_) { return false; }
+          })
+          .map(reg => reg.unregister()));
+      }
+      if ("caches" in window) {
+        const names = await caches.keys();
+        await Promise.all(names
+          .filter(name => /lova/i.test(name))
+          .map(name => caches.delete(name)));
+      }
+    } catch (error) {
+      console.warn("[LOVA] Refresh cleanup skipped:", error);
+    }
+    const url = new URL(location.href);
+    url.searchParams.set("_refresh", "v8");
+    location.replace(url.toString());
+  })();
+})();
+
 // Detect device capabilities and expose them to the responsive workspace styles.
 function detectAndAdaptWorkspace() {
  const width=window.innerWidth||document.documentElement.clientWidth||0;
