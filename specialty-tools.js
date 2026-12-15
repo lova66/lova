@@ -251,6 +251,8 @@ function showPhotoStudio(){
  const prior=saved("photo").model;
  photoModel=prior||createPhotoProject({id:currentProject?.id||"photo-project"});
  if(!Array.isArray(photoModel.layers))photoModel.layers=[];
+ if(!Array.isArray(photoModel.textLayers))photoModel.textLayers=[];
+ photoModel.textLayers=photoModel.textLayers.filter(item=>item&&typeof item.text==="string").map((item,index)=>({id:String(item.id||"text-"+index),text:item.text.slice(0,240),x:Number.isFinite(item.x)?Math.max(0,Math.min(1,item.x)):.5,y:Number.isFinite(item.y)?Math.max(0,Math.min(1,item.y)):.5,size:Number.isFinite(item.size)?Math.max(.01,Math.min(.3,item.size)):.06,color:/^#[0-9a-f]{6}$/i.test(item.color||"")?item.color:"#ffffff",font:["Arial","Tahoma","Georgia","system-ui"].includes(item.font)?item.font:"Arial",visible:item.visible!==false}));
  if(!Array.isArray(photoModel.paintStrokes))photoModel.paintStrokes=[];
  photoModel.paintStrokes=photoModel.paintStrokes.filter(stroke=>stroke&&Array.isArray(stroke.points)&&stroke.points.length>0).map(stroke=>({tool:stroke.tool==="eraser"?"eraser":"brush",color:/^#[0-9a-f]{6}$/i.test(stroke.color||"")?stroke.color:"#435331",size:Number.isFinite(stroke.size)?Math.max(.001,Math.min(.2,stroke.size)):.012,points:stroke.points.filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y)).map(point=>({x:Math.max(0,Math.min(1,point.x)),y:Math.max(0,Math.min(1,point.y))}))}));
  photoModel.layers=photoModel.layers.filter(layer=>layer&&typeof layer.id==="string"&&typeof layer.imageDataUrl==="string").map((layer,index)=>({id:layer.id,name:String(layer.name||"طبقة صورة "+(index+1)),imageDataUrl:layer.imageDataUrl,visible:layer.visible!==false,opacity:Number.isFinite(layer.opacity)?Math.max(0,Math.min(1,layer.opacity)):1}));
@@ -261,6 +263,8 @@ function showPhotoStudio(){
  const file=node("input",{type:"file",accept:"image/*","aria-label":"استيراد صورة"});
  const layerFile=node("input",{type:"file",accept:"image/*","aria-label":"إضافة طبقة صورة"});layerFile.hidden=true;
  const layerPanel=node("section",{class:"photo-layer-panel","aria-label":"لوحة الطبقات"}),layerList=node("div",{class:"photo-layer-list"});
+ const textPanel=node("section",{class:"photo-layer-panel photo-text-panel","aria-label":"طبقات النص"}),textList=node("div",{class:"photo-layer-list"});
+ const newText=btn("إضافة طبقة نص",()=>{photoModel.textLayers.push({id:"text-"+Date.now(),text:"نص جديد",x:.5,y:.5,size:.06,color:"#ffffff",font:"Arial",visible:true});renderTextLayers();render();save()});textPanel.append(node("h3",{},"النصوص"),newText,textList);
  const addLayerButton=btn("إضافة طبقة صورة",()=>layerFile.click());layerPanel.append(node("h3",{},"الطبقات"),addLayerButton,layerList);
  const aspect=node("select",{"aria-label":"نسبة القص"});[["free","قص حر / كامل"],["1:1","مربع 1:1"],["4:5","عمودي 4:5"],["3:2","أفقي 3:2"],["16:9","عريض 16:9"]].forEach(([value,label])=>aspect.append(node("option",{value},label)));aspect.value=photoModel.settings.aspect||"free";
  const filterPreset=node("select",{"aria-label":"مرشح لوني للصورة"});[["none","بدون مرشح"],["grayscale","أبيض وأسود"],["sepia","بني كلاسيكي"],["invert","ألوان معكوسة"],["warm","دافئ"],["cool","بارد"]].forEach(([value,label])=>filterPreset.append(node("option",{value},label)));filterPreset.value=photoModel.filterPreset||"none";
@@ -284,7 +288,7 @@ function showPhotoStudio(){
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("المرشح اللوني",filterPreset),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
- toolbar.append(field("أداة الرسم",paintTool),field("لون الفرشاة",paintColor),field("حجم الفرشاة",paintSize),undoPaint,clearPaint,undo,redo,reset,exportButton);stage.append(toolbar,layerPanel,preview,status);
+ toolbar.append(field("أداة الرسم",paintTool),field("لون الفرشاة",paintColor),field("حجم الفرشاة",paintSize),undoPaint,clearPaint,undo,redo,reset,exportButton);stage.append(toolbar,layerPanel,textPanel,preview,status);
  function restoreSettings(settings){photoModel.settings={...settings};syncControls();render();save()}
  function syncControls(){aspect.value=photoModel.settings.aspect||"free";rotation.value=String(photoModel.settings.rotation||0);flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);for(const key of Object.keys(sliders))sliders[key].value=String(photoModel.settings[key])}
  function drawTo(target,maxDimension=Infinity,onReady=null){
@@ -294,7 +298,7 @@ function showPhotoStudio(){
    target.width=swap?h:w;target.height=swap?w:h;
    const ctx=target.getContext("2d",{willReadFrequently:true});ctx.clearRect(0,0,target.width,target.height);ctx.save();ctx.translate(target.width/2,target.height/2);ctx.rotate(rot*Math.PI/180);ctx.scale(photoModel.settings.flipX?-1:1,photoModel.settings.flipY?-1:1);ctx.drawImage(img,crop.x,crop.y,crop.width,crop.height,-w/2,-h/2,w,h);ctx.restore();
    const pixels=ctx.getImageData(0,0,target.width,target.height),adjusted=applyPhotoAdjustments(pixels,photoModel.settings);ctx.putImageData(applyPhotoFilterPreset(adjusted,photoModel.filterPreset||"none"),0,0);
-   drawPhotoLayers(target,()=>{drawPaintStrokes(target);if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}if(typeof onReady==="function")onReady(target)});
+   drawPhotoLayers(target,()=>{drawPaintStrokes(target);drawPhotoText(target);if(target===canvas){status.textContent="تم تحديث المعاينة محلياً · "+target.width+" × "+target.height+" px";exportButton.disabled=false}if(typeof onReady==="function")onReady(target)});
   };img.onerror=()=>{status.textContent="تعذر قراءة الصورة. اختر ملف صورة صالحاً."};img.src=photoModel.imageDataUrl;return true;
  }
  function drawPaintStrokes(target){
@@ -314,6 +318,7 @@ function showPhotoStudio(){
    data[i]=Math.max(0,Math.min(255,Math.round(nr)));data[i+1]=Math.max(0,Math.min(255,Math.round(ng)));data[i+2]=Math.max(0,Math.min(255,Math.round(nb)));
   }return imageData;
  }
+ function drawPhotoText(target){const ctx=target.getContext("2d");for(const item of photoModel.textLayers){if(!item.visible||!item.text)continue;ctx.save();ctx.fillStyle=item.color;ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="700 "+Math.max(10,item.size*Math.min(target.width,target.height))+"px "+item.font;ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=Math.max(1,target.width*.002);ctx.fillText(item.text,item.x*target.width,item.y*target.height,Math.max(20,target.width*.9));ctx.restore()}}
  function drawPhotoLayers(target,done){
   const visible=photoModel.layers.filter(layer=>layer.visible&&layer.imageDataUrl);
   if(!visible.length){done();return}
@@ -323,6 +328,7 @@ function showPhotoStudio(){
    done();
   });
  }
+ function renderTextLayers(){textList.replaceChildren();if(!photoModel.textLayers.length){textList.append(node("p",{},"لا توجد طبقات نصية."));return}photoModel.textLayers.forEach((item,index)=>{const row=node("div",{class:"photo-layer-row photo-text-row"}),visible=node("input",{type:"checkbox","aria-label":"إظهار النص "+(index+1)}),value=node("input",{type:"text",value:item.text,maxLength:"240","aria-label":"محتوى النص"}),color=node("input",{type:"color",value:item.color,"aria-label":"لون النص"}),size=node("input",{type:"range",min:"1",max:"30",value:String(Math.round(item.size*100)),"aria-label":"حجم النص"}),font=node("select",{"aria-label":"خط النص"});[["Arial","Arial"],["Tahoma","Tahoma"],["Georgia","Georgia"],["system-ui","System UI"]].forEach(([v,label])=>font.append(node("option",{value:v},label)));font.value=item.font;const remove=btn("حذف",()=>{photoModel.textLayers.splice(index,1);renderTextLayers();render();save()});visible.checked=item.visible;visible.addEventListener("change",()=>{item.visible=visible.checked;render();save()});value.addEventListener("input",()=>{item.text=value.value;render();save()});color.addEventListener("input",()=>{item.color=color.value;render();save()});size.addEventListener("input",()=>{item.size=Number(size.value)/100;render();save()});font.addEventListener("change",()=>{item.font=font.value;render();save()});row.append(visible,value,color,size,font,remove);textList.append(row)})}
  function renderLayers(){layerList.replaceChildren();if(!photoModel.layers.length){layerList.append(node("p",{},"لا توجد طبقات إضافية. أضف صورة شفافة أو عنصرًا بصريًا كطبقة مستقلة."));return}photoModel.layers.forEach((layer,index)=>{const row=node("div",{class:"photo-layer-row"}),visible=node("input",{type:"checkbox","aria-label":"إظهار "+layer.name}),name=node("span",{},layer.name),opacity=node("input",{type:"range",min:"0",max:"1",step:"0.05",value:String(layer.opacity),"aria-label":"شفافية "+layer.name}),up=btn("↑",()=>moveLayer(index,-1)),down=btn("↓",()=>moveLayer(index,1)),remove=btn("حذف",()=>{photoModel.layers.splice(index,1);renderLayers();render();save()});visible.checked=layer.visible;visible.addEventListener("change",()=>{layer.visible=visible.checked;render();save()});opacity.addEventListener("input",()=>{layer.opacity=Number(opacity.value);render();save()});row.append(visible,name,opacity,up,down,remove);layerList.append(row)})}
  function moveLayer(index,delta){const next=index+delta;if(next<0||next>=photoModel.layers.length)return;const [layer]=photoModel.layers.splice(index,1);photoModel.layers.splice(next,0,layer);renderLayers();render();save()}
  function render(){if(!photoModel.imageDataUrl){canvas.width=900;canvas.height=520;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,900,520);ctx.fillStyle="#687747";ctx.font="24px Arial";ctx.textAlign="center";ctx.fillText("استورد صورة لعرض أدوات التحرير",450,260);exportButton.disabled=true;return}drawTo(canvas,1800)}
@@ -339,7 +345,7 @@ function showPhotoStudio(){
  filterPreset.addEventListener("change",()=>{photoModel.filterPreset=filterPreset.value;render();save()});
  [aspect,rotation,flipX,flipY,...Object.values(sliders)].forEach(input=>input.addEventListener("input",updateSettings));
  function exportPng(){if(!photoModel.imageDataUrl){status.textContent="استورد صورة أولاً.";return}const out=document.createElement("canvas");drawTo(out,Infinity,()=>out.toBlob(blob=>{if(blob)download("lova-photo-edit.png",blob,"image/png");else status.textContent="تعذر إنشاء ملف PNG."},"image/png"))}
- renderLayers();render();
+ renderLayers();renderTextLayers();render();
 }
 let brandModel=null;
 function showBrandStudio(){
