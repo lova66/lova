@@ -110,6 +110,16 @@ export function removeDraftingLayer(doc,id,{moveEntitiesTo=null}={}){
  next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
+export function reorderDraftingLayer(doc,id,direction) {
+ const next=clone(doc),index=next.data.layers.findIndex(layer=>layer.id===id);
+ if(index<0)throw new Error("Drafting layer not found.");
+ if(direction!=="up"&&direction!=="down")throw new Error("Layer direction must be up or down.");
+ const target=index+(direction==="up"?-1:1);
+ if(target<0||target>=next.data.layers.length)return next;
+ [next.data.layers[index],next.data.layers[target]]=[next.data.layers[target],next.data.layers[index]];
+ next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
 export function updateDraftingLayer(doc,id,patch) {
   const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
   const next=clone(doc),layer=next.data.layers.find(l=>l.id===id);if(!layer)throw new Error("Drafting layer not found.");
