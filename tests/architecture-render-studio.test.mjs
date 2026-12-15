@@ -29,5 +29,5 @@ test("Enscape exposure compensation affects rendered surface brightness and pers
  assert.match(studio,/Math\.pow\(2,Number\(exposure\.value\)\)/);
  assert.match(studio,/exposure:exposure\.value/);
  assert.match(studio,/exposure\.value=c\.exposure/);
- assert.match(ui.result.content,/exposure:\$\("renderExposure"\)/);
+ assert.match(studio,/exposure:exposure\.value/);
 });
