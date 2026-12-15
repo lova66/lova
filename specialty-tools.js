@@ -1969,7 +1969,7 @@ function showMechanicalStudio(){
  calculator.value=prior.calculator||"gear";calculator.addEventListener("change",()=>{lastReport=null;renderFields()});renderFields();if(prior.calculator)runCalculation();
 }
 function showCivilStudio(){
- const prior=saved("civil"),priorInputs={...(prior.inputs||{})};
+ const prior=saved("civil"),priorInputs={...(prior.inputs||{})};priorInputs.truss=prior.truss||priorInputs.truss||{};
  header("LOVA Civil & Structural Studio","حاسبات مدنية وإنشائية تعليمية بوحدات واضحة وافتراضات معلنة. النتائج تقديرية للمراجعة الأكاديمية الأولية وليست تصميماً تنفيذياً أو اعتماداً لسلامة المنشآت.");
  const toolbar=node("div",{class:"integrated-editor-controls civil-studio-controls"});
  const calculator=node("select",{id:"civilCalculator","aria-label":"نوع الحساب"});
