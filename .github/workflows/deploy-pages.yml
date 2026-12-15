@@ -71,7 +71,7 @@ jobs:
       - name: Test visual, mechanical, electrical and agriculture studios
         run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs
       - name: Verify retired workspace interface is absent
-        run: node --test tests/retired-workspace.test.mjs
+        run: node --test tests/no-legacy-editor.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
       - name: Configure Pages
