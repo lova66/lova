@@ -70,6 +70,10 @@ jobs:
         run: node --test tests/sketchup-engine.test.mjs
       - name: Test Revit BIM engine
         run: node --test tests/revit-engine.test.mjs
+      - name: Test Archicad BIM engine
+        run: node --test tests/archicad-engine.test.mjs
+      - name: Test Archicad workbench UI
+        run: node --test tests/archicad-ui.test.mjs
       - name: Test Rhino and Grasshopper parametric engine
         run: node --test tests/rhino-grasshopper-engine.test.mjs
       - name: Test AutoCAD command line
