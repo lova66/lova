@@ -32,3 +32,12 @@ test("interior SketchUp exposes room dimensions, optional ceiling and furniture 
   assert.match(source, /أريكة/);
   assert.match(source, /خزانة/);
 });
+
+test("interior SketchUp exposes real wall-opening controls and calls the geometric cutter", async () => {
+  const source = await readFile(new URL("../specialty-tools.js", import.meta.url), "utf8");
+  assert.match(source, /cutInteriorSketchUpWallOpening/);
+  assert.match(source, /إنشاء فتحة فعلية في الجدار/);
+  assert.match(source, /الجدار المراد فتحه/);
+  assert.match(source, /نوع الفتحة/);
+  assert.match(source, /ارتفاع جلسة النافذة/);
+});
