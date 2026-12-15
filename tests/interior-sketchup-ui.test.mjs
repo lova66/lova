@@ -87,3 +87,15 @@ test("interior SketchUp exposes safe furniture assembly repositioning controls",
  assert.match(source,/موضع الأثاث الجديد Z/);
  assert.match(source,/picker===transformTarget/);
 });
+
+test("interior SketchUp exposes editable rug curtain TV stand and bookshelf controls",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/addInteriorDecorItem/);
+ assert.match(source,/\["rug","سجادة"\]/);
+ assert.match(source,/\["curtain","ستارة"\]/);
+ assert.match(source,/\["tvStand","وحدة تلفاز"\]/);
+ assert.match(source,/\["bookshelf","مكتبة"\]/);
+ assert.match(source,/إضافة عنصر ديكور قابل للتحرير/);
+ assert.match(source,/لون عنصر الديكور/);
+ assert.match(source,/عرض عنصر الديكور/);
+});
