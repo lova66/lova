@@ -50,3 +50,5 @@ test("auto levels leaves near-flat channels stable and validates percentile boun
  assert.throws(()=>applyPhotoAutoLevels(image,{blackPoint:0.8,whitePoint:0.2}),/percentile/);
  assert.throws(()=>applyPhotoAutoLevels({width:1,height:1,data:new Uint8ClampedArray(3)}),/RGBA/);
 });
+
+test("tone controls remap shadows midtones and highlights without mutating source",()=>{\n const source=new Uint8ClampedArray([32,32,32,255,128,128,128,255,224,224,224,255]);const before=new Uint8ClampedArray(source);\n const result=applyPhotoAdjustments({width:3,height:1,data:source},{shadows:40,midtones:0,highlights:-40});\n assert.ok(result.data[0]>source[0]);assert.ok(result.data[4]>=source[4]-1&&result.data[4]<=source[4]+1);assert.ok(result.data[8]<source[8]);assert.deepEqual(source,before);\n});\n
