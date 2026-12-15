@@ -53,18 +53,18 @@ test("unified workspace includes a visible home route and dedicated contextual i
 });
 
 
-test("program switcher and drawing tools live in the right tool rail, not the central editing viewport", () => {
-  const toolsRail = html.slice(html.indexOf('class="workspace-inspector"'), html.indexOf('</aside>', html.indexOf('class="workspace-inspector"')));
-  const projectRail = html.slice(html.indexOf('class="work-sidebar"'), html.indexOf('</aside>', html.indexOf('class="work-sidebar"')));
+test("program switcher stays in the top ribbon above the central editing viewport", () => {
+  const topbarStart = html.indexOf('class="workspace-topbar"');
+  const topbarEnd = html.indexOf('</details>', topbarStart);
+  const topbar = html.slice(topbarStart, topbarEnd);
   const center = html.slice(html.indexOf('<section class="work-main"'), html.indexOf('<aside class="workspace-inspector"'));
-  assert.ok(toolsRail.indexOf('class="workspace-switcher"') < toolsRail.indexOf('class="draw-tool-drawer"'));
+  const projectRail = html.slice(html.indexOf('class="work-sidebar"'), html.indexOf('</aside>', html.indexOf('class="work-sidebar"')));
+  assert.ok(topbar.indexOf('class="workspace-switcher"') >= 0);
+  assert.ok(topbar.indexOf('class="workspace-program-switcher"') >= 0);
   assert.match(projectRail, /ملفات المشروع والتنقل/);
-  assert.match(html, /class="workspace-topbar"/);
   assert.match(html, /class="workspace-bottom-bar"/);
   assert.doesNotMatch(center, /workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
-  const commandbar = html.slice(html.indexOf("class=\"workspace-commandbar\""), html.indexOf("</nav>", html.indexOf("class=\"workspace-commandbar\"")));
-  assert.doesNotMatch(commandbar, /workspace-quick-tools|data-tool=/);
-  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "inspector canvas tools"/);
+  assert.match(css, /\.workspace-program-switcher/);
 });
 
 
@@ -80,12 +80,13 @@ test("Model A keeps only the live canvas and collapsible bottom bar in the cente
   assert.equal((html.match(/id="decor3dViewport"/g) || []).length, 1);
   assert.equal((html.match(/id="projectNotes"/g) || []).length, 1);
 });
-test("Model A makes both side rails independently collapsible and keeps program switcher above drawing tools", () => {
-  const rightStart = html.indexOf('class="workspace-inspector"');
-  const rightEnd = html.indexOf('</aside>', rightStart);
-  const right = html.slice(rightStart, rightEnd);
+test("Model A keeps both side rails independently collapsible and program switcher in the top ribbon", () => {
+  const topbarStart = html.indexOf('class="workspace-topbar"');
+  const topbarEnd = html.indexOf('</details>', topbarStart);
+  const topbar = html.slice(topbarStart, topbarEnd);
   assert.match(html, /class="workspace-rail-fold" open/);
-  assert.ok(right.indexOf('class="workspace-switcher"') < right.indexOf('class="draw-tool-drawer"'));
+  assert.ok(topbar.indexOf('class="workspace-program-switcher"') >= 0);
+  assert.match(css, /\.workspace-program-switcher/);
   assert.match(css, /\.workbench:has\(\.workspace-inspector \.workspace-rail-fold:not\(\[open\]\)\)/);
 });
 
