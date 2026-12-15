@@ -20,11 +20,11 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-dot"></span> مختبر المشاريع الرقمية</div>
         <h1>من فكرة صغيرة<br><em>إلى مشروع متكامل.</em></h1>
-        <p>أنشئ مشروعك بالطريقة التي تناسبك: تحكّم يدوي داخل مساحة عمل عملية، أو جهّز وصف فكرتك لتطويره لاحقاً بمساعدة أدوات الذكاء الاصطناعي بعد ربط مزوّد فعلي.</p>
+        <p>أنشئ مشروعك، اختر تخصصه، واحتفظ بملفاته محلياً. يمكنك وصف فكرتك وتجهيزها للتطوير لاحقاً.</p>
         <div class="hero-actions"><a class="button button-primary" href="./create.html">أنشئ مشروعاً جديداً <span>↗</span></a></div>
-        <div class="hero-note"><span class="note-icon">✳</span><span>مساحة عمل قابلة للتوسّع بأدوات تحرير عملية.</span></div>
+        
       </div>
-      <div class="hero-visual" aria-label="معاينة مساحة عمل LOVA">
+      <div class="hero-visual" aria-label="تصور مشروع LOVA">
         <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
         <div class="visual-card card-back"><span class="mini-label">PROJECT / 024</span><div class="wireframe"><i></i><i></i><i></i><b></b></div></div>
         <div class="visual-card card-front"><div class="visual-top"><span class="live-dot"></span><span>PROJECT PREVIEW</span><span>•••</span></div><div class="plan-grid"><div class="plan-side"><span></span><span></span><span></span><span></span></div><div class="plan-drawing"><div class="room room-a"></div><div class="room room-b"></div><div class="room room-c"></div><div class="room room-d"></div></div></div><div class="visual-bottom"><span>Project concept</span><strong>01 — Design</strong></div></div>
@@ -32,8 +32,8 @@
       </div>
     </section>
     <section class="trust-strip"><span>منصة واحدة</span><i></i><span>24 تخصصاً</span><i></i><span>إنشاء يدوي</span><i></i><span>مختبر مشاريع متكامل</span></section>
-    <section class="section workspace-section" id="workspace">
-      <div class="section-heading"><div><div class="eyebrow">ابدأ من هنا</div><h2>كيف تريد إنشاء مشروعك؟</h2></div><p>اختر أسلوب العمل، ويمكنك الانتقال بينهما في أي وقت.</p></div>
+    <section class="section creation-section" id="creation">
+      <div class="section-heading"><div><div class="eyebrow">ابدأ من هنا</div><h2>كيف تريد إنشاء مشروعك؟</h2></div><p>اختر طريقة إعداد بيانات مشروعك.</p></div>
       <div class="creation-grid">
         <article class="creation-card manual"><div class="card-icon">⌘</div><div class="card-kicker">01 / تحكّم كامل</div><h3>إنشاء يدوي</h3><p>ابدأ مشروعك واختر تخصصك وحدد متطلباتك، ثم احفظ بياناته وملفاته.</p><a href="./create.html?mode=manual" class="card-action">اختر التخصص وابدأ <span>↗</span></a><div class="card-decoration manual-decoration">▤</div></article>
         <article class="creation-card ai"><div class="card-icon">✳</div><div class="card-kicker">02 / نقطة انطلاق ذكية</div><h3>تحضير فكرة للذكاء الاصطناعي</h3><p>اكتب وصف فكرتك واحفظه كمدخل للمشروع. التوليد الآلي غير مفعّل حتى ربط مزوّد فعلي.</p><label class="idea-label" for="ideaInput">صف فكرتك باختصار</label><textarea id="ideaInput" placeholder="مثال: أريد تصميم منزل معاصر بمساحة 180 متراً..."></textarea><button class="button button-primary" id="ideaButton" type="button">تحضير الوصف <span>↗</span></button><div class="card-decoration ai-decoration">✳</div></article>
@@ -41,15 +41,15 @@
       <p class="prototype-note" id="ideaFeedback" role="status">لا يتم إرسال وصفك إلى خدمة خارجية. التوليد يحتاج ربط مزوّد ذكاء اصطناعي فعلي.</p>
     </section>
     <section class="section projects-section" id="myProjects">
-      <div class="section-heading"><div><div class="eyebrow">ملفاتك المحلية</div><h2>مشاريعي</h2></div><p>المشاريع المحفوظة في هذا المتصفح فقط. يمكنك فتحها أو حذفها أو تصدير نسخة احتياطية من مساحة العمل.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">ملفاتك المحلية</div><h2>مشاريعي</h2></div><p>المشاريع المحفوظة في هذا المتصفح فقط. يمكنك فتحها أو حذفها أو تصدير نسخة احتياطية من جهازك.</p></div>
       <div id="projectList" class="project-list" aria-live="polite"></div>
       <div class="projects-footnote">جارٍ تهيئة التخزين المحلي الآمن...</div>
     </section>
     <section class="section specialties-section" id="specialties">
-      <div class="section-heading"><div><div class="eyebrow">مجالات العمل</div><h2>24 تخصصاً ضمن LOVA</h2></div><p>اختر المجال المناسب لفكرتك. تضم LOVA كتالوج أدوات منظماً لكل تخصص، مع تمييز الأدوات المرتبطة خارجياً عن المحررات المدمجة فعلياً داخل مساحة العمل.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">مجالات العمل</div><h2>24 تخصصاً ضمن LOVA</h2></div><p>اختر المجال المناسب لفكرتك. تضم LOVA كتالوج أدوات منظماً لكل تخصص، مع تمييز الأدوات المرتبطة خارجياً عن الأدوات المتاحة لكل تخصص.</p></div>
       <div class="specialty-grid" id="specialtyGrid"></div>
     </section>
-    <section class="workflow-section" id="workflow"><div class="workflow-inner"><div><div class="eyebrow light-eyebrow">منهجية LOVA</div><h2>الفكرة هي البداية.<br><em>والعمل الحقيقي هو الأساس.</em></h2></div><div class="workflow-steps"><div><b>01</b><span><strong>اختر المجال</strong><small>حدد نوع المشروع ومساحة العمل المناسبة.</small></span></div><div><b>02</b><span><strong>أنشئ وحرّر</strong><small>استخدم أدوات التحرير المتاحة ووسّع مشروعك.</small></span></div><div><b>03</b><span><strong>احفظ وصدّر</strong><small>احتفظ بنسخة محلية وصدّر ملفاتك.</small></span></div></div></div></section>
+    <section class="workflow-section" id="workflow"><div class="workflow-inner"><div><div class="eyebrow light-eyebrow">منهجية LOVA</div><h2>الفكرة هي البداية.<br><em>والعمل الحقيقي هو الأساس.</em></h2></div><div class="workflow-steps"><div><b>01</b><span><strong>اختر المجال</strong><small>حدد نوع المشروع والتخصص المناسب.</small></span></div><div><b>02</b><span><strong>أنشئ وحرّر</strong><small>جهّز متطلبات مشروعك وملفاته.</small></span></div><div><b>03</b><span><strong>احفظ وصدّر</strong><small>احتفظ بنسخة محلية من ملفاتك.</small></span></div></div></div></section>
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>LOVA</span></a><span>فكرة تدخل المنصة، ومشروع متكامل يخرج منها.</span><span>© LOVA</span></footer>
   <script src="./storage.js"></script><script type="module" src="./app.js"></script>
