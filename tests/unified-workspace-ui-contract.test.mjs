@@ -61,3 +61,25 @@ test("program switcher and drawing tools live in the right rail, not the central
   assert.doesNotMatch(center, /workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
   assert.match(css, /grid-template-areas:"topbar topbar topbar" "tools canvas inspector"/);
 });
+
+
+test("Model A keeps only the live canvas and collapsible bottom bar in the center", () => {
+  const start = html.indexOf('<section class="work-main">');
+  const end = html.indexOf('<aside class="workspace-inspector"', start);
+  const center = html.slice(start, end);
+  assert.match(center, /class="canvas-shell"[\s\S]*id="drawingCanvas"/);
+  assert.match(center, /id="decor3dViewport"/);
+  assert.match(center, /class="workspace-bottom-bar"/);
+  assert.doesNotMatch(center, /work-title-row|workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
+  assert.equal((html.match(/id="drawingCanvas"/g) || []).length, 1);
+  assert.equal((html.match(/id="decor3dViewport"/g) || []).length, 1);
+  assert.equal((html.match(/id="projectNotes"/g) || []).length, 1);
+});
+test("Model A makes both side rails independently collapsible and keeps program switcher above drawing tools", () => {
+  const rightStart = html.indexOf('class="workspace-inspector"');
+  const rightEnd = html.indexOf('</aside>', rightStart);
+  const right = html.slice(rightStart, rightEnd);
+  assert.match(html, /class="workspace-rail-fold" open/);
+  assert.ok(right.indexOf('class="workspace-switcher"') < right.indexOf('class="draw-tool-drawer"'));
+  assert.match(css, /\.workbench:has\(\.workspace-inspector \.workspace-rail-fold:not\(\[open\]\)\)/);
+});
