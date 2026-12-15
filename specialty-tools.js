@@ -311,7 +311,7 @@ function showPhotoStudio(){
  const field=(label,input)=>{const wrap=node("label",{class:"photo-studio-field"},label);wrap.append(input);return wrap};
  const canvas=node("canvas",{class:"photo-studio-canvas","aria-label":"معاينة الصورة المعدلة"});canvas.style.width="100%";canvas.style.maxHeight="70vh";
  const preview=node("div",{class:"photo-studio-preview"});preview.append(canvas);
- const histogramPanel=node("section",{class:"photo-histogram-panel","aria-label":"مدرج توزيع درجات الصورة"}),histogramTitle=node("h3",{},"مدرج الألوان والإضاءة"),histogramCanvas=node("canvas",{class:"photo-histogram-canvas","aria-label":"مدرج RGB والسطوع"});histogramCanvas.width=512;histogramCanvas.height=128;histogramPanel.append(histogramTitle,histogramCanvas);
+ const histogramPanel=node("section",{class:"photo-histogram-panel","aria-label":"مدرج توزيع درجات الصورة"}),histogramTitle=node("h3",{},"مدرج الألوان والإضاءة"),histogramCanvas=node("canvas",{class:"photo-histogram-canvas","aria-label":"مدرج RGB والسطوع"}),histogramStats=node("p",{class:"photo-histogram-stats","aria-live":"polite"},"بانتظار صورة لعرض تحليل الإضاءة.");histogramCanvas.width=512;histogramCanvas.height=128;histogramPanel.append(histogramTitle,histogramCanvas,histogramStats);
  const status=node("p",{class:"photo-studio-status","aria-live":"polite"},photoModel.imageDataUrl?"الصورة جاهزة للتحرير.":"استورد صورة لبدء التحرير.");
  const undo=btn("تراجع",()=>restoreSettings(history.undo()));
  const redo=btn("إعادة",()=>restoreSettings(history.redo()));
@@ -335,10 +335,11 @@ function showPhotoStudio(){
  }
  function drawHistogram(imageData){
   const histogram=calculatePhotoHistogram(imageData,128),ctx=histogramCanvas.getContext("2d");ctx.clearRect(0,0,512,128);ctx.fillStyle="#f1eadb";ctx.fillRect(0,0,512,128);
-  const max=Math.max(1,...histogram.red,...histogram.green,...histogram.blue);
+  const max=Math.max(1,...histogram.red,...histogram.green,...histogram.blue,...histogram.luminance);
   const series=[["red","#c85d48"],["green","#71864b"],["blue","#547fa5"]];
   for(const [key,color] of series){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.5;histogram[key].forEach((value,index)=>{const x=index/(histogram.bins-1)*512,y=126-value/max*116;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()}
   ctx.strokeStyle="#b77b35";ctx.lineWidth=2;ctx.beginPath();histogram.luminance.forEach((value,index)=>{const x=index/(histogram.bins-1)*512,y=126-value/max*116;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();
+  histogramStats.textContent="العينات: "+histogram.samples.toLocaleString()+" · ظلال مقصوصة: "+histogram.shadowClipPercent.toFixed(1)+"% · إضاءات مقصوصة: "+histogram.highlightClipPercent.toFixed(1)+"%";
  }
  function drawPaintStrokes(target){
   if(!photoModel.paintStrokes.length)return;
