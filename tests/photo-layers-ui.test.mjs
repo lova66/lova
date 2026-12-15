@@ -13,7 +13,7 @@ test("Photo Studio supports a persisted multi-image layer stack",()=>{
  assert.match(photo,/إضافة طبقة صورة/);
  assert.match(photo,/photoModel\.layers\.push\(/);
  assert.match(photo,/function drawPhotoLayers\(target,done\)/);
- assert.match(photo,/ctx\\.globalAlpha=entry\\.layer\\.opacity/);
+ assert.match(photo,/ctx\.globalAlpha=entry\.layer\.opacity/);
 });
 
 test("Photo Studio layer controls provide visibility, opacity, ordering and deletion",()=>{
