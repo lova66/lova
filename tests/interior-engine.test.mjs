@@ -194,7 +194,7 @@ test("configures validated gypsum ceiling layouts and renders their levels in is
  assert.ok(scene.faces.some(face=>face.id==="ceiling-inner-panel"));
  assert.equal(buildInteriorIsometricScene(configured).faces.some(face=>face.kind==="ceiling-detail"),false);
  assert.throws(()=>configureInteriorCeilingLayout(doc,{shape:"unknown"}),/Unsupported ceiling layout/);
- assert.throws(()=>configureInteriorCeilingLayout(doc,{coveWidth:3}),/too large/);
+ assert.throws(()=>configureInteriorCeilingLayout(createInteriorModel({id:"small-ceiling-room",roomWidth:1.5,roomLength:1.5}),{coveWidth:.8}),/too large/);
  assert.throws(()=>configureInteriorCeilingLayout(doc,{drop:.8}),/between 0.02 and 0.5/);
  assert.throws(()=>configureInteriorCeilingLayout(doc,{levels:4}),/between 1 and 3/);
 });
