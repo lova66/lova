@@ -7,7 +7,7 @@ test("AutoCAD workbench exposes executable coordinate command line", async () =>
   const start = source.indexOf("function showDrafting()");
   const commandInput = source.indexOf("drafting-command-input", start);
   assert.ok(start >= 0 && commandInput > start, "AutoCAD workbench and command line must exist");
-  const cad = source.slice(start, commandInput + 6000);
+  const commandEnd = source.indexOf("cadCommandInput.addEventListener", commandInput);\n  assert.ok(commandEnd > commandInput, "Command execution handler must be wired");\n  const cad = source.slice(start, commandEnd);
   for (const token of [
     'aria-label":"سطر أوامر الرسم الهندسي"',
     'LINE:{count:4,type:"line"}',
