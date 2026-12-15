@@ -35,3 +35,26 @@ test("round-trips editable data without transient undo stacks",()=>{
  assert.equal(restored.data.parts[0].length,120);
  assert.deepEqual(restored.history,{undo:[],redo:[]});
 });
+
+test("shared autosave persists a serialized document and reports saved state",async()=>{
+ const states=[],writes=[];
+ const {createAutosave}=await import("../editor-core.mjs");
+ const autosave=createAutosave({delay:5,save:async value=>writes.push(JSON.parse(value)),onState:state=>states.push(state)});
+ const doc=createDocument({id:"autosave-1",specialty:"architecture",data:{walls:[{id:"w1"}]}});
+ autosave.schedule(doc);
+ await new Promise(resolve=>setTimeout(resolve,25));
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].data.walls[0].id,"w1");
+ assert.deepEqual(states,["pending","saved"]);
+ autosave.cancel();
+});
+test("shared autosave flushes immediately and surfaces storage failures",async()=>{
+ const {createAutosave}=await import("../editor-core.mjs");
+ const states=[],doc=createDocument({id:"autosave-2",specialty:"graphic-design"});
+ const ok=createAutosave({save:async()=>{},onState:state=>states.push(state)});
+ assert.equal(await ok.flush(doc),true);
+ assert.deepEqual(states,["saving","saved"]);
+ const failed=createAutosave({save:async()=>{throw new Error("storage offline")},onState:(state,error)=>states.push([state,error?.message])});
+ await assert.rejects(failed.flush(doc),/storage offline/);
+ assert.deepEqual(states.at(-1),["error","storage offline"]);
+});
