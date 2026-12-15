@@ -14,7 +14,7 @@ import { calculateArchitectureOpeningSchedule, calculateArchitectureRoomFinishSc
 import { calculateArchitectureRoofFaces } from "./architecture-roofs.mjs";
 import { calculateSolarPosition } from "./architecture-environment.mjs";
 import { createModelingScene, addModelingObject, updateModelingObject, transformModelingObject, getModelingWorldVertices, calculateModelingMetrics, validateModelingScene, exportModelingObj, applyModelingModifier, resetModelingModifiers, updateModelingMaterial, updateModelingLighting, updateModelingCamera, setModelingKeyframe, evaluateModelingTimeline, importModelingObj, renderModelingSceneSvg } from "./modeling-3d-engine.mjs";
-import { extrudeBlenderFace, insetBlenderFace } from "./blender-engine.mjs";
+import { extrudeBlenderFace, insetBlenderFace, triangulateBlenderMesh, mergeBlenderVertices } from "./blender-engine.mjs";
 import { createArchitectureSolid, createArchitectureWallSolidWithOpenings, moveArchitectureSolidVertex, translateArchitectureSolid, calculateArchitectureSolidMetrics, validateArchitectureSolid, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
 import { createArchitectureSheetSvg } from "./architecture-sheets.mjs";
 import { createBrandIdentity, updateBrandIdentity, validateBrandIdentity, createBrandBoardSvg, createBrandCss, calculateBrandContrast } from "./brand-identity-engine.mjs";
@@ -1762,6 +1762,10 @@ function show3dsMaxStudio(editorId="max3d",profileName="3ds Max"){
    btn("Extrude Face — بثق الوجه",()=>{try{scene=extrudeBlenderFace(scene,objects.value,Number(faceIndex.value),Number(extrusion.value));refresh(objects.value);saveScene();status.textContent="تم بثق الوجه وإنشاء الجوانب والوجه الجديد."}catch(e){status.textContent="تعذر البثق: "+e.message}}),
    field("مقدار الإدخال",inset),
    btn("Inset Face — إدخال الوجه",()=>{try{scene=insetBlenderFace(scene,objects.value,Number(faceIndex.value),Number(inset.value));refresh(objects.value);saveScene();status.textContent="تم إنشاء حافة داخلية ووجه داخلي قابل للتحرير."}catch(e){status.textContent="تعذر الإدخال: "+e.message}}));
+  meshEdit.append(
+   btn("Triangulate — تقسيم الأوجه",()=>{try{scene=triangulateBlenderMesh(scene,objects.value);refresh(objects.value);saveScene();status.textContent="تم تقسيم أوجه الشبكة إلى مثلثات."}catch(e){status.textContent="تعذر التقسيم: "+e.message}}),
+   btn("Merge by Distance — دمج الرؤوس المتقاربة",()=>{try{scene=mergeBlenderVertices(scene,objects.value,0.0001);refresh(objects.value);saveScene();status.textContent="تم دمج الرؤوس المتطابقة أو المتقاربة وإزالة الأوجه المنهارة."}catch(e){status.textContent="تعذر الدمج: "+e.message}})
+  );
   stage.append(meshEdit);
  }
  stage.append(lighting,camera,timeline,finalPanel);
