@@ -57,6 +57,6 @@ export function calculateModelingMetrics(object){
 export function exportModelingObj(scene){
  const valid=validateModelingScene(scene);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
  let output="# LOVA 3D scene OBJ\n";let offset=1;
- for(const object of scene.objects){const vertices=getModelingWorldVertices(object);output+="o "+object.name.replace(/[\\r\\n]/g," ")+"\n";for(const p of vertices)output+="v "+p.x+" "+p.y+" "+p.z+"\n";output+="usemtl "+object.material.color.slice(1)+"\n";for(const face of object.faces)output+="f "+face.map(i=>i+offset).join(" ")+"\n";offset+=vertices.length;}
+ for(const object of scene.objects){const vertices=getModelingWorldVertices(object);output+="o "+object.name.replace(/[\r\n]/g," ")+"\n";for(const p of vertices)output+="v "+p.x+" "+p.y+" "+p.z+"\n";output+="usemtl "+object.material.color.slice(1)+"\n";for(const face of object.faces)output+="f "+face.map(i=>i+offset).join(" ")+"\n";offset+=vertices.length;}
  return output;
 }
