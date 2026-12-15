@@ -31,3 +31,5 @@ test("Enscape exposure compensation affects rendered surface brightness and pers
  assert.match(studio,/exposure\.value=c\.exposure/);
  assert.match(studio,/exposure:exposure\.value/);
 });
+
+test("Enscape workbench exposes independent PBR roughness and metalness controls",()=>{assert.match(ui,/photoreal-render-engine\.mjs/);assert.match(studio,/renderRoughness/);assert.match(studio,/renderMetalness/);assert.match(studio,/shadePbrColor/);assert.match(studio,/properties,roughness:Number\(roughness\.value\),metalness:Number\(metalness\.value\)/)});
