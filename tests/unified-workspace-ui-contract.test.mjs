@@ -116,8 +116,8 @@ test("device detection adapts workspace profile on load, resize and orientation 
 
 test("final responsive override keeps tools left, canvas centered and project files right on laptop, then stacks rails on touch layouts", () => {
   assert.match(redesign, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "tools canvas files"/);
-  assert.match(redesign, /\\.workbench>\\.work-sidebar\\{grid-area:files/);
-  assert.match(redesign, /\\.workbench>\\.workspace-inspector\\{grid-area:tools/);
+  assert.ok(redesign.includes(".workbench>.work-sidebar{grid-area:files"));
+  assert.ok(redesign.includes(".workbench>.workspace-inspector{grid-area:tools"));
   assert.match(redesign, /grid-template-areas:"topbar" "specialties" "tools" "files" "canvas"/);
 });
 
@@ -125,7 +125,7 @@ test("final responsive override keeps tools left, canvas centered and project fi
 test("workspace assets use a fresh cache key after responsive layout corrections", () => {
   assert.match(html, /workspace\\.css\\?v=20261215-ide-1920-v8/);
   assert.match(html, /workspace\\.js\\?v=20261215-ide-1920-v8/);
-  assert.match(html, /workspace=ide-1920-v8/);
+  assert.ok(html.includes("workspace=ide-1920-v8"));
 });
 
 
