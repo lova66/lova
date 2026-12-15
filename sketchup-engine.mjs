@@ -411,3 +411,28 @@ export function moveInteriorFurnitureAssembly(model,baseId,{x,y,z}={}){
  const next=clone(model);for(const entity of next.entities)if(related.some(e=>e.id===entity.id)){entity.transform.x+=delta.x;entity.transform.y+=delta.y;entity.transform.z+=delta.z;}
  next.revision++;return next;
 }
+
+
+export function addInteriorDecorItem(model,{kind="rug",x=0,y=0,z=.02,width=2,depth=1.5,height=.04,color="#b9a17c",name}={}){
+ const presets={
+  rug:{name:"سجادة",minWidth:.2,minDepth:.2,minHeight:.005,maxHeight:.08},
+  curtain:{name:"ستارة",minWidth:.1,minDepth:.015,minHeight:.2,maxHeight:8},
+  tvStand:{name:"وحدة تلفاز",minWidth:.3,minDepth:.15,minHeight:.2,maxHeight:3},
+  bookshelf:{name:"مكتبة",minWidth:.2,minDepth:.1,minHeight:.3,maxHeight:5}
+ };
+ const p=presets[kind];if(!p)throw new RangeError("نوع عنصر الديكور غير مدعوم.");
+ if(![x,y,z,width,depth,height].every(finite)||width<p.minWidth||depth<p.minDepth||height<p.minHeight||height>p.maxHeight||![color].every(v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)))throw new RangeError("أبعاد أو لون عنصر الديكور غير صالح.");
+ const floor=model.entities.find(e=>e.id.startsWith("interior-room-floor-"));
+ if(floor){const b=sketchUpWorldBounds(floor);if(x<b.minX-1e-7||y<b.minY-1e-7||x+width>b.maxX+1e-7||y+depth>b.maxY+1e-7)throw new Error("عنصر الديكور يتجاوز حدود الغرفة.");}
+ const id="interior-decor-"+kind+"-"+(model.revision+1);
+ let next=addSketchUpPrism(model,{id,name:name||p.name,x,y,z,width,depth,height,color});
+ if(kind==="tvStand"){
+  next=addSketchUpPrism(next,{id:id+"-top",name:"سطح وحدة التلفاز",x,y,z:z+height*.78,width,depth,height:height*.12,color});
+  for(let n=0;n<4;n++){const px=x+(n%2?width-.06:0),py=y+(n>1?depth-.06:0);next=addSketchUpPrism(next,{id:id+"-leg-"+n,name:"قاعدة وحدة التلفاز",x:px,y:py,z,width:.06,depth:.06,height:height*.78,color});}
+ }
+ if(kind==="bookshelf"){
+  next=addSketchUpPrism(next,{id:id+"-shelf-1",name:"رف المكتبة الأول",x,y,z:z+height*.32,width,depth,height:.035,color});
+  next=addSketchUpPrism(next,{id:id+"-shelf-2",name:"رف المكتبة الثاني",x,y,z:z+height*.64,width,depth,height:.035,color});
+ }
+ return next;
+}
