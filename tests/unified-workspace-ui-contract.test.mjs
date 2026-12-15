@@ -37,3 +37,16 @@ test("workspace styling preserves the olive, beige and orange design system", ()
   assert.match(css, /#f1ecdf/);
   assert.match(css, /#d27a36/);
 });
+
+
+test("unified workspace includes a visible home route and dedicated contextual inspector", () => {
+  assert.match(html, /class="workspace-home-link"[^>]*href="\.\/index\.html"/);
+  assert.match(html, /العودة إلى الرئيسية/);
+  assert.match(html, /class="workspace-inspector"/);
+  assert.match(html, /id="inspectorProjectName"/);
+  assert.match(html, /id="inspectorSaveState"/);
+  assert.equal((html.match(/id="brushColor"/g) || []).length, 1);
+  assert.equal((html.match(/id="brushSize"/g) || []).length, 1);
+  assert.match(css, /grid-template-areas:"tools canvas inspector"/);
+  assert.match(css, /@media\(max-width:650px\)/);
+});
