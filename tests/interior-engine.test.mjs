@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -141,4 +141,16 @@ test("isometric interior scene contains room walls, floor, rugs and raised furni
  const scene=buildInteriorIsometricScene(doc);assert.equal(scene.projection,"isometric");assert.equal(scene.room.height,2.8);
  assert.ok(scene.faces.some(x=>x.kind==="floor"));assert.ok(scene.faces.some(x=>x.kind==="wall"));assert.ok(scene.faces.some(x=>x.kind==="rug"&&x.id==="rug-iso"));assert.equal(scene.faces.filter(x=>x.id==="cabinet-iso").length,3);
  const top=scene.faces.find(x=>x.kind==="object-top");assert.ok(top.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+});
+
+
+test("ceiling finishes and cost estimates use measured room quantities and editable rates",()=>{
+ let doc=createInteriorModel({id:"interior-cost",roomWidth:4,roomLength:5});
+ assert.equal(doc.data.materials.find(x=>x.kind==="ceiling").pattern,"gypsum");
+ doc=updateInteriorItem(doc,"materials","material-ceiling-default",{pattern:"coffered",color:"#eeeeee",repeat:2});
+ doc=updateInteriorEstimateRates(doc,{currency:"GBP",rates:{floor:10,wall:5,ceiling:7,rug:12,labor:2}});
+ const estimate=calculateInteriorEstimate(doc);assert.equal(estimate.currency,"GBP");assert.equal(estimate.areas.floorArea,20);assert.equal(estimate.areas.ceilingArea,20);assert.equal(estimate.areas.wallArea,50.4);
+ assert.equal(estimate.breakdown.floor,200);assert.equal(estimate.breakdown.ceiling,140);assert.equal(estimate.total,200+252+140+0+0+((20+50.4+20)*2));
+ assert.throws(()=>updateInteriorEstimateRates(doc,{rates:{floor:-1}}),/non-negative/);
+ assert.throws(()=>updateInteriorItem(doc,"materials","material-ceiling-default",{pattern:"unsupported"}),/Unsupported ceiling pattern/);
 });

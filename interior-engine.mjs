@@ -6,6 +6,8 @@ export const INTERIOR_RUG_MATERIALS = Object.freeze(["wool","nylon","polypropyle
 export const INTERIOR_RUG_EDGE_STYLES = Object.freeze(["bound","serged","fringe","none"]);
 export const INTERIOR_FLOOR_PATTERNS = Object.freeze(["solid","tiles","wood","herringbone","terrazzo"]);
 export const INTERIOR_WALL_PATTERNS = Object.freeze(["solid","tiles","wood","stone","wallpaper"]);
+export const INTERIOR_CEILING_PATTERNS = Object.freeze(["solid","gypsum","wood","stretch","acoustic","coffered"]);
+export const INTERIOR_CURRENCIES = Object.freeze(["USD","SYP","GBP","EUR"]);
 export const INTERIOR_LIGHT_TYPES = Object.freeze(["ambient","ceiling","pendant","wall","floor","spot"]);
 const finite = Number.isFinite;
 const clone = value => structuredClone(value);
@@ -18,9 +20,10 @@ export function createInteriorModel({ id, title = "مشروع تصميم داخ�
     room: { width: roomWidth, length: roomLength, wallHeight: 2.8, floorMaterialId: "material-floor-default" },
     materials: [
       { id: "material-floor-default", name: "أرضية افتراضية", kind: "floor", color: "#d8c8ad", pattern: "solid", roughness: 0.75, repeat: 1 },
-      { id: "material-wall-default", name: "طلاء الجدران", kind: "wall", color: "#eee9df", pattern: "solid", roughness: 0.9, repeat: 1 }
+      { id: "material-wall-default", name: "طلاء الجدران", kind: "wall", color: "#eee9df", pattern: "solid", roughness: 0.9, repeat: 1 },
+      { id: "material-ceiling-default", name: "سقف جبس بورد", kind: "ceiling", color: "#f3f0e8", pattern: "gypsum", roughness: 0.85, repeat: 1 }
     ],
-    objects: [], rugs: [], lights: [{ id: "light-main", type: "ambient", intensity: 0.65, x: 2.5, y: 2.8, z: 3 }],
+    objects: [], rugs: [], estimates: { currency: "USD", rates: { floor: 0, wall: 0, ceiling: 0, rug: 0, labor: 0 } }, lights: [{ id: "light-main", type: "ambient", intensity: 0.65, x: 2.5, y: 2.8, z: 3 }],
     cameras: [{ id: "camera-plan", type: "plan", name: "المسقط العلوي" }]
   }});
 }
@@ -107,8 +110,10 @@ export function updateInteriorItem(doc, collection, id, patch) {
   if (collection === "lights" && !/^#[0-9a-f]{6}$/i.test(merged.color || "")) throw new TypeError("Light color must be a six-digit hex color.");
   if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
   if (collection === "materials" && merged.kind === "wall" && !INTERIOR_WALL_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported wall pattern.");
+  if (collection === "materials" && merged.kind === "ceiling" && !INTERIOR_CEILING_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported ceiling pattern.");
   if (collection === "materials" && merged.kind === "floor" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Floor pattern repeat must be between 0 and 20.");
   if (collection === "materials" && merged.kind === "wall" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Wall pattern repeat must be between 0 and 20.");
+  if (collection === "materials" && merged.kind === "ceiling" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Ceiling pattern repeat must be between 0 and 20.");
   if (collection === "rugs" && (![merged.x,merged.y,merged.width,merged.depth,merged.repeat,merged.rotation??0].every(finite)||merged.width<=0||merged.depth<=0||merged.repeat<=0||!interiorItemFitsRoom(merged,next.data.room))) throw new RangeError("Updated rug rotated footprint is outside the room or has invalid dimensions.");
   if (collection === "objects" && (![merged.x,merged.y,merged.width,merged.depth,merged.rotation??0].every(finite)||merged.width<=0||merged.depth<=0||!interiorItemFitsRoom(merged,next.data.room))) throw new RangeError("Updated object rotated footprint is outside the room or has invalid dimensions.");
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
@@ -141,7 +146,23 @@ export function calculateInteriorAreas(doc) {
   ensure(doc);
   const floor = doc.data.room.width * doc.data.room.length;
   const occupied = doc.data.objects.reduce((sum, item) => sum + item.width * item.depth, 0);
-  return { floorArea: floor, rugArea: doc.data.rugs.reduce((sum, item) => sum + item.width * item.depth, 0), furnitureFootprint: occupied, freeAreaEstimate: Math.max(0, floor - occupied) };
+  return { floorArea: floor, ceilingArea: floor, wallArea: 2 * (doc.data.room.width + doc.data.room.length) * (doc.data.room.wallHeight || 2.8), rugArea: doc.data.rugs.reduce((sum, item) => sum + item.width * item.depth, 0), furnitureFootprint: occupied, freeAreaEstimate: Math.max(0, floor - occupied) };
+}
+export function updateInteriorEstimateRates(doc, patch) {
+  ensure(doc);
+  const current=doc.data.estimates||{currency:"USD",rates:{floor:0,wall:0,ceiling:0,rug:0,labor:0}};
+  const currency=patch.currency??current.currency??"USD",rates={...current.rates,...(patch.rates||{})};
+  if(!INTERIOR_CURRENCIES.includes(currency))throw new TypeError("Unsupported estimate currency.");
+  for(const key of ["floor","wall","ceiling","rug","labor"])if(!finite(rates[key])||rates[key]<0||rates[key]>1000000000)throw new RangeError("Estimate rates must be non-negative finite amounts.");
+  const next=clone(doc);next.data.estimates={currency,rates};next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+export function calculateInteriorEstimate(doc) {
+  ensure(doc);
+  const areas=calculateInteriorAreas(doc),estimate=doc.data.estimates||{currency:"USD",rates:{}},rates=estimate.rates||{};
+  const floor=areas.floorArea*(rates.floor||0),walls=areas.wallArea*(rates.wall||0),ceiling=areas.ceilingArea*(rates.ceiling||0),rugs=areas.rugArea*(rates.rug||0);
+  const objects=doc.data.objects.reduce((sum,item)=>sum+Math.max(0,Number(item.properties?.cost)||0),0);
+  const labor=(areas.floorArea+areas.wallArea+areas.ceilingArea+areas.rugArea)*(rates.labor||0);
+  return {currency:estimate.currency||"USD",areas,breakdown:{floor,walls,ceiling,rugs,objects,labor},total:floor+walls+ceiling+rugs+objects+labor};
 }
 export function validateInteriorModel(doc) {
   ensure(doc);
