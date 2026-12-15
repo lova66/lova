@@ -2,30 +2,230 @@ const $=id=>document.getElementById(id);
 const svgNS="http://www.w3.org/2000/svg";
 const specialties=[["architecture","الهندسة المعمارية"],["interior-design","التصميم الداخلي والديكور"],["civil-structural","الهندسة المدنية والإنشائية"],["landscape","الحدائق والمناظر الطبيعية"],["graphic-design","التصميم الجرافيكي"],["brand-identity","الشعارات والهوية البصرية"],["software-development","البرمجة وتطوير التطبيقات"],["agriculture","الزراعة"],["health-sciences","الطب والعلوم الصحية"],["natural-sciences","العلوم الطبيعية"],["mechanical-engineering","الهندسة الميكانيكية"],["electrical-electronics","الهندسة الكهربائية والإلكترونية"],["industrial-engineering","الهندسة الصناعية"],["environment-energy","البيئة والطاقة"],["product-design","التصميم الصناعي والمنتجات"],["fashion-design","الأزياء"],["photography","التصوير الفوتوغرافي"],["arts-drawing","الفنون والرسم"],["film-production","السينما والإنتاج المرئي"],["education","التعليم"],["game-development","تطوير الألعاب"],["business-marketing","الأعمال والتسويق"],["transport-automotive","النقل والسيارات"],["geography-urban-planning","الجغرافيا والتخطيط الحضري"]];
 const softwareBySpecialty={
- "architecture":["AutoCAD","3ds Max","SketchUp","Revit","Rhino + Grasshopper","Archicad","Twinmotion","Enscape","D5"],
- "interior-design":["3ds Max + V-Ray","AutoCAD","SketchUp","Revit","Blender","Enscape","Twinmotion","Chief Architect"],
- "civil-structural":["AutoCAD","ETABS","SAP2000","Civil 3D","Revit","Tekla Structures","InfraWorks","Robot Structural Analysis"],
- "landscape":["AutoCAD","SketchUp","3ds Max","ArcGIS","Lumion","Twinmotion","Land F/X","Vectorworks Landmark"],
- "graphic-design":["Adobe Photoshop","Adobe Illustrator","Adobe InDesign","CorelDRAW","Affinity Designer","Figma","Canva Pro"],
- "brand-identity":["Adobe Illustrator","Adobe Photoshop","CorelDRAW","Affinity Designer","Figma","Adobe Illustrator (أحدث)"],
- "software-development":["VS Code","Visual Studio","IntelliJ","Android Studio","Git","Cursor","Windsurf","Flutter","Docker","GitHub Copilot"],
- "agriculture":["AutoCAD","ArcGIS","QGIS","Excel","SPSS","QGIS (أحدث)","CropWatch","DSSAT","Google Earth Engine"],
- "health-sciences":["Complete Anatomy","SPSS","Excel","MATLAB","Visible Body","3D Organon","Anki","Research tools حديثة"],
- "natural-sciences":["ChemDraw","MATLAB","OriginLab","SPSS","Excel","Avogadro","Python (SciPy)","Jupyter","Gaussian","ORCA"],
- "mechanical-engineering":["SolidWorks","AutoCAD","ANSYS","MATLAB","Fusion 360","Onshape","FreeCAD","Siemens NX"],
- "electrical-electronics":["MATLAB / Simulink","Multisim","Proteus","AutoCAD Electrical","KiCad","LTspice","Fusion Electronics","LabVIEW"],
- "industrial-engineering":["AutoCAD","SolidWorks","Excel","MATLAB","Fusion 360","Arena Simulation","Minitab","FlexSim"],
- "environment-energy":["AutoCAD","MATLAB","ArcGIS","QGIS","Excel","EPANET","HOMER","RETScreen","OpenLCA"],
- "product-design":["SolidWorks","AutoCAD","3ds Max","KeyShot","Fusion 360","Rhino","Blender","Onshape"],
- "fashion-design":["Adobe Illustrator","Photoshop","CLO 3D","Marvelous Designer","Browzwear","CLO 3D (أحدث)"],
- "photography":["Adobe Photoshop","Lightroom","Capture One","Darktable","Affinity Photo"],
- "arts-drawing":["Adobe Photoshop","Illustrator","CorelDRAW","Procreate","Clip Studio Paint","Krita","Affinity Designer","Blender"],
- "film-production":["Adobe Premiere Pro","After Effects","Photoshop","DaVinci Resolve","Final Cut Pro","Blender","Unreal Engine"],
- "education":["PowerPoint","Canva","Moodle","Excel","Articulate Storyline","H5P","Notion","Figma"],
- "game-development":["Unity","Unreal Engine","Blender","Photoshop","Godot","Unreal Engine 5","Cascadeur","Unity (أحدث)"],
- "business-marketing":["Excel","PowerPoint","SPSS","Canva","Power BI","Google Analytics","Notion","Meta Business Suite"],
- "transport-automotive":["AutoCAD","SolidWorks","MATLAB","Fusion 360","ANSYS","CarSim","Siemens NX"],
- "geography-urban-planning":["ArcGIS","QGIS","AutoCAD","Civil 3D","ArcGIS Pro","CityEngine","InfraWorks","Google Earth Engine"]
+  "architecture": [
+    "AutoCAD",
+    "3ds Max",
+    "SketchUp",
+    "Revit",
+    "Rhino + Grasshopper",
+    "Archicad",
+    "Twinmotion/Enscape/D5"
+  ],
+  "interior-design": [
+    "3ds Max + V-Ray",
+    "AutoCAD",
+    "SketchUp",
+    "Revit",
+    "Blender",
+    "Enscape",
+    "Twinmotion",
+    "Chief Architect"
+  ],
+  "civil-structural": [
+    "AutoCAD",
+    "ETABS",
+    "SAP2000",
+    "Civil 3D",
+    "Revit",
+    "Tekla Structures",
+    "InfraWorks",
+    "Robot Structural Analysis"
+  ],
+  "landscape": [
+    "AutoCAD",
+    "SketchUp",
+    "3ds Max",
+    "ArcGIS",
+    "Lumion",
+    "Twinmotion",
+    "Land F/X",
+    "Vectorworks Landmark"
+  ],
+  "graphic-design": [
+    "Photoshop",
+    "Illustrator",
+    "InDesign",
+    "CorelDRAW",
+    "Affinity Designer",
+    "Figma",
+    "Canva Pro"
+  ],
+  "brand-identity": [
+    "Illustrator",
+    "Photoshop",
+    "CorelDRAW",
+    "Affinity Designer",
+    "Figma"
+  ],
+  "software-development": [
+    "VS Code",
+    "Visual Studio",
+    "IntelliJ",
+    "Android Studio",
+    "Git",
+    "Cursor/Windsurf",
+    "Flutter",
+    "Docker",
+    "GitHub Copilot"
+  ],
+  "agriculture": [
+    "AutoCAD",
+    "ArcGIS/QGIS",
+    "Excel",
+    "SPSS",
+    "CropWatch",
+    "DSSAT",
+    "Google Earth Engine"
+  ],
+  "health-sciences": [
+    "Complete Anatomy",
+    "SPSS",
+    "Excel",
+    "MATLAB",
+    "Visible Body",
+    "3D Organon",
+    "Anki"
+  ],
+  "natural-sciences": [
+    "ChemDraw",
+    "MATLAB",
+    "OriginLab",
+    "SPSS",
+    "Excel",
+    "Avogadro",
+    "Python (SciPy)",
+    "Jupyter",
+    "Gaussian/ORCA"
+  ],
+  "mechanical-engineering": [
+    "SolidWorks",
+    "AutoCAD",
+    "ANSYS",
+    "MATLAB",
+    "Fusion 360",
+    "Onshape",
+    "FreeCAD",
+    "Siemens NX"
+  ],
+  "electrical-electronics": [
+    "MATLAB/Simulink",
+    "Multisim",
+    "Proteus",
+    "AutoCAD Electrical",
+    "KiCad",
+    "LTspice",
+    "Fusion Electronics",
+    "LabVIEW"
+  ],
+  "industrial-engineering": [
+    "AutoCAD",
+    "SolidWorks",
+    "Excel",
+    "MATLAB",
+    "Fusion 360",
+    "Arena Simulation",
+    "Minitab",
+    "FlexSim"
+  ],
+  "environment-energy": [
+    "AutoCAD",
+    "MATLAB",
+    "ArcGIS/QGIS",
+    "Excel",
+    "EPANET",
+    "HOMER",
+    "RETScreen",
+    "OpenLCA"
+  ],
+  "product-design": [
+    "SolidWorks",
+    "AutoCAD",
+    "3ds Max",
+    "KeyShot",
+    "Fusion 360",
+    "Rhino",
+    "Blender",
+    "Onshape"
+  ],
+  "fashion-design": [
+    "Illustrator",
+    "Photoshop",
+    "CLO 3D",
+    "Marvelous Designer",
+    "Browzwear"
+  ],
+  "photography": [
+    "Photoshop",
+    "Lightroom",
+    "Capture One",
+    "Darktable",
+    "Affinity Photo"
+  ],
+  "arts-drawing": [
+    "Photoshop",
+    "Illustrator",
+    "CorelDRAW",
+    "Procreate",
+    "Clip Studio Paint",
+    "Krita",
+    "Blender"
+  ],
+  "film-production": [
+    "Premiere Pro",
+    "After Effects",
+    "Photoshop",
+    "DaVinci Resolve",
+    "Final Cut Pro",
+    "Blender",
+    "Unreal Engine"
+  ],
+  "education": [
+    "PowerPoint",
+    "Canva",
+    "Moodle",
+    "Excel",
+    "Articulate Storyline",
+    "H5P",
+    "Notion",
+    "Figma"
+  ],
+  "game-development": [
+    "Unity",
+    "Unreal Engine",
+    "Blender",
+    "Photoshop",
+    "Godot",
+    "Cascadeur"
+  ],
+  "business-marketing": [
+    "Excel",
+    "PowerPoint",
+    "SPSS",
+    "Canva",
+    "Power BI",
+    "Google Analytics",
+    "Notion",
+    "Meta Business Suite"
+  ],
+  "transport-automotive": [
+    "AutoCAD",
+    "SolidWorks",
+    "MATLAB",
+    "Fusion 360",
+    "ANSYS",
+    "CarSim",
+    "Siemens NX"
+  ],
+  "geography-urban-planning": [
+    "ArcGIS",
+    "QGIS",
+    "AutoCAD",
+    "Civil 3D",
+    "ArcGIS Pro",
+    "CityEngine",
+    "InfraWorks",
+    "Google Earth Engine"
+  ]
 };
 const previewPrograms=[
  {id:"cad2d",name:"محرر الرسم الهندسي CAD ثنائي الأبعاد",specialties:["architecture","interior-design","civil-structural","mechanical-engineering","electrical-electronics","industrial-engineering","product-design","landscape","transport-automotive","geography-urban-planning"],available:true},
