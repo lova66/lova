@@ -122,6 +122,6 @@ test("Interior furniture alignment and gap measurement use world-space bounds",(
  const moved=m.entities.find(e=>e.id===table.id);
  const cy=e=>(Math.min(...e.vertices.map(p=>p.y+e.transform.y))+Math.max(...e.vertices.map(p=>p.y+e.transform.y)))/2;
  assert.ok(Math.abs(cy(moved)-cy(m.entities.find(e=>e.id===sofa.id)))<1e-8);
- assert.ok(measureSketchUpEntityGap(m,sofa.id,table.id,"y")<1e-8);
+ assert.ok(measureSketchUpEntityGap(m,sofa.id,table.id,"y")<=0);
  assert.throws(()=>alignSketchUpEntities(m,sofa.id,sofa.id),/مختلفين/);
 });
