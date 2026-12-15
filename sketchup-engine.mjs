@@ -94,7 +94,8 @@ export function renderSketchUpSvg(model,{width=1000,height=650}={}) {
  const origin=project({x:0,y:0,z:0}),axisEnd=(v)=>project(v);
  const xEnd=axisEnd({x:2,y:0,z:0}),yEnd=axisEnd({x:0,y:2,z:0}),zEnd=axisEnd({x:0,y:0,z:2});
  const axisMarkup='<g stroke-width="2.5"><path d="M '+origin.x+' '+origin.y+' L '+xEnd.x+' '+xEnd.y+'" stroke="#d87937"/><path d="M '+origin.x+' '+origin.y+' L '+yEnd.x+' '+yEnd.y+'" stroke="#78875b"/><path d="M '+origin.x+' '+origin.y+' L '+zEnd.x+' '+zEnd.y+'" stroke="#6688a0"/></g>';
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="SketchUp model viewport"><rect width="100%" height="100%" fill="#f7f4ec"/>'+axes+faces.map(x=>x.html).join("")+axisMarkup+'</svg>';
+ const dimensionMarkup=(model.dimensions||[]).map(d=>{const a=project(d.start),b=project(d.end),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,label=String(d.label||d.value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");return '<g stroke="#d87937" fill="#6a543c"><path d="M '+a.x+' '+a.y+' L '+b.x+' '+b.y+'" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+mx+'" y="'+(my-7)+'" font-size="13" text-anchor="middle" stroke="none">'+label+'</text></g>';}).join("");
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="SketchUp model viewport"><rect width="100%" height="100%" fill="#f7f4ec"/>'+axes+faces.map(x=>x.html).join("")+dimensionMarkup+axisMarkup+'</svg>';
 }
 
 export function moveSketchUpVertex(model,id,vertexIndex,delta={}) {
