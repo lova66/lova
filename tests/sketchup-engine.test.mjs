@@ -193,9 +193,9 @@ test("SketchUp scene lights validate, persist as model data, update and delete i
  const unlit=renderSketchUpSvg(scene);
  scene=addSketchUpLight(scene,{id:"surface-test",type:"point",x:1,y:1,z:1,color:"#ffffff",intensity:8,range:20});
  const lit=renderSketchUpSvg(scene);
- const base=unlit.match(/fill="(#[0-9a-f]{6})" data-base-color=/i)?.[1];
- const illuminated=lit.match(/fill="(#[0-9a-f]{6})" data-base-color=/i)?.[1];
- assert.ok(base&&illuminated&&base!==illuminated,"nearby light should change rendered surface color");
+ const base=[...unlit.matchAll(/fill="(#[0-9a-f]{6})" data-base-color=/gi)].map(match=>match[1]);
+ const illuminated=[...lit.matchAll(/fill="(#[0-9a-f]{6})" data-base-color=/gi)].map(match=>match[1]);
+ assert.ok(base.length>0&&illuminated.length===base.length&&illuminated.some((color,index)=>color!==base[index]),"nearby light should change at least one correctly oriented rendered surface");
 
  model=updateSketchUpLight(model,"ceiling-light",{type:"spot",color:"#88aaff",intensity:3});
  assert.equal(model.lights[0].type,"spot");
