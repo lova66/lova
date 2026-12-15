@@ -2432,14 +2432,7 @@ function showSelected(editorId){
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 const interiorProgramRoutes=[
- {name:"3ds Max + V-Ray",editor:"interior",workflow:"نمذجة وتأثيث الغرف والإظهار الداخلي"},
- {name:"AutoCAD",editor:"drafting",workflow:"رسم مخططات داخلية ثنائية الأبعاد"},
- {name:"SketchUp",editor:"interiorSketchUp",workflow:"نمذجة فراغات داخلية ومكوّنات الأثاث"},
- {name:"Revit",editor:"revit",workflow:"نمذجة BIM للمساحات والعناصر"},
- {name:"Blender",editor:"max3d",workflow:"نمذجة ثلاثية الأبعاد وخامات"},
- {name:"Enscape",editor:"render",workflow:"إعداد عرض داخلي"},
- {name:"Twinmotion",editor:"render",workflow:"إعداد عرض داخلي"},
- {name:"Chief Architect",editor:"interior",workflow:"تخطيط الغرف والتجهيزات الداخلية"}
+ {name:"SketchUp",editor:"interiorSketchUp",workflow:"نمذجة فراغات داخلية ومكوّنات الأثاث"}
 ];
 const architectureProgramRoutes=[
  {name:"AutoCAD",editor:"drafting",workflow:"رسم CAD ثنائي الأبعاد وطبقات وأبعاد"},
