@@ -126,3 +126,12 @@ test("interior SketchUp exposes spot direction vector and cone angle controls",a
  assert.match(source,/اتجاه الضوء Z/);
  assert.match(source,/زاوية انتشار الضوء/);
 });
+
+test("interior SketchUp exposes automatic ceiling light distribution controls",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/distributeInteriorCeilingLights/);
+ assert.match(source,/توزيع إضاءة السقف تلقائياً/);
+ assert.match(source,/صفوف الإضاءة/);
+ assert.match(source,/أعمدة الإضاءة/);
+ assert.match(source,/هامش التوزيع/);
+});
