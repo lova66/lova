@@ -78,6 +78,19 @@ test("floor layout validates installation geometry and calculates tile quantitie
  assert.throws(()=>configureInteriorFloorLayout(doc,{piecesPerBox:0}),/pieces per box/i);
 });
 
+test("lighting plan calculates fixture count, illuminance and electrical load with validated inputs",()=>{
+ const doc=createInteriorModel({id:"lighting-plan",roomWidth:4,roomLength:5});
+ const withLights=addInteriorLight(doc,{id:"existing-light",type:"ceiling",intensity:.8});
+ const q=calculateInteriorLightingPlan(withLights,{targetLux:300,lumensPerFixture:2400,utilization:.65,maintenance:.8,powerPerFixture:24});
+ assert.equal(q.area,20);assert.equal(q.requiredLumens,14423.076923076922);assert.equal(q.requiredFixtures,7);
+ assert.equal(q.existingFixtures,1);assert.equal(q.additionalFixtures,6);assert.equal(q.totalPowerWatts,168);
+ assert.ok(q.achievedLux>=300);
+ assert.throws(()=>calculateInteriorLightingPlan(doc,{targetLux:20}),/illuminance/i);
+ assert.throws(()=>calculateInteriorLightingPlan(doc,{utilization:0}),/Utilization/i);
+ assert.throws(()=>calculateInteriorLightingPlan(doc,{maintenance:1.2}),/Maintenance/i);
+ assert.throws(()=>calculateInteriorLightingPlan(doc,{powerPerFixture:-1}),/power/i);
+});
+
 test("rug and moquette takeoff calculates roll strips, seams, edging and carpet tile boxes",()=>{
  const doc=createInteriorModel({id:"rug-takeoff",roomWidth:5,roomLength:6});
  const withRugs=addInteriorRug(doc,{id:"rug-a",name:"Area rug",x:0,y:0,width:2,depth:3,pattern:"woven"});
