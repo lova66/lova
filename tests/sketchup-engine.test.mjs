@@ -86,6 +86,11 @@ test("Interior finish library applies only compatible floor, wall and furniture 
  m=applyInteriorFinish(m,sofa.id,"fabric-sand");
  assert.equal(m.entities.find(e=>e.id===sofa.id).material.name,"قماش رملي");
  assert.throws(()=>applyInteriorFinish(m,wall.id,"marble-floor"),/غير مناسبة/);
+ const decor=addInteriorDecorItem(m,{kind:"bookshelf",x:1,y:1,z:0,width:1,depth:.3,height:2});
+ const bookPart=decor.entities.find(e=>e.id.includes("-shelf-"));
+ const finishedDecor=applyInteriorFinish(decor,bookPart.id,"natural-oak");
+ assert.equal(finishedDecor.entities.find(e=>e.id===bookPart.id).material.name,"خشب بلوط");
+ assert.notEqual(finishedDecor.entities.find(e=>e.id===bookPart.id).material.color,bookPart.material.color);
  assert.equal(Object.keys(INTERIOR_FINISH_LIBRARY).length,12);
  assert.equal(validateSketchUpModel(m).valid,true);
 });
