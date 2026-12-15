@@ -158,7 +158,7 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
     const x=(detA*(b.x-b.x2)-(a.x-a.x2)*detB)/den,y=(detA*(b.y-b.y2)-(a.y-a.y2)*detB)/den;
     const within=(v,p,q)=>v>=Math.min(p,q)-1e-7&&v<=Math.max(p,q)+1e-7;
     if(!within(x,a.x,a.x2)||!within(y,a.y,a.y2)||!within(x,b.x,b.x2)||!within(y,b.y,b.y2))continue;
-    const distance=Math.hypot(point.x-x,point.y-y);if(distance<best||Math.abs(distance-best)<1e-9&&nearest?.kind!=="intersection"){best=distance;nearest={x,y,kind:"intersection",entityId:a.id,otherEntityId:b.id,distance}}
+    const distance=Math.hypot(point.x-x,point.y-y);if(distance<=tolerance&&(!nearest||nearest.kind!=="intersection"||distance<best)){best=distance;nearest={x,y,kind:"intersection",entityId:a.id,otherEntityId:b.id,distance}}
   }
   return nearest;
 }
