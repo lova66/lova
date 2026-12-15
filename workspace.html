@@ -4,19 +4,42 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#687747"><title>مساحة العمل | LOVA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./workspace.css?v=20261215-editor-components-v1"><link rel="stylesheet" href="./workspace-v2.css?v=20261215-fresh-shell-v1"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./workspace.css?v=20261215-editor-components-v1"><link rel="stylesheet" href="./workspace-v2.css?v=20261215-top-tools-switcher-v2"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body class="app-page lova-workspace-v2">
-<header class="site-header workspace-fixed-header"><div class="brand" aria-label="LOVA"><span class="brand-mark">L</span><span>LOVA</span></div><a class="workspace-home-link" href="./index.html" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span><span>العودة إلى الرئيسية</span></a><nav class="workspace-header-modes" aria-label="أوضاع مساحة العمل"><button type="button" data-mode="plan">2D Drafting</button><button type="button" data-mode="decor3d">3D View</button><button type="button" data-mode="draw" class="is-active">Overview</button><button type="button" data-open-editor="render">Rendering</button></nav><div class="workspace-header-actions"><span id="saveState" role="status">جاهز</span><span class="local-pill">مشروع متعدد التخصصات · Active</span></div></header>
+<header class="site-header workspace-fixed-header"><div class="brand" aria-label="LOVA"><span class="brand-mark">L</span><span>LOVA</span></div><a class="workspace-home-link" href="./index.html" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span><span>العودة إلى الرئيسية</span></a><div class="workspace-header-actions"><span id="saveState" role="status">جاهز</span><span class="local-pill">مشروع متعدد التخصصات · Active</span></div></header>
 <main class="workbench">
   <details class="workspace-topbar" open><summary>شريط الأدوات العلوي</summary><div class="workspace-topbar-content">    <nav class="workspace-commandbar" aria-label="شريط أوامر مساحة العمل">
-      <div class="workspace-command-group"><span class="workspace-command-label">التحرير</span><button class="workspace-command-button" id="undoCanvas" type="button" disabled aria-label="تراجع">↶ تراجع</button><button class="workspace-command-button" id="redoCanvas" type="button" disabled aria-label="إعادة">↷ إعادة</button></div>
-      <div class="workspace-command-divider" aria-hidden="true"></div>
-      <div class="workspace-command-group"><span class="workspace-command-label">المشروع</span><button class="workspace-command-button" id="exportProject" type="button">حفظ نسخة المشروع</button><button class="workspace-command-button workspace-command-primary" id="exportCanvas" type="button">تصدير PNG</button></div>
-
-    </nav>
+      <div class="workspace-command-group workspace-file-group"><span class="workspace-command-label">ملف</span><button class="workspace-command-button" id="exportProject" type="button">حفظ نسخة المشروع</button><button class="workspace-command-button workspace-command-primary" id="exportCanvas" type="button">تصدير PNG</button></div>
       <div class="workspace-program-switcher"><span class="workspace-command-label">تبديل البرامج</span><nav class="workspace-switcher" aria-label="محررات المشروع"><button type="button" class="workspace-mode active" data-mode="draw">محرر الرسم</button><button type="button" class="workspace-mode" data-mode="plan">مخطط 2D</button><button type="button" class="workspace-mode" data-mode="diagram">مخططات توضيحية</button><button type="button" class="workspace-mode" data-mode="image">تحرير الصور</button><button type="button" class="workspace-mode" data-mode="decor">الديكور الداخلي</button><button type="button" class="workspace-mode" data-mode="decor3d">استوديو 3D</button><button type="button" class="workspace-mode" data-mode="specialty">أدوات التخصص</button></nav></div>
-</div></details>
+      <div class="workspace-command-divider" aria-hidden="true"></div>
+      <div class="workspace-command-group"><span class="workspace-command-label">التحرير</span><button class="workspace-command-button" id="undoCanvas" type="button" disabled aria-label="تراجع">↶ تراجع</button><button class="workspace-command-button" id="redoCanvas" type="button" disabled aria-label="إعادة">↷ إعادة</button></div>
+    </nav>
+
+
+    <details class="draw-tool-drawer" open><summary>أدوات الرسم والتعديل</summary><div class="draw-tool-drawer-body"><div class="tool-section-title">أدوات مساحة العمل</div>
+    <div class="tool-palette-grid" aria-label="أدوات الرسم">
+    <button class="tool-choice active" data-tool="pen" type="button">✎ <span>قلم حر</span></button>
+    <button class="tool-choice" data-tool="pencil" type="button">✐ <span>قلم رصاص</span></button>
+    <button class="tool-choice" data-tool="brush" type="button">🖌 <span>فرشاة</span></button>
+    <button class="tool-choice" data-tool="marker" type="button">▰ <span>قلم تحديد</span></button>
+    <button class="tool-choice" data-tool="highlighter" type="button">▱ <span>تمييز</span></button>
+    <button class="tool-choice" data-tool="eraser" type="button">⌫ <span>ممحاة</span></button>
+    <button class="tool-choice" data-tool="line" type="button">／ <span>خط مستقيم</span></button>
+    <button class="tool-choice" data-tool="arrow" type="button">↗ <span>سهم</span></button>
+    <button class="tool-choice" data-tool="rect" type="button">▱ <span>مستطيل</span></button>
+    <button class="tool-choice" data-tool="roundedRect" type="button">▢ <span>مستطيل دائري</span></button>
+    <button class="tool-choice" data-tool="ellipse" type="button">◯ <span>دائرة / بيضاوي</span></button>
+    <button class="tool-choice" data-tool="triangle" type="button">△ <span>مثلث</span></button>
+    <button class="tool-choice" data-tool="polygon" type="button">⬡ <span>مضلع</span></button>
+    <button class="tool-choice" data-tool="star" type="button">☆ <span>نجمة</span></button>
+    <button class="tool-choice" data-tool="text" type="button">T <span>إضافة نص</span></button>
+    <button class="tool-choice" data-tool="eyedropper" type="button">◉ <span>قطّارة اللون</span></button>
+    <button class="tool-choice" data-tool="crop" type="button">▣ <span>اقتصاص</span></button>
+    </div>
+    <button class="tool-choice" id="clearCanvas" type="button">↺ <span>مسح اللوحة</span></button>
+    </div></details>
+  </div></details>
   <nav class="workspace-specialty-tabs" aria-label="تصفية التخصصات"><button type="button" data-specialty-filter="all" class="active" aria-pressed="true">الكل</button><button type="button" data-specialty-filter="architecture">العمارة</button><button type="button" data-specialty-filter="interior-design">التصميم الداخلي</button><button type="button" data-specialty-filter="civil-structural">الهندسة المدنية</button><button type="button" data-specialty-filter="landscape">تنسيق المواقع</button><button type="button" data-mode="decor3d">النمذجة 3D</button><button type="button" data-specialty-filter="geography-urban-planning">التخطيط العمراني</button></nav>
   <aside class="work-sidebar"><details class="workspace-rail-fold" open><summary>ملفات المشروع والتنقل</summary><div class="workspace-rail-fold-content">
     <div class="eyebrow">مساحة المشروع</div><h2 id="projectTitle">مشروع جديد</h2><p id="projectMeta"></p>
@@ -115,29 +138,6 @@
  <p class="specialty-tools-footnote" id="specialtyToolsStatus" role="status">جارٍ جلب الأدوات من كتالوج LOVA.</p>
  <p class="specialty-tools-disclaimer">لا تظهر هنا روابط لبرامج خارجية. تُبنى أدوات LOVA داخلياً لكل تخصص، ولا تعتمد مساحة العمل على دمج برامج خارجية.</p>
 </section>
-        <details class="draw-tool-drawer" open><summary>أدوات الرسم والتعديل</summary><div class="draw-tool-drawer-body"><div class="tool-section-title">أدوات مساحة العمل</div>
-    <div class="tool-palette-grid" aria-label="أدوات الرسم">
-    <button class="tool-choice active" data-tool="pen" type="button">✎ <span>قلم حر</span></button>
-    <button class="tool-choice" data-tool="pencil" type="button">✐ <span>قلم رصاص</span></button>
-    <button class="tool-choice" data-tool="brush" type="button">🖌 <span>فرشاة</span></button>
-    <button class="tool-choice" data-tool="marker" type="button">▰ <span>قلم تحديد</span></button>
-    <button class="tool-choice" data-tool="highlighter" type="button">▱ <span>تمييز</span></button>
-    <button class="tool-choice" data-tool="eraser" type="button">⌫ <span>ممحاة</span></button>
-    <button class="tool-choice" data-tool="line" type="button">／ <span>خط مستقيم</span></button>
-    <button class="tool-choice" data-tool="arrow" type="button">↗ <span>سهم</span></button>
-    <button class="tool-choice" data-tool="rect" type="button">▱ <span>مستطيل</span></button>
-    <button class="tool-choice" data-tool="roundedRect" type="button">▢ <span>مستطيل دائري</span></button>
-    <button class="tool-choice" data-tool="ellipse" type="button">◯ <span>دائرة / بيضاوي</span></button>
-    <button class="tool-choice" data-tool="triangle" type="button">△ <span>مثلث</span></button>
-    <button class="tool-choice" data-tool="polygon" type="button">⬡ <span>مضلع</span></button>
-    <button class="tool-choice" data-tool="star" type="button">☆ <span>نجمة</span></button>
-    <button class="tool-choice" data-tool="text" type="button">T <span>إضافة نص</span></button>
-    <button class="tool-choice" data-tool="eyedropper" type="button">◉ <span>قطّارة اللون</span></button>
-    <button class="tool-choice" data-tool="crop" type="button">▣ <span>اقتصاص</span></button>
-    </div>
-    <button class="tool-choice" id="clearCanvas" type="button">↺ <span>مسح اللوحة</span></button>
-    </div></details>
-
     <div class="workspace-inspector-heading"><span class="eyebrow">لوحة الخصائص</span><h2>إعدادات الأداة</h2><p>تتغير هذه الإعدادات بحسب أداة التحرير النشطة.</p></div>
     <section class="inspector-card">
       <h3>المظهر والرسم</h3>
