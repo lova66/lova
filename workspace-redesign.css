@@ -96,3 +96,21 @@ body.lova-program-focused .work-main .integrated-editor-stage{min-height:calc(10
  body.lova-program-focused .work-main .integrated-editor-stage{min-height:calc(100dvh - 110px);padding:8px}
 }
 @media(prefers-reduced-motion:no-preference){.workspace-command-button,.workspace-mode,.workspace-specialty-tabs button{transition:background .15s ease,border-color .15s ease,color .15s ease}}
+
+
+/* Approved LOVA workbench refinement: program switcher stays above the canvas */
+.workspace-fixed-header .workspace-header-modes{display:none!important}
+.workspace-program-switcher{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:5px 0 8px}
+.workspace-program-switcher>.workspace-command-label{font-size:11px}
+.workspace-program-switcher .workspace-switcher{width:100%;justify-content:flex-start;flex-wrap:wrap;overflow:visible;padding:0;margin:0}
+.workspace-program-switcher .workspace-mode{min-height:33px;padding:6px 12px;font-size:11px}
+.workspace-topbar-content{display:flex;flex-direction:column;gap:4px}
+.workspace-program-switcher{order:-1}
+.workspace-commandbar{order:0}
+@media(max-width:760px){
+ .workspace-program-switcher{align-items:stretch;padding:5px 0 7px}
+ .workspace-program-switcher .workspace-switcher{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px}
+ .workspace-program-switcher .workspace-mode{flex:0 0 auto}
+ .workspace-commandbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}
+ .workspace-command-group{flex:0 0 auto;flex-wrap:nowrap}
+}
