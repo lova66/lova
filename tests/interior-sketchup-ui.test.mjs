@@ -20,3 +20,15 @@ test("interior SketchUp is not presented as the commercial SketchUp application"
   assert.match(source, /هذه ليست نسخاً أصلية من البرامج التجارية/);
   assert.match(source, /قائمة مرجعية وليست دليلاً على دمجها أو تشغيلها/);
 });
+
+test("interior SketchUp exposes room dimensions, optional ceiling and furniture placement controls", async () => {
+  const source = await readFile(new URL("../specialty-tools.js", import.meta.url), "utf8");
+  assert.match(source, /addInteriorSketchUpRoom, addInteriorSketchUpFurniture/);
+  assert.match(source, /إنشاء غرفة داخلية كاملة/);
+  assert.match(source, /إضافة قطعة أثاث/);
+  assert.match(source, /عرض الغرفة/);
+  assert.match(source, /سماكة الجدار/);
+  assert.match(source, /إضافة سقف/);
+  assert.match(source, /أريكة/);
+  assert.match(source, /خزانة/);
+});
