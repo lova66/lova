@@ -75,3 +75,15 @@ test("Photo Studio supports non-destructive hide and reveal masks",()=>{
  assert.match(photo,/photoModel\.maskStrokes\.pop\(\)/);
  assert.match(photo,/photoModel\.maskStrokes=\[\]/);
 });
+
+test("Photo Studio supports draggable area selection and committed crop export",()=>{
+ assert.match(photo,/تفعيل تحديد وقص المنطقة/);
+ assert.match(photo,/function drawSelection\(target\)/);
+ assert.match(photo,/function applySelectedCrop\(\)/);
+ assert.match(photo,/قص المنطقة المحددة/);
+ assert.match(photo,/selectionStart=point/);
+ assert.match(photo,/selectionRect=\{x,y,width:Math\.abs\(point\.x-selectionStart\.x\),height:Math\.abs\(point\.y-selectionStart\.y\)\}/);
+ assert.match(photo,/out\.getContext\("2d"\)\.drawImage\(source,sx,sy,sw,sh,0,0,sw,sh\)/);
+ assert.match(photo,/photoModel\.maskStrokes=\[\]/);
+ assert.match(photo,/تم القص ودمج التعديلات الحالية/);
+});
