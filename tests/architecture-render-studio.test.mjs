@@ -33,3 +33,5 @@ test("Enscape exposure compensation affects rendered surface brightness and pers
 });
 
 test("Enscape workbench exposes independent PBR roughness and metalness controls",()=>{assert.match(ui,/photoreal-render-engine\.mjs/);assert.match(studio,/renderRoughness/);assert.match(studio,/renderMetalness/);assert.match(studio,/shadePbrColor/);assert.match(studio,/properties:\{\.\.\.item\.properties,roughness:Number\(roughness\.value\),metalness:Number\(metalness\.value\)/)});
+
+test("Architectural visualization integrates a CPU path tracer and exports its rendered canvas",()=>{assert.match(ui,/photoreal-path-tracer\.mjs/);assert.match(studio,/renderPathTracedImage/);assert.match(studio,/تصيير واقعي/);assert.match(studio,/renderTriangles=faces\.flatMap/);assert.match(studio,/renderCanvas\.toBlob/)});
