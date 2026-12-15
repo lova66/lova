@@ -18,6 +18,11 @@ test("AutoCAD workbench exposes executable coordinate command line", async () =>
     'type:"arc",cx,cy,radius,startAngle,endAngle',
     'command==="UNDO"',
     'command==="REDO"',
+    '["TRIM","EXTEND","CHAMFER","FILLET"].includes(command)',
+    'trimDraftingLine(draftingDocument,selectedId,cutterId,side)',
+    'extendDraftingLine(draftingDocument,selectedId,cutterId,side)',
+    'chamferDraftingLines(draftingDocument,selectedId,cutterId,distance)',
+    'filletDraftingLines(draftingDocument,selectedId,cutterId,distance)',
     'addDraftingEntity(draftingDocument',
     'checkpoint();render();renderProperties();save()'
   ]) assert.ok(cad.includes(token), "Missing executable CAD command support: " + token);
