@@ -2496,8 +2496,8 @@ function showSelected(editorId){
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
 function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 const interiorProgramRoutes=[
- {name:"3ds Max + V-Ray",editor:"interiorSketchUp",workflow:"النمذجة الداخلية متاحة في LOVA؛ لا يتضمن هذا المسار محرك V-Ray الأصلي"},
- {name:"AutoCAD",editor:"interiorSketchUp",workflow:"أدوات النمذجة الداخلية متاحة في مساحة LOVA؛ لم يخصص محرر CAD مستقل بعد"},
+ {name:"3ds Max + V-Ray",editor:"model3d",workflow:"تحرير شبكات المجسمات الداخلية؛ لا يتضمن محرك V-Ray الأصلي"},
+ {name:"AutoCAD",editor:"cad",workflow:"رسم CAD ثنائي الأبعاد داخل LOVA"},
  {name:"SketchUp",editor:"interiorSketchUp",workflow:"نمذجة الفراغات والأثاث والخامات"},
  {name:"Revit",editor:"interiorRevit",workflow:"BIM داخلي بمستويات وعناصر مستضافة وجداول"},
  {name:"Blender",editor:"blender",workflow:"نمذجة شبكية ثلاثية الأبعاد ومعدّلات ومواد وإضاءة وكاميرات"},
