@@ -213,3 +213,15 @@ test("SketchUp scene lights validate, persist as model data, update and delete i
  assert.throws(()=>removeSketchUpLight(model,"missing"),/غير موجود/);
  assert.equal(validateSketchUpModel(model).valid,true);
 });
+
+test("Spotlight cone direction changes illumination only when aimed toward a surface",()=>{
+ const colors=svg=>[...svg.matchAll(/fill="(#[0-9a-f]{6})" data-base-color=/gi)].map(match=>match[1]);
+ let model=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"spot-wall",width:2,depth:2}),"spot-wall",2);
+ const baseline=colors(renderSketchUpSvg(model));
+ model=addSketchUpLight(model,{id:"spot",type:"spot",x:1,y:1,z:4,color:"#ffffff",intensity:10,range:20,directionZ:1,coneAngle:30});
+ const away=colors(renderSketchUpSvg(model));
+ model=updateSketchUpLight(model,"spot",{directionZ:-1});
+ const toward=colors(renderSketchUpSvg(model));
+ assert.deepEqual(away,baseline,"spotlight aimed away should not illuminate the upper face");
+ assert.ok(toward.some((color,index)=>color!==baseline[index]),"spotlight aimed at the upper face should alter its material preview");
+});
