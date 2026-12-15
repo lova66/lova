@@ -44,7 +44,7 @@ export function updateDraftingEntity(doc,id,patch) {
   const layer=next.data.layers.find(l=>l.id===item.layerId);if(layer?.locked)throw new Error("The selected drafting layer is locked.");
   const merged={...item,...clone(patch),id};
   if(merged.layerId!==item.layerId){const targetLayer=next.data.layers.find(l=>l.id===merged.layerId);if(!targetLayer||targetLayer.locked)throw new Error("The target drafting layer is unavailable or locked.")}
-  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation,merged.cx,merged.cy,merged.radius,merged.startAngle,merged.endAngle,merged.fontSize,merged.dimensionTextHeight,merged.dimensionTextOffset].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and text dimensions must be finite.");
+  if(![merged.x,merged.y,merged.x2,merged.y2,merged.width,merged.height,merged.rotation,merged.cx,merged.cy,merged.radius,merged.startAngle,merged.endAngle,merged.fontSize,merged.dimensionTextHeight,merged.dimensionTextOffset].filter(v=>v!==undefined).every(finite))throw new TypeError("Drafting coordinates and rotation must be finite; text dimensions must also be finite.");
   if(merged.type==="arc"&&(!(merged.radius>0)||merged.startAngle===merged.endAngle))throw new TypeError("Arc radius must be positive and its angles must differ.");
   if(merged.lineWeightMm!==undefined&&(!finite(merged.lineWeightMm)||merged.lineWeightMm<0.05||merged.lineWeightMm>2))throw new TypeError("Plotted line weight must be between 0.05 and 2 mm.");
   if(merged.fillPattern!==undefined&&!DRAFTING_FILL_PATTERNS.includes(merged.fillPattern))throw new TypeError("Unsupported drafting fill pattern.");
