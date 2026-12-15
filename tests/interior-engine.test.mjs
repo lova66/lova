@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -143,6 +143,19 @@ test("isometric interior scene contains room walls, floor, rugs and raised furni
  const top=scene.faces.find(x=>x.kind==="object-top");assert.ok(top.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
 });
 
+
+test("generates a modular kitchen run with contiguous, in-room units and rejects overflow",()=>{
+ const doc=createInteriorModel({id:"interior-kitchen-run",roomWidth:5,roomLength:4});
+ const kitchen=addInteriorKitchenRun(doc);
+ assert.equal(kitchen.data.objects.length,5);
+ assert.equal(kitchen.data.objects[0].x,0);
+ assert.equal(kitchen.data.objects[1].x,.75);
+ assert.equal(kitchen.data.objects[4].x,3.15);
+ assert.ok(kitchen.data.objects.every(item=>item.properties.zone==="kitchen"));
+ assert.equal(doc.data.objects.length,0,"source project remains unchanged");
+ assert.throws(()=>addInteriorKitchenRun(createInteriorModel({id:"small-kitchen",roomWidth:2,roomLength:2})),/inside the room|fit inside/i);
+ assert.throws(()=>addInteriorKitchenRun(doc,{modules:[{name:"Bad",width:0}]}),/width and type/i);
+});
 
 test("ceiling finishes and cost estimates use measured room quantities and editable rates",()=>{
  let doc=createInteriorModel({id:"interior-cost",roomWidth:4,roomLength:5});
