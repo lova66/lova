@@ -132,7 +132,7 @@ test("Interior furniture edge alignment closes a measured gap without changing t
  const sofa=m.entities.find(e=>e.id.startsWith("interior-furniture-sofa-")),table=m.entities.find(e=>e.id.startsWith("interior-furniture-table-"));
  const before=measureSketchUpEntityGap(m,sofa.id,table.id,"x");
  assert.ok(before>0);
- m=alignSketchUpEntities(m,table.id,sofa.id,{axis:"x",edge:"min"});
+ m=alignSketchUpEntities(m,table.id,sofa.id,{axis:"x",sourceEdge:"min",targetEdge:"max"});
  const after=measureSketchUpEntityGap(m,sofa.id,table.id,"x");
  assert.ok(Math.abs(after)<1e-8);
  assert.equal(validateSketchUpModel(m).valid,true);
