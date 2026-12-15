@@ -87,3 +87,17 @@ test("SketchUp workbench exposes stage 2-5 editing, modeling, grouping and dimen
   assert.match(source,/Follow Me/);
   assert.match(source,/إضافة خط قياس محفوظ/);
 });
+
+test("landscape specialty opens its site-planning and modeling workbenches",()=>{
+ const editorBlock=id=>{
+  const start=source.indexOf('{id:"'+id+'"');
+  assert.ok(start>=0,id);
+  const end=source.indexOf("\\n{id:",start+1);
+  return source.slice(start,end<0?source.length:end);
+ };
+ for(const id of ["site","sketchup","max3d"]){
+  const block=editorBlock(id);
+  assert.match(block,/specialties:\\["architecture","landscape"\\]/,id);
+ }
+ assert.match(source,/editor\\.kind==="site"\\)showSiteLandscapeStudio\\(\\)/);
+});
