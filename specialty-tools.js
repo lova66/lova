@@ -1947,6 +1947,19 @@ function enterProgramChrome(editor,target){
  switchSelect.value=editor.id;
  switchSelect.addEventListener("change",()=>{if(switchSelect.value&&switchSelect.value!==activeEditorId)showSelected(switchSelect.value)});
  switchLabel.append(switchSelect);
+ if(selectedSlug==="architecture"){
+  const architectureSwitch=node("select",{class:"lova-program-switch-select","aria-label":"التبديل بين برامج الهندسة المعمارية"});
+  architectureSwitch.append(node("option",{value:""},"برامج العمارة…"));
+  architectureProgramRoutes.forEach(route=>architectureSwitch.append(node("option",{value:route.name},route.name)));
+  const currentRoute=architectureProgramRoutes.find(route=>route.editor===editor.id);
+  if(currentRoute)architectureSwitch.value=currentRoute.name;
+  architectureSwitch.title="اختيار سير عمل معماري داخل LOVA؛ لا يشغّل البرنامج التجاري الأصلي.";
+  architectureSwitch.addEventListener("change",()=>{
+   const route=architectureProgramRoutes.find(item=>item.name===architectureSwitch.value);
+   if(route&&route.editor!==activeEditorId)showSelected(route.editor);
+  });
+  bar.append(architectureSwitch);
+ }
  const names=recognizedSoftwareBySpecialty[selectedSlug]||[];
  const known=node("details",{class:"lova-known-software"});
  const summary=node("summary",{},"أسماء برامج معروفة");
