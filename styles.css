@@ -136,3 +136,8 @@ button,a,.button{touch-action:manipulation}
 .architecture-render-selection{padding:9px 12px;border-radius:8px;background:#f4f0e5;color:#4d5b36}
 @media(max-width:850px){.architecture-render-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.architecture-render-controls{grid-template-columns:1fr}.architecture-render-preview{min-height:240px}}
+
+.interior-render-wrap{grid-column:1/-1;min-width:0;overflow:hidden;border:1px solid #d8d1c1;border-radius:12px;background:#e7e2d7;padding:10px}
+.interior-render-wrap[hidden]{display:none}
+.interior-render-wrap svg{max-width:100%;height:auto;display:block}
+@media(max-width:700px){.interior-render-wrap{padding:5px}.interior-render-wrap svg{min-height:260px}}
