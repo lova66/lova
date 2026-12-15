@@ -5,6 +5,6 @@ const source=readFileSync(new URL("../specialty-tools.js",import.meta.url),"utf8
 const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
 const start=source.indexOf("function showInterior(){"),end=source.indexOf("\nfunction ",start+12),studio=source.slice(start,end);
 test("Interior workbench integrates a dedicated CAD drafting view",()=>{for(const token of ["createInteriorCadFromDesign","مخطط AutoCAD الداخلي","function toggleCad","renderInteriorCadSvg","cadWrap"])assert.ok(studio.includes(token),token)});
-test("Interior CAD exposes editable entities, layers, grid snapping and DXF import/export",()=>{for(const token of ["إضافة عنصر","تطبيق التعديل","حذف العنصر","إظهار/إخفاء الطبقة","تطبيق الشبكة","تصدير DXF","importInteriorCadDxf"])assert.ok(studio.includes(token),token)});
+test("Interior CAD exposes editable entities, layers, grid snapping and DXF import/export",()=>{for(const token of ["إضافة عنصر","تطبيق التعديل","حذف العنصر","إظهار/إخفاء الطبقة","تطبيق الشبكة","تصدير DXF","importInteriorCadDxf","layerByTool"])assert.ok(studio.includes(token),token)});
 test("Interior CAD document is saved with the interior project",()=>{assert.match(source,/cadModel:interiorCadModel/);assert.match(source,/interiorSaved\.cadModel\|\|createInteriorCadFromDesign/)});
 test("Interior CAD viewport is responsive on small screens",()=>{assert.match(css,/\.interior-cad-wrap/);assert.match(css,/@media\(max-width:700px\)/)});
