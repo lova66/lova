@@ -568,13 +568,13 @@ function showDrafting(){
   }
   else if(command==="DELETE"||command==="ERASE"){if(!selectedId)throw new Error("حدد عنصرًا أولًا.");draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderLayers();renderProperties();save();}
   else {
-   const specs={LINE:{count:4,type:"line"},RECTANGLE:{count:4,type:"rectangle"},RECT:{count:4,type:"rectangle"},CIRCLE:{count:3,type:"ellipse"},ARC:{count:5,type:"arc"}};
-   const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, CIRCLE, ARC, MOVE, COPY, ROTATE, SCALE, MIRROR, OFFSET, TRIM, EXTEND, CHAMFER, FILLET, ZOOM EXTENTS, UNDO, REDO, DELETE.");
+   const specs={LINE:{count:4,type:"line"},RECTANGLE:{count:4,type:"rectangle"},RECT:{count:4,type:"rectangle"},CIRCLE:{count:3,type:"circle"},ELLIPSE:{count:4,type:"ellipse"},DIMENSION:{count:4,type:"dimension"},ARC:{count:5,type:"arc"}};
+   const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, ELLIPSE, CIRCLE, DIMENSION, ARC, MOVE, COPY, ROTATE, SCALE, MIRROR, OFFSET, TRIM, EXTEND, CHAMFER, FILLET, ZOOM EXTENTS, UNDO, REDO, DELETE.");
    if(values.length!==spec.count||!values.every(Number.isFinite))throw new Error("عدد الإحداثيات غير صحيح أو يحتوي قيمة غير رقمية.");
    const [x,y,a,b]=values;let entity;
    if(spec.type==="arc"){const [cx,cy,radius,startAngle,endAngle]=values;if(radius<=0||startAngle===endAngle)throw new Error("صيغة ARC: ARC cx cy radius startAngle endAngle، بنصف قطر موجب وزاويتين مختلفتين.");entity={type:"arc",cx,cy,radius,startAngle,endAngle};}
-   else if(spec.type==="line")entity={type:"line",x,y,x2:a,y2:b};
-   else if(spec.type==="rectangle"){if(a===0||b===0)throw new Error("أبعاد المستطيل يجب أن تكون غير صفرية.");entity={type:"rectangle",x,y,width:a,height:b};}
+   else if(spec.type==="line"||spec.type==="dimension")entity={type:spec.type,x,y,x2:a,y2:b};
+   else if(spec.type==="rectangle"||spec.type==="ellipse"){if(a===0||b===0)throw new Error("أبعاد الشكل يجب أن تكون غير صفرية.");entity={type:spec.type,x,y,width:Math.abs(a),height:Math.abs(b)};if(a<0)entity.x=x+a;if(b<0)entity.y=y+b;}
    else {if(a<=0)throw new Error("نصف قطر الدائرة يجب أن يكون موجبًا.");entity={type:"ellipse",x:x-a,y:y-a,width:a*2,height:a*2};}
    draftingDocument=addDraftingEntity(draftingDocument,{id:"cad-command-"+Date.now()+"-"+draftingDocument.data.entities.length,...entity,layerId:activeLayer,color:color.value,stroke:Number(stroke.value),lineStyle:lineStyle.value,lineWeightMm:Number(plotWeight.value),fillPattern:"none"});
    selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save();setStatus("نُفّذ الأمر "+command+" وأُضيف العنصر إلى الطبقة النشطة.");
@@ -716,7 +716,7 @@ function showDrafting(){
   if(mode==="compass"){const radius=Math.hypot(end.x-start.x,end.y-start.y);item={type:"ellipse",x:start.x-radius,y:start.y-radius,width:radius*2,height:radius*2,color:color.value,stroke:Number(stroke.value),lineStyle:lineStyle.value,fillPattern:fillPattern.value,lineWeightMm:Number(plotWeight.value),layerId:activeLayer}}else if(mode==="triangle"){const left=Math.min(start.x,end.x),right=Math.max(start.x,end.x),top=Math.min(start.y,end.y),bottom=Math.max(start.y,end.y),points=[{x:left,y:bottom},{x:(left+right)/2,y:top},{x:right,y:bottom}];item={type:"polyline",x:left,y:top,path:pathFromPoints(points),closed:true,color:color.value,stroke:Number(stroke.value),lineStyle:lineStyle.value,fillPattern:fillPattern.value,lineWeightMm:Number(plotWeight.value),layerId:activeLayer}}else if(mode==="rectangle"||mode==="ellipse"){item.width=end.x-start.x;item.height=end.y-start.y;if(item.width<0){item.x=end.x;item.width=-item.width}if(item.height<0){item.y=end.y;item.height=-item.height}}
   if(["pencil","polyline","curve"].includes(mode))item={...item,path:mode==="curve"?smoothPath(preview||[start,end]):pathFromPoints(preview||[start,end])};
   if(mode==="rectangle"||mode==="ellipse")item.fillPattern=fillPattern.value;
-  if(mode==="arc"){const radius=Math.hypot(end.x-start.x,end.y-start.y),startAngle=Math.atan2(end.y-start.y,end.x-start.x)*180/Math.PI;item={type:"arc",cx:start.x,cy:start.y,radius,startAngle,endAngle:startAngle+90,color:color.value,stroke:Number(stroke.value),layerId:activeLayer}}
+  if(mode==="arc"){const radius=Math.hypot(end.x-start.x,end.y-start.y),startAngle=Math.atan2(end.y-start.y,end.x-start.x)*180/Math.PI;item={type:"arc",cx:start.x,cy:start.y,radius,startAngle,endAngle:startAngle+Math.max(1,Math.min(359,Number(angleInput.value)||90)),color:color.value,stroke:Number(stroke.value),layerId:activeLayer}}
   if(["line","rectangle","ellipse","dimension","pencil","polyline","curve","arc","triangle"].includes(mode)){item.lineStyle=lineStyle.value;item.lineWeightMm=Number(plotWeight.value);try{draftingDocument=addDraftingEntity(draftingDocument,item);selectedId=draftingDocument.data.entities.at(-1).id;checkpoint();render();renderProperties();save()}catch(e){setStatus(e.message)}}
   start=null;preview=null;svg.querySelectorAll("[data-preview]").forEach(n=>n.remove())
  });
