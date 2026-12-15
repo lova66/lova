@@ -261,7 +261,7 @@ export function addInteriorSketchUpFurniture(model,{kind="sofa",x=1,y=1,z=.04,co
   cabinet:{name:"خزانة",width:1.2,depth:.55,height:2.1,seatHeight:0,seatDepth:0}
  };
  const p=presets[kind];if(!p)throw new RangeError("Unsupported interior furniture type.");
- if(![x,y,z,scale].every(finite)||scale<=0||scale>20)throw new RangeError("Furniture placement and scale are invalid.");
+ const placement=validateInteriorFurniturePlacement(model,{kind,x,y,z,scale});if(!placement.valid)throw new Error(placement.reason);
  const base=model.revision+1;let next=addSketchUpPrism(model,{id:"interior-furniture-"+kind+"-"+base,name:p.name,x,y,z,width:p.width*scale,depth:p.depth*scale,height:p.height*scale,color});
  if(p.seatHeight>0)next=addSketchUpPrism(next,{id:"interior-furniture-"+kind+"-top-"+base,name:p.name+" — سطح",x:x+.08*scale,y:y+.08*scale,z:z+p.seatHeight*scale,width:Math.max(.1,p.width-.16)*scale,depth:Math.max(.1,p.seatDepth-.16)*scale,height:.08*scale,color:"#d8c8a7"});
  return next;
@@ -308,4 +308,19 @@ export function cutInteriorSketchUpWallOpening(model,wallId,{type="door",offset=
  next.revision++;
  const result=validateSketchUpModel(next);if(!result.valid)throw new Error(result.errors.join(" "));
  return {model:next,opening:{type,wallId,offset,width,height,sillHeight,segments:parts.map(p=>p.id)}};
+}
+
+
+export function validateInteriorFurniturePlacement(model,{kind="sofa",x=0,y=0,z=.04,scale=1}={}) {
+ const presets={sofa:{width:2,depth:.85,height:.8},bed:{width:2,depth:1.6,height:.45},table:{width:1.2,depth:.7,height:.75},cabinet:{width:1.2,depth:.55,height:2.1}};
+ const p=presets[kind];if(!p)throw new RangeError("Unsupported interior furniture type.");
+ if(![x,y,z,scale].every(finite)||scale<=0||scale>20)throw new RangeError("Furniture placement and scale are invalid.");
+ const box={minX:x,maxX:x+p.width*scale,minY:y,maxY:y+p.depth*scale,minZ:z,maxZ:z+p.height*scale};
+ const bounds=e=>({minX:Math.min(...e.vertices.map(v=>v.x+e.transform.x)),maxX:Math.max(...e.vertices.map(v=>v.x+e.transform.x)),minY:Math.min(...e.vertices.map(v=>v.y+e.transform.y)),maxY:Math.max(...e.vertices.map(v=>v.y+e.transform.y)),minZ:Math.min(...e.vertices.map(v=>v.z+e.transform.z)),maxZ:Math.max(...e.vertices.map(v=>v.z+e.transform.z))});
+ const overlaps=(a,b)=>a.minX<b.maxX-1e-7&&a.maxX>b.minX+1e-7&&a.minY<b.maxY-1e-7&&a.maxY>b.minY+1e-7&&a.minZ<b.maxZ-1e-7&&a.maxZ>b.minZ+1e-7;
+ const floor=model.entities.find(e=>e.id.startsWith("interior-room-floor-"));
+ if(floor){const f=bounds(floor);if(box.minX<f.minX-1e-7||box.maxX>f.maxX+1e-7||box.minY<f.minY-1e-7||box.maxY>f.maxY+1e-7)return {valid:false,reason:"قطعة الأثاث تتجاوز حدود أرضية الغرفة."};}
+ for(const wall of model.entities.filter(e=>e.name?.startsWith("جدار"))){if(overlaps(box,bounds(wall)))return {valid:false,reason:"موضع الأثاث يتداخل مع أحد الجدران."};}
+ for(const item of model.entities.filter(e=>e.id.startsWith("interior-furniture-")&&!e.id.includes("-top-"))){if(overlaps(box,bounds(item)))return {valid:false,reason:"موضع الأثاث يتداخل مع قطعة أثاث أخرى."};}
+ return {valid:true,reason:"موضع الأثاث صالح ولا يتداخل مع الجدران أو الأثاث الموجود."};
 }
