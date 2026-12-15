@@ -154,3 +154,5 @@ button,a,.button{touch-action:manipulation}
 .photo-histogram-panel{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #d8cfb9;border-radius:12px;background:#f1eadb;color:#38432d}
 .photo-histogram-panel h3{margin:0;font-size:14px}
 .photo-histogram-canvas{display:block;width:100%;height:auto;max-height:160px;border-radius:6px}
+
+.photo-histogram-stats{margin:0;color:#596247;font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums}
