@@ -47,12 +47,12 @@ test("unified workspace includes a visible home route and dedicated contextual i
   assert.match(html, /id="inspectorSaveState"/);
   assert.equal((html.match(/id="brushColor"/g) || []).length, 1);
   assert.equal((html.match(/id="brushSize"/g) || []).length, 1);
-  assert.match(css, /grid-template-areas:"tools canvas inspector"/);
+  assert.match(css, /grid-template-areas:"inspector canvas tools"/);
   assert.match(css, /@media\(max-width:650px\)/);
 });
 
 
-test("program switcher and drawing tools live in the left tool rail, not the central editing viewport", () => {
+test("program switcher and drawing tools live in the right tool rail, not the central editing viewport", () => {
   const toolsRail = html.slice(html.indexOf('class="workspace-inspector"'), html.indexOf('</aside>', html.indexOf('class="workspace-inspector"')));
   const projectRail = html.slice(html.indexOf('class="work-sidebar"'), html.indexOf('</aside>', html.indexOf('class="work-sidebar"')));
   const center = html.slice(html.indexOf('<section class="work-main"'), html.indexOf('<aside class="workspace-inspector"'));
@@ -61,7 +61,9 @@ test("program switcher and drawing tools live in the left tool rail, not the cen
   assert.match(html, /class="workspace-topbar"/);
   assert.match(html, /class="workspace-bottom-bar"/);
   assert.doesNotMatch(center, /workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
-  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "tools canvas inspector"/);
+  const commandbar = html.slice(html.indexOf("class=\"workspace-commandbar\""), html.indexOf("</nav>", html.indexOf("class=\"workspace-commandbar\"")));
+  assert.doesNotMatch(commandbar, /workspace-quick-tools|data-tool=/);
+  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "inspector canvas tools"/);
 });
 
 
