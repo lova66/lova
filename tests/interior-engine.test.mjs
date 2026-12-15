@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, configureInteriorFloorLayout, calculateInteriorFlooringTakeoff, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, configureInteriorFloorLayout, calculateInteriorFlooringTakeoff, calculateInteriorRugTakeoff, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -76,6 +76,18 @@ test("floor layout validates installation geometry and calculates tile quantitie
  assert.throws(()=>configureInteriorFloorLayout(doc,{tileWidth:0}),/dimensions/i);
  assert.throws(()=>configureInteriorFloorLayout(doc,{wastePercent:51}),/waste/i);
  assert.throws(()=>configureInteriorFloorLayout(doc,{piecesPerBox:0}),/pieces per box/i);
+});
+
+test("rug and moquette takeoff calculates roll strips, seams, edging and carpet tile boxes",()=>{
+ const doc=createInteriorModel({id:"rug-takeoff",roomWidth:5,roomLength:6});
+ const withRugs=addInteriorRug(doc,{id:"rug-a",name:"Area rug",x:0,y:0,width:2,depth:3,pattern:"woven"});
+ const q=calculateInteriorRugTakeoff(withRugs,{rollWidth:4,rollWastePercent:10,tileWidth:.5,tileLength:.5,tileWastePercent:8,tilesPerBox:20});
+ assert.equal(q.roomArea,30);assert.equal(q.lanes,2);assert.equal(q.rollLinearMeters,12);assert.equal(q.seamLength,6);
+ assert.equal(q.rugArea,6);assert.equal(q.rugPieces,1);assert.equal(q.rugPerimeters,10);
+ assert.equal(q.tilePieces,130);assert.equal(q.tileBoxes,7);
+ assert.throws(()=>calculateInteriorRugTakeoff(doc,{rollWidth:.5}),/Roll width/i);
+ assert.throws(()=>calculateInteriorRugTakeoff(doc,{tilesPerBox:0}),/Tiles per box/i);
+ assert.throws(()=>calculateInteriorRugTakeoff(doc,{tileWastePercent:51}),/Tile waste/i);
 });
 
 test("wall material patterns are editable and reject unsupported patterns or invalid repeat density",()=>{
