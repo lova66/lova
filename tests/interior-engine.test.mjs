@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -182,6 +182,22 @@ test("ceiling finishes and cost estimates use measured room quantities and edita
  assert.throws(()=>updateInteriorItem(doc,"materials","material-ceiling-default",{pattern:"unsupported"}),/Unsupported ceiling pattern/);
 });
 
+
+test("configures validated gypsum ceiling layouts and renders their levels in isometric view",()=>{
+ const doc=createInteriorModel({id:"interior-gypsum",roomWidth:5,roomLength:4});
+ const configured=configureInteriorCeilingLayout(doc,{shape:"double",coveWidth:.2,drop:.15,levels:2,ledChannel:true,detailColor:"#d9c8a8"});
+ assert.deepEqual(configured.data.materials.find(x=>x.kind==="ceiling").layout,{shape:"double",coveWidth:.2,drop:.15,levels:2,ledChannel:true,detailColor:"#d9c8a8"});
+ assert.equal(doc.data.materials.find(x=>x.kind==="ceiling").layout,undefined,"source project remains unchanged");
+ const scene=buildInteriorIsometricScene(configured,{showCeiling:true});
+ assert.ok(scene.faces.some(face=>face.id==="ceiling-cove-0"));
+ assert.ok(scene.faces.some(face=>face.id==="ceiling-floating-panel"));
+ assert.ok(scene.faces.some(face=>face.id==="ceiling-inner-panel"));
+ assert.equal(buildInteriorIsometricScene(configured).faces.some(face=>face.kind==="ceiling-detail"),false);
+ assert.throws(()=>configureInteriorCeilingLayout(doc,{shape:"unknown"}),/Unsupported ceiling layout/);
+ assert.throws(()=>configureInteriorCeilingLayout(doc,{coveWidth:3}),/too large/);
+ assert.throws(()=>configureInteriorCeilingLayout(doc,{drop:.8}),/between 0.02 and 0.5/);
+ assert.throws(()=>configureInteriorCeilingLayout(doc,{levels:4}),/between 1 and 3/);
+});
 
 test("legacy interior projects migrate missing ceiling material, wall height and estimate settings",()=>{
  let doc=createInteriorModel({id:"interior-legacy"});doc.data.materials=doc.data.materials.filter(x=>x.kind!=="ceiling");delete doc.data.estimates;delete doc.data.room.wallHeight;
