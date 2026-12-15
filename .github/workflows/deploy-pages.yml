@@ -35,6 +35,7 @@ jobs:
           node --check cloud-sync.mjs
           node --input-type=module --check < editor-core.mjs
           node --input-type=module --check < drafting-engine.mjs
+          node --input-type=module --check < modeling-3d-engine.mjs
           node --input-type=module --check < architecture-engine.mjs
           node --input-type=module --check < architecture-schedules.mjs
           node --input-type=module --check < architecture-roofs.mjs
