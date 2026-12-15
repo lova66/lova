@@ -121,7 +121,7 @@ test("final responsive override keeps project files left and tools right on desk
 
 
 test("workspace assets use a fresh cache key after responsive layout corrections", () => {
-  assert.match(html, /workspace\\.css\\?v=20261215-ide-1920-v7/);
-  assert.match(html, /workspace\\.js\\?v=20261215-ide-1920-v7/);
-  assert.match(html, /workspace=ide-1920-v7/);
+  assert.match(html, /workspace\\.css\\?v=20261215-ide-1920-v8/);
+  assert.match(html, /workspace\\.js\\?v=20261215-ide-1920-v8/);
+  assert.match(html, /workspace=ide-1920-v8/);
 });
