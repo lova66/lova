@@ -1178,3 +1178,131 @@ body.app-page .workspace-inspector .specialty-tools-panel{max-height:52vh}
  body.app-page .workspace-inspector .tool-palette-grid .tool-choice{min-height:32px;padding:5px;font-size:12px}
  body.app-page .workspace-inspector .tool-palette-grid .tool-choice span{font-size:10px}
 }
+
+
+/* LOVA workspace balance v5: left project rail, centre editor, right tools rail. */
+@media(min-width:901px){
+ body.app-page .workbench{
+  direction:ltr;
+  grid-template-columns:minmax(184px,210px) minmax(0,1fr) minmax(252px,286px);
+  grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"topbar topbar topbar" "tools canvas inspector";
+  column-gap:0;
+  row-gap:0;
+  height:calc(100dvh - 112px);
+  min-height:560px;
+  overflow:hidden;
+ }
+ body.app-page .workbench>.work-sidebar,
+ body.app-page .workbench>.workspace-inspector,
+ body.app-page .workbench>.work-main{direction:rtl;min-width:0;min-height:0}
+ body.app-page .workbench>.work-sidebar{
+  grid-area:tools;height:100%;max-height:100%;overflow:auto;
+  padding:10px 9px;border-right:1px solid #e2dac8;border-left:0;
+ }
+ body.app-page .workbench>.workspace-inspector{
+  grid-area:inspector;position:relative;inset:auto;align-self:stretch;
+  height:100%;max-height:100%;overflow:auto;
+  padding:10px 9px;border-left:1px solid #e2dac8;border-right:0;
+ }
+ body.app-page .workbench>.work-main{
+  grid-area:canvas;display:flex;flex-direction:column;gap:8px;
+  height:100%;overflow:hidden;padding:8px 10px;
+ }
+ body.app-page .work-main>.canvas-shell{
+  flex:1 1 0;min-height:0;width:100%;display:flex;
+  align-items:stretch;justify-content:stretch;padding:5px;
+ }
+ body.app-page .work-main>.canvas-shell canvas,
+ body.app-page .work-main>.canvas-shell .decor3d-viewport{
+  width:100%;height:100%;min-height:0;max-height:none;object-fit:contain;
+ }
+ body.app-page .workspace-inspector .workspace-rail-fold-content{gap:8px}
+ body.app-page .workspace-inspector .workspace-switcher{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+  padding:0 0 9px;margin:0;border-bottom:1px solid #e2dccd;
+ }
+ body.app-page .workspace-inspector .workspace-mode{
+  min-width:0;min-height:34px;padding:6px 5px;font-size:10px;
+  line-height:1.35;white-space:normal;text-align:center;
+ }
+ body.app-page .workspace-inspector .draw-tool-drawer{
+  margin:0;border:1px solid #e2dccd;border-radius:10px;background:#fff;padding:6px;
+ }
+ body.app-page .workspace-inspector .draw-tool-drawer>summary{
+  padding:7px 8px;border-radius:7px;background:#f1ecdf;
+  color:#53643a;font-size:11px;font-weight:800;
+ }
+ body.app-page .workspace-inspector .draw-tool-drawer[open] .draw-tool-drawer-body{padding:7px 2px 2px}
+ body.app-page .workspace-inspector .tool-palette-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+ }
+ body.app-page .workspace-inspector .tool-palette-grid .tool-choice{
+  display:flex;justify-content:flex-start;min-width:0;min-height:34px;
+  padding:5px 7px;gap:6px;border:1px solid #e7e1d5;border-radius:7px;
+  background:#fff;font-size:12px;line-height:1.25;
+ }
+ body.app-page .workspace-inspector .tool-palette-grid .tool-choice span{font-size:10px}
+ body.app-page .workspace-inspector .tool-palette-grid .tool-choice.active{
+  background:#edf1e5;border-color:#687747;color:#43512f;
+ }
+ body.app-page .workspace-inspector .mode-tool-panel,
+ body.app-page .workspace-inspector .image-tools,
+ body.app-page .workspace-inspector .specialty-tools-panel{
+  max-height:none;overflow:visible;margin:0;padding:9px;
+  border:1px solid #e2dccd;border-radius:10px;background:#fff;
+ }
+ body.app-page .workspace-inspector .specialty-tools-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ body.app-page .workspace-inspector .specialty-tools-heading{display:grid;gap:5px}
+ body.app-page .workspace-inspector .specialty-tools-heading h2{font-size:14px}
+ body.app-page .workspace-inspector .specialty-tools-heading p{font-size:10px}
+ body.app-page .workspace-inspector .specialty-tools-count{justify-self:start;padding:5px 8px;font-size:9px}
+ body.app-page .workspace-inspector .specialty-tools-filters{grid-template-columns:1fr;gap:7px}
+ body.app-page .workspace-inspector .specialty-tools-grid{grid-template-columns:1fr;gap:6px}
+ body.app-page .workspace-inspector .specialty-tool-card{padding:8px;gap:5px}
+ body.app-page .workspace-inspector .specialty-tool-card h3{font-size:11px}
+ body.app-page .workspace-inspector .specialty-tool-card p{font-size:10px}
+ body.app-page .workspace-inspector .workspace-inspector-heading,
+ body.app-page .workspace-inspector .inspector-card{margin-top:2px}
+ body.app-page .workspace-topbar{direction:rtl}
+ body.app-page .workspace-quick-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+ body.app-page .workspace-quick-tools .workspace-command-button{
+  min-height:28px;padding:5px 8px;white-space:nowrap;font-size:10px;
+ }
+ body.app-page .workspace-quick-tools .workspace-command-button.active{
+  background:#e8eddf;border-color:#687747;color:#43512f;
+ }
+ body.app-page .workspace-inspector .inspector-card{padding:9px}
+ body.app-page .workbench .integrated-editor-stage{
+  direction:rtl;flex:1 1 0;min-height:0;max-height:100%;width:100%;
+  margin:0;padding:12px;overflow:auto;box-sizing:border-box;
+ }
+ body.app-page .workbench .integrated-editor-stage[hidden]{display:none!important}
+}
+@media(max-width:900px){
+ body.app-page .workbench{direction:ltr}
+ body.app-page .workbench>.work-sidebar,
+ body.app-page .workbench>.workspace-inspector,
+ body.app-page .workbench>.work-main{direction:rtl;min-width:0}
+ body.app-page .workspace-inspector .specialty-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.app-page .workspace-quick-tools .workspace-command-button.active{background:#e8eddf;border-color:#687747;color:#43512f}
+}
+@media(max-width:650px){
+ body.app-page .workbench{
+  grid-template-rows:auto auto minmax(52vh,1fr) auto;
+  grid-template-areas:"topbar" "inspector" "canvas" "tools";
+ }
+ body.app-page .workbench>.work-main{min-height:56vh}
+ body.app-page .work-main>.canvas-shell{min-height:52vh}
+ body.app-page .workspace-inspector .specialty-tools-grid{grid-template-columns:1fr}
+}
+body.app-page .work-main>.integrated-editor-stage{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
+ flex:1 1 0;min-height:0;width:100%;margin:0;padding:12px;
+ overflow:auto;box-sizing:border-box;border:1px solid #e2dccd;
+ border-radius:12px;background:#fff;
+}
+body.app-page .work-main>.integrated-editor-stage[hidden]{display:none!important}
+body.app-page .workspace-quick-tools [data-tool].active{
+ background:#e8eddf;border-color:#687747;color:#43512f;
+}
