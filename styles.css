@@ -127,3 +127,12 @@ button,a,.button{touch-action:manipulation}
 .archicad-validation{padding:10px;color:#4d5b36;background:#f0eddf;border-radius:8px}
 @media(max-width:850px){.archicad-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.archicad-controls{grid-template-columns:1fr}.archicad-element-row{grid-template-columns:1fr}.archicad-element-row select{width:100%}.archicad-plan-preview{min-height:220px}}
+
+.architecture-render-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.architecture-render-field{display:grid;gap:6px;min-width:0;color:#586044;font-size:12px;font-weight:650}
+.architecture-render-controls input,.architecture-render-controls select{box-sizing:border-box;min-width:0;width:100%;min-height:38px;border:1px solid #d8d1c1;border-radius:7px;padding:7px;background:#fff;color:#34382d}
+.architecture-render-preview{width:100%;min-height:360px;overflow:auto;border:1px solid #dcd5c5;border-radius:12px;background:#e7edf0}
+.architecture-render-canvas{display:block;width:100%;min-width:320px;height:auto;min-height:300px}
+.architecture-render-selection{padding:9px 12px;border-radius:8px;background:#f4f0e5;color:#4d5b36}
+@media(max-width:850px){.architecture-render-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.architecture-render-controls{grid-template-columns:1fr}.architecture-render-preview{min-height:240px}}
