@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -71,4 +71,34 @@ test("Interior SketchUp rejects furniture overlap with walls, other furniture an
  assert.throws(()=>addInteriorSketchUpFurniture(m,{kind:"sofa",x:4,y:2}),/تتجاوز حدود أرضية الغرفة|يتداخل مع أحد الجدران/);
  const placed=addInteriorSketchUpFurniture(m,{kind:"bed",x:2.5,y:2.2});
  assert.equal(validateSketchUpModel(placed).valid,true);
+});
+
+test("Interior finish library applies only compatible floor, wall and furniture materials",()=>{
+ let m=addInteriorSketchUpRoom(createSketchUpModel(),{width:5,depth:4,height:2.8});
+ const floor=m.entities.find(e=>e.id.startsWith("interior-room-floor-"));
+ const wall=m.entities.find(e=>e.name.startsWith("جدار"));
+ m=applyInteriorFinish(m,floor.id,"marble-floor");
+ assert.equal(m.entities.find(e=>e.id===floor.id).material.name,"رخام عاجي");
+ m=applyInteriorFinish(m,wall.id,"olive-wall");
+ assert.equal(m.entities.find(e=>e.id===wall.id).material.color,"#858766");
+ m=addInteriorSketchUpFurniture(m,{kind:"sofa",x:1,y:1});
+ const sofa=m.entities.find(e=>e.id.startsWith("interior-furniture-sofa-"));
+ m=applyInteriorFinish(m,sofa.id,"fabric-sand");
+ assert.equal(m.entities.find(e=>e.id===sofa.id).material.name,"قماش رملي");
+ assert.throws(()=>applyInteriorFinish(m,wall.id,"marble-floor"),/غير مناسبة/);
+ assert.equal(Object.keys(INTERIOR_FINISH_LIBRARY).length,12);
+ assert.equal(validateSketchUpModel(m).valid,true);
+});
+test("Interior furniture details create independently editable sofa, bed, table and cabinet components",()=>{
+ for(const kind of ["sofa","bed","table","cabinet"]){
+  let m=addInteriorSketchUpRoom(createSketchUpModel(),{width:8,depth:7,height:3});
+  const positions={sofa:{x:1,y:1},bed:{x:3,y:1},table:{x:1,y:4},cabinet:{x:5.5,y:4}};
+  m=addInteriorSketchUpFurniture(m,{kind,...positions[kind]});
+  const base=m.entities.find(e=>e.id.startsWith("interior-furniture-"+kind+"-")&&!e.id.includes("-top-"));
+  const count=m.entities.length;
+  m=addInteriorFurnitureDetails(m,base.id,kind);
+  assert.ok(m.entities.length>count,kind+" should add detailed components");
+  assert.ok(m.entities.some(e=>e.id.startsWith(base.id+"-")),kind+" component ids");
+  assert.equal(validateSketchUpModel(m).valid,true);
+ }
 });
