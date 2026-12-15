@@ -166,7 +166,7 @@ test("isometric scene can display the selected ceiling finish as a translucent o
  const doc=createInteriorModel({id:"interior-iso-ceiling"});const hidden=buildInteriorIsometricScene(doc);const visible=buildInteriorIsometricScene(doc,{showCeiling:true});
  assert.equal(hidden.faces.some(face=>face.kind==="ceiling"),false);const ceiling=visible.faces.find(face=>face.kind==="ceiling");assert.ok(ceiling);assert.equal(ceiling.fill,"#f3f0e8");assert.equal(ceiling.points.length,4);
 });
-\n
+
 test("interior clearance analysis detects rotated furniture collisions but permits edge contact and furniture on rugs",()=>{
  let doc=createInteriorModel({id:"interior-clearance",roomWidth:6,roomLength:6});
  doc=addInteriorObject(doc,{id:"sofa-a",type:"furniture",name:"أريكة",x:1,y:1,width:2,depth:1,rotation:0});
