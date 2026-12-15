@@ -18,7 +18,7 @@ import { extrudeBlenderFace, insetBlenderFace, triangulateBlenderMesh, mergeBlen
 import { createArchitectureSolid, createArchitectureWallSolidWithOpenings, moveArchitectureSolidVertex, translateArchitectureSolid, calculateArchitectureSolidMetrics, validateArchitectureSolid, calculateArchitectureFaceLighting } from "./architecture-mesh.mjs";
 import { createArchitectureSheetSvg } from "./architecture-sheets.mjs";
 import { createBrandIdentity, updateBrandIdentity, validateBrandIdentity, createBrandBoardSvg, createBrandCss, calculateBrandContrast } from "./brand-identity-engine.mjs";
-import { createPhotoProject, createPhotoHistory, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments, calculatePhotoHistogram } from "./photo-engine.mjs";
+import { createPhotoProject, createPhotoHistory, validatePhotoSettings, calculatePhotoCropRect, applyPhotoAdjustments, calculatePhotoHistogram, applyPhotoAutoLevels } from "./photo-engine.mjs";
 import { calculatePlantPopulation, calculateIrrigationVolume, calculateFertilizerRequirement, calculateSeedRate } from "./agriculture-engine.mjs";
 import { addArchitectureBimRelationship, removeArchitectureBimRelationship, validateArchitectureBimRelationships, calculateArchitectureBimGraph } from "./architecture-bim.mjs";
 import { createModelMakingDocument, addModelPart, createModelCutList, summarizeModelMaterials, layoutModelCutSheet } from "./model-making-engine.mjs";
@@ -290,7 +290,7 @@ function showPhotoStudio(){
  const newText=btn("إضافة طبقة نص",()=>{photoModel.textLayers.push({id:"text-"+Date.now(),text:"نص جديد",x:.5,y:.5,size:.06,color:"#ffffff",font:"Arial",visible:true});renderTextLayers();render();save()});textPanel.append(node("h3",{},"النصوص"),newText,textList);
  const addLayerButton=btn("إضافة طبقة صورة",()=>layerFile.click());layerPanel.append(node("h3",{},"الطبقات"),addLayerButton,layerList);
  const aspect=node("select",{"aria-label":"نسبة القص"});[["free","قص حر / كامل"],["1:1","مربع 1:1"],["4:5","عمودي 4:5"],["3:2","أفقي 3:2"],["16:9","عريض 16:9"]].forEach(([value,label])=>aspect.append(node("option",{value},label)));aspect.value=photoModel.settings.aspect||"free";
- const filterPreset=node("select",{"aria-label":"مرشح لوني للصورة"});[["none","بدون مرشح"],["grayscale","أبيض وأسود"],["sepia","بني كلاسيكي"],["invert","ألوان معكوسة"],["warm","دافئ"],["cool","بارد"]].forEach(([value,label])=>filterPreset.append(node("option",{value},label)));filterPreset.value=photoModel.filterPreset||"none";
+ const filterPreset=node("select",{"aria-label":"مرشح لوني للصورة"});[["none","بدون مرشح"],["auto-levels","مستويات تلقائية"],["grayscale","أبيض وأسود"],["sepia","بني كلاسيكي"],["invert","ألوان معكوسة"],["warm","دافئ"],["cool","بارد"]].forEach(([value,label])=>filterPreset.append(node("option",{value},label)));filterPreset.value=photoModel.filterPreset||"none";
  const rotation=node("select",{"aria-label":"تدوير الصورة"});[[0,"0°"],[90,"90°"],[180,"180°"],[270,"270°"]].forEach(([value,label])=>rotation.append(node("option",{value:String(value)},label)));rotation.value=String(photoModel.settings.rotation||0);
  const flipX=node("input",{type:"checkbox","aria-label":"عكس أفقي"}),flipY=node("input",{type:"checkbox","aria-label":"عكس عمودي"});flipX.checked=Boolean(photoModel.settings.flipX);flipY.checked=Boolean(photoModel.settings.flipY);
  const controls={exposure:["التعريض EV",-4,4,.1],brightness:["السطوع",.25,2,.05],contrast:["التباين",.25,2,.05],saturation:["التشبع",0,2,.05],temperature:["الحرارة اللونية",-100,100,1],tint:["الصبغة",-100,100,1],sharpen:["حدة التفاصيل",0,100,1],vignette:["تظليل الحواف",0,100,1]};
@@ -356,7 +356,9 @@ function showPhotoStudio(){
   const output=target.getContext("2d");output.save();output.globalCompositeOperation="destination-in";output.drawImage(mask,0,0);output.restore();
  }
  function applyPhotoFilterPreset(imageData,preset){
-  if(preset==="none")return imageData;const data=imageData.data;
+  if(preset==="none")return imageData;
+  if(preset==="auto-levels")return applyPhotoAutoLevels(imageData);
+  const data=imageData.data;
   for(let i=0;i<data.length;i+=4){const r=data[i],g=data[i+1],b=data[i+2];let nr=r,ng=g,nb=b;
    if(preset==="grayscale"){const v=.2126*r+.7152*g+.0722*b;nr=ng=nb=v}
    else if(preset==="sepia"){nr=.393*r+.769*g+.189*b;ng=.349*r+.686*g+.168*b;nb=.272*r+.534*g+.131*b}
