@@ -317,6 +317,20 @@ export function analyzeInteriorClearances(doc, tolerance = 1e-6) {
   return {valid:collisions.length===0, checkedItems:items.length, collisionCount:collisions.length, collisions};
 }
 
+export function calculateInteriorRugTakeoff(doc, options = {}) {
+  ensure(doc);
+  const rollWidth=options.rollWidth??4,rollWastePercent=options.rollWastePercent??10;
+  const tileWidth=options.tileWidth??0.5,tileLength=options.tileLength??0.5,tilesPerBox=options.tilesPerBox??20,tileWastePercent=options.tileWastePercent??8;
+  for(const [name,value,min,max] of [["Roll width",rollWidth,1,6],["Roll waste",rollWastePercent,0,50],["Tile width",tileWidth,.1,2],["Tile length",tileLength,.1,2],["Tile waste",tileWastePercent,0,50]])if(!finite(value)||value<min||value>max)throw new RangeError(name+" is outside the supported range.");
+  if(!Number.isInteger(tilesPerBox)||tilesPerBox<1||tilesPerBox>500)throw new RangeError("Tiles per box must be an integer from 1 to 500.");
+  const room=doc.data.room,lanes=Math.ceil(room.width/rollWidth),rollLinearMeters=lanes*room.length,seamLength=Math.max(0,lanes-1)*room.length;
+  const roomArea=room.width*room.length,rollPurchasedArea=rollLinearMeters*rollWidth*(1+rollWastePercent/100);
+  const rugArea=doc.data.rugs.reduce((sum,rug)=>sum+rug.width*rug.depth,0),rugPieces=doc.data.rugs.length;
+  const tileArea=tileWidth*tileLength,tilePieces=Math.ceil(roomArea/tileArea*(1+tileWastePercent/100)),tileBoxes=Math.ceil(tilePieces/tilesPerBox);
+  const rugPerimeters=doc.data.rugs.reduce((sum,rug)=>sum+2*(rug.width+rug.depth),0);
+  return {roomArea,rollWidth,lanes,rollLinearMeters,seamLength,rollWastePercent,rollPurchasedArea,rugArea,rugPieces,rugPerimeters,tileWidth,tileLength,tileArea,tileWastePercent,tilePieces,tilesPerBox,tileBoxes};
+}
+
 export function calculateInteriorAreas(doc) {
   ensure(doc);
   const floor = doc.data.room.width * doc.data.room.length;
