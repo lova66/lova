@@ -119,7 +119,7 @@ export function renderSketchUpSvg(model,{width=1000,height=650}={}) {
    let cone=1,diffuse=1;
    if(light.type==="spot"){
     const dl=Math.hypot(light.directionX??0,light.directionY??0,light.directionZ??-1)||1;
-    const dot=(-dx*(light.directionX??0)-dy*(light.directionY??0)-dz*(light.directionZ??-1))/(distance*dl);
+    const dot=(dx*(light.directionX??0)+dy*(light.directionY??0)+dz*(light.directionZ??-1))/(distance*dl);
     const cutoff=Math.cos((light.coneAngle??35)*Math.PI/180);
     cone=Math.max(0,Math.min(1,(dot-cutoff)/(1-cutoff)));
    }
