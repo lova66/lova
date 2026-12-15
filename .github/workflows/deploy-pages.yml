@@ -118,7 +118,7 @@ jobs:
           node --test tests/interior-render-engine.test.mjs tests/interior-render-ui.test.mjs
           node --test tests/civil-engine.test.mjs tests/civil-structural-engine.test.mjs tests/civil-studio-truss-ui.test.mjs
       - name: Test visual, mechanical, electrical and agriculture studios
-        run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs
+        run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs tests/agriculture-studio-ui.test.mjs
       - name: Test Photoshop-like photo layer stack
         run: node --test tests/photo-layers-ui.test.mjs
       - name: Test Photoshop-like painting tools
