@@ -179,6 +179,38 @@ export function updateInteriorItem(doc, collection, id, patch) {
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
+export function configureInteriorFloorLayout(doc, options = {}) {
+  ensure(doc);
+  const material=doc.data.materials.find(item=>item.kind==="floor");
+  if(!material)throw new Error("Floor material is missing.");
+  const installation=options.installation??material.layout?.installation??"straight";
+  const tileWidth=options.tileWidth??material.layout?.tileWidth??0.6;
+  const tileLength=options.tileLength??material.layout?.tileLength??0.6;
+  const jointWidth=options.jointWidth??material.layout?.jointWidth??0.003;
+  const orientation=options.orientation??material.layout?.orientation??0;
+  const wastePercent=options.wastePercent??material.layout?.wastePercent??10;
+  const piecesPerBox=options.piecesPerBox??material.layout?.piecesPerBox??4;
+  if(!["straight","diagonal","herringbone"].includes(installation))throw new TypeError("Unsupported floor installation pattern.");
+  if(![tileWidth,tileLength].every(finite)||tileWidth<0.05||tileWidth>5||tileLength<0.05||tileLength>5)throw new RangeError("Floor tile or plank dimensions must be between 0.05 and 5 metres.");
+  if(!finite(jointWidth)||jointWidth<0||jointWidth>0.05)throw new RangeError("Floor joint width must be between 0 and 0.05 metres.");
+  if(!finite(orientation)||orientation<0||orientation>360)throw new RangeError("Floor orientation must be between 0 and 360 degrees.");
+  if(!finite(wastePercent)||wastePercent<0||wastePercent>50)throw new RangeError("Flooring waste must be between 0 and 50 percent.");
+  if(!Number.isInteger(piecesPerBox)||piecesPerBox<1||piecesPerBox>1000)throw new RangeError("Pieces per box must be an integer between 1 and 1000.");
+  const next=clone(doc);next.data.materials.find(item=>item.kind==="floor").layout={installation,tileWidth,tileLength,jointWidth,orientation,wastePercent,piecesPerBox};
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
+export function calculateInteriorFlooringTakeoff(doc) {
+  ensure(doc);
+  const layout=doc.data.materials.find(item=>item.kind==="floor")?.layout||{};
+  const area=doc.data.room.width*doc.data.room.length,tileWidth=layout.tileWidth??0.6,tileLength=layout.tileLength??0.6,tileArea=tileWidth*tileLength;
+  const wastePercent=layout.wastePercent??10,piecesPerBox=layout.piecesPerBox??4;
+  const pieces=Math.ceil(area/tileArea*(1+wastePercent/100)),boxes=Math.ceil(pieces/piecesPerBox);
+  const jointWidth=layout.jointWidth??0.003,jointRows=Math.ceil(doc.data.room.length/(tileLength+jointWidth)),jointColumns=Math.ceil(doc.data.room.width/(tileWidth+jointWidth));
+  const groutLength=Math.max(0,(jointRows-1)*doc.data.room.width+(jointColumns-1)*doc.data.room.length);
+  return {area,tileArea,tileWidth,tileLength,installation:layout.installation??"straight",orientation:layout.orientation??0,wastePercent,piecesPerBox,pieces,boxes,perimeter:2*(doc.data.room.width+doc.data.room.length),jointWidth,estimatedGroutJointLength:groutLength};
+}
+
 export function configureInteriorCeilingLayout(doc, options = {}) {
   ensure(doc);
   const shape=options.shape??"perimeter",coveWidth=options.coveWidth??0.18,drop=options.drop??0.12,levels=options.levels??1,ledChannel=options.ledChannel??true,detailColor=options.detailColor??"#e8dfce";
