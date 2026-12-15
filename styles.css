@@ -69,3 +69,10 @@ button,a,.button{touch-action:manipulation}
 .photo-text-row{grid-template-columns:auto minmax(100px,1fr) 42px minmax(70px,.8fr) minmax(90px,.8fr) auto}
 .photo-text-row input[type="text"],.photo-text-row select{min-width:0;width:100%}
 @media(max-width:760px){.photo-text-row{grid-template-columns:auto minmax(0,1fr) 42px}.photo-text-row input[type="range"],.photo-text-row select{grid-column:span 1}}
+
+
+/* CAD command line — integrated, keyboard-first drafting controls */
+.drafting-command-label{display:inline-flex;align-items:center;font-weight:700;color:#46533b;white-space:nowrap}
+.drafting-command-input{flex:1 1 320px;min-width:180px;min-height:40px;padding:8px 12px;border:1px solid #9c9b78;border-radius:9px;background:#fffdf7;color:#273023;font:600 .92rem ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left}
+.drafting-command-input:focus{outline:3px solid #d5a04b66;border-color:#a66e25;box-shadow:0 0 0 1px #a66e25}
+@media(max-width:760px){.drafting-command-label{grid-column:1/-1}.drafting-command-input{width:100%;min-width:0;grid-column:1/-1}.integrated-editor-controls:has(.drafting-command-input){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.integrated-editor-controls:has(.drafting-command-input) .drafting-command-input{grid-column:1/-1}.integrated-editor-controls:has(.drafting-command-input) button{min-width:0;max-width:100%}}
