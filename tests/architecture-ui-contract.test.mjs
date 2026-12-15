@@ -489,7 +489,7 @@ test("Interior Studio exposes configurable floor installation and material quant
  const source=await read("specialty-tools.js");
  const start=source.indexOf("function showInterior()");
  const interior=source.slice(start,start+50000);
- for(const token of ["طريقة تركيب الأرضية","عرض البلاطة أو اللوح بالمتر","طول البلاطة أو اللوح بالمتر","عرض فاصل البلاط بالمتر","اتجاه تركيب الأرضية بالدرجات","هدر قص الأرضية بالمئة","عدد القطع في العبوة","حفظ تخطيط الأرضية وحساب الكميات","calculateInteriorFlooringTakeoff"])assert.ok(interior.includes(token),"missing flooring feature: "+token);
+ for(const token of ["طريقة تركيب الأرضية","عرض البلاطة أو اللوح بالمتر","طول البلاطة أو اللوح بالمتر","عرض فاصل البلاط بالمتر","اتجاه تركيب الأرضية بالدرجات","هدر قص الأرضية بالمئة","عدد القطع في العبوة","حفظ تخطيط الأرضية وحساب الكميات","تصدير حصر الأرضيات CSV","calculateInteriorFlooringTakeoff"])assert.ok(interior.includes(token),"missing flooring feature: "+token);
  const engine=await read("interior-engine.mjs");
  assert.match(engine,/export function configureInteriorFloorLayout/);
  assert.match(engine,/export function calculateInteriorFlooringTakeoff/);
