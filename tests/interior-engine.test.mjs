@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorItem, updateInteriorRoom, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, calculateInteriorAreas, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -119,4 +119,16 @@ test("room dimensions and wall height update atomically without stranding placed
  assert.throws(()=>updateInteriorRoom(updated,{width:1,length:1}),/outside its boundaries/);
  assert.throws(()=>updateInteriorRoom(updated,{wallHeight:0}),/wall height/);
  assert.throws(()=>updateInteriorRoom(updated,{wallHeight:21}),/20 m/);
+});
+
+
+test("interior lights can be added, positioned, colored, adjusted and removed through the model API",()=>{
+ let doc=createInteriorModel({id:"interior-lighting",roomWidth:5,roomLength:6});
+ doc=addInteriorLight(doc,{id:"pendant-1",type:"pendant",name:"تعليقة فوق الجزيرة",x:2.5,y:2,z:2.6,intensity:1.1,color:"#f2d38a"});
+ assert.equal(doc.data.lights.length,2);assert.equal(doc.data.lights[1].type,"pendant");
+ doc=updateInteriorItem(doc,"lights","pendant-1",{intensity:.45,x:1.5,color:"#ffffff"});
+ assert.equal(doc.data.lights[1].intensity,.45);assert.equal(doc.data.lights[1].x,1.5);assert.equal(doc.data.lights[1].color,"#ffffff");
+ assert.throws(()=>addInteriorLight(doc,{type:"laser",x:1,y:1,z:2}),/Unsupported interior light type/);
+ assert.throws(()=>updateInteriorItem(doc,"lights","pendant-1",{intensity:3}),/Light intensity/);
+ assert.throws(()=>updateInteriorItem(doc,"lights","pendant-1",{x:9}),/Light intensity or position/);
 });

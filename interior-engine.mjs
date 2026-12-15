@@ -6,6 +6,7 @@ export const INTERIOR_RUG_MATERIALS = Object.freeze(["wool","nylon","polypropyle
 export const INTERIOR_RUG_EDGE_STYLES = Object.freeze(["bound","serged","fringe","none"]);
 export const INTERIOR_FLOOR_PATTERNS = Object.freeze(["solid","tiles","wood","herringbone","terrazzo"]);
 export const INTERIOR_WALL_PATTERNS = Object.freeze(["solid","tiles","wood","stone","wallpaper"]);
+export const INTERIOR_LIGHT_TYPES = Object.freeze(["ambient","ceiling","pendant","wall","floor","spot"]);
 const finite = Number.isFinite;
 const clone = value => structuredClone(value);
 
@@ -46,6 +47,18 @@ export function updateInteriorRoom(doc, patch) {
   next.revision++;
   next.updatedAt = new Date().toISOString();
   return next;
+}
+
+export function addInteriorLight(doc, light) {
+  ensure(doc);
+  if (!light || !INTERIOR_LIGHT_TYPES.includes(light.type || "ceiling")) throw new TypeError("Unsupported interior light type.");
+  const item = { type: light.type || "ceiling", name: light.name || "مصدر إضاءة", intensity: light.intensity ?? 0.7, x: light.x ?? doc.data.room.width / 2, y: light.y ?? doc.data.room.length / 2, z: light.z ?? doc.data.room.wallHeight, color: light.color || "#ffe7a6" };
+  if (![item.intensity,item.x,item.y,item.z].every(finite) || item.intensity < 0 || item.intensity > 2 || item.x < 0 || item.x > doc.data.room.width || item.y < 0 || item.y > doc.data.room.length || item.z <= 0 || item.z > 20) throw new RangeError("Light intensity must be 0–2; position must be inside the room and height 0–20 m.");
+  if (!/^#[0-9a-f]{6}$/i.test(item.color)) throw new TypeError("Light color must be a six-digit hex color.");
+  const next = clone(doc), id = light.id || "light-" + (next.data.lights.length + 1);
+  unique([...next.data.objects,...next.data.rugs,...next.data.materials,...next.data.lights], id);
+  next.data.lights.push({ id, ...item });
+  next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
 
 export function addInteriorObject(doc, item) {
@@ -89,6 +102,9 @@ export function updateInteriorItem(doc, collection, id, patch) {
   if(collection==="rugs"&&(!finite(merged.pileHeight??0.5)||(merged.pileHeight??0.5)<0||(merged.pileHeight??0.5)>5))throw new RangeError("Rug pile height must be between 0 and 5 cm.");
   if (collection === "rugs" && (!finite(merged.patternAngle ?? 0) || (merged.patternAngle ?? 0) < 0 || (merged.patternAngle ?? 0) > 360)) throw new RangeError("Rug pattern angle must be between 0 and 360 degrees.");
   if (collection === "rugs" && (!finite(merged.rotation ?? 0) || (merged.rotation ?? 0) < 0 || (merged.rotation ?? 0) > 360)) throw new RangeError("Rug physical rotation must be between 0 and 360 degrees.");
+  if (collection === "lights" && !INTERIOR_LIGHT_TYPES.includes(merged.type)) throw new TypeError("Unsupported interior light type.");
+  if (collection === "lights" && (![merged.intensity,merged.x,merged.y,merged.z].every(finite) || merged.intensity < 0 || merged.intensity > 2 || merged.x < 0 || merged.x > next.data.room.width || merged.y < 0 || merged.y > next.data.room.length || merged.z <= 0 || merged.z > 20)) throw new RangeError("Light intensity or position is invalid.");
+  if (collection === "lights" && !/^#[0-9a-f]{6}$/i.test(merged.color || "")) throw new TypeError("Light color must be a six-digit hex color.");
   if (collection === "materials" && merged.kind === "floor" && !INTERIOR_FLOOR_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported floor pattern.");
   if (collection === "materials" && merged.kind === "wall" && !INTERIOR_WALL_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported wall pattern.");
   if (collection === "materials" && merged.kind === "floor" && (!finite(merged.repeat ?? 1) || (merged.repeat ?? 1) <= 0 || (merged.repeat ?? 1) > 20)) throw new RangeError("Floor pattern repeat must be between 0 and 20.");
