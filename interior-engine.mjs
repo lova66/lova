@@ -317,6 +317,18 @@ export function analyzeInteriorClearances(doc, tolerance = 1e-6) {
   return {valid:collisions.length===0, checkedItems:items.length, collisionCount:collisions.length, collisions};
 }
 
+export function calculateInteriorLightingPlan(doc, options = {}) {
+  ensure(doc);
+  const targetLux=options.targetLux??300,lumensPerFixture=options.lumensPerFixture??2400,utilization=options.utilization??0.65,maintenance=options.maintenance??0.8,powerPerFixture=options.powerPerFixture??24;
+  if(!finite(targetLux)||targetLux<50||targetLux>1500)throw new RangeError("Target illuminance must be between 50 and 1500 lux.");
+  if(!finite(lumensPerFixture)||lumensPerFixture<100||lumensPerFixture>100000)throw new RangeError("Fixture lumens must be between 100 and 100000.");
+  if(!finite(utilization)||utilization<=0||utilization>1)throw new RangeError("Utilization factor must be greater than 0 and at most 1.");
+  if(!finite(maintenance)||maintenance<=0||maintenance>1)throw new RangeError("Maintenance factor must be greater than 0 and at most 1.");
+  if(!finite(powerPerFixture)||powerPerFixture<0||powerPerFixture>5000)throw new RangeError("Fixture power must be between 0 and 5000 watts.");
+  const area=doc.data.room.width*doc.data.room.length,requiredLumens=area*targetLux/(utilization*maintenance),requiredFixtures=Math.ceil(requiredLumens/lumensPerFixture),existingFixtures=doc.data.lights.length,additionalFixtures=Math.max(0,requiredFixtures-existingFixtures),plannedLumens=requiredFixtures*lumensPerFixture*utilization*maintenance,achievedLux=plannedLumens/area;
+  return {area,targetLux,lumensPerFixture,utilization,maintenance,powerPerFixture,requiredLumens,requiredFixtures,existingFixtures,additionalFixtures,achievedLux,totalPowerWatts:requiredFixtures*powerPerFixture};
+}
+
 export function calculateInteriorRugTakeoff(doc, options = {}) {
   ensure(doc);
   const rollWidth=options.rollWidth??4,rollWastePercent=options.rollWastePercent??10;
