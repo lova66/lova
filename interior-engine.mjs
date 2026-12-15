@@ -114,6 +114,29 @@ export function updateInteriorItem(doc, collection, id, patch) {
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
+export function buildInteriorIsometricScene(doc) {
+  ensure(doc);
+  const project = (x,y,z=0) => ({ x: 500 + (x-y)*42, y: 135 + (x+y)*21 - z*42 });
+  const pointList = points => points.map(([x,y,z]) => project(x,y,z));
+  const faces = [];
+  const room = doc.data.room, width=room.width, length=room.length, height=room.wallHeight || 2.8;
+  faces.push({id:"room-floor",kind:"floor",label:"الأرضية",fill:doc.data.materials.find(x=>x.kind==="floor")?.color||"#d8c8ad",points:pointList([[0,0,0],[width,0,0],[width,length,0],[0,length,0]])});
+  faces.push({id:"room-wall-back",kind:"wall",label:"الجدار الخلفي",fill:doc.data.materials.find(x=>x.kind==="wall")?.color||"#eee9df",points:pointList([[0,0,0],[width,0,0],[width,0,height],[0,0,height]])});
+  faces.push({id:"room-wall-side",kind:"wall",label:"الجدار الجانبي",fill:"#d6d0c4",points:pointList([[0,0,0],[0,length,0],[0,length,height],[0,0,height]])});
+  for (const rug of doc.data.rugs) faces.push({id:rug.id,kind:"rug",label:rug.name,fill:rug.color||"#b8a58d",points:pointList([[rug.x,rug.y,.025],[rug.x+rug.width,rug.y,.025],[rug.x+rug.width,rug.y+rug.depth,.025],[rug.x,rug.y+rug.depth,.025]])});
+  for (const item of doc.data.objects) {
+    const angle=(item.rotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle),cx=item.x+item.width/2,cy=item.y+item.depth/2;
+    const corner=(dx,dy,z)=>{const x=cx+dx*c-dy*sn,y=cy+dx*sn+dy*c;return [x,y,z]};
+    const z=Number(item.height)||.8,x=item.width/2,y=item.depth/2;
+    const p=[corner(-x,-y,0),corner(x,-y,0),corner(x,y,0),corner(-x,y,0)];
+    const top=p.map(q=>[q[0],q[1],z]),color=item.properties?.color||(item.type==="furniture"?"#687747":item.type==="fixture"?"#9db9c7":"#e98235");
+    faces.push({id:item.id,kind:"object-side",label:item.name,fill:"#59663f",points:pointList([p[1],p[2],top[2],top[1]])});
+    faces.push({id:item.id,kind:"object-front",label:item.name,fill:"#7f8e5d",points:pointList([p[2],p[3],top[3],top[2]])});
+    faces.push({id:item.id,kind:"object-top",label:item.name,fill:color,points:pointList(top)});
+  }
+  return { projection:"isometric", faces, room:{width,length,height} };
+}
+
 export function calculateInteriorAreas(doc) {
   ensure(doc);
   const floor = doc.data.room.width * doc.data.room.length;

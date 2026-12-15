@@ -132,3 +132,13 @@ test("interior lights can be added, positioned, colored, adjusted and removed th
  assert.throws(()=>updateInteriorItem(doc,"lights","pendant-1",{intensity:3}),/Light intensity/);
  assert.throws(()=>updateInteriorItem(doc,"lights","pendant-1",{x:9}),/Light intensity or position/);
 });
+
+
+test("isometric interior scene contains room walls, floor, rugs and raised furniture faces",()=>{
+ let doc=createInteriorModel({id:"interior-isometric",roomWidth:5,roomLength:6});
+ doc=addInteriorObject(doc,{id:"cabinet-iso",type:"furniture",name:"خزانة",x:1,y:1,width:1,depth:.5,height:2.1});
+ doc=addInteriorRug(doc,{id:"rug-iso",name:"سجادة",x:2,y:2,width:1.5,depth:2});
+ const scene=buildInteriorIsometricScene(doc);assert.equal(scene.projection,"isometric");assert.equal(scene.room.height,2.8);
+ assert.ok(scene.faces.some(x=>x.kind==="floor"));assert.ok(scene.faces.some(x=>x.kind==="wall"));assert.ok(scene.faces.some(x=>x.kind==="rug"&&x.id==="rug-iso"));assert.equal(scene.faces.filter(x=>x.id==="cabinet-iso").length,3);
+ const top=scene.faces.find(x=>x.kind==="object-top");assert.ok(top.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+});
