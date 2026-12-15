@@ -41,3 +41,13 @@ test("Photo Studio supports non-destructive brush strokes and a paint-only erase
  assert.match(photo,/photoModel\.paintStrokes\.pop\(\)/);
  assert.match(photo,/photoModel\.paintStrokes=\[\]/);
 });
+
+test("Photo Studio offers export-consistent color filter presets",()=>{
+ assert.match(photo,/مرشح لوني للصورة/);
+ assert.match(photo,/\["grayscale","أبيض وأسود"\]/);
+ assert.match(photo,/\["sepia","بني كلاسيكي"\]/);
+ assert.match(photo,/\["invert","ألوان معكوسة"\]/);
+ assert.match(photo,/function applyPhotoFilterPreset\(imageData,preset\)/);
+ assert.match(photo,/applyPhotoFilterPreset\(adjusted,photoModel\.filterPreset\|\|"none"\)/);
+ assert.match(photo,/filterPreset\.addEventListener\("change"/);
+});
