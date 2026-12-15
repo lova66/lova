@@ -539,10 +539,22 @@ function showDrafting(){
   if(command==="ZOOM"&&parts[0]?.toUpperCase()==="EXTENTS"){fitDrawing();setStatus("تم ملاءمة حدود الرسم ضمن مساحة العرض.");}
   else if(command==="UNDO"){restore(historyIndex-1);}
   else if(command==="REDO"){restore(historyIndex+1);}
+  else if(["MOVE","COPY","ROTATE","SCALE","MIRROR","OFFSET"].includes(command)){
+   if(!selectedId)throw new Error("حدد عنصرًا أولًا.");
+   const expected={MOVE:2,COPY:2,ROTATE:1,SCALE:1,MIRROR:2,OFFSET:1}[command];
+   if(values.length!==expected||!values.every(Number.isFinite))throw new Error("عدد القيم المدخلة غير صحيح لهذا الأمر.");
+   if(command==="MOVE")draftingDocument=translateDraftingEntity(draftingDocument,selectedId,values[0],values[1]);
+   if(command==="COPY"){draftingDocument=duplicateDraftingEntity(draftingDocument,selectedId,values[0],values[1]);selectedId=draftingDocument.data.entities.at(-1).id;}
+   if(command==="ROTATE")draftingDocument=rotateDraftingEntity(draftingDocument,selectedId,values[0]);
+   if(command==="SCALE")draftingDocument=scaleDraftingEntity(draftingDocument,selectedId,values[0]);
+   if(command==="MIRROR")draftingDocument=mirrorDraftingEntity(draftingDocument,selectedId,parts[0].toLowerCase(),values[1]);
+   if(command==="OFFSET"){draftingDocument=offsetDraftingLine(draftingDocument,selectedId,values[0]);selectedId=draftingDocument.data.entities.at(-1).id;}
+   checkpoint();render();renderLayers();renderProperties();save();setStatus("تم تنفيذ "+command+" على العنصر المحدد.");
+  }
   else if(command==="DELETE"||command==="ERASE"){if(!selectedId)throw new Error("حدد عنصرًا أولًا.");draftingDocument=removeDraftingEntity(draftingDocument,selectedId);selectedId="";checkpoint();render();renderLayers();renderProperties();save();}
   else {
    const specs={LINE:{count:4,type:"line"},RECTANGLE:{count:4,type:"rectangle"},RECT:{count:4,type:"rectangle"},CIRCLE:{count:3,type:"ellipse"}};
-   const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, RECT, CIRCLE, ZOOM EXTENTS, UNDO, REDO, DELETE.");
+   const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, CIRCLE, MOVE, COPY, ROTATE, SCALE, MIRROR, OFFSET, ZOOM EXTENTS, UNDO, REDO, DELETE.");
    if(values.length!==spec.count||!values.every(Number.isFinite))throw new Error("عدد الإحداثيات غير صحيح أو يحتوي قيمة غير رقمية.");
    const [x,y,a,b]=values;let entity;
    if(spec.type==="line")entity={type:"line",x,y,x2:a,y2:b};
