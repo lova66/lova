@@ -21,7 +21,7 @@ test("software references use original names and cover all 24 specialties",()=>{
  const end=js.indexOf("const previewPrograms=",start);
  const catalog=js.slice(start,end);
  for(const key of keys)assert.ok(catalog.includes(key),key);
- for(const name of ["AutoCAD","Autodesk Revit","SketchUp","FreeCAD","Inkscape","GIMP","KiCad","QGIS","Godot Engine","Kdenlive"])assert.ok(catalog.includes(name),name);
+ for(const name of ["AutoCAD","Revit","SketchUp","3ds Max","Adobe Photoshop","Adobe Illustrator","KiCad","QGIS","Godot","DaVinci Resolve"])assert.ok(catalog.includes(name),name);
  assert.match(html,/id="softwareNames"/);
 });
 test("program controls and software reference adapt to narrow screens",()=>{
