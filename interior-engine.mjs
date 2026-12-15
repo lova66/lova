@@ -90,6 +90,27 @@ export function addInteriorObject(doc, item) {
   next.data.objects.push({ id, type: item.type, name: item.name || item.type, x, y, width, depth, height: finite(item.height) && item.height > 0 ? item.height : 0.8, rotation: finite(item.rotation) ? item.rotation : 0, materialId: item.materialId || null, properties: clone(item.properties || {}) });
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
+export function addInteriorKitchenRun(doc, options = {}) {
+  ensure(doc);
+  const startX=options.startX??0,wallY=options.wallY??0,depth=options.depth??0.6;
+  const modules=options.modules??[
+    {name:"وحدة ثلاجة",width:0.75,height:2.1,kind:"fixture"},
+    {name:"خزانة سفلية مع مغسلة",width:0.9,height:0.9,kind:"furniture"},
+    {name:"خزانة أدراج وتحضير",width:0.6,height:0.9,kind:"furniture"},
+    {name:"خزانة موقد وفرن",width:0.9,height:0.9,kind:"fixture"},
+    {name:"خزانة تخزين",width:0.6,height:0.9,kind:"furniture"}
+  ];
+  if(!finite(startX)||!finite(wallY)||!finite(depth)||startX<0||wallY<0||depth<=0||!Array.isArray(modules)||modules.length===0)throw new RangeError("Kitchen run dimensions and modules are invalid.");
+  let next=clone(doc),cursor=startX;
+  for(const [index,module] of modules.entries()){
+    if(!module||!["furniture","fixture"].includes(module.kind||"furniture")||!finite(module.width)||module.width<=0)throw new TypeError("Kitchen module width and type are invalid.");
+    const width=module.width,type=module.kind||"furniture",height=finite(module.height)&&module.height>0?module.height:(type==="fixture"?2.1:0.9);
+    const item={id:module.id||"kitchen-module-"+(next.data.objects.length+1),type,name:module.name||"وحدة مطبخ "+(index+1),x:cursor,y:wallY,width,depth,height,properties:{color:module.color||"#b8a17e",finish:module.finish||"laminate",zone:"kitchen"}};
+    next=addInteriorObject(next,item);cursor+=width;
+  }
+  return next;
+}
+
 export function addInteriorRug(doc, rug) {
   ensure(doc);
   if (!rug || typeof rug.name !== "string" || !rug.name.trim()) throw new TypeError("Rug name is required.");
