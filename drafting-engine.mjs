@@ -141,8 +141,15 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
     if(finite(item.x)&&finite(item.y))candidates.push({x:item.x,y:item.y,kind:"endpoint"});if(item.type==="arc"){for(const angle of [item.startAngle,item.endAngle]){const radians=angle*Math.PI/180;candidates.push({x:item.cx+item.radius*Math.cos(radians),y:item.cy+item.radius*Math.sin(radians),kind:"endpoint"})}candidates.push({x:item.cx,y:item.cy,kind:"center"})}if(typeof item.path==="string"){for(const match of item.path.matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g))candidates.push({x:Number(match[1]),y:Number(match[2]),kind:"vertex"})}
     if(finite(item.x2)&&finite(item.y2))candidates.push({x:item.x2,y:item.y2,kind:"endpoint"});
     if(finite(item.x)&&finite(item.y)&&finite(item.x2)&&finite(item.y2))candidates.push({x:(item.x+item.x2)/2,y:(item.y+item.y2)/2,kind:"midpoint"});
-    if(finite(item.width)&&finite(item.height))candidates.push({x:item.x+item.width,y:item.y,kind:"corner"},{x:item.x,y:item.y+item.height,kind:"corner"},{x:item.x+item.width,y:item.y+item.height,kind:"corner"},{x:item.x+item.width/2,y:item.y+item.height/2,kind:"center"});
+    if(finite(item.width)&&finite(item.height)){
+      candidates.push({x:item.x+item.width,y:item.y,kind:"corner"},{x:item.x,y:item.y+item.height,kind:"corner"},{x:item.x+item.width,y:item.y+item.height,kind:"corner"},{x:item.x+item.width/2,y:item.y+item.height/2,kind:"center"});
+      if(item.type==="ellipse"){const cx=item.x+item.width/2,cy=item.y+item.height/2,rx=Math.abs(item.width/2),ry=Math.abs(item.height/2);candidates.push({x:cx+rx,y:cy,kind:"quadrant"},{x:cx,y:cy+ry,kind:"quadrant"},{x:cx-rx,y:cy,kind:"quadrant"},{x:cx,y:cy-ry,kind:"quadrant"})}
+    }
     for(const candidate of candidates){const distance=Math.hypot(point.x-candidate.x,point.y-candidate.y);if(distance<best){best=distance;nearest={...candidate,entityId:item.id,distance}}}
+    if(item.type==="line"){
+      const dx=item.x2-item.x,dy=item.y2-item.y,length2=dx*dx+dy*dy;
+      if(length2>1e-12){const t=Math.max(0,Math.min(1,((point.x-item.x)*dx+(point.y-item.y)*dy)/length2)),projection={x:item.x+t*dx,y:item.y+t*dy},distance=Math.hypot(point.x-projection.x,point.y-projection.y);if(distance<best){best=distance;nearest={...projection,kind:"nearest",entityId:item.id,distance}}}
+    }
   }
   const lines=doc.data.entities.filter(item=>item.type==="line"&&item.id!==excludeEntityId&&doc.data.layers.find(layer=>layer.id===item.layerId)?.visible!==false);
   for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
