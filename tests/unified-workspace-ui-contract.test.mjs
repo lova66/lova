@@ -52,14 +52,16 @@ test("unified workspace includes a visible home route and dedicated contextual i
 });
 
 
-test("program switcher and drawing tools live in the right rail, not the central editing viewport", () => {
-  const right = html.slice(html.indexOf('class="workspace-inspector"'), html.indexOf('</aside>', html.indexOf('class="workspace-inspector"')));
+test("program switcher and drawing tools live in the left tool rail, not the central editing viewport", () => {
+  const toolsRail = html.slice(html.indexOf('class="workspace-inspector"'), html.indexOf('</aside>', html.indexOf('class="workspace-inspector"')));
+  const projectRail = html.slice(html.indexOf('class="work-sidebar"'), html.indexOf('</aside>', html.indexOf('class="work-sidebar"')));
   const center = html.slice(html.indexOf('<section class="work-main"'), html.indexOf('<aside class="workspace-inspector"'));
-  assert.ok(right.indexOf('class="workspace-switcher"') < right.indexOf('class="draw-tool-drawer"'));
+  assert.ok(toolsRail.indexOf('class="workspace-switcher"') < toolsRail.indexOf('class="draw-tool-drawer"'));
+  assert.match(projectRail, /ملفات المشروع والتنقل/);
   assert.match(html, /class="workspace-topbar"/);
   assert.match(html, /class="workspace-bottom-bar"/);
   assert.doesNotMatch(center, /workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
-  assert.match(css, /grid-template-areas:"topbar topbar topbar" "tools canvas inspector"/);
+  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "tools canvas inspector"/);
 });
 
 
@@ -82,4 +84,13 @@ test("Model A makes both side rails independently collapsible and keeps program 
   assert.match(html, /class="workspace-rail-fold" open/);
   assert.ok(right.indexOf('class="workspace-switcher"') < right.indexOf('class="draw-tool-drawer"'));
   assert.match(css, /\.workbench:has\(\.workspace-inspector \.workspace-rail-fold:not\(\[open\]\)\)/);
+});
+
+
+test("laptop IDE layout uses the requested 1920px and 1366px side rail widths", () => {
+  assert.match(css, /grid-template-columns:340px minmax\(0,1fr\) 340px/);
+  assert.match(css, /grid-template-columns:260px minmax\(0,1fr\) 260px/);
+  assert.match(html, /class="workspace-specialty-tabs"/);
+  assert.match(html, /id="workspaceCursorX"/);
+  assert.match(html, /id="workspaceCursorY"/);
 });
