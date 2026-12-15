@@ -43,3 +43,5 @@ test("Render studio accepts an environment panorama for image-based lighting",()
 test("Texture controls support scaling and restore each selected element material settings",()=>{assert.match(studio,/renderTextureScale/);assert.match(studio,/textureScale:Number\(textureScale\.value\)/);assert.match(studio,/materialElement\.addEventListener\("change"/);assert.match(studio,/item\.properties\?\.textureScale/)});
 
 test("Render materials expose transmission and index of refraction",()=>{assert.match(studio,/renderTransmission/);assert.match(studio,/renderIor/);assert.match(studio,/transmission:Number\(transmission\.value\)/);assert.match(studio,/ior:Number\(ior\.value\)/);assert.match(studio,/transmission:face\.transmission/)});
+
+test("Material presets assign physically based defaults including glass refraction",()=>{assert.match(studio,/pbrDefaults=\{concrete:\{roughness:\.88,pattern:"concrete"\}/);assert.match(studio,/glass:\{roughness:\.05,metalness:0,transmission:\.96,ior:1\.52\}/);assert.match(studio,/timber:\{roughness:\.68,pattern:"wood"\}/);assert.match(studio,/metal:\{roughness:\.28,metalness:\.85\}/)});
