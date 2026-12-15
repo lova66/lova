@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap,moveInteriorFurnitureAssembly,addInteriorDecorItem,addSketchUpLight,updateSketchUpLight,removeSketchUpLight,distributeInteriorCeilingLights} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,addInteriorOpeningAssembly,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap,moveInteriorFurnitureAssembly,addInteriorDecorItem,addSketchUpLight,updateSketchUpLight,removeSketchUpLight,distributeInteriorCeilingLights} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -255,4 +255,24 @@ test("Interior ceiling lighting distributes a validated grid across room bounds"
  assert.equal(validateSketchUpModel(model).valid,true);
  assert.throws(()=>distributeInteriorCeilingLights(room,{rows:0}),/غير صالحة/);
  assert.throws(()=>distributeInteriorCeilingLights(room,{rows:2,columns:2,margin:4}),/الهامش/);
+});
+
+test("Interior door and window openings accept editable frames, leaves, handles and glazing",()=>{
+ let model=addInteriorSketchUpRoom(createSketchUpModel(),{width:6,depth:5,height:3});
+ const north=model.entities.find(e=>e.id.startsWith("interior-wall-north-"));
+ const door=cutInteriorSketchUpWallOpening(model,north.id,{type:"door",offset:1,width:1,height:2.2});
+ const doorAssembly=addInteriorOpeningAssembly(door.model,door.opening,{frameColor:"#76513b",leafColor:"#bd9563"});
+ assert.equal(doorAssembly.parts.length,5);
+ assert.ok(doorAssembly.model.entities.some(e=>e.id.endsWith("door-leaf")));
+ assert.ok(doorAssembly.model.entities.some(e=>e.id.endsWith("door-handle")));
+ assert.equal(validateSketchUpModel(doorAssembly.model).valid,true);
+ const south=door.model.entities.find(e=>e.id.startsWith("interior-wall-south-"));
+ const window=cutInteriorSketchUpWallOpening(door.model,south.id,{type:"window",offset:1.5,width:1.4,height:1.2,sillHeight:.9});
+ const windowAssembly=addInteriorOpeningAssembly(window.model,window.opening,{glassColor:"#91c9df"});
+ assert.equal(windowAssembly.parts.length,6);
+ assert.ok(windowAssembly.model.entities.some(e=>e.id.endsWith("window-glass")));
+ assert.ok(windowAssembly.model.entities.some(e=>e.id.endsWith("window-mullion")));
+ assert.equal(validateSketchUpModel(windowAssembly.model).valid,true);
+ assert.throws(()=>addInteriorOpeningAssembly(door.model,{...door.opening,width:0}),/سماكة/);
+ assert.throws(()=>addInteriorOpeningAssembly(door.model,door.opening,{frameColor:"red"}),/لون/);
 });
