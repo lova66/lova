@@ -36,3 +36,23 @@ export function calculatePhotoHistogram(imageData, bins=256){
  const samples=red.reduce((sum,value)=>sum+value,0);
  return{bins,red:Array.from(red),green:Array.from(green),blue:Array.from(blue),luminance:Array.from(luminance),samples,clippedShadows,clippedHighlights,shadowClipPercent:samples?clippedShadows/samples*100:0,highlightClipPercent:samples?clippedHighlights/samples*100:0};
 }
+
+
+/**
+ * Apply percentile-based per-channel auto levels without mutating the source.
+ * Transparent pixels are ignored while estimating channel endpoints.
+ */
+export function applyPhotoAutoLevels(imageData,{blackPoint=0.005,whitePoint=0.995}={}){
+ if(!imageData?.data||!Number.isInteger(imageData.width)||!Number.isInteger(imageData.height)||imageData.width<=0||imageData.height<=0||imageData.data.length!==imageData.width*imageData.height*4)throw new TypeError("A valid RGBA image buffer is required.");
+ if(!finite(blackPoint)||!finite(whitePoint)||blackPoint<0||blackPoint>=whitePoint||whitePoint>1||blackPoint>0.1||whitePoint<0.9)throw new RangeError("Auto-level percentile bounds are invalid.");
+ const histograms=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];let samples=0;
+ for(let i=0;i<imageData.data.length;i+=4){if(imageData.data[i+3]===0)continue;samples++;for(let c=0;c<3;c++)histograms[c][imageData.data[i+c]]++}
+ const endpoints=histograms.map(histogram=>{
+  if(!samples)return[0,255];
+  const find=percentile=>{const target=Math.floor((samples-1)*percentile);let cumulative=0;for(let value=0;value<256;value++){cumulative+=histogram[value];if(cumulative>target)return value}return 255};
+  return[find(blackPoint),find(whitePoint)];
+ });
+ const data=new Uint8ClampedArray(imageData.data);
+ for(let c=0;c<3;c++){const[low,high]=endpoints[c];if(high-low<8)continue;const scale=255/(high-low);for(let i=c;i<data.length;i+=4)if(data[i+3]!==0)data[i+c]=clamp((data[i+c]-low)*scale,0,255)}
+ return{data,width:imageData.width,height:imageData.height,endpoints};
+}
