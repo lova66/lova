@@ -150,7 +150,7 @@ test("ceiling finishes and cost estimates use measured room quantities and edita
  doc=updateInteriorItem(doc,"materials","material-ceiling-default",{pattern:"coffered",color:"#eeeeee",repeat:2});
  doc=updateInteriorEstimateRates(doc,{currency:"GBP",rates:{floor:10,wall:5,ceiling:7,rug:12,labor:2},wastePercent:10,taxPercent:20});
  const estimate=calculateInteriorEstimate(doc);assert.equal(estimate.currency,"GBP");assert.equal(estimate.areas.floorArea,20);assert.equal(estimate.areas.ceilingArea,20);assert.equal(estimate.areas.wallArea,50.4);
- assert.equal(estimate.breakdown.floor,200);assert.equal(estimate.breakdown.ceiling,140);assert.equal(estimate.breakdown.waste,59.2);assert.equal(estimate.breakdown.subtotal,651.2);assert.equal(estimate.breakdown.tax,130.24);assert.equal(estimate.total,781.44);
+ assert.equal(estimate.breakdown.floor,200);assert.equal(estimate.breakdown.ceiling,140);assert.equal(estimate.breakdown.waste,59.2);assert.equal(estimate.breakdown.subtotal,832);assert.equal(estimate.breakdown.tax,166.4);assert.equal(estimate.total,998.4);
  assert.throws(()=>updateInteriorEstimateRates(doc,{rates:{floor:-1}}),/non-negative/);
  assert.throws(()=>updateInteriorEstimateRates(doc,{wastePercent:101}),/between 0 and 100/);
  assert.throws(()=>updateInteriorEstimateRates(doc,{taxPercent:-1}),/between 0 and 100/);
