@@ -53,6 +53,7 @@ jobs:
           node --input-type=module --check < photoreal-path-tracer.mjs
           node --input-type=module --check < photoreal-render-worker.mjs
           node --input-type=module --check < architecture-environment.mjs
+          node --input-type=module --check < architecture-site-engine.mjs
           node --input-type=module --check < model-making-engine.mjs
           node --input-type=module --check < interior-engine.mjs
           node --input-type=module --check < interior-cad-engine.mjs
@@ -109,6 +110,7 @@ jobs:
           node --test tests/architecture-bim.test.mjs
           node --test tests/architecture-sheets.test.mjs
           node --test tests/architecture-environment.test.mjs
+          node --test tests/architecture-site-engine.test.mjs
           node --test tests/model-making-engine.test.mjs
           node --test tests/interior-engine.test.mjs
           node --test tests/interior-cad-engine.test.mjs tests/interior-cad-ui.test.mjs
