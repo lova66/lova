@@ -27,6 +27,6 @@ test("photo histogram reports clipped shadows and highlights while ignoring tran
  assert.equal(histogram.samples,3);
  assert.equal(histogram.clippedShadows,1);
  assert.equal(histogram.clippedHighlights,1);
- assert.equal(histogram.shadowClipPercent,100/3);
- assert.equal(histogram.highlightClipPercent,100/3);
+ assert.ok(Math.abs(histogram.shadowClipPercent-100/3)<1e-10);
+ assert.ok(Math.abs(histogram.highlightClipPercent-100/3)<1e-10);
 });
