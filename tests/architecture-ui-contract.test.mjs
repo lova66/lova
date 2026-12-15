@@ -485,6 +485,12 @@ test("Interior floor pattern orientation is rendered from the saved layout",asyn
  assert.match(source,/floorMaterial\.layout\|\|\{\}/);
  assert.match(source,/patternTransform.*floorLayout\.orientation/);assert.match(source,/floorLayout\.installation==="diagonal"\?45:0/);assert.match(source,/floorLayout\.installation==="herringbone"/);
 });
+test("Interior Studio exposes the working lighting fixture calculator",async()=>{
+ const source=await read("specialty-tools.js");
+ for(const token of ["شدة الإضاءة المستهدفة باللوكس","التدفق الضوئي للمصباح باللومن","معامل الاستفادة","معامل الصيانة","قدرة المصباح بالواط","حساب عدد وحدات الإنارة","calculateInteriorLightingPlan"])assert.ok(source.includes(token),"missing lighting plan control: "+token);
+ const engine=await read("interior-engine.mjs");assert.match(engine,/export function calculateInteriorLightingPlan/);
+});
+
 test("Interior Studio exposes tested rug and moquette roll and tile takeoff controls",async()=>{
  const source=await read("specialty-tools.js");
  for(const token of ["عرض لفة الموكيت بالمتر","هدر قص الموكيت بالمئة","عرض بلاطة الموكيت بالمتر","طول بلاطة الموكيت بالمتر","عدد بلاطات الموكيت في العبوة","حساب قص الموكيت والسجاد","تصدير حصر السجاد والموكيت CSV","calculateInteriorRugTakeoff"])assert.ok(source.includes(token),"missing rug takeoff feature: "+token);
