@@ -39,3 +39,5 @@ test("Architectural visualization integrates a CPU path tracer and exports its r
 test("Render workbench provides independent procedural surface texture controls",()=>{assert.match(studio,/renderTexturePattern/);assert.match(studio,/عروق خشب/);assert.match(studio,/خرسانة دقيقة/);assert.match(studio,/رخام بعروق/);assert.match(studio,/pattern:texturePattern\.value/)});
 
 test("Render studio accepts an environment panorama for image-based lighting",()=>{assert.match(studio,/renderEnvironmentMap/);assert.match(studio,/createImageBitmap/);assert.match(studio,/environmentMapPixels/);assert.match(studio,/environmentMap:\{width:environmentMapWidth,height:environmentMapHeight,pixels:mapPixels\.buffer\}/)});
+
+test("Texture controls support scaling and restore each selected element material settings",()=>{assert.match(studio,/renderTextureScale/);assert.match(studio,/textureScale:Number\(textureScale\.value\)/);assert.match(studio,/materialElement\.addEventListener\("change"/);assert.match(studio,/item\.properties\?\.textureScale/)});
