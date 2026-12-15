@@ -28,3 +28,5 @@ test("CPU path tracer rejects empty and oversized geometry and clamps render qua
  const low=renderPathTracedImage({triangles,width:8,height:8,samples:0,bounces:0});
  assert.equal(low.width,32);assert.equal(low.height,32);assert.equal(low.samples,1);assert.equal(low.bounces,1);
 });
+
+test("Procedural material patterns alter the path-traced image",()=>{const base={triangles:triangles.map(t=>({...t,material:{...t.material,pattern:"none"}})),width:40,height:28,samples:1,bounces:2,seed:9};const wood=renderPathTracedImage({...base,triangles:base.triangles.map(t=>({...t,material:{...t.material,pattern:"wood"}}))});const plain=renderPathTracedImage(base);assert.notDeepEqual(wood.pixels,plain.pixels)});
