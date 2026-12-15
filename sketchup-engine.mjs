@@ -97,6 +97,22 @@ export function updateSketchUpLight(model,id,patch={}) {
  const updated={directionX:0,directionY:0,directionZ:-1,coneAngle:35,...light,...patch};if(!["point","spot","ambient"].includes(updated.type)||![updated.x,updated.y,updated.z,updated.intensity,updated.range,updated.directionX,updated.directionY,updated.directionZ,updated.coneAngle].every(finite)||Math.hypot(updated.directionX,updated.directionY,updated.directionZ)<.0001||updated.coneAngle<5||updated.coneAngle>85||updated.intensity<0||updated.intensity>10||updated.range<=0||updated.range>100||!/^#[0-9a-f]{6}$/i.test(updated.color||""))throw new RangeError("إعدادات الضوء غير صالحة.");
  updated.name=String(updated.name||"مصدر ضوء").slice(0,80);Object.assign(light,updated);next.revision++;return next;
 }
+export function distributeInteriorCeilingLights(model,{rows=2,columns=3,margin=.5,type="point",color="#fff0c2",intensity=2,range=6,ceilingOffset=.12}={}) {
+ const floor=model.entities.find(e=>e.id.startsWith("interior-room-floor-"));
+ const walls=model.entities.filter(e=>e.name?.startsWith("جدار"));
+ if(!floor||walls.length<1)throw new Error("أنشئ غرفة داخلية قبل توزيع إضاءة السقف.");
+ if(!Number.isInteger(rows)||!Number.isInteger(columns)||rows<1||rows>8||columns<1||columns>8||!finite(margin)||margin<0||!finite(ceilingOffset)||ceilingOffset<0||!["point","spot"].includes(type))throw new RangeError("إعدادات توزيع الإضاءة غير صالحة.");
+ const floorBounds=sketchUpWorldBounds(floor),wallBounds=walls.map(sketchUpWorldBounds),ceilingZ=Math.min(...wallBounds.map(b=>b.maxZ))-ceilingOffset,width=floorBounds.maxX-floorBounds.minX,depth=floorBounds.maxY-floorBounds.minY;
+ if(margin*2>=width||margin*2>=depth||ceilingZ<=floorBounds.maxZ)throw new RangeError("الهامش أو ارتفاع السقف لا يسمح بتوزيع الإضاءة.");
+ let next=model;
+ for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
+  const x=columns===1?(floorBounds.minX+floorBounds.maxX)/2:floorBounds.minX+margin+(width-2*margin)*column/(columns-1);
+  const y=rows===1?(floorBounds.minY+floorBounds.maxY)/2:floorBounds.minY+margin+(depth-2*margin)*row/(rows-1);
+  next=addSketchUpLight(next,{id:"interior-ceiling-light-"+(next.revision+1),type,name:"إضاءة سقف "+(row+1)+"-"+(column+1),x,y,z:ceilingZ,color,intensity,range,directionZ:-1,coneAngle:38});
+ }
+ return next;
+}
+
 export function removeSketchUpLight(model,id) {
  const next=clone(model),index=(next.lights||[]).findIndex(light=>light.id===id);if(index<0)throw new Error("مصدر الضوء غير موجود.");
  next.lights.splice(index,1);next.revision++;return next;
