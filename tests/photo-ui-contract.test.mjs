@@ -25,3 +25,18 @@ test("Photography Studio exposes percentile auto levels as an export-consistent 
  assert.match(photo,/if\(preset==="auto-levels"\)return applyPhotoAutoLevels\(imageData\)/);
  assert.match(source,/applyPhotoAutoLevels/);
 });
+
+
+test("Photography Studio exposes independent shadow, midtone and highlight controls",()=>{
+ assert.match(photo,/shadows:\["الظلال",-100,100,1\]/);
+ assert.match(photo,/midtones:\["الدرجات المتوسطة",-100,100,1\]/);
+ assert.match(photo,/highlights:\["الإضاءات",-100,100,1\]/);
+ assert.match(photo,/tonePoints=\[0,64\+\(settings\.shadows\|\|0\)\*\.55,128\+\(settings\.midtones\|\|0\)\*\.55,192\+\(settings\.highlights\|\|0\)\*\.55,255\]/);
+});
+
+test("Photography Studio shows RGB and luminance histogram with clipping diagnostics",()=>{
+ assert.match(photo,/photo-histogram-panel/);
+ assert.match(photo,/drawHistogram\(ctx\.getImageData\(0,0,target\.width,target\.height\)\)/);
+ assert.match(photo,/shadowClipPercent\.toFixed\(1\)/);
+ assert.match(photo,/highlightClipPercent\.toFixed\(1\)/);
+});
