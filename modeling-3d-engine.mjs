@@ -93,6 +93,64 @@ export function resetModelingModifiers(scene,id){
  object.modifierStack=[];next.revision++;return next;
 }
 
+
+export function updateModelingMaterial(scene,id,patch={}){
+ const valid=validateModelingScene(scene);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ const next=clone(scene),object=next.objects.find(o=>o.id===id);if(!object)throw new Error("Object not found.");
+ const roughness=patch.roughness??object.material.roughness??.55,metalness=patch.metalness??object.material.metalness??0;
+ if(!finite(roughness)||roughness<0||roughness>1||!finite(metalness)||metalness<0||metalness>1)throw new RangeError("Roughness and metalness must be between zero and one.");
+ if(patch.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(patch.color))throw new TypeError("Invalid material color.");
+ object.material={...object.material,...patch,roughness,metalness};next.revision++;return next;
+}
+export function updateModelingLighting(scene,light={}){
+ const next=clone(scene),value={id:light.id||"key-light",type:light.type||"directional",intensity:light.intensity??1,color:light.color||"#fff2d6",x:light.x??-1,y:light.y??-1,z:light.z??2};
+ if(!["directional","ambient"].includes(value.type)||![value.intensity,value.x,value.y,value.z].every(finite)||value.intensity<0||value.intensity>5||![value.color].every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw new TypeError("Invalid lighting configuration.");
+ next.lighting=value;next.revision++;return next;
+}
+export function updateModelingCamera(scene,camera={}){
+ const current=scene.camera||{projection:"orthographic",x:6,y:-8,z:6,zoom:1};
+ const nextCamera={...current,...camera};
+ if(!["orthographic","perspective"].includes(nextCamera.projection)||![nextCamera.x,nextCamera.y,nextCamera.z,nextCamera.zoom].every(finite)||nextCamera.zoom<.1||nextCamera.zoom>10)throw new TypeError("Invalid camera configuration.");
+ const next=clone(scene);next.camera=nextCamera;next.revision++;return next;
+}
+export function setModelingKeyframe(scene,id,frame,transform){
+ if(!Number.isInteger(frame)||frame<0||frame>100000)throw new RangeError("Frame must be a non-negative integer.");
+ const valid=validateModelingScene(scene);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ const object=scene.objects.find(o=>o.id===id);if(!object)throw new Error("Object not found.");
+ const keys=["x","y","z","rx","ry","rz","sx","sy","sz"],value={};for(const key of keys){value[key]=transform?.[key]??object.transform[key];if(!finite(value[key])||(key[0]==="s"&&value[key]<=0))throw new TypeError("Invalid keyframe transform.");}
+ const next=clone(scene),target=next.objects.find(o=>o.id===id);target.keyframes=target.keyframes||[];target.keyframes=target.keyframes.filter(k=>k.frame!==frame);target.keyframes.push({frame,transform:value});target.keyframes.sort((a,b)=>a.frame-b.frame);next.revision++;return next;
+}
+export function evaluateModelingTimeline(scene,frame){
+ if(!finite(frame)||frame<0)throw new RangeError("Timeline frame must be non-negative.");
+ const next=clone(scene);next.objects=next.objects.map(object=>{const keys=(object.keyframes||[]).slice().sort((a,b)=>a.frame-b.frame);if(!keys.length)return object;let a=keys[0],b=keys[keys.length-1];if(frame<=a.frame)b=a;else if(frame>=b.frame)a=b;else{for(let i=0;i<keys.length-1;i++)if(frame>=keys[i].frame&&frame<=keys[i+1].frame){a=keys[i];b=keys[i+1];break;}}const span=b.frame-a.frame,t=span?Math.max(0,Math.min(1,(frame-a.frame)/span)):0;const transform={};for(const key of ["x","y","z","rx","ry","rz","sx","sy","sz"])transform[key]=a.transform[key]+(b.transform[key]-a.transform[key])*t;return {...object,transform};});next.currentFrame=frame;return next;
+}
+export function importModelingObj(source,{name="Imported OBJ",id="imported-obj",color="#78875b"}={}){
+ if(typeof source!=="string"||source.length>20_000_000)throw new TypeError("OBJ source must be text under 20 MB.");
+ const vertices=[],faces=[];for(const raw of source.split(/\r?\n/)){const line=raw.trim();if(line.startsWith("v ")){const p=line.split(/\s+/).slice(1,4).map(Number);if(p.length!==3||!p.every(finite))throw new TypeError("Invalid OBJ vertex.");vertices.push({x:p[0],y:p[1],z:p[2]});}else if(line.startsWith("f ")){const refs=line.split(/\s+/).slice(1).map(token=>{const n=Number(token.split("/")[0]);if(!Number.isInteger(n)||n===0)throw new TypeError("Invalid OBJ face index.");return n>0?n-1:vertices.length+n;});if(refs.length<3||refs.some(i=>i<0||i>=vertices.length))throw new TypeError("OBJ face references an invalid vertex.");faces.push(refs);}}
+ if(vertices.length<4||!faces.length)throw new TypeError("OBJ must contain at least four vertices and one face.");
+ const scene=createModelingScene({id:"lova-import-"+Date.now(),name:"Imported OBJ"}),object={id,name,primitive:"box",vertices,faces,baseMesh:{vertices:clone(vertices),faces:clone(faces)},modifierStack:[],transform:{x:0,y:0,z:0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1},material:{color,roughness:.55,metalness:0}};
+ scene.objects.push(object);scene.revision++;const result=validateModelingScene(scene);if(!result.valid)throw new TypeError(result.errors.join(" "));return scene;
+}
+function shadeModelingFace(object,face,vertices,light){
+ const a=vertices[face[0]],b=vertices[face[1]],c=vertices[face[2]],u={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z},v={x:c.x-a.x,y:c.y-a.y,z:c.z-a.z},n={x:u.y*v.z-u.z*v.y,y:u.z*v.x-u.x*v.z,z:u.x*v.y-u.y*v.x},len=Math.hypot(n.x,n.y,n.z)||1;
+ const l=light?.type==="ambient"?0:Math.max(0,(n.x*(light?.x??-1)+n.y*(light?.y??-1)+n.z*(light?.z??2))/(len*(Math.hypot(light?.x??-1,light?.y??-1,light?.z??2)||1)));
+ return Math.max(.18,Math.min(1,(.25+(light?.intensity??1)*.65*l)*(1-(object.material?.metalness??0)*.12)));
+}
+export function renderModelingSceneSvg(scene,{width=1200,height=800,frame=scene.currentFrame??0}={}){
+ const valid=validateModelingScene(scene);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<200||height<150||width>4000||height>4000)throw new RangeError("Render dimensions must be 200–4000 pixels.");
+ const evaluated=evaluateModelingTimeline(scene,frame),camera=evaluated.camera||{projection:"orthographic",x:6,y:-8,z:6,zoom:1};
+ const forward={x:-camera.x,y:-camera.y,z:-camera.z},fl=Math.hypot(forward.x,forward.y,forward.z)||1;forward.x/=fl;forward.y/=fl;forward.z/=fl;
+ const right={x:-forward.y,y:forward.x,z:0},rl=Math.hypot(right.x,right.y)||1;right.x/=rl;right.y/=rl;
+ const up={x:forward.y*right.z-forward.z*right.y,y:forward.z*right.x-forward.x*right.z,z:forward.x*right.y-forward.y*right.x};
+ const all=evaluated.objects.flatMap(o=>getModelingWorldVertices(o));if(!all.length)return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'"></svg>';
+ const project=p=>({x:p.x*right.x+p.y*right.y+p.z*right.z,y:-(p.x*up.x+p.y*up.y+p.z*up.z)}),points=all.map(project),minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y)),scale=Math.min(width*.78/Math.max(.001,maxX-minX),height*.78/Math.max(.001,maxY-minY))*(camera.zoom||1),ox=width/2-(minX+maxX)*scale/2,oy=height/2-(minY+maxY)*scale/2;
+ const light=evaluated.lighting||{type:"directional",intensity:1,x:-1,y:-1,z:2};const faces=[];
+ evaluated.objects.forEach(object=>{const verts=getModelingWorldVertices(object);object.faces.forEach(face=>{const center=face.reduce((p,i)=>({x:p.x+verts[i].x/face.length,y:p.y+verts[i].y/face.length,z:p.z+verts[i].z/face.length}),{x:0,y:0,z:0});faces.push({object,face,verts,depth:center.x*forward.x+center.y*forward.y+center.z*forward.z,shade:shadeModelingFace(object,face,verts,light)});});});
+ faces.sort((a,b)=>a.depth-b.depth);const body=faces.map(item=>{const hex=item.object.material.color,channels=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),factor=item.shade,fill="#"+channels.map(c=>Math.round(c*factor).toString(16).padStart(2,"0")).join("");const polygon=item.face.map(i=>{const p=project(item.verts[i]);return (ox+p.x*scale).toFixed(2)+","+(oy+p.y*scale).toFixed(2)}).join(" ");return '<polygon points="'+polygon+'" fill="'+fill+'" stroke="#46533b" stroke-width="1"/>';}).join("");
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><rect width="100%" height="100%" fill="#f4f0e4"/>'+body+'</svg>';
+}
+
 export function exportModelingObj(scene){
  const valid=validateModelingScene(scene);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
  let output="# LOVA 3D scene OBJ\n";let offset=1;
