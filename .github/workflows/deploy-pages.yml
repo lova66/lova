@@ -1,4 +1,5 @@
 name: Deploy LOVA preview
+# Re-run deployment validation for the approved workspace shell
 on:
   push:
     branches: [main]
