@@ -10,9 +10,9 @@ const [html, css, tools, workspace] = await Promise.all([
 ]);
 
 test("fresh workspace shell replaces the previous redesign stylesheet", () => {
-  assert.ok(html.includes("workspace-v2.css?v=20261215-top-tools-switcher-v2"));
+  assert.ok(html.includes("workspace-v2.css?v=20261215-fresh-studio-v1"));
   assert.ok(!html.includes("workspace-redesign.css"));
-  assert.ok(html.includes('class="app-page lova-workspace-v2"'));
+  assert.ok(html.includes('class="app-page lova-workspace-fresh"'));
 });
 
 test("workspace keeps the live project engine and every required control target", () => {
@@ -26,13 +26,13 @@ test("workspace keeps the live project engine and every required control target"
 });
 
 test("desktop workspace uses three functional columns and a centered editor viewport", () => {
-  assert.ok(css.includes("grid-template-columns:minmax(285px,clamp(285px,19vw,350px)) minmax(0,1fr) minmax(300px,clamp(300px,20vw,370px))"));
-  assert.ok(css.includes('grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "sidebar main inspector"'));
+  assert.ok(css.includes("grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(270px,320px)"));
+  assert.ok(css.includes('grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "inspector main sidebar"'));
   assert.ok(css.includes(".canvas-shell{"));
   assert.ok(css.includes(".workspace-program-switcher{"));
   assert.ok(html.indexOf("workspace-file-group") < html.indexOf("workspace-program-switcher"));
   assert.ok(html.indexOf("workspace-program-switcher") < html.indexOf("draw-tool-drawer"));
-  assert.ok(css.includes(".draw-tool-drawer-body .tool-palette-grid{display:flex;"));
+  assert.ok(css.includes(".draw-tool-drawer .tool-palette-grid{display:flex;"));
 });
 
 test("mobile workspace becomes a scrollable single-column workbench", () => {
