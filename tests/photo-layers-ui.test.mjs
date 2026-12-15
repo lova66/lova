@@ -87,3 +87,9 @@ test("Photo Studio supports draggable area selection and committed crop export",
  assert.match(photo,/photoModel\.maskStrokes=\[\]/);
  assert.match(photo,/تم القص ودمج التعديلات الحالية/);
 });
+
+
+test("Photography specialty advertises the implemented editing workflow",()=>{
+ const editor=source.match(/\{id:"photo",name:"LOVA Photography Studio"[\\s\\S]*?specialties:\["photography"\]\}/)?.[0]||"";
+ for(const capability of ["فرشاة رسم وممحاة مستقلة","أقنعة إخفاء واستعادة غير إتلافية","طبقات نصية قابلة للتحرير","حدة التفاصيل وتظليل الحواف","تراجع وإعادة وحفظ المشروع محلياً","تصدير PNG"])assert.ok(editor.includes(capability),capability);
+});
