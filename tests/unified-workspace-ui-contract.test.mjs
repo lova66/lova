@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [html, css, tools] = await Promise.all([
+const [html, css, tools, workspace] = await Promise.all([
   readFile(new URL("../workspace.html", import.meta.url), "utf8"),
   readFile(new URL("../workspace.css", import.meta.url), "utf8"),
-  readFile(new URL("../specialty-tools.js", import.meta.url), "utf8")
+  readFile(new URL("../specialty-tools.js", import.meta.url), "utf8"),
+  readFile(new URL("../workspace.js", import.meta.url), "utf8")
 ]);
 
 test("shared workspace exposes one functional command bar with unique history controls", () => {
@@ -47,7 +48,7 @@ test("unified workspace includes a visible home route and dedicated contextual i
   assert.match(html, /id="inspectorSaveState"/);
   assert.equal((html.match(/id="brushColor"/g) || []).length, 1);
   assert.equal((html.match(/id="brushSize"/g) || []).length, 1);
-  assert.match(css, /grid-template-areas:"inspector canvas tools"/);
+  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "inspector canvas tools"/);
   assert.match(css, /@media\(max-width:650px\)/);
 });
 
@@ -95,4 +96,17 @@ test("laptop IDE layout uses the requested 1920px and 1366px side rail widths", 
   assert.match(html, /class="workspace-specialty-tabs"/);
   assert.match(html, /id="workspaceCursorX"/);
   assert.match(html, /id="workspaceCursorY"/);
+});
+
+
+test("device detection adapts workspace profile on load, resize and orientation changes", () => {
+  assert.match(workspace, /function detectAndAdaptWorkspace\(\)/);
+  assert.match(workspace, /navigator\.maxTouchPoints/);
+  assert.match(workspace, /matchMedia\("\(pointer: coarse\)"\)/);
+  assert.match(workspace, /dataset\.device=device/);
+  assert.match(workspace, /dataset\.orientation=orientation/);
+  assert.match(workspace, /addEventListener\("resize"/);
+  assert.match(workspace, /addEventListener\("orientationchange"/);
+  assert.match(workspace, /addEventListener\("pageshow"/);
+  assert.match(workspace, /LOVADeviceProfile/);
 });
