@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createDraftingDocument,updateDraftingSheet,calculateDraftingEntityMetrics,parseDraftingPath,updateDraftingPathPoint,insertDraftingPathPoint,removeDraftingPathPoint,addDraftingEntity,updateDraftingEntity,removeDraftingEntity,addDraftingLayer,removeDraftingLayer,updateDraftingLayer,reorderDraftingLayer,translateDraftingEntity,findDraftingSnapPoint,resizeDraftingEntity,associateDraftingDimension,constrainDraftingPoint,rotateDraftingEntity,scaleDraftingEntity,mirrorDraftingEntity,duplicateDraftingEntity,offsetDraftingLine,trimDraftingLine,extendDraftingLine,chamferDraftingLines,filletDraftingLines,arrayDraftingEntity,exportDraftingDxf,importDraftingDxf,validateDraftingDocument,updateDraftingGridSpacing} from "../drafting-engine.mjs";
+test("associative dimensions follow their source line through edits and transforms, then detach safely",()=>{
+ let d=createDraftingDocument({id:"associative-dimension"});
+ d=addDraftingEntity(d,{id:"wall",type:"line",x:0,y:0,x2:100,y2:0});
+ d=addDraftingEntity(d,{id:"wall-dim",type:"dimension",x:0,y:0,x2:100,y2:0});
+ d=associateDraftingDimension(d,"wall-dim","wall");
+ const assertLinked=()=>{const line=d.data.entities.find(e=>e.id==="wall"),dim=d.data.entities.find(e=>e.id==="wall-dim");assert.equal(dim.targetEntityId,"wall");assert.deepEqual([dim.x,dim.y,dim.x2,dim.y2],[line.x,line.y,line.x2,line.y2]);assert.equal(validateDraftingDocument(d).valid,true)};
+ d=updateDraftingEntity(d,"wall",{x:10,y:20,x2:130,y2:20});assertLinked();
+ d=translateDraftingEntity(d,"wall",5,7);assertLinked();
+ d=rotateDraftingEntity(d,"wall",90,{x:0,y:0});assertLinked();
+ d=scaleDraftingEntity(d,"wall",1.5,{x:0,y:0});assertLinked();
+ d=mirrorDraftingEntity(d,"wall","vertical",0);assertLinked();
+ d=removeDraftingEntity(d,"wall");const dim=d.data.entities.find(e=>e.id==="wall-dim");assert.equal(dim.targetEntityId,undefined);assert.equal(validateDraftingDocument(d).valid,true);
+});
+
 test("drafting document creates a metric sheet and independent layers",()=>{const d=createDraftingDocument({id:"d1"});assert.equal(d.data.sheet.width,420);assert.equal(d.data.layers.length,3);assert.equal(validateDraftingDocument(d).valid,true)});
 test("drafting entities add, update and remove",()=>{let d=createDraftingDocument({id:"d2"});d=addDraftingEntity(d,{id:"w1",type:"line",x:0,y:0,x2:100,y2:0});d=updateDraftingEntity(d,"w1",{x2:125});assert.equal(d.data.entities[0].x2,125);d=removeDraftingEntity(d,"w1");assert.equal(d.data.entities.length,0)});
 test("locked layers prevent entity edits",()=>{let d=createDraftingDocument({id:"d3"});d=addDraftingEntity(d,{id:"w1",type:"line",x:0,y:0,x2:100,y2:0});d=updateDraftingLayer(d,"construction",{locked:true});assert.throws(()=>updateDraftingEntity(d,"w1",{x2:120}),/locked/);assert.throws(()=>removeDraftingEntity(d,"w1"),/locked/)});
