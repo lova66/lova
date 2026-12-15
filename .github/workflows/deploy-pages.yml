@@ -38,6 +38,7 @@ jobs:
           node --input-type=module --check < modeling-3d-engine.mjs
           node --input-type=module --check < sketchup-engine.mjs
           node --input-type=module --check < revit-engine.mjs
+          node --input-type=module --check < archicad-engine.mjs
           node --input-type=module --check < rhino-grasshopper-engine.mjs
           node --input-type=module --check < modeling-3d-engine.mjs
           node --input-type=module --check < architecture-engine.mjs
