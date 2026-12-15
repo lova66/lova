@@ -51,3 +51,16 @@ test("ambient light color and perspective camera affect SVG render output",async
  const perspective=renderModelingSceneSvg(s,{width:800,height:600});
  assert.notEqual(perspective,lit);
 });
+
+test("mesh resolution controls increase sphere and cylinder topology while preserving valid geometry",()=>{
+ let scene=createModelingScene();
+ scene=addModelingObject(scene,{id:"sphere-low",primitive:"sphere",segments:8});
+ scene=addModelingObject(scene,{id:"sphere-high",primitive:"sphere",segments:48});
+ scene=addModelingObject(scene,{id:"cylinder-low",primitive:"cylinder",segments:8});
+ scene=addModelingObject(scene,{id:"cylinder-high",primitive:"cylinder",segments:48});
+ assert.equal(validateModelingScene(scene).valid,true);
+ const byId=id=>scene.objects.find(o=>o.id===id);
+ assert.ok(byId("sphere-high").vertices.length>byId("sphere-low").vertices.length);
+ assert.ok(byId("cylinder-high").faces.length>byId("cylinder-low").faces.length);
+ assert.throws(()=>addModelingObject(scene,{id:"bad-resolution",primitive:"sphere",segments:7}),/segment count/);
+});
