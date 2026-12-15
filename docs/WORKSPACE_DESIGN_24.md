@@ -1,17 +1,23 @@
-# LOVA — Professional Workspace Design Matrix (24 Specialties)
+# LOVA Unified Workspace — implementation contract
 
-This is the implementation contract for 24 distinct native LOVA programs. It is not a claim that the listed advanced engines are already implemented. Every workspace uses the shared document core, but each owns a domain schema, command set, viewport, inspectors, libraries, validation rules, and export adapters.
+This shared frame is the approved interface standard for all 24 specialties. The frame remains stable; only the domain tool groups, viewport, libraries, inspector fields, and bottom-panel content change.
 
-## Shared professional workspace frame
-- **Top command bar:** project title, specialty, file state, undo/redo, save, import/export, help, and responsive overflow.
-- **Left tool rail:** domain-specific creation and selection tools; collapses to a touch-friendly bottom/side drawer on phones.
-- **Central viewport:** 2D canvas, 3D scene, code editor, timeline, map, or data grid according to specialty; never force every specialty into a drawing canvas.
-- **Right inspector:** context-sensitive properties, constraints, dimensions, materials, transforms, metadata, and validation.
-- **Bottom panel:** layers/object tree, timeline, console, calculation results, BOM, or issue list depending on specialty.
-- **Project navigator:** files, scenes/sheets, versions, references, and assets.
-- **Interaction standard:** keyboard shortcuts on desktop, touch gestures and large hit targets on mobile, accessible labels, visible selection, snapping, guides, multi-select where appropriate.
-- **Document standard:** editable native source model, explicit units, deterministic serialization, undo/redo, autosave, import/export, and schema migration.
-- **Acceptance states:** in development / partially ready / blocked by dependency / ready after unit, integration, UI, responsive, and security tests.
+## Layout and anti-clutter rules
+- Fixed top brand/header row with project identity and save state.
+- A shared command bar for common actions such as undo/redo and workspace-level status.
+- A compact specialty/mode switcher; do not scatter mode-specific controls across the page.
+- Left project/tool navigation uses clearly named, collapsible groups. Keep related actions together and avoid long ungrouped button lists.
+- Central viewport receives the largest available area. Do not let tool palettes or inspectors consume its working space.
+- Context-sensitive properties belong in a dedicated inspector area; show only properties relevant to the selected object or active tool.
+- Bottom panels are collapsible and reserved for layers, object tree, history, measurements, calculations, timelines, or diagnostics as appropriate.
+- Use spare horizontal space for organized tool groups and useful inspectors, not decorative whitespace or duplicate controls.
+- Mobile layout converts side panels into compact, touch-friendly collapsible sections; preserve a clear viewport and avoid horizontal page overflow.
+- Keep olive, beige, and orange as the visual system. Maintain Arabic-first RTL layout and accessible labels.
+- A control must be connected to a real action before it is presented as an active tool. Do not add placeholder or dummy controls.
+
+## Implementation status
+The common command bar and ordered, responsive frame are now integrated into `workspace.html` and `workspace.css`. Specialty-specific editors continue to use their existing domain engines and contracts; this frame does not imply that every specialty tool is complete.
+
 
 ## The 24 native programs
 
