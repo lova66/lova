@@ -11,3 +11,31 @@ test("invalid primitive dimensions, duplicate ids and missing object transforms 
 test("modifier stack applies taper and twist to actual mesh vertices",()=>{let s=addModelingObject(createModelingScene(),{id:"body",primitive:"box",dimensions:{width:2,height:4,depth:2}});const base=structuredClone(s.objects[0].vertices);s=applyModelingModifier(s,"body",{type:"taper",amount:.5});assert.equal(s.objects[0].modifierStack.length,1);assert.ok(s.objects[0].vertices.some((p,i)=>p.x!==base[i].x||p.y!==base[i].y));s=applyModelingModifier(s,"body",{type:"twist",amount:35});assert.equal(s.objects[0].modifierStack.length,2);assert.equal(validateModelingScene(s).valid,true);assert.ok(Number.isFinite(calculateModelingMetrics(s.objects[0]).surfaceArea));});
 test("subdivide increases mesh topology and reset restores original geometry",()=>{let s=addModelingObject(createModelingScene(),{id:"body",primitive:"box"});const before={vertices:s.objects[0].vertices.length,faces:s.objects[0].faces.length};s=applyModelingModifier(s,"body",{type:"subdivide"});assert.ok(s.objects[0].vertices.length>before.vertices);assert.ok(s.objects[0].faces.length>before.faces);assert.equal(validateModelingScene(s).valid,true);s=resetModelingModifiers(s,"body");assert.equal(s.objects[0].vertices.length,before.vertices);assert.equal(s.objects[0].faces.length,before.faces);assert.deepEqual(s.objects[0].modifierStack,[]);});
 test("modifier inputs reject invalid ranges and missing object ids",()=>{const s=addModelingObject(createModelingScene(),{id:"body"});assert.throws(()=>applyModelingModifier(s,"body",{type:"taper",amount:2}),/between/);assert.throws(()=>applyModelingModifier(s,"missing",{type:"twist",amount:20}),/not found/);assert.throws(()=>applyModelingModifier(s,"body",{type:"unknown"}),/Unsupported/);});
+
+test("materials validate metalness and lighting and camera settings persist",async()=>{
+ const {updateModelingMaterial,updateModelingLighting,updateModelingCamera}=await import("../modeling-3d-engine.mjs");
+ let s=addModelingObject(createModelingScene(),{id:"body"});
+ s=updateModelingMaterial(s,"body",{metalness:.8,roughness:.2,color:"#aabbcc"});
+ assert.equal(s.objects[0].material.metalness,.8);
+ assert.throws(()=>updateModelingMaterial(s,"body",{metalness:2}),/between/);
+ s=updateModelingLighting(s,{type:"directional",intensity:1.5,x:-2,y:-1,z:3});
+ s=updateModelingCamera(s,{projection:"perspective",x:4,y:-6,z:5,zoom:1.2});
+ assert.equal(s.lighting.intensity,1.5);assert.equal(s.camera.projection,"perspective");
+ assert.throws(()=>updateModelingCamera(s,{zoom:20}),/camera/);
+});
+test("timeline keyframes interpolate transforms without mutating source scene",async()=>{
+ const {setModelingKeyframe,evaluateModelingTimeline}=await import("../modeling-3d-engine.mjs");
+ let s=addModelingObject(createModelingScene(),{id:"animated"});
+ s=setModelingKeyframe(s,"animated",0,{x:0,y:0,z:0,sx:1,sy:1,sz:1});
+ s=setModelingKeyframe(s,"animated",20,{x:10,y:4,z:2,sx:2,sy:2,sz:2});
+ const middle=evaluateModelingTimeline(s,10);
+ assert.equal(middle.objects[0].transform.x,5);assert.equal(middle.objects[0].transform.y,2);
+ assert.equal(s.objects[0].transform.x,0);
+});
+test("OBJ import validates topology and SVG renderer returns a shaded vector scene",async()=>{
+ const {importModelingObj,renderModelingSceneSvg}=await import("../modeling-3d-engine.mjs");
+ const source="o Cube\nv -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nf 1 4 3 2\nf 5 6 7 8\nf 1 2 6 5\nf 2 3 7 6\nf 3 4 8 7\nf 4 1 5 8";
+ const s=importModelingObj(source,{id:"cube"});assert.equal(validateModelingScene(s).valid,true);
+ const svg=renderModelingSceneSvg(s,{width:800,height:600});assert.match(svg,/<svg/);assert.match(svg,/<polygon/);
+ assert.throws(()=>importModelingObj("v 0 0 0"),/at least four/);
+});
