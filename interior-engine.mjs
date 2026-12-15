@@ -179,6 +179,21 @@ export function updateInteriorItem(doc, collection, id, patch) {
   next.data[collection][next.data[collection].findIndex(entry => entry.id === id)] = merged;
   next.revision++; next.updatedAt = new Date().toISOString(); return next;
 }
+export function configureInteriorCeilingLayout(doc, options = {}) {
+  ensure(doc);
+  const shape=options.shape??"perimeter",coveWidth=options.coveWidth??0.18,drop=options.drop??0.12,levels=options.levels??1,ledChannel=options.ledChannel??true,detailColor=options.detailColor??"#e8dfce";
+  if(!["flat","perimeter","floating","double"].includes(shape))throw new TypeError("Unsupported ceiling layout shape.");
+  if(!finite(coveWidth)||coveWidth<0.05||coveWidth>0.8)throw new RangeError("Ceiling cove width must be between 0.05 and 0.8 m.");
+  if(!finite(drop)||drop<0.02||drop>0.5)throw new RangeError("Ceiling drop must be between 0.02 and 0.5 m.");
+  if(!Number.isInteger(levels)||levels<1||levels>3)throw new RangeError("Ceiling levels must be between 1 and 3.");
+  if(typeof ledChannel!=="boolean"||!/^#[0-9a-f]{6}$/i.test(detailColor))throw new TypeError("Ceiling lighting option or detail color is invalid.");
+  const room=doc.data.room;if(coveWidth*2>=Math.min(room.width,room.length))throw new RangeError("Ceiling cove width is too large for this room.");
+  const next=clone(doc),ceiling=next.data.materials.find(item=>item.kind==="ceiling");
+  if(!ceiling)throw new Error("Ceiling material is missing.");
+  Object.assign(ceiling,{layout:{shape,coveWidth,drop,levels,ledChannel,detailColor}});
+  next.revision++;next.updatedAt=new Date().toISOString();return next;
+}
+
 export function buildInteriorIsometricScene(doc, { showCeiling = false } = {}) {
   ensure(doc);
   const project = (x,y,z=0) => ({ x: 500 + (x-y)*42, y: 135 + (x+y)*21 - z*42 });
@@ -189,6 +204,25 @@ export function buildInteriorIsometricScene(doc, { showCeiling = false } = {}) {
   faces.push({id:"room-wall-back",kind:"wall",label:"الجدار الخلفي",fill:doc.data.materials.find(x=>x.kind==="wall")?.color||"#eee9df",points:pointList([[0,0,0],[width,0,0],[width,0,height],[0,0,height]])});
   faces.push({id:"room-wall-side",kind:"wall",label:"الجدار الجانبي",fill:"#d6d0c4",points:pointList([[0,0,0],[0,length,0],[0,length,height],[0,0,height]])});
   if(showCeiling)faces.push({id:"room-ceiling",kind:"ceiling",label:"السقف",fill:doc.data.materials.find(x=>x.kind==="ceiling")?.color||"#f3f0e8",points:pointList([[0,0,height],[width,0,height],[width,length,height],[0,length,height]])});
+  if(showCeiling){
+    const layout=doc.data.materials.find(x=>x.kind==="ceiling")?.layout||{};
+    const inset=Math.min(layout.coveWidth||0.18,Math.min(width,length)*.45),z=height-(layout.drop||.12),detail=layout.detailColor||"#e8dfce";
+    if(layout.shape&&layout.shape!=="flat"){
+      const x1=inset,x2=width-inset,y1=inset,y2=length-inset;
+      const strips=[
+        [[0,0,height],[width,0,height],[x2,y1,z],[x1,y1,z]],
+        [[width,0,height],[width,length,height],[x2,y2,z],[x2,y1,z]],
+        [[width,length,height],[0,length,height],[x1,y2,z],[x2,y2,z]],
+        [[0,length,height],[0,0,height],[x1,y1,z],[x1,y2,z]]
+      ];
+      strips.forEach((points,index)=>faces.push({id:"ceiling-cove-"+index,kind:"ceiling-detail",label:"مجرى جبس بورد",fill:layout.ledChannel?"#f2b36d":detail,points:pointList(points)}));
+      if(layout.shape==="floating"||layout.shape==="double")faces.push({id:"ceiling-floating-panel",kind:"ceiling-detail",label:"لوح سقف عائم",fill:detail,points:pointList([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]])});
+      if(layout.shape==="double"||layout.levels>1){
+        const inner=Math.min(inset*1.7,Math.min(width,length)*.4);
+        faces.push({id:"ceiling-inner-panel",kind:"ceiling-detail",label:"المستوى الداخلي للسقف",fill:doc.data.materials.find(x=>x.kind==="ceiling")?.color||"#f3f0e8",points:pointList([[inner,inner,z-.04],[width-inner,inner,z-.04],[width-inner,length-inner,z-.04],[inner,length-inner,z-.04]])});
+      }
+    }
+  }
   for (const rug of doc.data.rugs) {
     const angle=(rug.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),cx=rug.x+rug.width/2,cy=rug.y+rug.depth/2;
     const rugPoint=(dx,dy)=>[cx+dx*c-dy*s,cy+dx*s+dy*c,.025];
