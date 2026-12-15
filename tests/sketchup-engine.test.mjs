@@ -15,18 +15,8 @@ test("SketchUp stage 5 applies material properties and persistent dimension anno
 
 
 test("SketchUp stage 6 camera presets update valid views and preserve saved scene recall",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"a"});m=setSketchUpCameraPreset(m,"top");assert.equal(m.camera.orbitX,0);m=saveSketchUpScene(m,{id:"top-view",name:"منظر علوي"});m=setSketchUpCameraPreset(m,"right");assert.equal(m.camera.orbitY,90);m=activateSketchUpScene(m,"top-view");assert.equal(m.camera.orbitX,0);assert.equal(m.camera.orbitY,0);assert.throws(()=>setSketchUpCameraPreset(m,"unknown"),/Unknown/);assert.equal(validateSketchUpModel(m).valid,true);});
-test("SketchUp stage 7 imports grouped OBJ geometry including negative indices and exports triangulated STL",()=>{let m=createSketchUpModel();const obj="# sample
- o Wall
- v 0 0 0
- v 2 0 0
- v 2 2 0
- v 0 2 0
- f -4 -3 -2 -1
-";const result=importSketchUpObj(m,obj);m=result.model;assert.equal(result.importedEntities,1);assert.equal(result.vertexCount,4);assert.equal(m.entities[0].faces[0].length,4);const stl=exportSketchUpStl(m,{name:"Wall"});assert.match(stl,/solid Wall/);assert.equal((stl.match(/facet normal/g)||[]).length,2);assert.match(exportSketchUpObj(m),/f 1 2 3 4/);assert.equal(validateSketchUpModel(m).valid,true);});
-test("SketchUp OBJ import rejects invalid indices, empty files and oversized payloads",()=>{const m=createSketchUpModel();assert.throws(()=>importSketchUpObj(m,""),/empty/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0
-v 1 0 0
-v 0 1 0
-f 1 2 9"),/missing vertex/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0",{maxBytes:2}),/10 MB/);});
+test("SketchUp stage 7 imports grouped OBJ geometry including negative indices and exports triangulated STL",()=>{let m=createSketchUpModel();const obj="# sample\no Wall\nv 0 0 0\nv 2 0 0\nv 2 2 0\nv 0 2 0\nf -4 -3 -2 -1\n";const result=importSketchUpObj(m,obj);m=result.model;assert.equal(result.importedEntities,1);assert.equal(result.vertexCount,4);assert.equal(m.entities[0].faces[0].length,4);const stl=exportSketchUpStl(m,{name:"Wall"});assert.match(stl,/solid Wall/);assert.equal((stl.match(/facet normal/g)||[]).length,2);assert.match(exportSketchUpObj(m),/f 1 2 3 4/);assert.equal(validateSketchUpModel(m).valid,true);});
+test("SketchUp OBJ import rejects invalid indices, empty files and oversized payloads",()=>{const m=createSketchUpModel();assert.throws(()=>importSketchUpObj(m,""),/empty/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 9"),/missing vertex/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0",{maxBytes:2}),/10 MB/);});
 
 test("Interior SketchUp creates a validated room shell with four walls and optional ceiling",()=>{
  let m=createSketchUpModel();
