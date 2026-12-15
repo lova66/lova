@@ -27,7 +27,7 @@ test("workspace keeps the live project engine and every required control target"
 
 test("desktop workspace uses three functional columns and a centered editor viewport", () => {
   assert.match(css, /grid-template-columns:minmax\\(285px,clamp\\(285px,19vw,350px\\)\\) minmax\\(0,1fr\\) minmax\\(300px,clamp\\(300px,20vw,370px\\)\\)/);
-  assert.match(css, /grid-template-areas:"sidebar main inspector"/);
+  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "sidebar main inspector"/);
   assert.match(css, /\\.canvas-shell\\{/);
   assert.match(css, /\\.workspace-program-switcher\\{/);
 });

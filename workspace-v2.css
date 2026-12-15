@@ -38,7 +38,7 @@ body.app-page.lova-workspace-v2{overflow-x:hidden}
   direction:rtl;
   grid-template-columns:minmax(285px,clamp(285px,19vw,350px)) minmax(0,1fr) minmax(300px,clamp(300px,20vw,370px));
   grid-template-rows:auto auto minmax(0,1fr);
-  grid-template-areas:"sidebar main inspector" "sidebar main inspector" "sidebar main inspector";
+  grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "sidebar main inspector";
   gap:0!important;align-items:stretch;
   width:100%;height:calc(100dvh - 62px);min-height:620px;
   overflow:hidden;background:var(--lova-beige)!important
@@ -64,7 +64,7 @@ body.app-page.lova-workspace-v2{overflow-x:hidden}
 .workspace-mode:hover{border-color:var(--lova-orange)}
 .workspace-mode.active{border-color:var(--lova-olive);background:var(--lova-olive);color:#fff}
 .workspace-specialty-tabs{
-  grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:7px;
+  grid-area:specialties;grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:7px;
   min-width:0;min-height:45px;padding:6px 14px;overflow-x:auto;
   background:#ece7da;border-bottom:1px solid var(--lova-line);scrollbar-width:thin
 }
