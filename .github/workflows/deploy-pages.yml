@@ -27,6 +27,7 @@ jobs:
         run: |
           node --check storage.js
           node --check app.js
+          node --check studio-preview.js
           node --check create.js
           node --check account.js
           node --check owner.js
@@ -70,6 +71,8 @@ jobs:
           node --test tests/civil-engine.test.mjs
       - name: Test visual, mechanical, electrical and agriculture studios
         run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs
+      - name: Test new LOVA Studio preview
+        run: node --test tests/studio-preview.test.mjs
       - name: Verify retired workspace interface is absent
         run: node --test tests/no-legacy-editor.test.mjs
       - name: Validate LOVA architecture
