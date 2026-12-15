@@ -173,3 +173,10 @@ test("commercial software names are presented as LOVA workflows rather than embe
  assert.match(source,/لا يدّعي رندر GPU فوتوغرافياً/);
  assert.match(source,/بيئة BIM للتصميم الداخلي/);
 });
+
+test("Blender workbench exposes adjustable mesh resolution for sphere and cylinder primitives",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/دقة الشبكة \(8–128\)/);
+ assert.match(source,/segments:Number\(segments\.value\)/);
+ assert.match(source,/max:"128"/);
+});
