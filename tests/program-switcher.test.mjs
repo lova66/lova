@@ -46,7 +46,7 @@ test("architecture program picker routes every listed program to a named LOVA wo
   assert.match(source,/Rhino \+ Grasshopper/);
   assert.match(source,/Twinmotion/);
   assert.match(source,/ليست نسخاً أصلية من البرامج التجارية/);
-  for(const editor of ["drafting","model3d","sketchup","bim","render"])assert.ok(source.includes('editor:"'+editor+'"'),editor);
+  for(const editor of ["drafting","model3d","sketchup","archicad","render"])assert.ok(source.includes('editor:"'+editor+'"'),editor);
 });
 
 test("architecture toolbar keeps a dedicated switcher for the original program workflows",()=>{
