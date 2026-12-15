@@ -63,3 +63,15 @@ test("Photo Studio supports editable text layers in preview and PNG export",()=>
  assert.match(photo,/aria-label":"حجم النص"/);
  assert.match(photo,/textLayers\.splice\(index,1\)/);
 });
+
+test("Photo Studio supports non-destructive hide and reveal masks",()=>{
+ assert.match(photo,/photoModel\.maskStrokes=photoModel\.maskStrokes\.filter/);
+ assert.match(photo,/تفعيل وضع القناع/);
+ assert.match(photo,/إخفاء أجزاء من الصورة/);
+ assert.match(photo,/استعادة الأجزاء المخفية/);
+ assert.match(photo,/function drawPhotoMask\(target\)/);
+ assert.match(photo,/globalCompositeOperation="destination-in"/);
+ assert.match(photo,/activeMaskStroke/);
+ assert.match(photo,/photoModel\.maskStrokes\.pop\(\)/);
+ assert.match(photo,/photoModel\.maskStrokes=\[\]/);
+});
