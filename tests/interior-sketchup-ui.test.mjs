@@ -41,3 +41,13 @@ test("interior SketchUp exposes real wall-opening controls and calls the geometr
   assert.match(source, /نوع الفتحة/);
   assert.match(source, /ارتفاع جلسة النافذة/);
 });
+
+test("interior SketchUp exposes finish presets and detailed furniture assembly controls",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/INTERIOR_FINISH_LIBRARY/);
+ assert.match(source,/applyInteriorFinish/);
+ assert.match(source,/إكساؤه|الخامة الداخلية/);
+ assert.match(source,/تطبيق الخامة على العنصر المحدد/);
+ assert.match(source,/addInteriorFurnitureDetails/);
+ assert.match(source,/إضافة تفاصيل ومكوّنات الأثاث/);
+});
