@@ -1331,12 +1331,12 @@ body.app-page .workspace-quick-tools [data-tool].active{
  body.app-page .workspace-fixed-header .brand{color:#fff;font-size:18px}
  body.app-page .workspace-fixed-header .brand-mark{width:34px;height:34px;background:#E67E22;color:#fff}
  body.app-page .workspace-home-link{height:36px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid #87947e;border-radius:7px;color:#fff;background:#566b50;font-size:11px}
- body.app-page .workspace-header-modes{display:flex;justify-content:center;align-items:center;gap:7px;min-width:0}
+ body.app-page .workspace-header-modes{display:none!important}
  body.app-page .workspace-header-modes button{height:36px;min-width:100px;padding:0 14px;border:1px solid #83917a;border-radius:7px;background:transparent;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
  body.app-page .workspace-header-modes button.is-active,body.app-page .workspace-header-modes button:hover{background:#f4eee1;border-color:#f4eee1;color:#4A5D45}
  body.app-page .workspace-header-actions{display:flex;align-items:center;gap:10px;color:#fff;font-size:10px;white-space:nowrap}
  body.app-page .workspace-header-actions .local-pill{background:#6e805f;color:#fff;border:1px solid #8b9b7e}
- body.app-page .workbench{direction:ltr;display:grid;grid-template-columns:340px minmax(0,1fr) 340px;grid-template-rows:44px 40px minmax(0,1fr);grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "tools canvas inspector";width:100%;max-width:none;height:calc(100dvh - 88px);min-height:0;margin:0;gap:0;overflow:hidden;background:#f6f3eb}
+ body.app-page .workbench{direction:ltr;display:grid;grid-template-columns:340px minmax(0,1fr) 340px;grid-template-rows:44px 40px minmax(0,1fr);grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "inspector canvas tools";width:100%;max-width:none;height:calc(100dvh - 88px);min-height:0;margin:0;gap:0;overflow:hidden;background:#f6f3eb}
  body.app-page .workbench>.workspace-topbar{grid-area:topbar;height:44px;min-height:44px;max-height:44px;overflow:hidden;border:0;border-bottom:1px solid #e4dece;border-radius:0;background:#F7F5EE;padding:0 10px}
  body.app-page .workspace-topbar>summary{display:none!important}
  body.app-page .workspace-topbar .workspace-topbar-content{height:44px;min-height:44px;display:flex;align-items:center;padding:0}
@@ -1351,9 +1351,9 @@ body.app-page .workspace-quick-tools [data-tool].active{
  body.app-page .workspace-specialty-tabs{grid-area:specialties;height:40px;min-height:40px;display:flex;align-items:center;gap:6px;padding:0 12px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;background:#eeeade;border-bottom:1px solid #ddd6c7;direction:rtl;scrollbar-width:thin}
  body.app-page .workspace-specialty-tabs button{height:28px;min-height:28px;padding:0 13px;border:1px solid transparent;border-radius:6px;background:transparent;color:#596148;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
  body.app-page .workspace-specialty-tabs button.active,body.app-page .workspace-specialty-tabs button:hover{background:#4A5D45;color:#fff;border-color:#4A5D45}
- body.app-page .workbench>.workspace-inspector{grid-area:tools;direction:rtl;position:relative;inset:auto;display:block;width:auto;height:100%;max-height:100%;min-width:0;overflow:auto;padding:12px;background:#EFECE2;border:0;border-right:1px solid #ded8c9;scrollbar-width:thin}
+ body.app-page .workbench>.workspace-inspector{grid-area:tools;direction:rtl;position:relative;inset:auto;display:block;width:auto;height:100%;max-height:100%;min-width:0;overflow:auto;padding:12px;background:#EFECE2;border:0;border-left:1px solid #ded8c9;scrollbar-width:thin}
  body.app-page .workbench>.work-main{grid-area:canvas;direction:rtl;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;height:100%;overflow:hidden;padding:10px;background:#f8f6ef}
- body.app-page .workbench>.work-sidebar{grid-area:inspector;direction:rtl;position:relative;inset:auto;display:flex;flex-direction:column;width:auto;height:100%;max-height:100%;min-width:0;overflow:auto;padding:12px;background:#EFECE2;border:0;border-left:1px solid #ded8c9;scrollbar-width:thin}
+ body.app-page .workbench>.work-sidebar{grid-area:inspector;direction:rtl;position:relative;inset:auto;display:flex;flex-direction:column;width:auto;height:100%;max-height:100%;min-width:0;overflow:auto;padding:12px;background:#EFECE2;border:0;border-right:1px solid #ded8c9;scrollbar-width:thin}
  body.app-page .workbench .workspace-rail-fold{min-width:0}
  body.app-page .workspace-inspector .workspace-rail-fold>summary,body.app-page .work-sidebar .workspace-rail-fold>summary{position:static;padding:9px 10px;margin:0 0 9px;border-radius:7px;background:#e6e1d4;color:#4A5D45;font-size:11px;font-weight:800}
  body.app-page .workspace-inspector .workspace-rail-fold-content,body.app-page .work-sidebar .workspace-rail-fold-content{display:flex;flex-direction:column;gap:9px;min-width:0;padding:0}
