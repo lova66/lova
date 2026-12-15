@@ -125,3 +125,15 @@ test("Interior furniture alignment and gap measurement use world-space bounds",(
  assert.ok(measureSketchUpEntityGap(m,sofa.id,table.id,"y")<=0);
  assert.throws(()=>alignSketchUpEntities(m,sofa.id,sofa.id),/مختلفين/);
 });
+
+test("Interior furniture edge alignment closes a measured gap without changing the reference",()=>{
+ let m=addInteriorSketchUpFurniture(createSketchUpModel(),{kind:"sofa",x:1,y:1});
+ m=addInteriorSketchUpFurniture(m,{kind:"table",x:4,y:1});
+ const sofa=m.entities.find(e=>e.id.startsWith("interior-furniture-sofa-")),table=m.entities.find(e=>e.id.startsWith("interior-furniture-table-"));
+ const before=measureSketchUpEntityGap(m,sofa.id,table.id,"x");
+ assert.ok(before>0);
+ m=alignSketchUpEntities(m,table.id,sofa.id,{axis:"x",edge:"min"});
+ const after=measureSketchUpEntityGap(m,sofa.id,table.id,"x");
+ assert.ok(Math.abs(after)<1e-8);
+ assert.equal(validateSketchUpModel(m).valid,true);
+});
