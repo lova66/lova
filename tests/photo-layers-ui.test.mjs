@@ -28,3 +28,16 @@ test("Photo Studio layers have responsive styling",()=>{
  assert.match(css,/\.photo-layer-panel/);
  assert.match(css,/@media\(max-width:760px\)/);
 });
+
+test("Photo Studio supports non-destructive brush strokes and a paint-only eraser",()=>{
+ assert.match(photo,/photoModel\.paintStrokes=photoModel\.paintStrokes\.filter/);
+ assert.match(photo,/function drawPaintStrokes\(target\)/);
+ assert.match(photo,/globalCompositeOperation=stroke\.tool==="eraser"\?"destination-out":"source-over"/);
+ assert.match(photo,/أداة الرسم على الصورة/);
+ assert.match(photo,/لون الفرشاة/);
+ assert.match(photo,/حجم الفرشاة/);
+ assert.match(photo,/canvas\.addEventListener\("pointerdown"/);
+ assert.match(photo,/canvas\.addEventListener\("pointermove"/);
+ assert.match(photo,/photoModel\.paintStrokes\.pop\(\)/);
+ assert.match(photo,/photoModel\.paintStrokes=\[\]/);
+});
