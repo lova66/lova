@@ -2,4 +2,4 @@ import test from "node:test";import assert from "node:assert/strict";import {rea
 const source=readFileSync(new URL("../specialty-tools.js",import.meta.url),"utf8");
 const start=source.indexOf("function showInterior()"),end=source.indexOf("\nfunction ",start+20),studio=source.slice(start,end);
 test("Chief Architect is available as a dedicated interior-design workbench",()=>{assert.match(source,/from "\.\/chief-architect-engine\.mjs"/);for(const token of ["Chief Architect — مخطط المنزل السكني","إضافة جدار داخلي","إضافة غرفة","إضافة باب \/ نافذة","تطبيق السقف","renderChiefArchitectPlanSvg"])assert.ok(studio.includes(token),token)});
-test("Chief Architect residential plan is persisted with the interior project",()=>{assert.match(source,/chiefPlan:chiefPlan/);assert.match(studio,/chiefPlan\};save\(\)/);assert.match(studio,/toolbar\.append\(btn\("Chief Architect/)});
+test("Chief Architect residential plan is persisted with the interior project",()=>{assert.match(source,/cadModel:interiorCadModel,chiefPlan/);assert.match(studio,/chiefPlan\};save\(\)/);assert.match(studio,/toolbar\.append\(btn\("Chief Architect/)});
