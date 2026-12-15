@@ -148,7 +148,7 @@ export function findDraftingSnapPoint(doc,point,tolerance=14,excludeEntityId=nul
     for(const candidate of candidates){const distance=Math.hypot(point.x-candidate.x,point.y-candidate.y);const featurePriority={endpoint:0,vertex:0,quadrant:0,corner:1,center:2,midpoint:3,nearest:4};const candidatePriority=featurePriority[candidate.kind]??5;const nearestPriority=featurePriority[nearest?.kind]??5;if(distance<=tolerance&&(distance<best||nearest&&candidatePriority<nearestPriority)){best=distance;nearest={...candidate,entityId:item.id??item.entityId??null,distance}}}
     if(item.type==="line"){
       const dx=item.x2-item.x,dy=item.y2-item.y,length2=dx*dx+dy*dy;
-      if(length2>1e-12){const t=Math.max(0,Math.min(1,((point.x-item.x)*dx+(point.y-item.y)*dy)/length2)),projection={x:item.x+t*dx,y:item.y+t*dy},distance=Math.hypot(point.x-projection.x,point.y-projection.y);if(distance<best){best=distance;nearest={...projection,kind:"nearest",entityId:item.id,distance}}}
+      if(length2>1e-12){const t=Math.max(0,Math.min(1,((point.x-item.x)*dx+(point.y-item.y)*dy)/length2)),projection={x:item.x+t*dx,y:item.y+t*dy},distance=Math.hypot(point.x-projection.x,point.y-projection.y);if(distance<best&&(!nearest||nearest.kind==="nearest")){best=distance;nearest={...projection,kind:"nearest",entityId:item.id,distance}}}
     }
   }
   const lines=doc.data.entities.filter(item=>item.type==="line"&&item.id!==excludeEntityId&&doc.data.layers.find(layer=>layer.id===item.layerId)?.visible!==false);
