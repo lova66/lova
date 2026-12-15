@@ -58,5 +58,6 @@ test("Interior SketchUp cuts real door and window openings by rebuilding wall ge
  assert.equal(window.opening.segments.length,4);
  assert.equal(window.model.entities.some(e=>e.id===south.id),false);
  assert.equal(validateSketchUpModel(window.model).valid,true);
- assert.throws(()=>cutInteriorSketchUpWallOpening(window.model,door.opening.wallId,{type:"door",offset:0,width:9,height:2}),/تتجاوز/);
+ const east=window.model.entities.find(e=>e.id.startsWith("interior-wall-east-"));
+ assert.throws(()=>cutInteriorSketchUpWallOpening(window.model,east.id,{type:"door",offset:0,width:9,height:2}),/تتجاوز/);
 });
