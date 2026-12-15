@@ -98,7 +98,11 @@ export function exportRhinoStl(model,{name="LOVA Rhino model"}={}){
 export function addRhinoSphere(model,{id,name="Sphere",radius=1,segments=24,rings=12,origin={x:0,y:0,z:0}}={}){
  if(!finite(radius)||Number(radius)<=0||!Number.isInteger(segments)||segments<6||segments>128||!Number.isInteger(rings)||rings<3||rings>128)throw new RangeError("Sphere requires positive radius, 6–128 segments and 3–128 rings.");
  assertPoint({...origin,z:origin.z??0});const vertices=[],faces=[],cx=Number(origin.x),cy=Number(origin.y),cz=Number(origin.z||0),r=Number(radius);
- for(let j=0;j<=rings;j++){const phi=Math.PI*j/rings;for(let i=0;i<segments;i++){const theta=2*Math.PI*i/segments;vertices.push(point(cx+r*Math.sin(phi)*Math.cos(theta),cy+r*Math.sin(phi)*Math.sin(theta),cz+r*Math.cos(phi)))}}
- for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){const a=j*segments+i,b=j*segments+(i+1)%segments,c=(j+1)*segments+(i+1)%segments,d=(j+1)*segments+i;faces.push([a,b,c,d])}
+ vertices.push(point(cx,cy,cz+r));
+ for(let j=1;j<rings;j++){const phi=Math.PI*j/rings;for(let i=0;i<segments;i++){const theta=2*Math.PI*i/segments;vertices.push(point(cx+r*Math.sin(phi)*Math.cos(theta),cy+r*Math.sin(phi)*Math.sin(theta),cz+r*Math.cos(phi)))}}
+ const bottom=vertices.length;vertices.push(point(cx,cy,cz-r));
+ for(let i=0;i<segments;i++)faces.push([0,1+i,1+(i+1)%segments]);
+ for(let j=0;j<rings-2;j++)for(let i=0;i<segments;i++){const a=1+j*segments+i,b=1+j*segments+(i+1)%segments,c=b+segments,d=a+segments;faces.push([a,d,c,b])}
+ const last=1+(rings-2)*segments;for(let i=0;i<segments;i++)faces.push([last+i,bottom,last+(i+1)%segments]);
  const next=clone(model);if(next.objects.some(o=>o.id===id))throw new Error("Duplicate Rhino object id.");next.objects.push({id,name,kind:"mesh",vertices,faces,color:"#b9ad8c"});next.revision++;return next;
 }
