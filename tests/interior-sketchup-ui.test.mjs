@@ -111,3 +111,10 @@ test("interior SketchUp exposes editable point spot and ambient scene lighting c
  assert.match(source,/لون الإضاءة الحر/);
  assert.match(source,/مدى الإضاءة/);
 });
+
+test("interior SketchUp allows independently recoloring furniture and decor subcomponents",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/e\.id\.startsWith\("interior-furniture-"\)\|\|e\.id\.startsWith\("interior-decor-"\)/);
+ assert.match(source,/لون حر للعنصر/);
+ assert.match(source,/تطبيق لون وخامة مخصصة/);
+});
