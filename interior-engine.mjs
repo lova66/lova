@@ -110,6 +110,29 @@ export function addInteriorKitchenRun(doc, options = {}) {
   }
   return next;
 }
+export function addInteriorBathroomSet(doc, options = {}) {
+  ensure(doc);
+  const startX=options.startX??0, wallY=options.wallY??0;
+  const fixtures=options.fixtures??[
+    {name:"خزانة مغسلة",x:startX,y:wallY,width:.9,depth:.5,height:.85,type:"furniture"},
+    {name:"مرحاض",x:startX+1.15,y:wallY,width:.7,depth:.7,height:.8,type:"fixture"},
+    {name:"منطقة دش وحاجز",x:startX+2.1,y:wallY,width:1.2,depth:1.2,height:2.1,type:"fixture"},
+    {name:"غسالة",x:startX+3.55,y:wallY,width:.65,depth:.65,height:.85,type:"fixture"}
+  ];
+  if(!finite(startX)||!finite(wallY)||startX<0||wallY<0||!Array.isArray(fixtures)||fixtures.length===0) throw new RangeError("Bathroom layout position or fixture list is invalid.");
+  let next=clone(doc);
+  for(const [index,fixture] of fixtures.entries()){
+    if(!fixture||!["furniture","fixture"].includes(fixture.type||"fixture")||![fixture.x,fixture.y,fixture.width,fixture.depth].every(finite)||fixture.width<=0||fixture.depth<=0) throw new TypeError("Bathroom fixture dimensions or type are invalid.");
+    next=addInteriorObject(next,{
+      id:fixture.id||"bathroom-fixture-"+(next.data.objects.length+1),
+      type:fixture.type||"fixture",name:fixture.name||"تجهيز حمام "+(index+1),
+      x:fixture.x,y:fixture.y,width:fixture.width,depth:fixture.depth,
+      height:fixture.height??.8,
+      properties:{color:fixture.color||"#d8d5cc",finish:fixture.finish||"ceramic",zone:"bathroom"}
+    });
+  }
+  return next;
+}
 
 export function addInteriorRug(doc, rug) {
   ensure(doc);
