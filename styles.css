@@ -58,3 +58,9 @@ button,a,.button{touch-action:manipulation}
 .photo-layer-row button,.photo-layer-panel button{min-height:36px;border:1px solid #b7aa8d;border-radius:8px;padding:6px 10px;background:#fff;color:#46533b}
 .photo-layer-panel>button{justify-self:start;background:#687747;color:#fff;border-color:#687747}
 @media(max-width:760px){.photo-layer-row{grid-template-columns:auto 1fr auto auto;gap:6px}.photo-layer-row input[type=range]{grid-column:2/5;grid-row:2}.photo-layer-row span{font-size:.82rem}.photo-layer-row button{padding:5px 8px;min-width:36px}}
+
+/* Photo painting surface */
+.photo-studio-canvas{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.photo-studio-controls{align-items:center}
+.photo-studio-controls .photo-studio-field{min-width:110px}
+@media(max-width:760px){.photo-studio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-studio-controls button{width:100%;min-width:0}}
