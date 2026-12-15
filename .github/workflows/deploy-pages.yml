@@ -58,6 +58,7 @@ jobs:
           node --input-type=module --check < interior-engine.mjs
           node --input-type=module --check < interior-cad-engine.mjs
           node --input-type=module --check < civil-engine.mjs
+          node --input-type=module --check < civil-structural-engine.mjs
           node --input-type=module --check < mechanical-engine.mjs
           node --input-type=module --check < electrical-engine.mjs
           node --input-type=module --check < agriculture-engine.mjs
@@ -115,7 +116,7 @@ jobs:
           node --test tests/interior-engine.test.mjs
           node --test tests/interior-cad-engine.test.mjs tests/interior-cad-ui.test.mjs
           node --test tests/interior-render-engine.test.mjs tests/interior-render-ui.test.mjs
-          node --test tests/civil-engine.test.mjs
+          node --test tests/civil-engine.test.mjs tests/civil-structural-engine.test.mjs tests/civil-studio-truss-ui.test.mjs
       - name: Test visual, mechanical, electrical and agriculture studios
         run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs
       - name: Test Photoshop-like photo layer stack
@@ -127,7 +128,7 @@ jobs:
       - name: Test studio program switcher
         run: node --test tests/studio-program-switcher.test.mjs
       - name: Test universal program switcher and software names
-        run: node --test tests/program-switcher.test.mjs
+        run: node --test tests/program-switcher.test.mjs tests/specialty-software-labels.test.mjs
       - name: Verify retired workspace interface is absent
         run: node --test tests/no-legacy-editor.test.mjs
       - name: Validate LOVA architecture
