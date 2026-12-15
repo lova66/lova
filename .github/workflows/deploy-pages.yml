@@ -33,6 +33,7 @@ jobs:
           node --check account.js
           node --check owner.js
           node --check cloud-sync.mjs
+          node --input-type=module --check < workspace-bridge.mjs
           node --input-type=module --check < editor-core.mjs
           node --input-type=module --check < drafting-engine.mjs
           node --input-type=module --check < modeling-3d-engine.mjs
@@ -61,6 +62,8 @@ jobs:
           node --input-type=module --check < decor3d.js
       - name: Run cloud synchronization tests
         run: node --test tests/cloud-sync.test.mjs
+      - name: Test shared LOVA workspace bridge
+        run: node --test tests/workspace-bridge.test.mjs tests/workspace-bridge-ui.test.mjs
       - name: Test native editor document core
         run: node --test tests/editor-core.test.mjs
       - name: Test architectural drafting studio
