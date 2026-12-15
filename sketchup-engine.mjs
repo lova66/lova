@@ -108,28 +108,33 @@ export function renderSketchUpSvg(model,{width=1000,height=650}={}) {
  const project=p=>{const x=p.x,y=p.y,z=p.z;const x1=x*Math.cos(ry)-y*Math.sin(ry),y1=x*Math.sin(ry)+y*Math.cos(ry);const y2=y1*Math.cos(rx)-z*Math.sin(rx),z2=y1*Math.sin(rx)+z*Math.cos(rx);return{x:ox+(x1-y2*.5)*scale,y:oy-(z2+y2*.35)*scale};};
  const all=model.entities.flatMap(e=>e.vertices.map(p=>({x:p.x+e.transform.x,y:p.y+e.transform.y,z:p.z+e.transform.z})));
  const axes='<path d="M 40 '+(height-40)+' L '+(width-40)+' '+(height-40)+'" stroke="#ded8c8" stroke-dasharray="4 6"/>';
- const illuminateFace=(base,center)=>{
+ const illuminateFace=(base,center,normal)=>{
   const parse=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   const toHex=rgb=>"#"+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
   const baseRgb=parse(/^#[0-9a-f]{6}$/i.test(base||"")?base:"#b8b8b8");
-  let ambient=0.16,red=baseRgb[0]*ambient,green=baseRgb[1]*ambient,blue=baseRgb[2]*ambient,total=ambient;
+  let ambient=0.14,red=baseRgb[0]*ambient,green=baseRgb[1]*ambient,blue=baseRgb[2]*ambient,total=ambient;
   for(const light of model.lights||[]){
-   const strength=light.type==="ambient"?light.intensity*.12:light.intensity/(1+Math.hypot(center.x-light.x,center.y-light.y,center.z-light.z)**2);
-   const attenuation=light.type==="ambient"?1:Math.max(0,1-Math.hypot(center.x-light.x,center.y-light.y,center.z-light.z)/light.range);
-   let cone=1;
+   const dx=center.x-light.x,dy=center.y-light.y,dz=center.z-light.z,distance=Math.hypot(dx,dy,dz)||.001;
+   const attenuation=light.type==="ambient"?1:Math.max(0,1-distance/light.range);
+   let cone=1,diffuse=1;
    if(light.type==="spot"){
-    const vx=center.x-light.x,vy=center.y-light.y,vz=center.z-light.z,vl=Math.hypot(vx,vy,vz)||1,dl=Math.hypot(light.directionX??0,light.directionY??0,light.directionZ??-1)||1;
-    const dot=(vx*(light.directionX??0)+vy*(light.directionY??0)+vz*(light.directionZ??-1))/(vl*dl);
+    const dl=Math.hypot(light.directionX??0,light.directionY??0,light.directionZ??-1)||1;
+    const dot=(-dx*(light.directionX??0)-dy*(light.directionY??0)-dz*(light.directionZ??-1))/(distance*dl);
     const cutoff=Math.cos((light.coneAngle??35)*Math.PI/180);
     cone=Math.max(0,Math.min(1,(dot-cutoff)/(1-cutoff)));
    }
-   const weight=Math.max(0,Math.min(.85,strength*attenuation*cone*.32));
+   if(light.type!=="ambient"){
+    const towardLight={x:-dx/distance,y:-dy/distance,z:-dz/distance};
+    diffuse=Math.max(0,normal.x*towardLight.x+normal.y*towardLight.y+normal.z*towardLight.z);
+   }
+   const falloff=light.type==="ambient"?light.intensity*.12:light.intensity/(1+distance*distance)*attenuation*diffuse*cone;
+   const weight=Math.max(0,Math.min(.85,falloff*.42));
    if(!weight)continue;
    const tint=parse(light.color);red+=tint[0]*weight;green+=tint[1]*weight;blue+=tint[2]*weight;total+=weight;
   }
   return toHex([red/total,green/total,blue/total]);
  };
- const faces=[];for(const e of model.entities)for(const f of e.faces){const world=f.map(i=>({x:e.vertices[i].x+e.transform.x,y:e.vertices[i].y+e.transform.y,z:e.vertices[i].z+e.transform.z}));const pts=world.map(project),depth=world.reduce((n,p)=>n+p.z,0)/world.length,center=world.reduce((a,p)=>({x:a.x+p.x/world.length,y:a.y+p.y/world.length,z:a.z+p.z/world.length}),{x:0,y:0,z:0}),surfaceColor=illuminateFace(e.material.color,center);faces.push({depth,html:'<polygon points="'+pts.map(p=>p.x.toFixed(2)+","+p.y.toFixed(2)).join(" ")+'" fill="'+surfaceColor+'" data-base-color="'+e.material.color+'" fill-opacity=".96" stroke="#5b6347" stroke-width="1.4"/>'});}
+ const faces=[];for(const e of model.entities)for(const f of e.faces){const world=f.map(i=>({x:e.vertices[i].x+e.transform.x,y:e.vertices[i].y+e.transform.y,z:e.vertices[i].z+e.transform.z}));const pts=world.map(project),depth=world.reduce((n,p)=>n+p.z,0)/world.length,center=world.reduce((a,p)=>({x:a.x+p.x/world.length,y:a.y+p.y/world.length,z:a.z+p.z/world.length}),{x:0,y:0,z:0});let normal={x:0,y:0,z:1};if(world.length>=3){const a=world[1],b=world[0],c=world[2],ux=a.x-b.x,uy=a.y-b.y,uz=a.z-b.z,vx=c.x-b.x,vy=c.y-b.y,vz=c.z-b.z,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,length=Math.hypot(nx,ny,nz)||1;normal={x:nx/length,y:ny/length,z:nz/length};}const surfaceColor=illuminateFace(e.material.color,center,normal);faces.push({depth,html:'<polygon points="'+pts.map(p=>p.x.toFixed(2)+","+p.y.toFixed(2)).join(" ")+'" fill="'+surfaceColor+'" data-base-color="'+e.material.color+'" fill-opacity=".96" stroke="#5b6347" stroke-width="1.4"/>'});}
  faces.sort((a,b)=>a.depth-b.depth);
  const origin=project({x:0,y:0,z:0}),axisEnd=(v)=>project(v);
  const xEnd=axisEnd({x:2,y:0,z:0}),yEnd=axisEnd({x:0,y:2,z:0}),zEnd=axisEnd({x:0,y:0,z:2});
