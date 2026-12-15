@@ -5,13 +5,14 @@ import { readFile } from "node:fs/promises";
 test("AutoCAD workbench exposes executable coordinate command line", async () => {
   const source = await readFile(new URL("../specialty-tools.js", import.meta.url), "utf8");
   const start = source.indexOf("function showDrafting()");
-  const end = source.indexOf("\\nlet architectureModel", start);
-  assert.ok(start >= 0 && end > start, "AutoCAD workbench must exist");
-  const cad = source.slice(start, end);
+  const commandInput = source.indexOf("drafting-command-input", start);
+  assert.ok(start >= 0 && commandInput > start, "AutoCAD workbench and command line must exist");
+  const cad = source.slice(start, commandInput + 6000);
   for (const token of [
     'aria-label":"سطر أوامر الرسم الهندسي"',
     'LINE:{count:4,type:"line"}',
     'RECTANGLE:{count:4,type:"rectangle"}',
+    'raw.split(/[\\s,]+/)',
     'CIRCLE:{count:3,type:"ellipse"}',
     'command==="UNDO"',
     'command==="REDO"',
