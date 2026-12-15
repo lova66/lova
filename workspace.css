@@ -1399,7 +1399,7 @@ body.app-page .workspace-quick-tools [data-tool].active{
  body.app-page .workspace-header-modes{order:4;width:100%;display:flex;justify-content:center;gap:5px;overflow-x:auto}
  body.app-page .workspace-header-modes button{min-height:32px;padding:0 10px;border:1px solid #83917a;border-radius:6px;background:transparent;color:#fff;font-size:10px;white-space:nowrap}
  body.app-page .workspace-header-modes button.is-active{background:#f4eee1;color:#4A5D45}
- body.app-page .workbench{display:grid;direction:rtl;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(58vh,1fr);grid-template-areas:"topbar" "specialties" "tools" "canvas";height:auto;min-height:0;overflow:visible}
+ body.app-page .workbench{display:grid;direction:rtl;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(58vh,1fr);grid-template-areas:"topbar" "specialties" "tools" "inspector" "canvas";height:auto;min-height:0;overflow:visible}
  body.app-page .workspace-topbar{height:auto;min-height:44px;overflow:visible}
  body.app-page .workspace-topbar>summary{display:none}
  body.app-page .workspace-topbar .workspace-topbar-content{height:auto}
