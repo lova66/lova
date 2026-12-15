@@ -388,7 +388,7 @@ export const INTERIOR_FINISH_LIBRARY = Object.freeze({
 export function applyInteriorFinish(model,entityId,finishId) {
  const finish=INTERIOR_FINISH_LIBRARY[finishId];if(!finish)throw new RangeError("Unknown interior finish.");
  const entity=model.entities.find(e=>e.id===entityId);if(!entity)throw new Error("Entity not found.");
- const category=entity.id.startsWith("interior-room-floor-")?"floor":entity.name?.startsWith("جدار")||entity.openingSegment?"wall":entity.id.startsWith("interior-furniture-")?"furniture":null;
+ const category=entity.id.startsWith("interior-room-floor-")?"floor":entity.name?.startsWith("جدار")||entity.openingSegment?"wall":entity.id.startsWith("interior-furniture-")||entity.id.startsWith("interior-decor-")?"furniture":null;
  if(!category||!finish.appliesTo.includes(category))throw new Error("هذه الخامة غير مناسبة للعنصر المحدد.");
  return setSketchUpMaterialProperties(model,entityId,{name:finish.name,color:finish.color,roughness:finish.roughness,metalness:finish.metalness});
 }
