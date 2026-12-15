@@ -324,3 +324,43 @@ export function validateInteriorFurniturePlacement(model,{kind="sofa",x=0,y=0,z=
  for(const item of model.entities.filter(e=>e.id.startsWith("interior-furniture-")&&!e.id.includes("-top-"))){if(overlaps(box,bounds(item)))return {valid:false,reason:"موضع الأثاث يتداخل مع قطعة أثاث أخرى."};}
  return {valid:true,reason:"موضع الأثاث صالح ولا يتداخل مع الجدران أو الأثاث الموجود."};
 }
+
+
+export const INTERIOR_FINISH_LIBRARY = Object.freeze({
+ "oak-floor":{name:"أرضية بلوط طبيعي",color:"#b58a5a",roughness:.82,metalness:0,appliesTo:["floor"]},
+ "marble-floor":{name:"رخام عاجي",color:"#e5dfd1",roughness:.28,metalness:0,appliesTo:["floor"]},
+ "stone-floor":{name:"حجر رملي",color:"#b8a78d",roughness:.9,metalness:0,appliesTo:["floor"]},
+ "concrete-floor":{name:"خرسانة مصقولة",color:"#99958b",roughness:.58,metalness:0,appliesTo:["floor"]},
+ "warm-wall":{name:"دهان بيج دافئ",color:"#d9c8a9",roughness:.92,metalness:0,appliesTo:["wall"]},
+ "olive-wall":{name:"دهان زيتوني هادئ",color:"#858766",roughness:.9,metalness:0,appliesTo:["wall"]},
+ "white-wall":{name:"دهان أبيض مطفأ",color:"#eeeade",roughness:.95,metalness:0,appliesTo:["wall"]},
+ "microcement-wall":{name:"ميكروسمنت رمادي",color:"#aaa69c",roughness:.7,metalness:0,appliesTo:["wall"]},
+ "walnut-wood":{name:"خشب جوز",color:"#76513b",roughness:.72,metalness:0,appliesTo:["furniture"]},
+ "natural-oak":{name:"خشب بلوط",color:"#bd9563",roughness:.78,metalness:0,appliesTo:["furniture"]},
+ "brushed-metal":{name:"معدن مصقول",color:"#9da3a2",roughness:.32,metalness:.78,appliesTo:["furniture"]},
+ "fabric-sand":{name:"قماش رملي",color:"#c8b69b",roughness:.98,metalness:0,appliesTo:["furniture"]}
+});
+
+export function applyInteriorFinish(model,entityId,finishId) {
+ const finish=INTERIOR_FINISH_LIBRARY[finishId];if(!finish)throw new RangeError("Unknown interior finish.");
+ const entity=model.entities.find(e=>e.id===entityId);if(!entity)throw new Error("Entity not found.");
+ const category=entity.id.startsWith("interior-room-floor-")?"floor":entity.name?.startsWith("جدار")||entity.openingSegment?"wall":entity.id.startsWith("interior-furniture-")?"furniture":null;
+ if(!category||!finish.appliesTo.includes(category))throw new Error("هذه الخامة غير مناسبة للعنصر المحدد.");
+ return setSketchUpMaterialProperties(model,entityId,{name:finish.name,color:finish.color,roughness:finish.roughness,metalness:finish.metalness});
+}
+
+export function addInteriorFurnitureDetails(model,baseId,kind) {
+ const base=model.entities.find(e=>e.id===baseId);
+ if(!base||!baseId.startsWith("interior-furniture-"+kind+"-")||baseId.includes("-top-"))throw new Error("اختر قاعدة قطعة أثاث صالحة.");
+ const xs=base.vertices.map(v=>v.x+base.transform.x),ys=base.vertices.map(v=>v.y+base.transform.y),zs=base.vertices.map(v=>v.z+base.transform.z);
+ const x=Math.min(...xs),y=Math.min(...ys),z=Math.min(...zs),w=Math.max(...xs)-x,d=Math.max(...ys)-y,h=Math.max(...zs)-z;
+ const wood=base.material?.color||"#b97843",accent="#d8c8a7",metal="#9da3a2";
+ const parts=[];
+ const part=(suffix,px,py,pz,pw,pd,ph,color)=>parts.push({id:baseId+"-"+suffix,name:base.name+" — "+suffix,x:px,y:py,z:pz,width:pw,depth:pd,height:ph,color});
+ if(kind==="sofa"){part("ظهر",x,y+d-.14,z+.38*h,w,.14*d,.62*h,wood);part("ذراع أيسر",x,y,z+.25*h,.14*w,d,.55*h,wood);part("ذراع أيمن",x+.86*w,y,z+.25*h,.14*w,d,.55*h,wood);part("وسادة",x+.12*w,y+.12*d,z+.48*h,.76*w,.68*d,.12*h,accent);}
+ if(kind==="bed"){part("لوح رأس",x,y+d-.08,z,w,.08*d,h*1.7,wood);part("مرتبة",x+.04*w,y+.04*d,z+.55*h,.92*w,.92*d,.18*h,accent);part("وسادة",x+.1*w,y+.78*d,z+.74*h,.34*w,.16*d,.08*h,"#eeeade");}
+ if(kind==="table"){const legW=.08*w,legD=.1*d;for(const [n,px,py] of [["1",x,y],["2",x+w-legW,y],["3",x,y+d-legD],["4",x+w-legW,y+d-legD]])part("رجل "+n,px,py,z,legW,legD,h*.88,wood);part("سطح الطاولة",x,y,z+h*.88,w,d,h*.12,accent);}
+ if(kind==="cabinet"){part("باب الخزانة",x+.04*w,y-.012,z+.04*h,.92*w,.025*d,.9*h,wood);part("مقبض",x+.78*w,y-.025,z+.48*h,.035*w,.025*d,.12*h,metal);}
+ if(!parts.length)throw new RangeError("Unsupported furniture details.");
+ let next=model;for(const p of parts)next=addSketchUpPrism(next,p);return next;
+}
