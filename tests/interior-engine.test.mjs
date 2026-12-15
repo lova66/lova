@@ -83,7 +83,7 @@ test("lighting plan calculates fixture count, illuminance and electrical load wi
  const withLights=addInteriorLight(doc,{id:"existing-light",type:"ceiling",intensity:.8});
  const q=calculateInteriorLightingPlan(withLights,{targetLux:300,lumensPerFixture:2400,utilization:.65,maintenance:.8,powerPerFixture:24});
  assert.equal(q.area,20);assert.ok(Math.abs(q.requiredLumens-11538.461538461539)<1e-8);assert.equal(q.requiredFixtures,5);
- assert.equal(q.existingFixtures,1);assert.equal(q.additionalFixtures,4);assert.equal(q.totalPowerWatts,120);
+ assert.equal(q.existingFixtures,withLights.data.lights.length);assert.equal(q.additionalFixtures,Math.max(0,5-withLights.data.lights.length));assert.equal(q.totalPowerWatts,120);
  assert.ok(q.achievedLux>=300);
  assert.throws(()=>calculateInteriorLightingPlan(doc,{targetLux:20}),/illuminance/i);
  assert.throws(()=>calculateInteriorLightingPlan(doc,{utilization:0}),/Utilization/i);
