@@ -118,3 +118,10 @@ test("final responsive override keeps project files left and tools right on desk
   assert.match(css, /\.workbench>\.workspace-inspector\{grid-area:tools/);
   assert.match(css, /grid-template-areas:"topbar" "specialties" "inspector" "tools" "canvas"/);
 });
+
+
+test("workspace assets use a fresh cache key after responsive layout corrections", () => {
+  assert.match(html, /workspace\\.css\\?v=20261215-ide-1920-v7/);
+  assert.match(html, /workspace\\.js\\?v=20261215-ide-1920-v7/);
+  assert.match(html, /workspace=ide-1920-v7/);
+});
