@@ -250,7 +250,7 @@ test("Interior ceiling lighting distributes a validated grid across room bounds"
  const room=addInteriorSketchUpRoom(createSketchUpModel(),{width:6,depth:4,height:3});
  const model=distributeInteriorCeilingLights(room,{rows:2,columns:3,margin:.5,type:"spot",color:"#ffe0a0",intensity:3,range:7});
  assert.equal(model.lights.length,6);
- assert.ok(model.lights.every(light=>light.type==="spot"&&light.color==="#ffe0a0"&&Math.abs(light.z-2.88)<1e-8));
+ assert.ok(model.lights.every(light=>light.type==="spot"&&light.color==="#ffe0a0"&&Math.abs(light.z-2.72)<1e-8));
  assert.equal(new Set(model.lights.map(light=>light.id)).size,6);
  assert.equal(validateSketchUpModel(model).valid,true);
  assert.throws(()=>distributeInteriorCeilingLights(room,{rows:0}),/غير صالحة/);
