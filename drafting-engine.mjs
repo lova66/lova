@@ -3,6 +3,33 @@ import { createDocument, validateDocument } from "./editor-core.mjs";
 export const DRAFTING_SCHEMA = "lova.architectural-drafting";
 export const DRAFTING_TOOLS = Object.freeze(["select","pencil","polyline","curve","arc","line","rectangle","ellipse","dimension","text","eraser"]);
 export const DRAFTING_FILL_PATTERNS = Object.freeze(["none","solid","diagonal","cross"]);
+export const DRAFTING_COMPONENT_TYPES = Object.freeze(["door","window","column","staircase"]);
+export function insertDraftingComponent(doc,{type,x,y,width=90,height=210,layerId=doc?.data?.activeLayerId,id}={}) {
+  const valid=validateDraftingDocument(doc);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
+  if(!DRAFTING_COMPONENT_TYPES.includes(type))throw new TypeError("Unsupported drafting component.");
+  if(![x,y,width,height].every(finite)||width<=0||height<=0)throw new TypeError("Component position and dimensions must be finite and positive.");
+  const layer=doc.data.layers.find(entry=>entry.id===layerId);if(!layer||layer.locked)throw new Error("The target component layer is unavailable or locked.");
+  const base=id||("component-"+type+"-"+(doc.revision+1));
+  if(doc.data.entities.some(entity=>entity.blockId===base))throw new Error("Component identifier already exists.");
+  const common={layerId,blockId:base,componentType:type};
+  let shapes=[];
+  if(type==="door"){
+    shapes=[{type:"line",x,y,x2:x,y2:y+height},{type:"line",x,y,x2:x+width,y2:y},{type:"arc",cx:x,cy:y,radius:width,startAngle:0,endAngle:90}];
+  } else if(type==="window"){
+    shapes=[{type:"line",x,y,x2:x+width,y2:y},{type:"line",x,y:y+height,x2:x+width,y2:y+height},{type:"line",x,y:y+height*.18,x2:x+width,y2:y+height*.18},{type:"line",x,y:y+height*.82,x2:x+width,y2:y+height*.82}];
+  } else if(type==="column"){
+    shapes=[{type:"rectangle",x,y,width,height,fillPattern:"none"}];
+  } else {
+    const count=Math.max(3,Math.min(20,Math.floor(height/25)));
+    shapes=[{type:"line",x,y,x2:x+width,y2:y}];
+    for(let i=1;i<count;i++){const yy=y+height*i/count;shapes.push({type:"line",x,y:yy,x2:x+width,y2:yy});}
+    shapes.push({type:"line",x,y:y+height,x2:x+width,y2:y+height});
+  }
+  let next=doc;const entityIds=[];
+  for(let i=0;i<shapes.length;i++){const entityId=base+"-"+(i+1);next=addDraftingEntity(next,{...common,...shapes[i],id:entityId});entityIds.push(entityId);}
+  return {document:next,componentId:base,entityIds};
+}
+
 const clone = value => structuredClone(value);
 const finite = value => Number.isFinite(value);
 
