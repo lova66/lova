@@ -144,7 +144,14 @@ export function buildInteriorIsometricScene(doc, { showCeiling = false } = {}) {
   faces.push({id:"room-wall-back",kind:"wall",label:"الجدار الخلفي",fill:doc.data.materials.find(x=>x.kind==="wall")?.color||"#eee9df",points:pointList([[0,0,0],[width,0,0],[width,0,height],[0,0,height]])});
   faces.push({id:"room-wall-side",kind:"wall",label:"الجدار الجانبي",fill:"#d6d0c4",points:pointList([[0,0,0],[0,length,0],[0,length,height],[0,0,height]])});
   if(showCeiling)faces.push({id:"room-ceiling",kind:"ceiling",label:"السقف",fill:doc.data.materials.find(x=>x.kind==="ceiling")?.color||"#f3f0e8",points:pointList([[0,0,height],[width,0,height],[width,length,height],[0,length,height]])});
-  for (const rug of doc.data.rugs) faces.push({id:rug.id,kind:"rug",label:rug.name,fill:rug.color||"#b8a58d",points:pointList([[rug.x,rug.y,.025],[rug.x+rug.width,rug.y,.025],[rug.x+rug.width,rug.y+rug.depth,.025],[rug.x,rug.y+rug.depth,.025]])});
+  for (const rug of doc.data.rugs) {
+    const angle=(rug.rotation||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),cx=rug.x+rug.width/2,cy=rug.y+rug.depth/2;
+    const rugPoint=(dx,dy)=>[cx+dx*c-dy*s,cy+dx*s+dy*c,.025];
+    faces.push({id:rug.id,kind:"rug",label:rug.name,fill:rug.color||"#b8a58d",points:pointList([
+      rugPoint(-rug.width/2,-rug.depth/2),rugPoint(rug.width/2,-rug.depth/2),
+      rugPoint(rug.width/2,rug.depth/2),rugPoint(-rug.width/2,rug.depth/2)
+    ])});
+  }
   for (const item of doc.data.objects) {
     const angle=(item.rotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle),cx=item.x+item.width/2,cy=item.y+item.depth/2;
     const corner=(dx,dy,z)=>{const x=cx+dx*c-dy*sn,y=cy+dx*sn+dy*c;return [x,y,z]};
