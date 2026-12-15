@@ -118,3 +118,11 @@ test("interior SketchUp allows independently recoloring furniture and decor subc
  assert.match(source,/لون حر للعنصر/);
  assert.match(source,/تطبيق لون وخامة مخصصة/);
 });
+
+test("interior SketchUp exposes spot direction vector and cone angle controls",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/اتجاه الضوء X/);
+ assert.match(source,/اتجاه الضوء Y/);
+ assert.match(source,/اتجاه الضوء Z/);
+ assert.match(source,/زاوية انتشار الضوء/);
+});
