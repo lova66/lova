@@ -79,6 +79,8 @@ jobs:
         run: node --test tests/architecture-ui-contract.test.mjs
       - name: Test Interior Studio UI contracts
         run: node --test tests/interior-ui-contract.test.mjs
+      - name: Test unified workspace UI contract
+        run: node --test tests/unified-workspace-ui-contract.test.mjs
       - name: Validate LOVA architecture
         run: node scripts/validate-project.mjs
       - name: Configure Pages
