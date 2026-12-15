@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculatePlantPopulation,calculateIrrigationVolume,calculateFertilizerRequirement,calculateSeedRate} from "../agriculture-engine.mjs";
+import {calculatePlantPopulation,calculateIrrigationVolume,calculateFertilizerRequirement,calculateSeedRate,calculateCropWaterRequirement} from "../agriculture-engine.mjs";
 test("plant population uses row and within-row spacing per hectare",()=>{const r=calculatePlantPopulation({rowSpacingM:.5,plantSpacingM:.25,areaHa:2});assert.equal(r.plantsPerHa,80000);assert.equal(r.totalPlants,160000)});
 test("irrigation volume converts millimetres over hectares and adjusts application efficiency",()=>{const r=calculateIrrigationVolume({areaHa:2,depthMm:25,efficiencyPercent:80});assert.equal(r.netVolumeM3,500);assert.equal(r.grossVolumeM3,625)});
 test("fertilizer calculator converts nutrient target to commercial product mass",()=>{const r=calculateFertilizerRequirement({areaHa:3,targetNkgPerHa:120,fertilizerNPercent:46});assert.equal(r.nutrientRequiredKg,360);assert.ok(Math.abs(r.fertilizerRequiredKg-360/.46)<1e-9)});
