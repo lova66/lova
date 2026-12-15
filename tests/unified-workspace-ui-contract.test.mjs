@@ -110,3 +110,11 @@ test("device detection adapts workspace profile on load, resize and orientation 
   assert.match(workspace, /addEventListener\("pageshow"/);
   assert.match(workspace, /LOVADeviceProfile/);
 });
+
+
+test("final responsive override keeps project files left and tools right on desktop, then stacks files before tools on touch layouts", () => {
+  assert.match(css, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "inspector canvas tools"/);
+  assert.match(css, /\.workbench>\.work-sidebar\{grid-area:inspector/);
+  assert.match(css, /\.workbench>\.workspace-inspector\{grid-area:tools/);
+  assert.match(css, /grid-template-areas:"topbar" "specialties" "inspector" "tools" "canvas"/);
+});
