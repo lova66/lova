@@ -1758,7 +1758,7 @@ function show3dsMaxStudio(editorId="max3d",profileName="3ds Max"){
   const extrusion=makeInput("number","0.5","مسافة البثق بالمتر",{step:"0.05"});
   const inset=makeInput("number","0.15","نسبة Inset (0–0.89)",{min:"0.01",max:"0.89",step:"0.01"});
   const meshEdit=node("div",{class:"max3d-panel blender-mesh-edit"});
-  meshEdit.append(section("تحرير الشبكة — Edit Mode"),field("الكائن المحدد",objects),field("رقم الوجه",faceIndex),field("مسافة البثق",extrusion),
+  meshEdit.append(section("تحرير الشبكة — Edit Mode"),field("رقم الوجه",faceIndex),field("مسافة البثق",extrusion),
    btn("Extrude Face — بثق الوجه",()=>{try{scene=extrudeBlenderFace(scene,objects.value,Number(faceIndex.value),Number(extrusion.value));refresh(objects.value);saveScene();status.textContent="تم بثق الوجه وإنشاء الجوانب والوجه الجديد."}catch(e){status.textContent="تعذر البثق: "+e.message}}),
    field("مقدار الإدخال",inset),
    btn("Inset Face — إدخال الوجه",()=>{try{scene=insetBlenderFace(scene,objects.value,Number(faceIndex.value),Number(inset.value));refresh(objects.value);saveScene();status.textContent="تم إنشاء حافة داخلية ووجه داخلي قابل للتحرير."}catch(e){status.textContent="تعذر الإدخال: "+e.message}}));
