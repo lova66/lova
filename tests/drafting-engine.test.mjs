@@ -28,6 +28,18 @@ test("architectural component library inserts editable grouped door, window, col
  const restored=importDraftingDxf(createDraftingDocument({id:"component-dxf"}),exportDraftingDxf(d));
  assert.equal(restored.imported,d.data.entities.length);assert.equal(validateDraftingDocument(restored.document).valid,true);
 });
+test("grouped CAD components transform as one reusable unit and reject partial locked groups",()=>{
+ let d=createDraftingDocument({id:"component-transform"});
+ const component=insertDraftingComponent(d,{type:"window",x:10,y:20,width:100,height:30});d=component.document;
+ d=transformDraftingComponent(d,component.componentId,{moveX:15,moveY:5,rotate:90,scale:2});
+ const members=d.data.entities.filter(e=>e.blockId===component.componentId);
+ assert.equal(members.length,4);assert.ok(members.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)));
+ assert.equal(validateDraftingDocument(d).valid,true);
+ const locked=updateDraftingLayer(d,"construction",{locked:true});
+ assert.throws(()=>transformDraftingComponent(locked,component.componentId,{moveX:1}),/layer is locked/);
+ assert.throws(()=>transformDraftingComponent(d,"missing",{moveX:1}),/not found/);
+});
+
 test("component library rejects unknown types, invalid dimensions and locked layers",()=>{
  const d=createDraftingDocument({id:"component-validation"});
  assert.throws(()=>insertDraftingComponent(d,{type:"unknown",x:0,y:0}),/Unsupported drafting component/);
