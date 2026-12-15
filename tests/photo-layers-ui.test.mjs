@@ -51,3 +51,15 @@ test("Photo Studio offers export-consistent color filter presets",()=>{
  assert.match(photo,/applyPhotoFilterPreset\(adjusted,photoModel\.filterPreset\|\|"none"\)/);
  assert.match(photo,/filterPreset\.addEventListener\("change"/);
 });
+
+test("Photo Studio supports editable text layers in preview and PNG export",()=>{
+ assert.match(photo,/photoModel\.textLayers=photoModel\.textLayers\.filter/);
+ assert.match(photo,/إضافة طبقة نص/);
+ assert.match(photo,/function drawPhotoText\(target\)/);
+ assert.match(photo,/drawPaintStrokes\(target\);drawPhotoText\(target\)/);
+ assert.match(photo,/function renderTextLayers\(\)/);
+ assert.match(photo,/aria-label":"محتوى النص"/);
+ assert.match(photo,/aria-label":"لون النص"/);
+ assert.match(photo,/aria-label":"حجم النص"/);
+ assert.match(photo,/textLayers\.splice\(index,1\)/);
+});
