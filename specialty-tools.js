@@ -572,7 +572,8 @@ function showDrafting(){
    const spec=specs[command];if(!spec)throw new Error("الأمر غير معروف. الأوامر المدعومة: LINE, RECTANGLE, CIRCLE, ARC, MOVE, COPY, ROTATE, SCALE, MIRROR, OFFSET, TRIM, EXTEND, CHAMFER, FILLET, ZOOM EXTENTS, UNDO, REDO, DELETE.");
    if(values.length!==spec.count||!values.every(Number.isFinite))throw new Error("عدد الإحداثيات غير صحيح أو يحتوي قيمة غير رقمية.");
    const [x,y,a,b]=values;let entity;
-   if(spec.type==="line")entity={type:"line",x,y,x2:a,y2:b};
+   if(spec.type==="arc"){const [cx,cy,radius,startAngle,endAngle]=values;if(radius<=0||startAngle===endAngle)throw new Error("صيغة ARC: ARC cx cy radius startAngle endAngle، بنصف قطر موجب وزاويتين مختلفتين.");entity={type:"arc",cx,cy,radius,startAngle,endAngle};}
+   else if(spec.type==="line")entity={type:"line",x,y,x2:a,y2:b};
    else if(spec.type==="rectangle"){if(a===0||b===0)throw new Error("أبعاد المستطيل يجب أن تكون غير صفرية.");entity={type:"rectangle",x,y,width:a,height:b};}
    else {if(a<=0)throw new Error("نصف قطر الدائرة يجب أن يكون موجبًا.");entity={type:"ellipse",x:x-a,y:y-a,width:a*2,height:a*2};}
    draftingDocument=addDraftingEntity(draftingDocument,{id:"cad-command-"+Date.now()+"-"+draftingDocument.data.entities.length,...entity,layerId:activeLayer,color:color.value,stroke:Number(stroke.value),lineStyle:lineStyle.value,lineWeightMm:Number(plotWeight.value),fillPattern:"none"});
