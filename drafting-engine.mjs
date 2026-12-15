@@ -94,7 +94,7 @@ export function addDraftingLayer(doc,{id,name}={}){
  if(typeof name!=="string"||!name.trim())throw new TypeError("Layer name is required.");
  const next=clone(doc),layerId=id||"layer-"+(next.revision+1);
  if(next.data.layers.some(layer=>layer.id===layerId))throw new Error("Duplicate drafting layer id.");
- next.data.layers.push({id:layerId,name:name.trim(),visible:true,locked:false});
+ next.data.layers.push({id:layerId,name:name.trim(),visible:true,locked:false,color:"#30352B"});
  next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function removeDraftingLayer(doc,id,{moveEntitiesTo=null}={}){
@@ -126,6 +126,7 @@ export function updateDraftingLayer(doc,id,patch) {
   if(patch.name!==undefined){if(typeof patch.name!=="string"||!patch.name.trim())throw new TypeError("Layer name is required.");layer.name=patch.name.trim();}
   if(patch.visible!==undefined)layer.visible=Boolean(patch.visible);
   if(patch.locked!==undefined)layer.locked=Boolean(patch.locked);
+  if(patch.color!==undefined){if(typeof patch.color!=="string"||!/^#[0-9a-f]{6}$/i.test(patch.color))throw new TypeError("Layer color must be a six-digit hex color.");layer.color=patch.color.toUpperCase();}
   next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 
@@ -392,7 +393,7 @@ export function exportDraftingDxf(doc) {
   const emit=(type,groups)=>{rows.push("0",type,...groups.flatMap(([code,value])=>[String(code),String(value)]))};
   for(const item of doc.data.entities){
     const layer=doc.data.layers.find(l=>l.id===item.layerId);if(layer&&!layer.visible)continue;
-    const colorMatch=/^#?([0-9a-f]{6})$/i.exec(item.color||""),trueColor=colorMatch?parseInt(colorMatch[1],16):null,lineWeight=Math.round((item.lineWeightMm||({1:0.13,2:0.25,4:0.50,6:0.70})[item.stroke||2]||0.25)*100);
+    const colorMatch=/^#?([0-9a-f]{6})$/i.exec(item.color||layer?.color||""),trueColor=colorMatch?parseInt(colorMatch[1],16):null,lineWeight=Math.round((item.lineWeightMm||({1:0.13,2:0.25,4:0.50,6:0.70})[item.stroke||2]||0.25)*100);
     const linetype=({continuous:"CONTINUOUS",dashed:"DASHED",center:"CENTER",dotted:"DOT"})[item.lineStyle]||"CONTINUOUS";const base=[[8,(layer?.name||"LOVA").replace(/[<>/\\":;?*|=,]/g,"_")],[6,linetype],[62,7],[370,lineWeight],...(trueColor===null?[]:[[420,trueColor]])];
     if(item.type==="line")emit("LINE",[...base,[10,toDxfPoint(item.x)],[20,toDxfPoint(item.y)],[30,0],[11,toDxfPoint(item.x2)],[21,toDxfPoint(item.y2)],[31,0]]);
     else if(item.type==="rectangle"){const x=toDxfPoint(item.x),y=toDxfPoint(item.y),x2=toDxfPoint(item.x+item.width),y2=toDxfPoint(item.y+item.height);emit("LWPOLYLINE",[...base,[90,4],[70,1],[10,x],[20,y],[10,x2],[20,y],[10,x2],[20,y2],[10,x],[20,y2]])}
