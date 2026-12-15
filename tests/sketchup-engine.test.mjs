@@ -196,7 +196,7 @@ test("SketchUp scene lights validate, persist as model data, update and delete i
  let scene=createSketchUpModel();
  scene=pushPullSketchUpFace(createSketchUpFace(scene,{id:"lit-wall",width:2,depth:2}),"lit-wall",2);
  const unlit=renderSketchUpSvg(scene);
- scene=addSketchUpLight(scene,{id:"surface-test",type:"point",x:1,y:1,z:1,color:"#ffffff",intensity:8,range:20});
+ scene=addSketchUpLight(scene,{id:"surface-test",type:"point",x:1,y:1,z:3,color:"#ffffff",intensity:8,range:20});
  const lit=renderSketchUpSvg(scene);
  const base=[...unlit.matchAll(/fill="(#[0-9a-f]{6})" data-base-color=/gi)].map(match=>match[1]);
  const illuminated=[...lit.matchAll(/fill="(#[0-9a-f]{6})" data-base-color=/gi)].map(match=>match[1]);
