@@ -86,15 +86,15 @@ export function exportSketchUpObj(model) {
  for(const e of model.entities){lines.push("o "+e.name.replace(/[\r\n]/g," ").replace(/[^\w\u0600-\u06ff -]/g,"_"));for(const p of e.vertices)lines.push("v "+(p.x+e.transform.x)+" "+(p.y+e.transform.y)+" "+(p.z+e.transform.z));for(const f of e.faces)lines.push("f "+f.map(i=>i+offset).join(" "));offset+=e.vertices.length;}
  return lines.join("\n")+"\n";
 }
-export function addSketchUpLight(model,{id,type="point",name="مصدر ضوء",x=0,y=0,z=2,color="#fff0c2",intensity=1,range=5}={}) {
+export function addSketchUpLight(model,{id,type="point",name="مصدر ضوء",x=0,y=0,z=2,color="#fff0c2",intensity=1,range=5,directionX=0,directionY=0,directionZ=-1,coneAngle=35}={}) {
  const valid=validateSketchUpModel(model);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
- if(!["point","spot","ambient"].includes(type)||![x,y,z,intensity,range].every(finite)||intensity<0||intensity>10||range<=0||range>100||!/^#[0-9a-f]{6}$/i.test(color))throw new RangeError("إعدادات الضوء غير صالحة.");
+ if(!["point","spot","ambient"].includes(type)||![x,y,z,intensity,range,directionX,directionY,directionZ,coneAngle].every(finite)||Math.hypot(directionX,directionY,directionZ)<.0001||coneAngle<5||coneAngle>85||intensity<0||intensity>10||range<=0||range>100||!/^#[0-9a-f]{6}$/i.test(color))throw new RangeError("إعدادات الضوء غير صالحة.");
  const next=clone(model),lightId=id||"light-"+(model.revision+1);if((next.lights||[]).some(l=>l.id===lightId))throw new Error("معرّف الضوء مستخدم مسبقاً.");
- next.lights=next.lights||[];next.lights.push({id:lightId,type,name:String(name).slice(0,80),x,y,z,color,intensity,range});next.revision++;return next;
+ next.lights=next.lights||[];next.lights.push({id:lightId,type,name:String(name).slice(0,80),x,y,z,color,intensity,range,directionX,directionY,directionZ,coneAngle});next.revision++;return next;
 }
 export function updateSketchUpLight(model,id,patch={}) {
  const next=clone(model),light=next.lights?.find(item=>item.id===id);if(!light)throw new Error("مصدر الضوء غير موجود.");
- const updated={...light,...patch};if(!["point","spot","ambient"].includes(updated.type)||![updated.x,updated.y,updated.z,updated.intensity,updated.range].every(finite)||updated.intensity<0||updated.intensity>10||updated.range<=0||updated.range>100||!/^#[0-9a-f]{6}$/i.test(updated.color||""))throw new RangeError("إعدادات الضوء غير صالحة.");
+ const updated={directionX:0,directionY:0,directionZ:-1,coneAngle:35,...light,...patch};if(!["point","spot","ambient"].includes(updated.type)||![updated.x,updated.y,updated.z,updated.intensity,updated.range,updated.directionX,updated.directionY,updated.directionZ,updated.coneAngle].every(finite)||Math.hypot(updated.directionX,updated.directionY,updated.directionZ)<.0001||updated.coneAngle<5||updated.coneAngle>85||updated.intensity<0||updated.intensity>10||updated.range<=0||updated.range>100||!/^#[0-9a-f]{6}$/i.test(updated.color||""))throw new RangeError("إعدادات الضوء غير صالحة.");
  updated.name=String(updated.name||"مصدر ضوء").slice(0,80);Object.assign(light,updated);next.revision++;return next;
 }
 export function removeSketchUpLight(model,id) {
@@ -116,7 +116,14 @@ export function renderSketchUpSvg(model,{width=1000,height=650}={}) {
   for(const light of model.lights||[]){
    const strength=light.type==="ambient"?light.intensity*.12:light.intensity/(1+Math.hypot(center.x-light.x,center.y-light.y,center.z-light.z)**2);
    const attenuation=light.type==="ambient"?1:Math.max(0,1-Math.hypot(center.x-light.x,center.y-light.y,center.z-light.z)/light.range);
-   const weight=Math.max(0,Math.min(.85,strength*attenuation*.32));
+   let cone=1;
+   if(light.type==="spot"){
+    const vx=center.x-light.x,vy=center.y-light.y,vz=center.z-light.z,vl=Math.hypot(vx,vy,vz)||1,dl=Math.hypot(light.directionX??0,light.directionY??0,light.directionZ??-1)||1;
+    const dot=(vx*(light.directionX??0)+vy*(light.directionY??0)+vz*(light.directionZ??-1))/(vl*dl);
+    const cutoff=Math.cos((light.coneAngle??35)*Math.PI/180);
+    cone=Math.max(0,Math.min(1,(dot-cutoff)/(1-cutoff)));
+   }
+   const weight=Math.max(0,Math.min(.85,strength*attenuation*cone*.32));
    if(!weight)continue;
    const tint=parse(light.color);red+=tint[0]*weight;green+=tint[1]*weight;blue+=tint[2]*weight;total+=weight;
   }
