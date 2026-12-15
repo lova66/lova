@@ -364,3 +364,31 @@ export function addInteriorFurnitureDetails(model,baseId,kind) {
  if(!parts.length)throw new RangeError("Unsupported furniture details.");
  let next=model;for(const p of parts)next=addSketchUpPrism(next,p);return next;
 }
+
+
+function sketchUpWorldBounds(entity){
+ const points=entity.vertices.map(p=>({x:p.x+entity.transform.x,y:p.y+entity.transform.y,z:p.z+entity.transform.z}));
+ return {minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y)),minZ:Math.min(...points.map(p=>p.z)),maxZ:Math.max(...points.map(p=>p.z))};
+}
+export function rotateSketchUpEntityZ(model,id,degrees){
+ if(!finite(degrees)||Math.abs(degrees)>36000)throw new RangeError("Rotation must be a finite angle within ±36000 degrees.");
+ const next=clone(model),entity=next.entities.find(e=>e.id===id);if(!entity)throw new Error("Entity not found.");
+ const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ const cx=entity.vertices.reduce((s,p)=>s+p.x,0)/entity.vertices.length+entity.transform.x,cy=entity.vertices.reduce((s,p)=>s+p.y,0)/entity.vertices.length+entity.transform.y;
+ entity.vertices=entity.vertices.map(p=>{const x=p.x+entity.transform.x-cx,y=p.y+entity.transform.y-cy;return{x:cx+x*cos-y*sin-entity.transform.x,y:cy+x*sin+y*cos-entity.transform.y,z:p.z};});
+ next.revision++;return next;
+}
+export function alignSketchUpEntities(model,sourceId,targetId,{axis="x",edge="min"}={}){
+ if(sourceId===targetId)throw new Error("اختر عنصرين مختلفين للمحاذاة.");
+ if(!["x","y","z"].includes(axis)||!["min","center","max"].includes(edge))throw new RangeError("Invalid alignment axis or edge.");
+ const next=clone(model),source=next.entities.find(e=>e.id===sourceId),target=next.entities.find(e=>e.id===targetId);if(!source||!target)throw new Error("Both alignment entities must exist.");
+ const a=sketchUpWorldBounds(source),b=sketchUpWorldBounds(target),key=axis.toUpperCase(),value=box=>edge==="min"?box["min"+key]:edge==="max"?box["max"+key]:(box["min"+key]+box["max"+key])/2;
+ source.transform[axis]+=value(b)-value(a);next.revision++;return next;
+}
+export function measureSketchUpEntityGap(model,firstId,secondId,axis="x"){
+ if(!["x","y","z"].includes(axis))throw new RangeError("Gap axis must be x, y or z.");
+ if(firstId===secondId)throw new Error("اختر عنصرين مختلفين لقياس المسافة.");
+ const first=model.entities.find(e=>e.id===firstId),second=model.entities.find(e=>e.id===secondId);if(!first||!second)throw new Error("Both measured entities must exist.");
+ const a=sketchUpWorldBounds(first),b=sketchUpWorldBounds(second),min="min"+axis.toUpperCase(),max="max"+axis.toUpperCase();
+ if(a[max]<=b[min])return b[min]-a[max];if(b[max]<=a[min])return a[min]-b[max];return -(Math.min(a[max],b[max])-Math.max(a[min],b[min]));
+}
