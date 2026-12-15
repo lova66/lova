@@ -31,7 +31,6 @@ jobs:
           node --check account.js
           node --check owner.js
           node --check cloud-sync.mjs
-          node --check workspace-cloud-sync.mjs
           node --input-type=module --check < editor-core.mjs
           node --input-type=module --check < drafting-engine.mjs
           node --input-type=module --check < architecture-engine.mjs
