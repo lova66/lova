@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
@@ -155,6 +155,18 @@ test("generates a modular kitchen run with contiguous, in-room units and rejects
  assert.equal(doc.data.objects.length,0,"source project remains unchanged");
  assert.throws(()=>addInteriorKitchenRun(createInteriorModel({id:"small-kitchen",roomWidth:2,roomLength:2})),/inside the room|fit inside/i);
  assert.throws(()=>addInteriorKitchenRun(doc,{modules:[{name:"Bad",width:0}]}),/width and type/i);
+});
+
+test("generates an editable bathroom fixture set and rejects collisions or room overflow",()=>{
+ const doc=createInteriorModel({id:"interior-bathroom",roomWidth:5,roomLength:4});
+ const bathroom=addInteriorBathroomSet(doc);
+ assert.equal(bathroom.data.objects.length,4);
+ assert.deepEqual(bathroom.data.objects.map(item=>item.properties.zone),["bathroom","bathroom","bathroom","bathroom"]);
+ assert.equal(bathroom.data.objects[0].name,"خزانة مغسلة");
+ assert.equal(bathroom.data.objects[2].name,"منطقة دش وحاجز");
+ assert.equal(doc.data.objects.length,0,"source project remains unchanged");
+ assert.throws(()=>addInteriorBathroomSet(createInteriorModel({id:"small-bathroom",roomWidth:3,roomLength:2})),/fit inside the room|outside the room/i);
+ assert.throws(()=>addInteriorBathroomSet(doc,{fixtures:[{name:"تجهيز غير صالح",x:0,y:0,width:0,depth:1}]}),/dimensions or type/i);
 });
 
 test("ceiling finishes and cost estimates use measured room quantities and editable rates",()=>{
