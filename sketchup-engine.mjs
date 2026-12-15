@@ -449,8 +449,28 @@ export function addInteriorDecorItem(model,{kind="rug",x=0,y=0,z=.02,width=2,dep
   for(let n=0;n<4;n++){const px=x+(n%2?width-.06:0),py=y+(n>1?depth-.06:0);next=addSketchUpPrism(next,{id:id+"-leg-"+n,name:"قاعدة وحدة التلفاز",x:px,y:py,z,width:.06,depth:.06,height:height*.78,color});}
  }
  if(kind==="bookshelf"){
-  next=addSketchUpPrism(next,{id:id+"-shelf-1",name:"رف المكتبة الأول",x,y,z:z+height*.32,width,depth,height:.035,color});
-  next=addSketchUpPrism(next,{id:id+"-shelf-2",name:"رف المكتبة الثاني",x,y,z:z+height*.64,width,depth,height:.035,color});
+  for(let n=1;n<=4;n++)next=addSketchUpPrism(next,{id:id+"-shelf-"+n,name:"رف المكتبة "+n,x,y,z:z+height*(n/5),width,depth,height:Math.max(.025,height*.012),color});
+  for(let n=0;n<6;n++)next=addSketchUpPrism(next,{id:id+"-book-"+n,name:"كتاب المكتبة "+(n+1),x:x+width*(.08+n*.135),y:y+depth*.12,z:z+height*.22,width:width*.1,depth:depth*.55,height:height*.16,color});
+ }
+ if(kind==="curtain"){
+  next=addSketchUpPrism(next,{id:id+"-rod",name:"قضيب الستارة",x:x-width*.04,y:y+depth*.5,z:z+height*.96,width:width*1.08,depth:Math.max(.025,depth*.7),height:Math.max(.025,height*.025),color});
+  const panelWidth=width*.46;
+  for(let side=0;side<2;side++){
+   const px=x+side*width*.54;
+   next=addSketchUpPrism(next,{id:id+"-panel-"+side,name:side?"لوح ستارة أيمن":"لوح ستارة أيسر",x:px,y:y+depth*.18,z,width:panelWidth,depth:depth*.58,height:height*.94,color});
+   for(let fold=1;fold<5;fold++)next=addSketchUpPrism(next,{id:id+"-pleat-"+side+"-"+fold,name:"طية ستارة "+(side+1)+"-"+fold,x:px+panelWidth*fold/5,y:y+depth*.12,z,width:Math.max(.012,panelWidth*.035),depth:depth*.72,height:height*.94,color});
+  }
+ }
+ if(kind==="rug"){
+  const edge=Math.max(.015,Math.min(width,depth)*.035);
+  next=addSketchUpPrism(next,{id:id+"-border-north",name:"حافة السجادة الشمالية",x,y:y+depth-edge,z:z+height,width,depth:edge,height:Math.max(.006,height*.35),color});
+  next=addSketchUpPrism(next,{id:id+"-border-south",name:"حافة السجادة الجنوبية",x,y,z:z+height,width,depth:edge,height:Math.max(.006,height*.35),color});
+  next=addSketchUpPrism(next,{id:id+"-border-east",name:"حافة السجادة الشرقية",x:x+width-edge,y:y+edge,z:z+height,width:edge,depth:Math.max(.01,depth-2*edge),height:Math.max(.006,height*.35),color});
+  next=addSketchUpPrism(next,{id:id+"-border-west",name:"حافة السجادة الغربية",x,y:y+edge,z:z+height,width:edge,depth:Math.max(.01,depth-2*edge),height:Math.max(.006,height*.35),color});
+ }
+ if(kind==="tvStand"){
+  next=addSketchUpPrism(next,{id:id+"-screen",name:"شاشة التلفاز",x:x+width*.18,y:y+depth*.22,z:z+height*1.08,width:width*.64,depth:Math.max(.025,depth*.08),height:height*.72,color});
+  next=addSketchUpPrism(next,{id:id+"-screen-base",name:"قاعدة شاشة التلفاز",x:x+width*.43,y:y+depth*.3,z:z+height*.82,width:width*.14,depth:depth*.12,height:height*.24,color});
  }
  return next;
 }
