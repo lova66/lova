@@ -232,3 +232,16 @@ test("Spotlight cone direction changes illumination only when aimed toward a sur
  assert.deepEqual(away,baseline,"spotlight aimed away should not illuminate the upper face");
  assert.ok(toward.some((color,index)=>color!==baseline[index]),"spotlight aimed at the upper face should alter its material preview");
 });
+
+test("Saved SketchUp views preserve and restore their independent lighting setup",()=>{
+ let model=createSketchUpModel();
+ model=addSketchUpLight(model,{id:"saved-spot",type:"spot",x:1,y:2,z:3,color:"#f0d090",intensity:4,range:8,directionZ:-1,coneAngle:28});
+ model=saveSketchUpScene(model,{id:"evening-room",name:"مشهد المساء"});
+ model=updateSketchUpLight(model,"saved-spot",{intensity:1,color:"#ffffff"});
+ assert.equal(model.lights[0].intensity,1);
+ model=activateSketchUpScene(model,"evening-room");
+ assert.equal(model.lights[0].intensity,4);
+ assert.equal(model.lights[0].color,"#f0d090");
+ assert.equal(model.lights[0].coneAngle,28);
+ assert.equal(validateSketchUpModel(model).valid,true);
+});
