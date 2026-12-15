@@ -133,5 +133,5 @@ test("object snap finds nearest points on finite lines and ellipse quadrants wit
  assert.equal(hit.kind,"quadrant");assert.equal(hit.entityId,"circle");assert.deepEqual([hit.x,hit.y],[140,110]);
  d=updateDraftingLayer(d,"construction",{visible:false});
  hit=findDraftingSnapPoint(d,{x:42,y:4},5);
- assert.equal(hit?.entityId,"circle");
+ assert.equal(hit,null);
 });
