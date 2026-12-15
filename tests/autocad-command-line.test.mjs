@@ -10,7 +10,7 @@ test("AutoCAD workbench exposes executable coordinate command line", async () =>
   const cad = source.slice(start, end);
   for (const token of [
     'aria-label":"سطر أوامر الرسم الهندسي"',
-    'command==="LINE"',
+    'LINE:{count:4,type:"line"}',
     'RECTANGLE:{count:4,type:"rectangle"}',
     'CIRCLE:{count:3,type:"ellipse"}',
     'command==="UNDO"',
