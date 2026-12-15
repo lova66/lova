@@ -93,3 +93,12 @@ export function exportRhinoStl(model,{name="LOVA Rhino model"}={}){
  if(!triangles.length)throw new Error("No mesh faces are available for STL export.");
  const lines=["solid "+String(name).replace(/[^a-z0-9_-]/gi,"_")];for(const t of triangles){lines.push(" facet normal "+t.n.x+" "+t.n.y+" "+t.n.z,"  outer loop","   vertex "+t.a.x+" "+t.a.y+" "+t.a.z,"   vertex "+t.b.x+" "+t.b.y+" "+t.b.z,"   vertex "+t.c.x+" "+t.c.y+" "+t.c.z,"  endloop"," endfacet")}lines.push("endsolid");return lines.join("\n")+"\n";
 }
+
+
+export function addRhinoSphere(model,{id,name="Sphere",radius=1,segments=24,rings=12,origin={x:0,y:0,z:0}}={}){
+ if(!finite(radius)||Number(radius)<=0||!Number.isInteger(segments)||segments<6||segments>128||!Number.isInteger(rings)||rings<3||rings>128)throw new RangeError("Sphere requires positive radius, 6–128 segments and 3–128 rings.");
+ assertPoint({...origin,z:origin.z??0});const vertices=[],faces=[],cx=Number(origin.x),cy=Number(origin.y),cz=Number(origin.z||0),r=Number(radius);
+ for(let j=0;j<=rings;j++){const phi=Math.PI*j/rings;for(let i=0;i<segments;i++){const theta=2*Math.PI*i/segments;vertices.push(point(cx+r*Math.sin(phi)*Math.cos(theta),cy+r*Math.sin(phi)*Math.sin(theta),cz+r*Math.cos(phi)))}}
+ for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){const a=j*segments+i,b=j*segments+(i+1)%segments,c=(j+1)*segments+(i+1)%segments,d=(j+1)*segments+i;faces.push([a,b,c,d])}
+ const next=clone(model);if(next.objects.some(o=>o.id===id))throw new Error("Duplicate Rhino object id.");next.objects.push({id,name,kind:"mesh",vertices,faces,color:"#b9ad8c"});next.revision++;return next;
+}
