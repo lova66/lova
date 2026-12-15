@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {renderPathTracedImage} from "../photoreal-path-tracer.mjs";
+const triangles=[
+ {a:{x:-2,y:-2,z:0},b:{x:2,y:-2,z:0},c:{x:2,y:2,z:0},material:{color:"#c8b99e",roughness:.8,metalness:0}},
+ {a:{x:-2,y:-2,z:0},b:{x:2,y:2,z:0},c:{x:-2,y:2,z:0},material:{color:"#c8b99e",roughness:.8,metalness:0}},
+ {a:{x:-2,y:1,z:0},b:{x:2,y:1,z:0},c:{x:0,y:1,z:3},material:{color:"#a8794d",roughness:.35,metalness:.1}}
+];
+test("CPU path tracer produces a valid RGBA image from world-space triangles",()=>{
+ const image=renderPathTracedImage({triangles,width:48,height:32,samples:1,bounces:2});
+ assert.equal(image.width,48);assert.equal(image.height,32);assert.equal(image.pixels.length,48*32*4);
+ assert.equal(image.renderer,"LOVA CPU path tracer");assert.ok(image.triangleCount>=3);
+ assert.ok(image.pixels.some((v,i)=>i%4!==3&&v>0));
+});
+test("CPU path tracer is deterministic for the same seed and scene",()=>{
+ const a=renderPathTracedImage({triangles,width:40,height:28,samples:1,bounces:2,seed:12});
+ const b=renderPathTracedImage({triangles,width:40,height:28,samples:1,bounces:2,seed:12});
+ assert.deepEqual(a.pixels,b.pixels);
+});
+test("CPU path tracer changes output with exposure and environment",()=>{
+ const base={triangles,width:40,height:28,samples:1,bounces:2,seed:21};
+ const normal=renderPathTracedImage(base),bright=renderPathTracedImage({...base,exposure:1.5}),night=renderPathTracedImage({...base,environment:"night"});
+ assert.notDeepEqual(normal.pixels,bright.pixels);assert.notDeepEqual(normal.pixels,night.pixels);
+});
+test("CPU path tracer rejects empty and oversized geometry and clamps render quality",()=>{
+ assert.throws(()=>renderPathTracedImage({triangles:[]}),/at least one triangle/);
+ assert.throws(()=>renderPathTracedImage({triangles:Array(12001).fill(triangles[0])}),/12000 triangle/);
+ const low=renderPathTracedImage({triangles,width:8,height:8,samples:0,bounces:0});
+ assert.equal(low.width,32);assert.equal(low.height,32);assert.equal(low.samples,1);assert.equal(low.bounces,1);
+});
