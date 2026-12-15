@@ -144,3 +144,32 @@ test("interior SketchUp exposes optional editable door and window frame assembli
  assert.match(source,/لون الزجاج/);
  assert.match(source,/سماكة الضلفة والزجاج/);
 });
+
+test("the five remaining interior-design programs open separate LOVA workbenches",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ for(const id of ["interiorRevit","blender","enscape","twinmotion","chiefArchitect"]){
+  assert.match(source,new RegExp('id:"'+id+'"'));
+  assert.match(source,new RegExp('specialties:\\["interior-design"\\]'));
+ }
+ for(const name of ["Revit","Blender","Enscape","Twinmotion","Chief Architect"])assert.ok(source.includes(name));
+ assert.match(source,/showRevitStudio\("interiorRevit","Revit"\)/);
+ assert.match(source,/show3dsMaxStudio\("blender","Blender"\)/);
+ assert.match(source,/showRenderStudio\("enscape","Enscape"\)/);
+ assert.match(source,/showRenderStudio\("twinmotion","Twinmotion"\)/);
+ assert.match(source,/showArchicadStudio\("chiefArchitect","Chief Architect"\)/);
+ assert.match(source,/saved\(editorId\)/);
+});
+test("interior Revit, Blender, Enscape, Twinmotion and Chief Architect persist independent project state",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/activeEditorId==="revit"\|\|activeEditorId==="interiorRevit"/);
+ assert.match(source,/activeEditorId==="max3d"\|\|activeEditorId==="blender"/);
+ assert.match(source,/\["render","enscape","twinmotion"\]\.includes\(activeEditorId\)/);
+ assert.match(source,/activeEditorId==="archicad"\|\|activeEditorId==="chiefArchitect"/);
+ assert.match(source,/saved\(editorId\)\.camera/);
+});
+test("commercial software names are presented as LOVA workflows rather than embedded commercial applications",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/لا يشغّل البرنامج التجاري الأصلي/);
+ assert.match(source,/لا يدّعي رندر GPU فوتوغرافياً/);
+ assert.match(source,/بيئة BIM للتصميم الداخلي/);
+});
