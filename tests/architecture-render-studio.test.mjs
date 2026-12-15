@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const ui=readFileSync(new URL("../specialty-tools.js",import.meta.url),"utf8");
+const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
+const start=ui.indexOf("function showRenderStudio()");
+const end=ui.indexOf("\nfunction ",start+12);
+const studio=ui.slice(start,end);
+test("Architectural visualization provides camera presets and day, dusk and night environments",()=>{for(const phrase of ["isometric","dramatic","interior","renderEnvironment","نهار","غروب","ليل","renderGround","renderShadows"])assert.ok(studio.includes(phrase),phrase)});
+test("Visualization scenes can be saved, selected and restored with camera and lighting settings",()=>{assert.match(studio,/renderScenes\.push/);assert.match(studio,/function refreshScenes/);assert.match(studio,/restoreScene/);assert.match(ui,/scenes:renderScenes/)});
+test("Visualization exports vector scenes and raster PNG snapshots",()=>{assert.match(studio,/تصدير مشهد SVG/);assert.match(studio,/function exportRenderPng/);assert.match(studio,/canvas\.toBlob/);assert.match(studio,/2400/);assert.match(studio,/shade\(/)});
+test("Visualization controls and canvas are responsive on mobile and tablet",()=>{assert.match(css,/\.architecture-render-controls/);assert.match(css,/@media\(max-width:850px\)/);assert.match(css,/@media\(max-width:560px\)/)});
