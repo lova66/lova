@@ -18,5 +18,5 @@ test("2D truss solver rejects unstable, disconnected and invalid models",()=>{
 });
 test("2D truss solver supports angled members and compression state",()=>{
  const model={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true},{id:"B",x:4,y:0,supportY:true},{id:"C",x:2,y:3,fyKN:-50}],members:[{id:"AB",startNodeId:"A",endNodeId:"B"},{id:"AC",startNodeId:"A",endNodeId:"C"},{id:"BC",startNodeId:"B",endNodeId:"C"}]};
- const r=solvePlanarTruss(model);assert.equal(r.memberForces.length,2);assert.ok(r.memberForces.every(x=>Number.isFinite(x.axialForceKN)));assert.ok(r.maxDisplacementMm>0);
+ const r=solvePlanarTruss(model);assert.equal(r.memberForces.length,3);assert.ok(r.memberForces.every(x=>Number.isFinite(x.axialForceKN)));assert.ok(r.memberForces.some(x=>x.state==="compression"));assert.ok(r.maxDisplacementMm>0);assert.ok(Math.abs(r.equilibriumResidualKN.x)<1e-8);assert.ok(Math.abs(r.equilibriumResidualKN.y)<1e-8);
 });
