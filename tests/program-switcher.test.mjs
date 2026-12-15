@@ -72,3 +72,18 @@ test("all native workbenches use one shared shell with save, export and program 
  assert.match(source,/function saveNow\(\)/);
  assert.match(source,/function exportWorkspaceSnapshot\(\)/);
 });
+
+test("SketchUp workbench exposes stage 2-5 editing, modeling, grouping and dimension controls",()=>{
+  assert.match(source,/moveSketchUpVertex/);
+  assert.match(source,/moveSketchUpEdge/);
+  assert.match(source,/moveSketchUpFace/);
+  assert.match(source,/offsetSketchUpFace/);
+  assert.match(source,/followMeSketchUpFace/);
+  assert.match(source,/explodeSketchUpGroup/);
+  assert.match(source,/duplicateSketchUpEntity/);
+  assert.match(source,/setSketchUpMaterialProperties/);
+  assert.match(source,/addSketchUpDimension/);
+  assert.match(source,/تحريك الرأس المحدد/);
+  assert.match(source,/Follow Me/);
+  assert.match(source,/إضافة خط قياس محفوظ/);
+});
