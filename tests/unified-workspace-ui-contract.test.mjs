@@ -50,3 +50,14 @@ test("unified workspace includes a visible home route and dedicated contextual i
   assert.match(css, /grid-template-areas:"tools canvas inspector"/);
   assert.match(css, /@media\(max-width:650px\)/);
 });
+
+
+test("program switcher and drawing tools live in the right rail, not the central editing viewport", () => {
+  const right = html.slice(html.indexOf('class="workspace-inspector"'), html.indexOf('</aside>', html.indexOf('class="workspace-inspector"')));
+  const center = html.slice(html.indexOf('<section class="work-main"'), html.indexOf('<aside class="workspace-inspector"'));
+  assert.ok(right.indexOf('class="workspace-switcher"') < right.indexOf('class="draw-tool-drawer"'));
+  assert.match(html, /class="workspace-topbar"/);
+  assert.match(html, /class="workspace-bottom-bar"/);
+  assert.doesNotMatch(center, /workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
+  assert.match(css, /grid-template-areas:"topbar topbar topbar" "tools canvas inspector"/);
+});
