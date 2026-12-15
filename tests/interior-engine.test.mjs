@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, configureInteriorFloorLayout, calculateInteriorFlooringTakeoff, calculateInteriorRugTakeoff, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorKitchenRun, addInteriorBathroomSet, configureInteriorCeilingLayout, configureInteriorFloorLayout, calculateInteriorFlooringTakeoff, calculateInteriorRugTakeoff, calculateInteriorLightingPlan, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory, analyzeInteriorClearances } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
