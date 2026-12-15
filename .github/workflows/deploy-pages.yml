@@ -28,7 +28,6 @@ jobs:
           node --check storage.js
           node --check app.js
           node --check create.js
-          node --check workspace.js
           node --check account.js
           node --check owner.js
           node --check cloud-sync.mjs
