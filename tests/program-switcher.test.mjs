@@ -54,3 +54,21 @@ test("architecture toolbar keeps a dedicated switcher for the original program w
   assert.match(source,/architectureProgramRoutes\.forEach/);
   assert.match(source,/اختيار سير عمل معماري داخل LOVA/);
 });
+
+test("all native workbenches use one shared shell with save, export and program switching",()=>{
+ const headerStart=source.indexOf("function header(title,desc)");
+ const headerEnd=source.indexOf("\\nfunction ",headerStart+12);
+ const header=source.slice(headerStart,headerEnd);
+ assert.match(header,/حفظ الآن/);
+ assert.match(header,/تصدير بيانات الأداة JSON/);
+ assert.match(header,/exportWorkspaceSnapshot/);
+ const chromeStart=source.indexOf("function enterProgramChrome(editor,target)");
+ const chromeEnd=source.indexOf("\\nfunction ",chromeStart+12);
+ const chrome=source.slice(chromeStart,chromeEnd);
+ assert.match(chrome,/lova-program-toolbar/);
+ assert.match(chrome,/تبديل البرنامج داخل التخصص/);
+ assert.match(chrome,/حفظ تلقائي داخل المشروع/);
+ assert.match(source,/function showSelected\\(editorId\\)[\\s\\S]*?enterProgramChrome\\(editor,stage\\)/);
+ assert.match(source,/function saveNow\\(\\)/);
+ assert.match(source,/function exportWorkspaceSnapshot\\(\\)/);
+});
