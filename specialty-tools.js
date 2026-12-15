@@ -280,7 +280,7 @@ function showPhotoStudio(){
  const status=node("p",{class:"photo-studio-status","aria-live":"polite"},photoModel.imageDataUrl?"الصورة جاهزة للتحرير.":"استورد صورة لبدء التحرير.");
  const undo=btn("تراجع",()=>restoreSettings(history.undo()));
  const redo=btn("إعادة",()=>restoreSettings(history.redo()));
- const reset=btn("إعادة ضبط التعديلات",()=>{photoModel.settings={...createPhotoProject({id:photoModel.id}).settings};history.push(photoModel.settings);syncControls();render();save()});
+ const reset=btn("إعادة ضبط التعديلات",()=>{photoModel.settings={...createPhotoProject({id:photoModel.id}).settings};photoModel.filterPreset="none";filterPreset.value="none";history.push(photoModel.settings);syncControls();render();save()});
  const exportButton=btn("تصدير PNG",exportPng);exportButton.disabled=!photoModel.imageDataUrl;
  toolbar.append(field("استيراد صورة",file),field("نسبة القص",aspect),field("المرشح اللوني",filterPreset),field("الدوران",rotation),field("عكس أفقي",flipX),field("عكس عمودي",flipY));
  for(const [key,[label]] of Object.entries(controls))toolbar.append(field(label,sliders[key]));
