@@ -19,7 +19,7 @@ export function validateSketchUpModel(model) {
   if(e.children!==undefined&&(!Array.isArray(e.children)||e.children.some(child=>!child||typeof child.id!=="string")))errors.push("Invalid group children: "+e.id);
  }
  if((model.dimensions||[]).some(d=>!d||typeof d.id!=="string"||!d.start||!d.end||![d.start.x,d.start.y,d.start.z,d.end.x,d.end.y,d.end.z,d.value].every(finite)||d.value<0))errors.push("Invalid dimension annotation.");
- if(model.scenes.some(s=>!s||typeof s.id!=="string"||!s.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(s.camera[k]))||s.camera.zoom<=0))errors.push("Invalid saved scene.");
+ if(model.scenes.some(s=>!s||typeof s.id!=="string"||!s.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(s.camera[k]))||s.camera.zoom<=0||(s.lights!==undefined&&(!Array.isArray(s.lights)||s.lights.some(light=>!light||typeof light.id!=="string"||!["point","spot","ambient"].includes(light.type)||![light.x,light.y,light.z,light.intensity,light.range,light.directionX??0,light.directionY??0,light.directionZ??-1,light.coneAngle??35].every(finite)||Math.hypot(light.directionX??0,light.directionY??0,light.directionZ??-1)<.0001||(light.coneAngle??35)<5||(light.coneAngle??35)>85||light.intensity<0||light.intensity>10||light.range<=0||light.range>100||!/^#[0-9a-f]{6}$/i.test(light.color||""))))))errors.push("Invalid saved scene.");
  if(!model.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(model.camera[k]))||model.camera.zoom<=0)errors.push("Invalid camera.");
  return {valid:errors.length===0,errors,entityCount:model.entities.length};
 }
@@ -75,10 +75,10 @@ export function updateSketchUpCamera(model,patch={}) {
 }
 export function saveSketchUpScene(model,{id,name}={}) {
  const next=clone(model),sceneId=id||"scene-"+(next.scenes.length+1);if(next.scenes.some(s=>s.id===sceneId))throw new Error("Scene id already exists.");
- next.scenes.push({id:sceneId,name:name||"مشهد "+(next.scenes.length+1),camera:clone(next.camera),entityIds:next.entities.map(e=>e.id)});next.activeSceneId=sceneId;next.revision++;return next;
+ next.scenes.push({id:sceneId,name:name||"مشهد "+(next.scenes.length+1),camera:clone(next.camera),lights:clone(next.lights||[]),entityIds:next.entities.map(e=>e.id)});next.activeSceneId=sceneId;next.revision++;return next;
 }
 export function activateSketchUpScene(model,id) {
- const next=clone(model),scene=next.scenes.find(s=>s.id===id);if(!scene)throw new Error("Saved scene not found.");next.camera=clone(scene.camera);next.activeSceneId=id;next.revision++;return next;
+ const next=clone(model),scene=next.scenes.find(s=>s.id===id);if(!scene)throw new Error("Saved scene not found.");next.camera=clone(scene.camera);next.lights=clone(scene.lights??next.lights??[]);next.activeSceneId=id;next.revision++;return next;
 }
 export function exportSketchUpObj(model) {
  const check=validateSketchUpModel(model);if(!check.valid)throw new TypeError(check.errors.join(" "));
