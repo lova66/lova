@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -60,4 +60,15 @@ test("Interior SketchUp cuts real door and window openings by rebuilding wall ge
  assert.equal(validateSketchUpModel(window.model).valid,true);
  const east=window.model.entities.find(e=>e.id.startsWith("interior-wall-east-"));
  assert.throws(()=>cutInteriorSketchUpWallOpening(window.model,east.id,{type:"door",offset:0,width:9,height:2}),/تتجاوز/);
+});
+
+test("Interior SketchUp rejects furniture overlap with walls, other furniture and room bounds",()=>{
+ let m=addInteriorSketchUpRoom(createSketchUpModel(),{width:5,depth:4,height:2.8,wallThickness:.15});
+ assert.equal(validateInteriorFurniturePlacement(m,{kind:"sofa",x:1,y:1}).valid,true);
+ m=addInteriorSketchUpFurniture(m,{kind:"sofa",x:1,y:1});
+ assert.throws(()=>addInteriorSketchUpFurniture(m,{kind:"table",x:1.5,y:1.2}),/يتداخل مع قطعة أثاث/);
+ assert.throws(()=>addInteriorSketchUpFurniture(m,{kind:"sofa",x:.05,y:1}),/يتداخل مع أحد الجدران/);
+ assert.throws(()=>addInteriorSketchUpFurniture(m,{kind:"sofa",x:4,y:2}),/تتجاوز حدود أرضية الغرفة|يتداخل مع أحد الجدران/);
+ const placed=addInteriorSketchUpFurniture(m,{kind:"bed",x:2.5,y:2.2});
+ assert.equal(validateSketchUpModel(placed).valid,true);
 });
