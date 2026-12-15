@@ -76,3 +76,18 @@ button,a,.button{touch-action:manipulation}
 .drafting-command-input{flex:1 1 320px;min-width:180px;min-height:40px;padding:8px 12px;border:1px solid #9c9b78;border-radius:9px;background:#fffdf7;color:#273023;font:600 .92rem ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left}
 .drafting-command-input:focus{outline:3px solid #d5a04b66;border-color:#a66e25;box-shadow:0 0 0 1px #a66e25}
 @media(max-width:760px){.drafting-command-label{grid-column:1/-1}.drafting-command-input{width:100%;min-width:0;grid-column:1/-1}.integrated-editor-controls:has(.drafting-command-input){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.integrated-editor-controls:has(.drafting-command-input) .drafting-command-input{grid-column:1/-1}.integrated-editor-controls:has(.drafting-command-input) button{min-width:0;max-width:100%}}
+
+/* 3ds Max Studio — compact responsive stage panels */
+.max3d-controls,.max3d-panel{display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:14px;margin:12px 0;background:#f4f0e4;border:1px solid #d8d0bc;border-radius:12px;color:#30372b}
+.max3d-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+.max3d-section-title{grid-column:1/-1;margin:18px 0 4px;color:#46533b;font-size:1rem}
+.max3d-field{display:grid;gap:5px;min-width:105px;flex:1 1 110px;font-size:.82rem;font-weight:650}
+.max3d-field input,.max3d-field select{width:100%;min-width:0;min-height:38px;border:1px solid #b7aa8d;border-radius:8px;padding:6px;background:#fffdf7;color:#273023}
+.max3d-object-list{display:grid;gap:7px;margin:10px 0}
+.max3d-object-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#fffdf7;border:1px solid #ded5c2;border-radius:9px}
+.max3d-object-row span{flex:1 1 150px}
+.max3d-modifier-list,.max3d-metrics,.max3d-status{padding:9px 12px;border-radius:8px;background:#f4f0e4;color:#46533b}
+.max3d-preview{width:100%;overflow:auto;background:#f4f0e4;border:1px solid #d8d0bc;border-radius:12px}
+.max3d-preview svg{display:block;width:100%;height:auto;min-height:220px}
+.max3d-panel button,.max3d-controls button{min-height:38px;border:1px solid #687747;border-radius:8px;padding:8px 12px;background:#687747;color:white;cursor:pointer}
+@media(max-width:600px){.max3d-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px}.max3d-controls .max3d-field{min-width:0}.max3d-controls button{width:100%;min-width:0}.max3d-panel{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.max3d-panel .max3d-section-title{grid-column:1/-1}.max3d-object-row button{min-height:34px}}
