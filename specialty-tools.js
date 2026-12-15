@@ -1997,11 +1997,14 @@ function architectureProgramCard(editor){
  suite.append(node("strong",{},"اختر برنامج العمل المعماري"));
  suite.append(node("p",{},"اختر الاسم الذي اعتدت استخدامه؛ ستفتح مساحة LOVA الداخلية الأقرب إلى سير عمله. هذه ليست نسخاً أصلية من البرامج التجارية ولا تشغّل ملفاتها التنفيذية."));
  const label=node("label",{class:"lova-architecture-program-picker"});
+ label.style.cssText="display:grid;gap:7px;max-width:460px;margin:12px 0;color:#4d5b36;font-size:12px;font-weight:700";
  label.append(node("span",{},"البرنامج المطلوب"));
  const picker=node("select",{"aria-label":"اختيار برنامج العمل للهندسة المعمارية"});
+ picker.style.cssText="width:100%;min-height:42px;padding:8px 10px;border:1px solid #d8d5c9;border-radius:8px;background:#fff;color:#303329;font:inherit";
  picker.append(node("option",{value:""},"اختر برنامجاً…"));
  architectureProgramRoutes.forEach(route=>picker.append(node("option",{value:route.name},route.name)));
  const note=node("p",{class:"lova-architecture-program-note","aria-live":"polite"},"ستظهر هنا مساحة LOVA المرتبطة بالبرنامج المختار.");
+ note.style.cssText="max-width:620px;color:#77796d;font-size:11px;line-height:1.8";
  picker.addEventListener("change",()=>{
   const route=architectureProgramRoutes.find(item=>item.name===picker.value);
   if(!route)return;
