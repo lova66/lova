@@ -41,3 +41,5 @@ test("Render workbench provides independent procedural surface texture controls"
 test("Render studio accepts an environment panorama for image-based lighting",()=>{assert.match(studio,/renderEnvironmentMap/);assert.match(studio,/createImageBitmap/);assert.match(studio,/environmentMapPixels/);assert.match(studio,/options\.environmentMap=\{width:environmentMapWidth,height:environmentMapHeight,pixels:mapPixels\.buffer\}/)});
 
 test("Texture controls support scaling and restore each selected element material settings",()=>{assert.match(studio,/renderTextureScale/);assert.match(studio,/textureScale:Number\(textureScale\.value\)/);assert.match(studio,/materialElement\.addEventListener\("change"/);assert.match(studio,/item\.properties\?\.textureScale/)});
+
+test("Render materials expose transmission and index of refraction",()=>{assert.match(studio,/renderTransmission/);assert.match(studio,/renderIor/);assert.match(studio,/transmission:Number\(transmission\.value\)/);assert.match(studio,/ior:Number\(ior\.value\)/);assert.match(studio,/transmission:face\.transmission/)});
