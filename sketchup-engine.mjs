@@ -392,3 +392,22 @@ export function measureSketchUpEntityGap(model,firstId,secondId,axis="x"){
  const a=sketchUpWorldBounds(first),b=sketchUpWorldBounds(second),min="min"+axis.toUpperCase(),max="max"+axis.toUpperCase();
  if(a[max]<=b[min])return b[min]-a[max];if(b[max]<=a[min])return a[min]-b[max];return -(Math.min(a[max],b[max])-Math.max(a[min],b[min]));
 }
+
+
+export function moveInteriorFurnitureAssembly(model,baseId,{x,y,z}={}){
+ if(![x,y,z].every(finite))throw new TypeError("New furniture position must contain finite x, y and z values.");
+ const base=model.entities.find(e=>e.id===baseId&&/^interior-furniture-(sofa|bed|table|cabinet)-\d+$/.test(e.id));
+ if(!base)throw new Error("اختر قطعة أثاث أساسية صالحة لتحريكها.");
+ const match=baseId.match(/^(interior-furniture-(?:sofa|bed|table|cabinet))-([0-9]+)$/),topId=match[1]+"-top-"+match[2];
+ const related=model.entities.filter(e=>e.id===baseId||e.id.startsWith(baseId+"-")||e.id===topId);
+ const bounds=items=>{const points=items.flatMap(e=>e.vertices.map(p=>({x:p.x+e.transform.x,y:p.y+e.transform.y,z:p.z+e.transform.z})));return{minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y)),minZ:Math.min(...points.map(p=>p.z)),maxZ:Math.max(...points.map(p=>p.z))};};
+ const current=bounds(related),delta={x:x-current.minX,y:y-current.minY,z:z-current.minZ},candidate={minX:current.minX+delta.x,maxX:current.maxX+delta.x,minY:current.minY+delta.y,maxY:current.maxY+delta.y,minZ:current.minZ+delta.z,maxZ:current.maxZ+delta.z};
+ const floor=model.entities.find(e=>e.id.startsWith("interior-room-floor-"));
+ if(floor){const fbox=bounds([floor]);if(candidate.minX<fbox.minX-1e-7||candidate.maxX>fbox.maxX+1e-7||candidate.minY<fbox.minY-1e-7||candidate.maxY>fbox.maxY+1e-7)throw new Error("موضع الأثاث الجديد يتجاوز حدود أرضية الغرفة.");}
+ const overlaps=(a,b)=>a.minX<b.maxX-1e-7&&a.maxX>b.minX+1e-7&&a.minY<b.maxY-1e-7&&a.maxY>b.minY+1e-7&&a.minZ<b.maxZ-1e-7&&a.maxZ>b.minZ+1e-7;
+ for(const wall of model.entities.filter(e=>e.name?.startsWith("جدار")||e.openingSegment)){if(overlaps(candidate,bounds([wall])))throw new Error("لا يمكن نقل الأثاث إلى موضع يتداخل مع الجدار.");}
+ const roots=model.entities.filter(e=>/^interior-furniture-(sofa|bed|table|cabinet)-\d+$/.test(e.id)&&e.id!==baseId);
+ for(const other of roots){const m=other.id.match(/^(interior-furniture-(?:sofa|bed|table|cabinet))-([0-9]+)$/),otherTop=m[1]+"-top-"+m[2],assembly=model.entities.filter(e=>e.id===other.id||e.id.startsWith(other.id+"-")||e.id===otherTop);if(overlaps(candidate,bounds(assembly)))throw new Error("موضع الأثاث الجديد يتداخل مع قطعة أخرى.");}
+ const next=clone(model);for(const entity of next.entities)if(related.some(e=>e.id===entity.id)){entity.transform.x+=delta.x;entity.transform.y+=delta.y;entity.transform.z+=delta.z;}
+ next.revision++;return next;
+}
