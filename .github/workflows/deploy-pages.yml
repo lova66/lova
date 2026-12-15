@@ -50,6 +50,7 @@ jobs:
           node --input-type=module --check < architecture-bim.mjs
           node --input-type=module --check < architecture-sheets.mjs
           node --input-type=module --check < photoreal-render-engine.mjs
+          node --input-type=module --check < photoreal-path-tracer.mjs
           node --input-type=module --check < architecture-environment.mjs
           node --input-type=module --check < model-making-engine.mjs
           node --input-type=module --check < interior-engine.mjs
@@ -90,6 +91,8 @@ jobs:
         run: node --test tests/architecture-render-studio.test.mjs
       - name: Test physically based render materials
         run: node --test tests/photoreal-render-engine.test.mjs
+      - name: Test CPU path tracing renderer
+        run: node --test tests/photoreal-path-tracer.test.mjs
       - name: Test Rhino and Grasshopper parametric engine
         run: node --test tests/rhino-grasshopper-engine.test.mjs
       - name: Test AutoCAD command line
