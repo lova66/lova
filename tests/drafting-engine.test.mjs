@@ -101,3 +101,23 @@ test("DXF HATCH imports an independent closed polyline boundary and ignores unsu
  const ignored=importDraftingDxf(createDraftingDocument({id:"dxf-hatch-unsupported"}),unsupported);
  assert.equal(ignored.imported,0);
 });
+
+test("arc entities preserve center, radius and angular sweep through DXF round-trip",()=>{
+ let d=createDraftingDocument({id:"arc-roundtrip"});
+ d=addDraftingEntity(d,{id:"arc1",type:"arc",cx:50,cy:60,radius:25,startAngle:0,endAngle:135,layerId:"construction"});
+ assert.equal(validateDraftingDocument(d).valid,true);
+ const dxf=exportDraftingDxf(d);
+ const imported=importDraftingDxf(dxf,{id:"arc-roundtrip-import"});
+ const arc=imported.data.entities.find(e=>e.type==="arc");
+ assert.ok(arc);
+ assert.equal(arc.cx,50);
+ assert.equal(arc.cy,60);
+ assert.equal(arc.radius,25);
+ assert.equal(arc.startAngle,0);
+ assert.equal(arc.endAngle,135);
+});
+test("ARC rejects zero radius and identical start and end angles",()=>{
+ let d=createDraftingDocument({id:"arc-invalid"});
+ assert.throws(()=>addDraftingEntity(d,{id:"bad-radius",type:"arc",cx:0,cy:0,radius:0,startAngle:0,endAngle:90}));
+ assert.throws(()=>addDraftingEntity(d,{id:"bad-angle",type:"arc",cx:0,cy:0,radius:10,startAngle:45,endAngle:45}));
+});
