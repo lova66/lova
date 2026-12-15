@@ -1291,7 +1291,7 @@ function showArchitecture(){
  setArchitectureMode("architecture",{resetView:false});
 }
 
-let interiorModel=null,interiorCadModel=null;
+let interiorModel=null,interiorCadModel=null,chiefPlan=null;
 function showRevitStudio(editorId="revit",profileName="Revit"){
  const prior=saved(editorId).model;
  revitModel=prior||createRevitModel({id:(currentProject?.id||"project")+"-"+editorId,title:(currentProject?.name||"مشروع جديد")+" — "+profileName});
@@ -2066,7 +2066,7 @@ function showCivilStudio(){
  if(prior.calculator){runCalculation()}
 }
 function showInterior(){
- const interiorSaved=saved("interior"),prior=interiorSaved.model;let chiefPlan=interiorSaved.chiefPlan||createChiefArchitectPlan({id:currentProject?.id||"chief-home"});if(!validateChiefArchitectPlan(chiefPlan).valid)chiefPlan=createChiefArchitectPlan({id:currentProject?.id||"chief-home"});interiorRenderSettings=createInteriorRenderSettings(interiorSaved.renderSettings||{});
+ const interiorSaved=saved("interior"),prior=interiorSaved.model;chiefPlan=interiorSaved.chiefPlan||createChiefArchitectPlan({id:currentProject?.id||"chief-home"});if(!validateChiefArchitectPlan(chiefPlan).valid)chiefPlan=createChiefArchitectPlan({id:currentProject?.id||"chief-home"});interiorRenderSettings=createInteriorRenderSettings(interiorSaved.renderSettings||{});
  interiorModel=prior||createInteriorModel({id:currentProject?.id||"interior-draft",title:currentProject?.name||"تصميم داخلي"});
  if(!validateInteriorModel(interiorModel).valid) interiorModel=createInteriorModel({id:currentProject?.id||"interior-recovered"});
  interiorModel=migrateInteriorModel(interiorModel);interiorCadModel=interiorSaved.cadModel||createInteriorCadFromDesign(interiorModel);
@@ -2266,6 +2266,23 @@ function showInterior(){
  svg.addEventListener("pointermove",ev=>{if(!drag)return;const p=point(ev),item=find(drag.id);if(!item)return;const angle=(item.rotation||0)*Math.PI/180,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle)),halfX=(c*item.width+s*item.depth)/2,halfY=(s*item.width+c*item.depth)/2;item.x=Math.max(halfX-item.width/2,Math.min(interiorModel.data.room.width-halfX-item.width/2,drag.origin.x+p.x-drag.start.x));item.y=Math.max(halfY-item.depth/2,Math.min(interiorModel.data.room.length-halfY-item.depth/2,drag.origin.y+p.y-drag.start.y));draw()});
  svg.addEventListener("pointerup",()=>{if(drag){drag=null;interiorModel.revision++;commitEdit();load()}});
  svg.addEventListener("keydown",event=>{if(!selected)return;const key=event.key.toLowerCase();if(key==="delete"||key==="backspace"){event.preventDefault();removeSelected();return}if((event.ctrlKey||event.metaKey)&&key==="d"){event.preventDefault();const item=find(selected);if(!item)return;const rugs=interiorModel.data.rugs.some(x=>x.id===selected),suffix=(rugs?interiorModel.data.rugs:interiorModel.data.objects).length+1,copy={...item,id:item.id+"-copy-"+suffix,name:(item.name||"عنصر")+" - نسخة",x:item.x+.2,y:item.y+.2};try{interiorModel=rugs?addInteriorRug(interiorModel,copy):addInteriorObject(interiorModel,copy);selected=copy.id;draw();load();commitEdit()}catch(error){setStatus("تعذر نسخ العنصر: "+error.message)}return}if(["arrowup","arrowdown","arrowleft","arrowright"].includes(key)){event.preventDefault();const item=find(selected),step=event.shiftKey?.25:.05,patch={x:item.x+(key==="arrowleft"?-step:key==="arrowright"?step:0),y:item.y+(key==="arrowup"?-step:key==="arrowdown"?step:0)};try{interiorModel=updateInteriorItem(interiorModel,interiorModel.data.rugs.some(x=>x.id===selected)?"rugs":"objects",selected,patch);draw();load();commitEdit()}catch(error){setStatus("لا يمكن تحريك العنصر خارج حدود الغرفة.")}}});
+ const chiefWrap=node("section",{class:"interior-cad-wrap"});chiefWrap.hidden=true;
+ const chiefHeading=node("h3",{},"Chief Architect — مخطط المنزل السكني");
+ const chiefDescription=node("p",{},"مخطط مستقل للجدران الداخلية والفتحات والغرف والسقف، مع حصر المساحات وحفظه داخل المشروع.");
+ const cX1=node("input",{type:"number",step:"0.1",value:"2","aria-label":"بداية الجدار X"}),cY1=node("input",{type:"number",step:"0.1",value:"2","aria-label":"بداية الجدار Y"}),cX2=node("input",{type:"number",step:"0.1",value:"6","aria-label":"نهاية الجدار X"}),cY2=node("input",{type:"number",step:"0.1",value:"2","aria-label":"نهاية الجدار Y"});
+ const cRoomName=node("input",{type:"text",value:"غرفة معيشة","aria-label":"اسم الغرفة"}),cRoomX=node("input",{type:"number",step:"0.1",value:"0.2","aria-label":"موضع الغرفة X"}),cRoomY=node("input",{type:"number",step:"0.1",value:"0.2","aria-label":"موضع الغرفة Y"}),cRoomW=node("input",{type:"number",step:"0.1",value:"4","aria-label":"عرض الغرفة"}),cRoomL=node("input",{type:"number",step:"0.1",value:"4","aria-label":"طول الغرفة"});
+ const cWall=node("select",{"aria-label":"الجدار المضيف"});const cType=node("select",{"aria-label":"نوع الفتحة"});[["door","باب"],["window","نافذة"],["arch","قوس"]].forEach(([v,t])=>cType.append(node("option",{value:v},t)));
+ const cOffset=node("input",{type:"number",min:"0",step:"0.1",value:"1","aria-label":"إزاحة الفتحة"}),cWidth=node("input",{type:"number",min:".1",step:".1",value:".9","aria-label":"عرض الفتحة"}),cHeight=node("input",{type:"number",min:".1",step:".1",value:"2.1","aria-label":"ارتفاع الفتحة"});
+ const cRoof=node("select",{"aria-label":"نوع السقف"});[["flat","مسطح"],["shed","مائل باتجاه واحد"],["gable","جملون"],["hip","هرمي مائل"],["mansard","مانسارد"]].forEach(([v,t])=>cRoof.append(node("option",{value:v},t)));
+ const cPitch=node("input",{type:"number",min:"0",max:"60",value:"30","aria-label":"ميل السقف"}),cOverhang=node("input",{type:"number",min:"0",max:"2",step:".05",value:".45","aria-label":"بروز السقف"});
+ const cPreview=node("div",{class:"architecture-studio-canvas"}),cStatus=node("p",{});
+ function drawChief(){cWall.replaceChildren();chiefPlan.walls.forEach(w=>cWall.append(node("option",{value:w.id},w.id+" ("+w.kind+")")));cPreview.innerHTML=renderChiefArchitectPlanSvg(chiefPlan);const q=calculateChiefSchedules(chiefPlan);cStatus.textContent="الجدران "+chiefPlan.walls.length+" • الفتحات "+q.openings.length+" • الغرف "+q.rooms.length+" • مساحة الغرف "+q.floorArea.toFixed(2)+" م² • مساحة الجدران الصافية "+q.netWallArea.toFixed(2)+" م²";}
+ function saveChief(){currentProject.specialtyWorkspace=currentProject.specialtyWorkspace||{};currentProject.specialtyWorkspace.interior={...(currentProject.specialtyWorkspace.interior||{}),model:interiorModel,renderSettings:interiorRenderSettings,cadModel:interiorCadModel,chiefPlan};save();}
+ const cControls=node("div",{class:"integrated-editor-controls"});
+ cControls.append(cX1,cY1,cX2,cY2,btn("إضافة جدار داخلي",()=>{try{chiefPlan=addChiefWall(chiefPlan,{x1:Number(cX1.value),y1:Number(cY1.value),x2:Number(cX2.value),y2:Number(cY2.value)});drawChief();saveChief()}catch(e){setStatus("تعذر إضافة الجدار: "+e.message)}}),cRoomName,cRoomX,cRoomY,cRoomW,cRoomL,btn("إضافة غرفة",()=>{try{chiefPlan=addChiefRoom(chiefPlan,{name:cRoomName.value,x:Number(cRoomX.value),y:Number(cRoomY.value),width:Number(cRoomW.value),length:Number(cRoomL.value)});drawChief();saveChief()}catch(e){setStatus("تعذر إضافة الغرفة: "+e.message)}}),cWall,cType,cOffset,cWidth,cHeight,btn("إضافة باب / نافذة",()=>{try{chiefPlan=addChiefOpening(chiefPlan,{wallId:cWall.value,type:cType.value,offset:Number(cOffset.value),width:Number(cWidth.value),height:Number(cHeight.value)});drawChief();saveChief()}catch(e){setStatus("تعذر إضافة الفتحة: "+e.message)}}),cRoof,cPitch,cOverhang,btn("تطبيق السقف",()=>{try{chiefPlan=updateChiefRoof(chiefPlan,{type:cRoof.value,pitch:Number(cPitch.value),overhang:Number(cOverhang.value)});saveChief();setStatus("تم حفظ إعدادات السقف.")}catch(e){setStatus(e.message)}}),btn("تصدير SVG",()=>download("lova-chief-architect-plan.svg",renderChiefArchitectPlanSvg(chiefPlan),"image/svg+xml")),btn("تصدير JSON",()=>download("lova-chief-architect-project.json",exportChiefArchitectJson(chiefPlan),"application/json")));
+ chiefWrap.append(chiefHeading,chiefDescription,cControls,cPreview,cStatus);stage.append(chiefWrap);
+ toolbar.append(btn("Chief Architect — مخطط المنزل",()=>{chiefWrap.hidden=!chiefWrap.hidden;layout.hidden=!chiefWrap.hidden;if(!chiefWrap.hidden)drawChief()}));
+ drawChief();
  updateHistoryButtons();refreshLightPicker();loadLight();draw();
 }
 
