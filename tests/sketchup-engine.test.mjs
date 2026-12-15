@@ -15,8 +15,18 @@ test("SketchUp stage 5 applies material properties and persistent dimension anno
 
 
 test("SketchUp stage 6 camera presets update valid views and preserve saved scene recall",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"a"});m=setSketchUpCameraPreset(m,"top");assert.equal(m.camera.orbitX,0);m=saveSketchUpScene(m,{id:"top-view",name:"منظر علوي"});m=setSketchUpCameraPreset(m,"right");assert.equal(m.camera.orbitY,90);m=activateSketchUpScene(m,"top-view");assert.equal(m.camera.orbitX,0);assert.equal(m.camera.orbitY,0);assert.throws(()=>setSketchUpCameraPreset(m,"unknown"),/Unknown/);assert.equal(validateSketchUpModel(m).valid,true);});
-test("SketchUp stage 7 imports grouped OBJ geometry including negative indices and exports triangulated STL",()=>{let m=createSketchUpModel();const obj="# sample\n o Wall\n v 0 0 0\n v 2 0 0\n v 2 2 0\n v 0 2 0\n f -4 -3 -2 -1\n";const result=importSketchUpObj(m,obj);m=result.model;assert.equal(result.importedEntities,1);assert.equal(result.vertexCount,4);assert.equal(m.entities[0].faces[0].length,4);const stl=exportSketchUpStl(m,{name:"Wall"});assert.match(stl,/solid Wall/);assert.equal((stl.match(/facet normal/g)||[]).length,2);assert.match(exportSketchUpObj(m),/f 1 2 3 4/);assert.equal(validateSketchUpModel(m).valid,true);});
-test("SketchUp OBJ import rejects invalid indices, empty files and oversized payloads",()=>{const m=createSketchUpModel();assert.throws(()=>importSketchUpObj(m,""),/empty/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 9"),/missing vertex/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0",{maxBytes:2}),/10 MB/);});
+test("SketchUp stage 7 imports grouped OBJ geometry including negative indices and exports triangulated STL",()=>{let m=createSketchUpModel();const obj="# sample
+ o Wall
+ v 0 0 0
+ v 2 0 0
+ v 2 2 0
+ v 0 2 0
+ f -4 -3 -2 -1
+";const result=importSketchUpObj(m,obj);m=result.model;assert.equal(result.importedEntities,1);assert.equal(result.vertexCount,4);assert.equal(m.entities[0].faces[0].length,4);const stl=exportSketchUpStl(m,{name:"Wall"});assert.match(stl,/solid Wall/);assert.equal((stl.match(/facet normal/g)||[]).length,2);assert.match(exportSketchUpObj(m),/f 1 2 3 4/);assert.equal(validateSketchUpModel(m).valid,true);});
+test("SketchUp OBJ import rejects invalid indices, empty files and oversized payloads",()=>{const m=createSketchUpModel();assert.throws(()=>importSketchUpObj(m,""),/empty/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0
+v 1 0 0
+v 0 1 0
+f 1 2 9"),/missing vertex/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0",{maxBytes:2}),/10 MB/);});
 
 test("Interior SketchUp creates a validated room shell with four walls and optional ceiling",()=>{
  let m=createSketchUpModel();
@@ -161,9 +171,15 @@ test("Interior decor creates editable rug curtain TV stand and bookshelf geometr
  const curtain=addInteriorDecorItem(rug,{kind:"curtain",x:2,y:.2,z:0,width:1.8,depth:.03,height:2.4,color:"#eeeeee"});
  assert.ok(curtain.entities.some(e=>e.id.startsWith("interior-decor-curtain-")));
  const tv=addInteriorDecorItem(curtain,{kind:"tvStand",x:4,y:1,z:.02,width:1.8,depth:.45,height:.65});
- assert.equal(tv.entities.filter(e=>e.id.startsWith("interior-decor-tvStand-")).length,8);\n assert.ok(tv.entities.some(e=>e.id.endsWith("-screen")));
+ assert.equal(tv.entities.filter(e=>e.id.startsWith("interior-decor-tvStand-")).length,8);
+ assert.ok(tv.entities.some(e=>e.id.endsWith("-screen")));
  const shelf=addInteriorDecorItem(tv,{kind:"bookshelf",x:6,y:1,z:.02,width:1,depth:.3,height:2});
- assert.equal(shelf.entities.filter(e=>e.id.startsWith("interior-decor-bookshelf-")).length,11);\n assert.equal(shelf.entities.filter(e=>e.id.includes("-shelf-")).length,4);\n assert.equal(shelf.entities.filter(e=>e.id.includes("-book-")).length,6);\n assert.equal(curtain.entities.filter(e=>e.id.startsWith("interior-decor-curtain-")).length,12);\n assert.ok(curtain.entities.some(e=>e.id.endsWith("-rod")));\n assert.ok(curtain.entities.some(e=>e.id.includes("-pleat-")));
+ assert.equal(shelf.entities.filter(e=>e.id.startsWith("interior-decor-bookshelf-")).length,11);
+ assert.equal(shelf.entities.filter(e=>e.id.includes("-shelf-")).length,4);
+ assert.equal(shelf.entities.filter(e=>e.id.includes("-book-")).length,6);
+ assert.equal(curtain.entities.filter(e=>e.id.startsWith("interior-decor-curtain-")).length,12);
+ assert.ok(curtain.entities.some(e=>e.id.endsWith("-rod")));
+ assert.ok(curtain.entities.some(e=>e.id.includes("-pleat-")));
  assert.equal(validateSketchUpModel(shelf).valid,true);
 });
 test("Interior decor validates type dimensions color and room bounds",()=>{
