@@ -5,7 +5,7 @@ import { createInteriorModel, addInteriorObject, addInteriorRug, updateInteriorI
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
  assert.equal(doc.data.domainSchema,"lova.interior-model");
- assert.equal(doc.data.materials.length,2);
+ assert.equal(doc.data.materials.length,3);
  assert.equal(validateInteriorModel(doc).valid,true);
 });
 test("places furniture and calculates its floor footprint", () => {
