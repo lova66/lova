@@ -161,9 +161,9 @@ test("Interior decor creates editable rug curtain TV stand and bookshelf geometr
  const curtain=addInteriorDecorItem(rug,{kind:"curtain",x:2,y:.2,z:0,width:1.8,depth:.03,height:2.4,color:"#eeeeee"});
  assert.ok(curtain.entities.some(e=>e.id.startsWith("interior-decor-curtain-")));
  const tv=addInteriorDecorItem(curtain,{kind:"tvStand",x:4,y:1,z:.02,width:1.8,depth:.45,height:.65});
- assert.equal(tv.entities.filter(e=>e.id.startsWith("interior-decor-tvStand-")).length,6);
+ assert.equal(tv.entities.filter(e=>e.id.startsWith("interior-decor-tvStand-")).length,8);\n assert.ok(tv.entities.some(e=>e.id.endsWith("-screen")));
  const shelf=addInteriorDecorItem(tv,{kind:"bookshelf",x:6,y:1,z:.02,width:1,depth:.3,height:2});
- assert.equal(shelf.entities.filter(e=>e.id.startsWith("interior-decor-bookshelf-")).length,3);
+ assert.equal(shelf.entities.filter(e=>e.id.startsWith("interior-decor-bookshelf-")).length,11);\n assert.equal(shelf.entities.filter(e=>e.id.includes("-shelf-")).length,4);\n assert.equal(shelf.entities.filter(e=>e.id.includes("-book-")).length,6);\n assert.equal(curtain.entities.filter(e=>e.id.startsWith("interior-decor-curtain-")).length,12);\n assert.ok(curtain.entities.some(e=>e.id.endsWith("-rod")));\n assert.ok(curtain.entities.some(e=>e.id.includes("-pleat-")));
  assert.equal(validateSketchUpModel(shelf).valid,true);
 });
 test("Interior decor validates type dimensions color and room bounds",()=>{
