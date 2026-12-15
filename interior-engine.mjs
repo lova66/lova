@@ -23,7 +23,7 @@ export function createInteriorModel({ id, title = "مشروع تصميم داخ�
       { id: "material-wall-default", name: "طلاء الجدران", kind: "wall", color: "#eee9df", pattern: "solid", roughness: 0.9, repeat: 1 },
       { id: "material-ceiling-default", name: "سقف جبس بورد", kind: "ceiling", color: "#f3f0e8", pattern: "gypsum", roughness: 0.85, repeat: 1 }
     ],
-    objects: [], rugs: [], estimates: { currency: "USD", rates: { floor: 0, wall: 0, ceiling: 0, rug: 0, labor: 0 } }, lights: [{ id: "light-main", type: "ambient", intensity: 0.65, x: 2.5, y: 2.8, z: 3 }],
+    objects: [], rugs: [], estimates: { currency: "USD", rates: { floor: 0, wall: 0, ceiling: 0, rug: 0, labor: 0 }, wastePercent: 0, taxPercent: 0 }, lights: [{ id: "light-main", type: "ambient", intensity: 0.65, x: 2.5, y: 2.8, z: 3 }],
     cameras: [{ id: "camera-plan", type: "plan", name: "المسقط العلوي" }]
   }});
 }
@@ -59,8 +59,9 @@ export function migrateInteriorModel(doc) {
   data.objects ||= [];data.rugs ||= [];data.lights ||= [];data.materials ||= [];
   if(!finite(data.room.wallHeight)||data.room.wallHeight<=0){data.room.wallHeight=2.8;changed=true}
   if(!data.materials.some(item=>item.kind==="ceiling")){data.materials.push({id:"material-ceiling-default",name:"سقف جبس بورد",kind:"ceiling",color:"#f3f0e8",pattern:"gypsum",roughness:.85,repeat:1});changed=true}
-  if(!data.estimates){data.estimates={currency:"USD",rates:{floor:0,wall:0,ceiling:0,rug:0,labor:0}};changed=true}
+  if(!data.estimates){data.estimates={currency:"USD",rates:{floor:0,wall:0,ceiling:0,rug:0,labor:0},wastePercent:0,taxPercent:0};changed=true}
   if(!data.estimates.rates){data.estimates.rates={floor:0,wall:0,ceiling:0,rug:0,labor:0};changed=true}
+  for(const key of ["wastePercent","taxPercent"])if(!finite(data.estimates[key])||data.estimates[key]<0||data.estimates[key]>100){data.estimates[key]=0;changed=true}
   for(const key of ["floor","wall","ceiling","rug","labor"])if(!finite(data.estimates.rates[key])){data.estimates.rates[key]=0;changed=true}
   if(!INTERIOR_CURRENCIES.includes(data.estimates.currency)){data.estimates.currency="USD";changed=true}
   if(changed){next.revision++;next.updatedAt=new Date().toISOString()}
@@ -214,11 +215,13 @@ export function calculateInteriorAreas(doc) {
 }
 export function updateInteriorEstimateRates(doc, patch) {
   ensure(doc);
-  const current=doc.data.estimates||{currency:"USD",rates:{floor:0,wall:0,ceiling:0,rug:0,labor:0}};
+  const current=doc.data.estimates||{currency:"USD",rates:{floor:0,wall:0,ceiling:0,rug:0,labor:0},wastePercent:0,taxPercent:0};
   const currency=patch.currency??current.currency??"USD",rates={...current.rates,...(patch.rates||{})};
+  const wastePercent=patch.wastePercent??current.wastePercent??0,taxPercent=patch.taxPercent??current.taxPercent??0;
   if(!INTERIOR_CURRENCIES.includes(currency))throw new TypeError("Unsupported estimate currency.");
   for(const key of ["floor","wall","ceiling","rug","labor"])if(!finite(rates[key])||rates[key]<0||rates[key]>1000000000)throw new RangeError("Estimate rates must be non-negative finite amounts.");
-  const next=clone(doc);next.data.estimates={currency,rates};next.revision++;next.updatedAt=new Date().toISOString();return next;
+  for(const [key,value] of [["wastePercent",wastePercent],["taxPercent",taxPercent]])if(!finite(value)||value<0||value>100)throw new RangeError(key+" must be between 0 and 100 percent.");
+  const next=clone(doc);next.data.estimates={currency,rates,wastePercent,taxPercent};next.revision++;next.updatedAt=new Date().toISOString();return next;
 }
 export function calculateInteriorEstimate(doc) {
   ensure(doc);
@@ -226,8 +229,11 @@ export function calculateInteriorEstimate(doc) {
   const floor=areas.floorArea*(rates.floor||0),walls=areas.wallArea*(rates.wall||0),ceiling=areas.ceilingArea*(rates.ceiling||0),rugs=areas.rugArea*(rates.rug||0);
   const objects=doc.data.objects.reduce((sum,item)=>sum+Math.max(0,Number(item.properties?.cost)||0),0);
   const labor=(areas.floorArea+areas.wallArea+areas.ceilingArea+areas.rugArea)*(rates.labor||0);
-  return {currency:estimate.currency||"USD",areas,breakdown:{floor,walls,ceiling,rugs,objects,labor},total:floor+walls+ceiling+rugs+objects+labor};
+  const materialsSubtotal=floor+walls+ceiling+rugs,waste=materialsSubtotal*((estimate.wastePercent||0)/100);
+  const subtotal=materialsSubtotal+waste+objects+labor,tax=subtotal*((estimate.taxPercent||0)/100);
+  return {currency:estimate.currency||"USD",areas,breakdown:{floor,walls,ceiling,rugs,objects,labor,waste,tax,subtotal},total:subtotal+tax};
 }
+
 export function validateInteriorModel(doc) {
   ensure(doc);
   const errors = [], ids = new Set();
