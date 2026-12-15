@@ -69,6 +69,8 @@ jobs:
         run: node --test tests/modeling-3d-engine.test.mjs
       - name: Test SketchUp modeling engine
         run: node --test tests/sketchup-engine.test.mjs
+      - name: Test interior SketchUp workbench integration
+        run: node --test tests/interior-sketchup-ui.test.mjs
       - name: Test Revit BIM engine
         run: node --test tests/revit-engine.test.mjs
       - name: Test Archicad BIM engine
