@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -40,4 +40,22 @@ test("SketchUp prism helper validates dimensions and builds closed extruded geom
  assert.equal(m.entities[0].vertices.length,8);
  assert.equal(m.entities[0].faces.length,6);
  assert.equal(validateSketchUpModel(m).valid,true);
+});
+
+test("Interior SketchUp cuts real door and window openings by rebuilding wall geometry",()=>{
+ let m=addInteriorSketchUpRoom(createSketchUpModel(),{width:5,depth:4,height:2.8,wallThickness:.15});
+ const north=m.entities.find(e=>e.id.startsWith("interior-wall-north-"));
+ const door=cutInteriorSketchUpWallOpening(m,north.id,{type:"door",offset:1,width:.9,height:2.1});
+ assert.equal(door.model.entities.some(e=>e.id===north.id),false);
+ assert.equal(door.opening.segments.length,3);
+ const doorParts=door.model.entities.filter(e=>door.opening.segments.includes(e.id));
+ assert.equal(doorParts.length,3);
+ const centerX=1+.45,centerY=.075,centerZ=1;
+ assert.equal(doorParts.some(e=>e.vertices.every(p=>p.x+e.transform.x>=centerX-.01&&p.x+e.transform.x<=centerX+.01&&p.y+e.transform.y>=centerY-.1&&p.y+e.transform.y<=centerY+.1&&p.z+e.transform.z>=centerZ-.1&&p.z+e.transform.z<=centerZ+.1)),false);
+ const south=door.model.entities.find(e=>e.id.startsWith("interior-wall-south-"));
+ const window=cutInteriorSketchUpWallOpening(door.model,south.id,{type:"window",offset:1.2,width:1.4,height:1.1,sillHeight:.9});
+ assert.equal(window.opening.segments.length,4);
+ assert.equal(window.model.entities.some(e=>e.id===south.id),false);
+ assert.equal(validateSketchUpModel(window.model).valid,true);
+ assert.throws(()=>cutInteriorSketchUpWallOpening(window.model,door.opening.wallId,{type:"door",offset:0,width:9,height:2}),/تتجاوز/);
 });
