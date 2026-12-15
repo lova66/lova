@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap,moveInteriorFurnitureAssembly} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture,cutInteriorSketchUpWallOpening,validateInteriorFurniturePlacement,applyInteriorFinish,addInteriorFurnitureDetails,INTERIOR_FINISH_LIBRARY,rotateSketchUpEntityZ,alignSketchUpEntities,measureSketchUpEntityGap,moveInteriorFurnitureAssembly,addInteriorDecorItem} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -150,4 +150,26 @@ test("Interior furniture assembly moves every component and rejects walls, overl
  assert.throws(()=>moveInteriorFurnitureAssembly(moved,sofaId,{x:4.5,y:1,z:.04}),/يتداخل مع قطعة أخرى/);
  assert.throws(()=>moveInteriorFurnitureAssembly(moved,sofaId,{x:6.5,y:1,z:.04}),/يتجاوز حدود أرضية الغرفة/);
  assert.equal(validateSketchUpModel(moved).valid,true);
+});
+
+test("Interior decor creates editable rug curtain TV stand and bookshelf geometry",()=>{
+ const room=addInteriorSketchUpRoom(createSketchUpModel(),{width:8,depth:7,height:3});
+ const rug=addInteriorDecorItem(room,{kind:"rug",x:1,y:1,z:.02,width:2.4,depth:1.8,height:.025,color:"#334455"});
+ const rugEntity=rug.entities.find(e=>e.id.startsWith("interior-decor-rug-"));
+ assert.ok(rugEntity);assert.equal(rugEntity.material.color,"#334455");
+ assert.ok(Math.abs(Math.max(...rugEntity.vertices.map(v=>v.x))-2.4)<1e-8);
+ const curtain=addInteriorDecorItem(rug,{kind:"curtain",x:2,y:.2,z:0,width:1.8,depth:.03,height:2.4,color:"#eeeeee"});
+ assert.ok(curtain.entities.some(e=>e.id.startsWith("interior-decor-curtain-")));
+ const tv=addInteriorDecorItem(curtain,{kind:"tvStand",x:4,y:1,z:.02,width:1.8,depth:.45,height:.65});
+ assert.equal(tv.entities.filter(e=>e.id.startsWith("interior-decor-tvStand-")).length,5);
+ const shelf=addInteriorDecorItem(tv,{kind:"bookshelf",x:6,y:1,z:.02,width:1,depth:.3,height:2});
+ assert.equal(shelf.entities.filter(e=>e.id.startsWith("interior-decor-bookshelf-")).length,3);
+ assert.equal(validateSketchUpModel(shelf).valid,true);
+});
+test("Interior decor validates type dimensions color and room bounds",()=>{
+ const room=addInteriorSketchUpRoom(createSketchUpModel(),{width:5,depth:4,height:3});
+ assert.throws(()=>addInteriorDecorItem(room,{kind:"unknown"}),/غير مدعوم/);
+ assert.throws(()=>addInteriorDecorItem(room,{kind:"rug",width:0}),/أبعاد أو لون/);
+ assert.throws(()=>addInteriorDecorItem(room,{kind:"rug",x:4.5,y:1,width:1,depth:1}),/يتجاوز حدود الغرفة/);
+ assert.throws(()=>addInteriorDecorItem(room,{kind:"curtain",color:"red"}),/أبعاد أو لون/);
 });
