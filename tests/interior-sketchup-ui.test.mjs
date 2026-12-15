@@ -99,3 +99,15 @@ test("interior SketchUp exposes editable rug curtain TV stand and bookshelf cont
  assert.match(source,/لون عنصر الديكور/);
  assert.match(source,/عرض عنصر الديكور/);
 });
+
+test("interior SketchUp exposes editable point spot and ambient scene lighting controls",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/addSketchUpLight/);
+ assert.match(source,/updateSketchUpLight/);
+ assert.match(source,/removeSketchUpLight/);
+ assert.match(source,/إضافة مصدر إضاءة للمشهد/);
+ assert.match(source,/تحديث مصدر الإضاءة المحدد/);
+ assert.match(source,/حذف مصدر الإضاءة المحدد/);
+ assert.match(source,/لون الإضاءة الحر/);
+ assert.match(source,/مدى الإضاءة/);
+});
