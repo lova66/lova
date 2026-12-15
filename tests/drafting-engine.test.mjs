@@ -33,7 +33,7 @@ test("grouped CAD components transform as one reusable unit and reject partial l
  const component=insertDraftingComponent(d,{type:"window",x:10,y:20,width:100,height:30});d=component.document;
  d=transformDraftingComponent(d,component.componentId,{moveX:15,moveY:5,rotate:90,scale:2});
  const members=d.data.entities.filter(e=>e.blockId===component.componentId);
- assert.equal(members.length,4);assert.ok(members.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)));
+ assert.equal(members.length,4);assert.ok(members.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)));const first=members[0],second=members[1];assert.ok(Math.abs((first.x-second.x))>0||Math.abs((first.y-second.y))>0);assert.ok(Math.abs(members[0].x-10)>1);
  assert.equal(validateDraftingDocument(d).valid,true);
  const locked=updateDraftingLayer(d,"construction",{locked:true});
  assert.throws(()=>transformDraftingComponent(locked,component.componentId,{moveX:1}),/layer is locked/);
