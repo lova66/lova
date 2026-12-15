@@ -58,6 +58,8 @@ jobs:
         run: node --test tests/editor-core.test.mjs
       - name: Test architectural drafting studio
         run: node --test tests/drafting-engine.test.mjs
+      - name: Test AutoCAD command line
+        run: node --test tests/autocad-command-line.test.mjs
       - name: Test architecture and interior engines
         run: |
           node --test tests/architecture-engine.test.mjs
