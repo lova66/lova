@@ -542,12 +542,12 @@ function showDrafting(){
   else if(["MOVE","COPY","ROTATE","SCALE","MIRROR","OFFSET"].includes(command)){
    if(!selectedId)throw new Error("حدد عنصرًا أولًا.");
    const expected={MOVE:2,COPY:2,ROTATE:1,SCALE:1,MIRROR:2,OFFSET:1}[command];
-   if(values.length!==expected||!values.every(Number.isFinite))throw new Error("عدد القيم المدخلة غير صحيح لهذا الأمر.");
+   if(command==="MIRROR"){if(parts.length!==2||!["vertical","horizontal"].includes(parts[0].toLowerCase())||!Number.isFinite(Number(parts[1])))throw new Error("صيغة MIRROR: MIRROR vertical 0 أو MIRROR horizontal 0.");}else if(values.length!==expected||!values.every(Number.isFinite))throw new Error("عدد القيم المدخلة غير صحيح لهذا الأمر.");
    if(command==="MOVE")draftingDocument=translateDraftingEntity(draftingDocument,selectedId,values[0],values[1]);
    if(command==="COPY"){draftingDocument=duplicateDraftingEntity(draftingDocument,selectedId,values[0],values[1]);selectedId=draftingDocument.data.entities.at(-1).id;}
    if(command==="ROTATE")draftingDocument=rotateDraftingEntity(draftingDocument,selectedId,values[0]);
    if(command==="SCALE")draftingDocument=scaleDraftingEntity(draftingDocument,selectedId,values[0]);
-   if(command==="MIRROR")draftingDocument=mirrorDraftingEntity(draftingDocument,selectedId,parts[0].toLowerCase(),values[1]);
+   if(command==="MIRROR")draftingDocument=mirrorDraftingEntity(draftingDocument,selectedId,parts[0].toLowerCase(),Number(parts[1]));
    if(command==="OFFSET"){draftingDocument=offsetDraftingLine(draftingDocument,selectedId,values[0]);selectedId=draftingDocument.data.entities.at(-1).id;}
    checkpoint();render();renderLayers();renderProperties();save();setStatus("تم تنفيذ "+command+" على العنصر المحدد.");
   }
