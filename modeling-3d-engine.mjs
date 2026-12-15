@@ -135,7 +135,7 @@ export function importModelingObj(source,{name="Imported OBJ",id="imported-obj",
 function shadeModelingFace(object,face,vertices,light){
  const a=vertices[face[0]],b=vertices[face[1]],c=vertices[face[2]],u={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z},v={x:c.x-a.x,y:c.y-a.y,z:c.z-a.z},n={x:u.y*v.z-u.z*v.y,y:u.z*v.x-u.x*v.z,z:u.x*v.y-u.y*v.x},len=Math.hypot(n.x,n.y,n.z)||1;
  const l=light?.type==="ambient"?0:Math.max(0,(n.x*(light?.x??-1)+n.y*(light?.y??-1)+n.z*(light?.z??2))/(len*(Math.hypot(light?.x??-1,light?.y??-1,light?.z??2)||1)));
- return Math.max(.18,Math.min(1,(.25+(light?.intensity??1)*.65*l)*(1-(object.material?.metalness??0)*.12)));
+ const base=light?.type==="ambient"?.25+(light?.intensity??1)*.15:.25+(light?.intensity??1)*.65*l;\n return Math.max(.18,Math.min(1,base*(1-(object.material?.metalness??0)*.12)));
 }
 export function renderModelingSceneSvg(scene,{width=1200,height=800,frame=scene.currentFrame??0}={}){
  const valid=validateModelingScene(scene);if(!valid.valid)throw new TypeError(valid.errors.join(" "));
