@@ -232,3 +232,37 @@ export function exportSketchUpStl(model,{name="LOVA SketchUp model"}={}) {
  const fmt=p=>[p.x,p.y,p.z].map(v=>Number(v).toPrecision(8)).join(" ");
  return "solid "+safeName+"\n"+triangles.map(t=>" facet normal "+fmt(t.n)+"\n  outer loop\n   vertex "+fmt(t.a)+"\n   vertex "+fmt(t.b)+"\n   vertex "+fmt(t.c)+"\n  endloop\n endfacet").join("\n")+"\nendsolid "+safeName+"\n";
 }
+
+export function addSketchUpPrism(model,{id,name="مجسم",x=0,y=0,z=0,width=1,depth=1,height=1,color="#d8c8a7"}={}) {
+ if(![x,y,z,width,depth,height].every(finite)||width<=0||depth<=0||height<=0||![x,y,z].every(v=>Math.abs(v)<=10000)||Math.max(width,depth,height)>10000)throw new RangeError("Prism dimensions and origin must be finite and positive.");
+ const entityId=id||"prism-"+(model.revision+1);
+ const face=createSketchUpFace(model,{id:entityId,name,width,depth,origin:{x,y,z},color});
+ return pushPullSketchUpFace(face,entityId,height);
+}
+export function addInteriorSketchUpRoom(model,{width=5,depth=4,height=2.8,wallThickness=.15,wallColor="#e6dfcf",floorColor="#b99b72",includeCeiling=false}={}) {
+ if(![width,depth,height,wallThickness].every(finite)||width<=0||depth<=0||height<=0||wallThickness<=0||wallThickness>=Math.min(width,depth)/2)throw new RangeError("Room dimensions or wall thickness are invalid.");
+ let next=clone(model);const start=next.revision+1;
+ next=addSketchUpPrism(next,{id:"interior-room-floor-"+start,name:"أرضية الغرفة",width,depth,height:.04,color:floorColor});
+ const walls=[
+  {id:"north",x:0,y:0,w:width,d:wallThickness},
+  {id:"south",x:0,y:depth-wallThickness,w:width,d:wallThickness},
+  {id:"west",x:0,y:wallThickness,w:wallThickness,d:depth-2*wallThickness},
+  {id:"east",x:width-wallThickness,y:wallThickness,w:wallThickness,d:depth-2*wallThickness}
+ ];
+ for(const wall of walls)next=addSketchUpPrism(next,{id:"interior-wall-"+wall.id+"-"+start,name:"جدار "+({north:"شمالي",south:"جنوبي",west:"غربي",east:"شرقي"}[wall.id]),x:wall.x,y:wall.y,z:.04,width:wall.w,depth:wall.d,height,color:wallColor});
+ if(includeCeiling)next=addSketchUpPrism(next,{id:"interior-room-ceiling-"+start,name:"سقف الغرفة",x:0,y:0,z:height+.04,width,depth,height:.08,color:wallColor});
+ return next;
+}
+export function addInteriorSketchUpFurniture(model,{kind="sofa",x=1,y=1,z=.04,color="#b97843",scale=1}={}) {
+ const presets={
+  sofa:{name:"أريكة",width:2,depth:.85,height:.8,seatHeight:.42,seatDepth:.68},
+  bed:{name:"سرير",width:2,depth:1.6,height:.45,seatHeight:.3,seatDepth:1.6},
+  table:{name:"طاولة",width:1.2,depth:.7,height:.75,seatHeight:.68,seatDepth:.65},
+  cabinet:{name:"خزانة",width:1.2,depth:.55,height:2.1,seatHeight:0,seatDepth:0}
+ };
+ const p=presets[kind];if(!p)throw new RangeError("Unsupported interior furniture type.");
+ if(![x,y,z,scale].every(finite)||scale<=0||scale>20)throw new RangeError("Furniture placement and scale are invalid.");
+ const base=model.revision+1;let next=addSketchUpPrism(model,{id:"interior-furniture-"+kind+"-"+base,name:p.name,x,y,z,width:p.width*scale,depth:p.depth*scale,height:p.height*scale,color});
+ if(p.seatHeight>0)next=addSketchUpPrism(next,{id:"interior-furniture-"+kind+"-top-"+base,name:p.name+" — سطح",x:x+.08*scale,y:y+.08*scale,z:z+p.seatHeight*scale,width:Math.max(.1,p.width-.16)*scale,depth:Math.max(.1,p.seatDepth-.16)*scale,height:.08*scale,color:"#d8c8a7"});
+ return next;
+}
