@@ -30,3 +30,23 @@ test("photo histogram reports clipped shadows and highlights while ignoring tran
  assert.ok(Math.abs(histogram.shadowClipPercent-100/3)<1e-10);
  assert.ok(Math.abs(histogram.highlightClipPercent-100/3)<1e-10);
 });
+
+
+test("auto levels expands channel range without mutating source or alpha",async()=>{
+ const {applyPhotoAutoLevels}=await import("../photo-engine.mjs");
+ const source=new Uint8ClampedArray([20,30,40,255,100,110,120,128,220,210,200,255,0,0,0,0]);
+ const before=new Uint8ClampedArray(source);
+ const result=applyPhotoAutoLevels({width:2,height:2,data:source},{blackPoint:0,whitePoint:1});
+ assert.deepEqual(source,before);
+ assert.equal(result.data[3],255);assert.equal(result.data[7],128);assert.equal(result.data[11],255);assert.equal(result.data[15],0);
+ assert.equal(result.data[0],0);assert.equal(result.data[8],255);
+ assert.deepEqual(result.endpoints,[[20,220],[30,210],[40,200]]);
+});
+test("auto levels leaves near-flat channels stable and validates percentile bounds",async()=>{
+ const {applyPhotoAutoLevels}=await import("../photo-engine.mjs");
+ const image={width:2,height:1,data:new Uint8ClampedArray([100,120,130,255,103,123,133,255])};
+ const result=applyPhotoAutoLevels(image);
+ assert.equal(result.data[0],100);assert.equal(result.data[4],103);
+ assert.throws(()=>applyPhotoAutoLevels(image,{blackPoint:0.8,whitePoint:0.2}),/percentile/);
+ assert.throws(()=>applyPhotoAutoLevels({width:1,height:1,data:new Uint8ClampedArray(3)}),/RGBA/);
+});
