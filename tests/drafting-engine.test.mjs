@@ -108,7 +108,8 @@ test("arc entities preserve center, radius and angular sweep through DXF round-t
  assert.equal(validateDraftingDocument(d).valid,true);
  const dxf=exportDraftingDxf(d);
  const imported=importDraftingDxf(createDraftingDocument({id:"arc-roundtrip-import"}),dxf);
- const arc=imported.data.entities.find(e=>e.type==="arc");
+ assert.equal(imported.imported,1);
+ const arc=imported.document.data.entities.find(e=>e.type==="arc");
  assert.ok(arc);
  assert.equal(arc.cx,50);
  assert.equal(arc.cy,60);
