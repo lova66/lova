@@ -1,11 +1,11 @@
 const finite=Number.isFinite;
 const clone=value=>structuredClone(value);
 export function createSketchUpModel({id="lova-sketchup",name="مشروع SketchUp"}={}) {
- return {schema:"lova.sketchup-model",id,name,units:"m",revision:0,axes:{origin:{x:0,y:0,z:0},visible:true},camera:{orbitX:35,orbitY:45,panX:0,panY:0,zoom:1},entities:[],scenes:[],activeSceneId:null};
+ return {schema:"lova.sketchup-model",id,name,units:"m",revision:0,axes:{origin:{x:0,y:0,z:0},visible:true},camera:{orbitX:35,orbitY:45,panX:0,panY:0,zoom:1},entities:[],dimensions:[],scenes:[],activeSceneId:null};
 }
 export function validateSketchUpModel(model) {
  const errors=[];
- if(!model||model.schema!=="lova.sketchup-model"||!Array.isArray(model.entities)||!Array.isArray(model.scenes))return {valid:false,errors:["Invalid SketchUp model schema."]};
+ if(!model||model.schema!=="lova.sketchup-model"||!Array.isArray(model.entities)||!Array.isArray(model.scenes)||(model.dimensions!==undefined&&!Array.isArray(model.dimensions)))return {valid:false,errors:["Invalid SketchUp model schema."]};
  const ids=new Set();
  for(const e of model.entities){
   if(!e||typeof e.id!=="string"||!e.id||ids.has(e.id)){errors.push("Entity ids must be unique.");continue;}ids.add(e.id);
@@ -14,9 +14,9 @@ export function validateSketchUpModel(model) {
   if(e.faces.some(f=>!Array.isArray(f)||f.length<3||f.some(i=>!Number.isInteger(i)||i<0||i>=e.vertices.length)))errors.push("Invalid face indices: "+e.id);
   if(!e.transform||!["x","y","z"].every(k=>finite(e.transform[k])))errors.push("Invalid entity transform: "+e.id);
   if(!/^#[0-9a-f]{6}$/i.test(e.material?.color||""))errors.push("Invalid material: "+e.id);
-  if(e.members!==undefined&&(!Array.isArray(e.members)||e.members.some(id=>typeof id!=="string")))errors.push("Invalid group members: "+e.id);
+  if(e.members!==undefined&&(!Array.isArray(e.members)||e.members.some(id=>typeof id!=="string")))errors.push("Invalid group members: "+e.id);\n  if(e.children!==undefined&&(!Array.isArray(e.children)||e.children.some(child=>!child||typeof child.id!=="string")))errors.push("Invalid group children: "+e.id);
  }
- if(model.scenes.some(s=>!s||typeof s.id!=="string"||!s.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(s.camera[k]))||s.camera.zoom<=0))errors.push("Invalid saved scene.");
+ if((model.dimensions||[]).some(d=>!d||typeof d.id!=="string"||!d.start||!d.end||![d.start.x,d.start.y,d.start.z,d.end.x,d.end.y,d.end.z,d.value].every(finite)||d.value<0))errors.push("Invalid dimension annotation.");\n if(model.scenes.some(s=>!s||typeof s.id!=="string"||!s.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(s.camera[k]))||s.camera.zoom<=0))errors.push("Invalid saved scene.");
  if(!model.camera||!["orbitX","orbitY","panX","panY","zoom"].every(k=>finite(model.camera[k]))||model.camera.zoom<=0)errors.push("Invalid camera.");
  return {valid:errors.length===0,errors,entityCount:model.entities.length};
 }
@@ -51,7 +51,7 @@ export function groupSketchUpEntities(model,ids,{id,name="مجموعة"}={}) {
  const next=clone(model),members=unique.map(id=>next.entities.find(e=>e.id===id));if(members.some(e=>!e))throw new Error("A selected entity does not exist.");
  const groupId=id||"group-"+(model.revision+1);if(next.entities.some(e=>e.id===groupId))throw new Error("Duplicate group id.");
  const vertices=[],faces=[];for(const e of members){const offset=vertices.length;vertices.push(...e.vertices.map(p=>({x:p.x+e.transform.x,y:p.y+e.transform.y,z:p.z+e.transform.z})));faces.push(...e.faces.map(f=>f.map(i=>i+offset)));}
- next.entities=next.entities.filter(e=>!unique.includes(e.id));next.entities.push({id:groupId,name,type:"group",vertices,faces,transform:{x:0,y:0,z:0},material:{color:members[0].material.color},members:unique});next.revision++;return next;
+ next.entities=next.entities.filter(e=>!unique.includes(e.id));next.entities.push({id:groupId,name,type:"group",vertices,faces,transform:{x:0,y:0,z:0},material:{...clone(members[0].material)},members:unique,children:members.map(clone)});next.revision++;return next;
 }
 export function makeSketchUpComponent(model,id,{componentId,name}={}) {
  const source=model.entities.find(e=>e.id===id);if(!source)throw new Error("Component source not found.");
@@ -95,4 +95,62 @@ export function renderSketchUpSvg(model,{width=1000,height=650}={}) {
  const xEnd=axisEnd({x:2,y:0,z:0}),yEnd=axisEnd({x:0,y:2,z:0}),zEnd=axisEnd({x:0,y:0,z:2});
  const axisMarkup='<g stroke-width="2.5"><path d="M '+origin.x+' '+origin.y+' L '+xEnd.x+' '+xEnd.y+'" stroke="#d87937"/><path d="M '+origin.x+' '+origin.y+' L '+yEnd.x+' '+yEnd.y+'" stroke="#78875b"/><path d="M '+origin.x+' '+origin.y+' L '+zEnd.x+' '+zEnd.y+'" stroke="#6688a0"/></g>';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="SketchUp model viewport"><rect width="100%" height="100%" fill="#f7f4ec"/>'+axes+faces.map(x=>x.html).join("")+axisMarkup+'</svg>';
+}
+
+export function moveSketchUpVertex(model,id,vertexIndex,delta={}) {
+ const next=clone(model),e=next.entities.find(x=>x.id===id);
+ if(!e||!Number.isInteger(vertexIndex)||vertexIndex<0||vertexIndex>=e.vertices.length)throw new RangeError("Choose a valid vertex.");
+ if(!["x","y","z"].every(k=>delta[k]===undefined||finite(delta[k])))throw new TypeError("Vertex movement must be finite.");
+ for(const k of ["x","y","z"])e.vertices[vertexIndex][k]+=(delta[k]??0);next.revision++;return next;
+}
+export function moveSketchUpEdge(model,id,a,b,delta={}) {
+ const e=model.entities.find(x=>x.id===id);if(!e||!Number.isInteger(a)||!Number.isInteger(b)||a===b||a<0||b<0||a>=e.vertices.length||b>=e.vertices.length)throw new RangeError("Choose a valid edge.");
+ let next=moveSketchUpVertex(model,id,a,delta);next=moveSketchUpVertex(next,id,b,delta);return next;
+}
+export function moveSketchUpFace(model,id,faceIndex,delta={}) {
+ const e=model.entities.find(x=>x.id===id),face=e?.faces[faceIndex];if(!face)throw new RangeError("Choose a valid face.");
+ const next=clone(model),target=next.entities.find(x=>x.id===id);
+ if(!["x","y","z"].every(k=>delta[k]===undefined||finite(delta[k])))throw new TypeError("Face movement must be finite.");
+ for(const index of face)for(const k of ["x","y","z"])target.vertices[index][k]+=(delta[k]??0);
+ next.revision++;return next;
+}
+export function offsetSketchUpFace(model,id,faceIndex,distance) {
+ if(!finite(distance)||distance===0||Math.abs(distance)>1000)throw new RangeError("Offset distance must be non-zero and within 1,000 m.");
+ const next=clone(model),e=next.entities.find(x=>x.id===id),face=e?.faces[faceIndex];if(!face)throw new RangeError("Choose a valid face.");
+ const pts=face.map(i=>e.vertices[i]),z=pts[0].z;
+ if(pts.some(p=>Math.abs(p.z-z)>1e-8))throw new Error("Offset currently supports planar faces parallel to the XY plane.");
+ const area=pts.reduce((a,p,i)=>{const q=pts[(i+1)%pts.length];return a+p.x*q.y-q.x*p.y;},0)/2;
+ const orientation=Math.sign(area)||1,lines=[];
+ for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1e-9)throw new Error("Face has a zero-length edge.");const nx=orientation*dy/len,ny=-orientation*dx/len;lines.push({a:{x:a.x+nx*distance,y:a.y+ny*distance},d:{x:dx,y:dy}});}
+ const out=[];
+ for(let i=0;i<lines.length;i++){const p=lines[(i+lines.length-1)%lines.length],q=lines[i],cross=p.d.x*q.d.y-p.d.y*q.d.x;if(Math.abs(cross)<1e-9)throw new Error("Offset edges are parallel or degenerate.");const t=((q.a.x-p.a.x)*q.d.y-(q.a.y-p.a.y)*q.d.x)/cross;out.push({x:p.a.x+t*p.d.x,y:p.a.y+t*p.d.y,z});}
+ if(out.some(p=>!finite(p.x)||!finite(p.y))||Math.abs(out.reduce((a,p,i)=>{const q=out[(i+1)%out.length];return a+p.x*q.y-q.x*p.y;},0))<1e-8)throw new Error("Offset collapses the selected face.");
+ const base=e.vertices.length;e.vertices.push(...out);e.faces.push(out.map((_,i)=>base+i));next.revision++;return next;
+}
+export function followMeSketchUpFace(model,id,path) {
+ if(!Array.isArray(path)||path.length<2||path.length>100||path.some(p=>!p||![p.x,p.y,p.z].every(finite)))throw new TypeError("Follow Me requires 2–100 valid path points.");
+ const next=clone(model),e=next.entities.find(x=>x.id===id);if(!e||e.type!=="face")throw new Error("Follow Me requires a profile face.");
+ const profile=e.vertices.map(p=>({...p})),count=profile.length,rings=path.map((point,index)=>profile.map(p=>({x:p.x+point.x-path[0].x,y:p.y+point.y-path[0].y,z:p.z+point.z-path[0].z})));
+ const vertices=rings.flat(),faces=[profile.map((_,i)=>count-1-i),rings[rings.length-1].map((_,i)=>(rings.length-1)*count+i)];
+ for(let r=0;r<rings.length-1;r++)for(let i=0;i<count;i++){const j=(i+1)%count;faces.push([r*count+i,r*count+j,(r+1)*count+j,(r+1)*count+i]);}
+ e.vertices=vertices;e.faces=faces;e.type="group";e.name+=" — Follow Me";e.path=clone(path);next.revision++;return next;
+}
+export function explodeSketchUpGroup(model,id) {
+ const next=clone(model),index=next.entities.findIndex(e=>e.id===id),group=next.entities[index];if(!group||group.type!=="group"||!Array.isArray(group.children)||!group.children.length)throw new Error("This group has no retained editable members.");
+ next.entities.splice(index,1,...group.children.map(child=>clone(child)));next.revision++;return next;
+}
+export function duplicateSketchUpEntity(model,id,{newId,offset={x:1,y:0,z:0},name}={}) {
+ const next=clone(model),source=next.entities.find(e=>e.id===id);if(!source)throw new Error("Entity not found.");
+ const copy=clone(source),idValue=newId||id+"-copy-"+(model.revision+1);if(next.entities.some(e=>e.id===idValue))throw new Error("Duplicate entity id.");
+ if(!["x","y","z"].every(k=>offset[k]===undefined||finite(offset[k])))throw new TypeError("Duplicate offset must be finite.");
+ copy.id=idValue;copy.name=name||source.name+" — نسخة";copy.transform={...copy.transform};for(const k of ["x","y","z"])copy.transform[k]+=(offset[k]??0);next.entities.push(copy);next.revision++;return next;
+}
+export function setSketchUpMaterialProperties(model,id,{name,color,roughness=.65,metalness=0}={}) {
+ if((color!==undefined&&!/^#[0-9a-f]{6}$/i.test(color))||!finite(roughness)||roughness<0||roughness>1||!finite(metalness)||metalness<0||metalness>1)throw new RangeError("Material color, roughness and metalness are outside valid ranges.");
+ const next=clone(model),e=next.entities.find(x=>x.id===id);if(!e)throw new Error("Entity not found.");
+ e.material={...e.material,...(name?{name}:{}),...(color?{color}:{}),roughness,metalness};next.revision++;return next;
+}
+export function addSketchUpDimension(model,start,end,{id,label,unit="m"}={}) {
+ const value=measureSketchUpDistance(start,end);const next=clone(model);next.dimensions=next.dimensions||[];const dimensionId=id||"dimension-"+(next.revision+1);if(next.dimensions.some(d=>d.id===dimensionId))throw new Error("Duplicate dimension id.");
+ next.dimensions.push({id:dimensionId,start:clone(start),end:clone(end),value,label:label||value.toFixed(3)+" "+unit,unit});next.revision++;return next;
 }
