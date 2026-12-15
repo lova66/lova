@@ -41,3 +41,46 @@ export function solveGrasshopperToRhino(model){const results=evaluateGrasshopper
 export function exportRhinoObj(model){if(!validateRhinoModel(model).valid)throw new Error("Cannot export an invalid Rhino model.");let offset=0,lines=["# LOVA Rhino + Grasshopper OBJ"];for(const o of model.objects){if(o.kind!=="mesh")continue;lines.push("o "+o.name.replace(/\s+/g,"_"));for(const p of o.vertices)lines.push("v "+p.x+" "+p.y+" "+p.z);for(const f of o.faces)lines.push("f "+f.map(i=>i+1+offset).join(" "));offset+=o.vertices.length}return lines.join("\n")+"\n"}
 export function exportRhinoModel(model){if(!validateRhinoModel(model).valid)throw new Error("Cannot export an invalid Rhino model.");return JSON.stringify(model,null,2)}
 export function renderRhinoSvg(model,{scale=38}={}){if(!validateRhinoModel(model).valid)throw new Error("Cannot render an invalid Rhino model.");const all=model.objects.flatMap(o=>o.vertices),maxX=Math.max(8,...all.map(p=>p.x)),minX=Math.min(0,...all.map(p=>p.x)),maxY=Math.max(8,...all.map(p=>p.y)),minY=Math.min(0,...all.map(p=>p.y)),pad=24,w=(maxX-minX)*scale+pad*2,h=(maxY-minY)*scale+pad*2;const shapes=model.objects.map(o=>{const pts=o.vertices.map(p=>[(p.x-minX)*scale+pad,h-pad-(p.y-minY)*scale]);if(o.kind==="curve")return '<polyline points="'+pts.map(p=>p.join(",")).join(" ")+'" fill="none" stroke="'+o.color+'" stroke-width="2"/>';return o.faces.map(f=>'<polygon points="'+f.map(i=>pts[i].join(",")).join(" ")+'" fill="'+o.color+'" fill-opacity=".38" stroke="#4d5b36" stroke-width="1"/>').join("")}).join("");return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Rhino top view"><rect width="100%" height="100%" fill="#f5f0e4"/>'+shapes+'</svg>'}
+
+
+export function addRhinoCylinder(model,{id,name="Cylinder",radius=1,height=2,segments=24,origin={x:0,y:0,z:0}}={}){
+ if(!finite(radius)||Number(radius)<=0||!finite(height)||Number(height)<=0||!Number.isInteger(segments)||segments<3||segments>256)throw new RangeError("Cylinder requires positive radius/height and 3–256 segments.");
+ assertPoint({...origin,z:origin.z??0});const n=segments,x=Number(origin.x),y=Number(origin.y),z=Number(origin.z||0),r=Number(radius),h=Number(height),vertices=[];
+ for(let level=0;level<2;level++)for(let i=0;i<n;i++){const a=2*Math.PI*i/n;vertices.push(point(x+r*Math.cos(a),y+r*Math.sin(a),z+level*h))}
+ const faces=[Array.from({length:n},(_,i)=>n-1-i),Array.from({length:n},(_,i)=>n+i)];for(let i=0;i<n;i++)faces.push([i,(i+1)%n,(i+1)%n+n,i+n]);
+ const next=clone(model);if(next.objects.some(o=>o.id===id))throw new Error("Duplicate Rhino object id.");next.objects.push({id,name,kind:"mesh",vertices,faces,color:"#b9ad8c"});next.revision++;return next;
+}
+export function scaleRhinoObject(model,id,factor){
+ if(!finite(factor)||Number(factor)<=0)throw new RangeError("Scale factor must be positive.");
+ const next=clone(model),o=next.objects.find(v=>v.id===id);if(!o)throw new Error("Rhino object not found.");
+ const c=o.vertices.reduce((a,p)=>({x:a.x+p.x/o.vertices.length,y:a.y+p.y/o.vertices.length,z:a.z+p.z/o.vertices.length}),{x:0,y:0,z:0});
+ o.vertices=o.vertices.map(p=>point(c.x+(p.x-c.x)*Number(factor),c.y+(p.y-c.y)*Number(factor),c.z+(p.z-c.z)*Number(factor)));next.revision++;return next;
+}
+export function rotateRhinoObject(model,id,{x=0,y=0,z=0}={}){
+ if(![x,y,z].every(finite))throw new TypeError("Rotation angles must be finite.");
+ const next=clone(model),o=next.objects.find(v=>v.id===id);if(!o)throw new Error("Rhino object not found.");
+ const c=o.vertices.reduce((a,p)=>({x:a.x+p.x/o.vertices.length,y:a.y+p.y/o.vertices.length,z:a.z+p.z/o.vertices.length}),{x:0,y:0,z:0}),rx=Number(x)*Math.PI/180,ry=Number(y)*Math.PI/180,rz=Number(z)*Math.PI/180;
+ o.vertices=o.vertices.map(p=>{let X=p.x-c.x,Y=p.y-c.y,Z=p.z-c.z;let q=Y*Math.cos(rx)-Z*Math.sin(rx);Z=Y*Math.sin(rx)+Z*Math.cos(rx);Y=q;q=X*Math.cos(ry)+Z*Math.sin(ry);Z=-X*Math.sin(ry)+Z*Math.cos(ry);X=q;q=X*Math.cos(rz)-Y*Math.sin(rz);Y=X*Math.sin(rz)+Y*Math.cos(rz);X=q;return point(c.x+X,c.y+Y,c.z+Z)});next.revision++;return next;
+}
+export function duplicateRhinoObject(model,id,{newId,offset={x:0,y:0,z:0}}={}){
+ assertPoint({x:offset.x??0,y:offset.y??0,z:offset.z??0});const next=clone(model),o=next.objects.find(v=>v.id===id);if(!o)throw new Error("Rhino object not found.");if(!newId||next.objects.some(v=>v.id===newId))throw new Error("Duplicate requires a new unique id.");
+ next.objects.push({...clone(o),id:newId,name:o.name+" Copy",generatedByGraph:false,vertices:o.vertices.map(p=>point(p.x+Number(offset.x||0),p.y+Number(offset.y||0),p.z+Number(offset.z||0)))});next.revision++;return next;
+}
+export function removeRhinoObject(model,id){const next=clone(model),before=next.objects.length;next.objects=next.objects.filter(o=>o.id!==id);if(next.objects.length===before)throw new Error("Rhino object not found.");next.revision++;return next}
+export function setRhinoObjectColor(model,id,color){if(typeof color!=="string"||!/^#[0-9a-f]{6}$/i.test(color))throw new TypeError("Color must be a six-digit hex value.");const next=clone(model),o=next.objects.find(v=>v.id===id);if(!o)throw new Error("Rhino object not found.");o.color=color;next.revision++;return next}
+export function measureRhinoDistance(a,b){assertPoint(a);assertPoint(b);return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)}
+export function getRhinoModelMetrics(model){if(!validateRhinoModel(model).valid)throw new Error("Cannot measure an invalid Rhino model.");const vertices=model.objects.flatMap(o=>o.vertices);if(!vertices.length)return{objects:0,vertices:0,faces:0,bounds:null};const axis=k=>({min:Math.min(...vertices.map(p=>p[k])),max:Math.max(...vertices.map(p=>p[k]))});return{objects:model.objects.length,vertices:vertices.length,faces:model.objects.reduce((n,o)=>n+o.faces.length,0),bounds:{x:axis("x"),y:axis("y"),z:axis("z")}}}
+export function importRhinoObj(model,text,{maxBytes=20*1024*1024}={}){
+ if(typeof text!=="string"||new TextEncoder().encode(text).byteLength>maxBytes)throw new RangeError("OBJ input must be text no larger than 20 MB.");
+ const vertices=[],groups=[];let current={name:"Imported Object",faces:[]};const finish=()=>{if(current.faces.length)groups.push(current);current={name:"Imported Object "+(groups.length+1),faces:[]}};
+ for(const raw of text.split(/\\r?\\n/)){const line=raw.trim();if(!line||line.startsWith("#"))continue;const parts=line.split(/\\s+/);if(parts[0]==="v"){const p=parts.slice(1,4).map(Number);if(p.length!==3||!p.every(Number.isFinite))throw new TypeError("OBJ contains an invalid vertex.");vertices.push(point(...p))}else if(parts[0]==="o"||parts[0]==="g"){if(current.faces.length)finish();current.name=parts.slice(1).join(" ")||current.name}else if(parts[0]==="f"){if(parts.length<4)throw new TypeError("OBJ face requires at least three vertices.");const face=parts.slice(1).map(token=>{const rawIndex=Number(token.split("/")[0]);if(!Number.isInteger(rawIndex)||rawIndex===0)throw new TypeError("OBJ face index is invalid.");const index=rawIndex>0?rawIndex-1:vertices.length+rawIndex;if(index<0||index>=vertices.length)throw new RangeError("OBJ face index is out of range.");return index});current.faces.push(face)}}
+ if(current.faces.length)groups.push(current);if(!groups.length)throw new TypeError("OBJ contains no faces.");
+ const next=clone(model);for(let gi=0;gi<groups.length;gi++){const g=groups[gi],used=[...new Set(g.faces.flat())],remap=new Map(used.map((v,i)=>[v,i]));const id="obj-import-"+(next.revision+1)+"-"+(gi+1);if(next.objects.some(o=>o.id===id))throw new Error("Imported object id collision.");next.objects.push({id,name:g.name,kind:"mesh",vertices:used.map(i=>vertices[i]),faces:g.faces.map(f=>f.map(i=>remap.get(i))),color:"#b9ad8c",imported:true})}next.revision++;return next;
+}
+export function exportRhinoStl(model,{name="LOVA Rhino model"}={}){
+ if(!validateRhinoModel(model).valid)throw new Error("Cannot export an invalid Rhino model.");const triangles=[];
+ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}),cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}),norm=v=>{const l=Math.hypot(v.x,v.y,v.z);return l?{x:v.x/l,y:v.y/l,z:v.z/l}:{x:0,y:0,z:0}};
+ for(const o of model.objects)for(const face of o.faces)for(let i=1;i<face.length-1;i++){const a=o.vertices[face[0]],b=o.vertices[face[i]],c=o.vertices[face[i+1]],n=norm(cross(sub(b,a),sub(c,a)));triangles.push({a,b,c,n})}
+ if(!triangles.length)throw new Error("No mesh faces are available for STL export.");
+ const lines=["solid "+String(name).replace(/[^a-z0-9_-]/gi,"_")];for(const t of triangles){lines.push(" facet normal "+t.n.x+" "+t.n.y+" "+t.n.z,"  outer loop","   vertex "+t.a.x+" "+t.a.y+" "+t.a.z,"   vertex "+t.b.x+" "+t.b.y+" "+t.b.z,"   vertex "+t.c.x+" "+t.c.y+" "+t.c.z,"  endloop"," endfacet")}lines.push("endsolid");return lines.join("\\n")+"\\n";
+}
