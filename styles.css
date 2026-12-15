@@ -150,3 +150,7 @@ button,a,.button{touch-action:manipulation}
 .interior-cad-svg{min-width:0;overflow:auto;background:#fff;border:1px solid #e1ddcf;border-radius:8px}
 .interior-cad-svg svg{display:block;width:100%;height:auto;min-width:320px;max-height:780px}
 @media(max-width:700px){.interior-cad-wrap{padding:7px}.interior-cad-toolbar input,.interior-cad-toolbar select{flex:1 1 120px;max-width:none}.interior-cad-svg svg{min-height:300px}}
+
+.photo-histogram-panel{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #d8cfb9;border-radius:12px;background:#f1eadb;color:#38432d}
+.photo-histogram-panel h3{margin:0;font-size:14px}
+.photo-histogram-canvas{display:block;width:100%;height:auto;max-height:160px;border-radius:6px}
