@@ -1306,3 +1306,19 @@ body.app-page .work-main>.integrated-editor-stage[hidden]{display:none!important
 body.app-page .workspace-quick-tools [data-tool].active{
  background:#e8eddf;border-color:#687747;color:#43512f;
 }
+
+
+/* Preserve the independent collapse behaviour after the balanced desktop grid override. */
+@supports selector(.workbench:has(.workspace-rail-fold:not([open]))){
+ @media(min-width:901px){
+  body.app-page .workbench:has(.work-sidebar .workspace-rail-fold:not([open])){
+   grid-template-columns:44px minmax(0,1fr) minmax(252px,286px);
+  }
+  body.app-page .workbench:has(.workspace-inspector .workspace-rail-fold:not([open])){
+   grid-template-columns:minmax(184px,210px) minmax(0,1fr) 44px;
+  }
+  body.app-page .workbench:has(.work-sidebar .workspace-rail-fold:not([open])):has(.workspace-inspector .workspace-rail-fold:not([open])){
+   grid-template-columns:44px minmax(0,1fr) 44px;
+  }
+ }
+}
