@@ -74,6 +74,8 @@ jobs:
         run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs
       - name: Test Photoshop-like photo layer stack
         run: node --test tests/photo-layers-ui.test.mjs
+      - name: Test Photoshop-like painting tools
+        run: node --test tests/photo-layers-ui.test.mjs
       - name: Test new LOVA Studio preview
         run: node --test tests/studio-preview.test.mjs
       - name: Test studio program switcher
