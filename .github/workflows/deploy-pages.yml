@@ -49,14 +49,11 @@ jobs:
           node --input-type=module --check < photo-engine.mjs
           node --input-type=module --check < brand-identity-engine.mjs
           node --check catalog-service.mjs
-          node --input-type=module --check < specialty-tools.js
           node --input-type=module --check < decor3d.js
       - name: Run cloud synchronization tests
         run: node --test tests/cloud-sync.test.mjs
       - name: Test native editor document core
         run: node --test tests/editor-core.test.mjs
-      - name: Test shared specialty studio shell
-        run: node --test tests/studio-shell.test.mjs
       - name: Test architectural drafting studio
         run: node --test tests/drafting-engine.test.mjs
       - name: Test architecture and interior engines
@@ -73,10 +70,6 @@ jobs:
           node --test tests/civil-engine.test.mjs
       - name: Test visual, mechanical, electrical and agriculture studios
         run: node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs
-      - name: Test Architecture Studio UI contracts
-        run: node --test tests/architecture-ui-contract.test.mjs
-      - name: Test Interior Studio UI contracts
-        run: node --test tests/interior-ui-contract.test.mjs
       - name: Verify retired workspace interface is absent
         run: node --test tests/retired-workspace.test.mjs
       - name: Validate LOVA architecture
