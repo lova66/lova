@@ -37,3 +37,5 @@ test("Enscape workbench exposes independent PBR roughness and metalness controls
 test("Architectural visualization integrates a CPU path tracer and exports its rendered canvas",()=>{assert.match(ui,/photoreal-render-worker\.mjs/);assert.match(studio,/new Worker/);assert.match(studio,/تصيير واقعي/);assert.match(studio,/renderTriangles=faces\.flatMap/);assert.match(studio,/renderCanvas\.toBlob/)});
 
 test("Render workbench provides independent procedural surface texture controls",()=>{assert.match(studio,/renderTexturePattern/);assert.match(studio,/عروق خشب/);assert.match(studio,/خرسانة دقيقة/);assert.match(studio,/رخام بعروق/);assert.match(studio,/pattern:texturePattern\.value/)});
+
+test("Render studio accepts an environment panorama for image-based lighting",()=>{assert.match(studio,/renderEnvironmentMap/);assert.match(studio,/createImageBitmap/);assert.match(studio,/environmentMapPixels/);assert.match(studio,/environmentMap:\{width:environmentMapWidth,height:environmentMapHeight,pixels:mapPixels\.buffer\}/)});
