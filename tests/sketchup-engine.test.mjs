@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg} from "../sketchup-engine.mjs";
+import {createSketchUpModel,validateSketchUpModel,createSketchUpFace,pushPullSketchUpFace,moveSketchUpEntity,setSketchUpMaterial,groupSketchUpEntities,makeSketchUpComponent,findSketchUpSnapPoint,measureSketchUpDistance,moveSketchUpVertex,moveSketchUpEdge,moveSketchUpFace,offsetSketchUpFace,followMeSketchUpFace,explodeSketchUpGroup,duplicateSketchUpEntity,setSketchUpMaterialProperties,addSketchUpDimension,updateSketchUpCamera,setSketchUpCameraPreset,saveSketchUpScene,activateSketchUpScene,exportSketchUpObj,importSketchUpObj,exportSketchUpStl,renderSketchUpSvg,addSketchUpPrism,addInteriorSketchUpRoom,addInteriorSketchUpFurniture} from "../sketchup-engine.mjs";
 test("SketchUp creates a measured face and Push/Pull extrudes real mesh geometry",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"floor",width:4,depth:3});assert.equal(m.entities[0].vertices.length,4);m=pushPullSketchUpFace(m,"floor",2.8);assert.equal(m.entities[0].vertices.length,8);assert.equal(m.entities[0].faces.length,6);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp validates dimensions, ids and Push/Pull distance",()=>{let m=createSketchUpModel();assert.throws(()=>createSketchUpFace(m,{width:0}),/valid/);m=createSketchUpFace(m,{id:"a"});assert.throws(()=>createSketchUpFace(m,{id:"a"}),/Duplicate/);assert.throws(()=>pushPullSketchUpFace(m,"a",0),/non-zero/);});
 test("SketchUp move and paint bucket update the selected entity",()=>{let m=pushPullSketchUpFace(createSketchUpFace(createSketchUpModel(),{id:"a"}),"a",1);m=moveSketchUpEntity(m,"a",{x:2,z:1});m=setSketchUpMaterial(m,"a","#cc8844");assert.equal(m.entities[0].transform.x,2);assert.equal(m.entities[0].material.color,"#cc8844");});
@@ -17,3 +17,27 @@ test("SketchUp stage 5 applies material properties and persistent dimension anno
 test("SketchUp stage 6 camera presets update valid views and preserve saved scene recall",()=>{let m=createSketchUpModel();m=createSketchUpFace(m,{id:"a"});m=setSketchUpCameraPreset(m,"top");assert.equal(m.camera.orbitX,0);m=saveSketchUpScene(m,{id:"top-view",name:"منظر علوي"});m=setSketchUpCameraPreset(m,"right");assert.equal(m.camera.orbitY,90);m=activateSketchUpScene(m,"top-view");assert.equal(m.camera.orbitX,0);assert.equal(m.camera.orbitY,0);assert.throws(()=>setSketchUpCameraPreset(m,"unknown"),/Unknown/);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp stage 7 imports grouped OBJ geometry including negative indices and exports triangulated STL",()=>{let m=createSketchUpModel();const obj="# sample\n o Wall\n v 0 0 0\n v 2 0 0\n v 2 2 0\n v 0 2 0\n f -4 -3 -2 -1\n";const result=importSketchUpObj(m,obj);m=result.model;assert.equal(result.importedEntities,1);assert.equal(result.vertexCount,4);assert.equal(m.entities[0].faces[0].length,4);const stl=exportSketchUpStl(m,{name:"Wall"});assert.match(stl,/solid Wall/);assert.equal((stl.match(/facet normal/g)||[]).length,2);assert.match(exportSketchUpObj(m),/f 1 2 3 4/);assert.equal(validateSketchUpModel(m).valid,true);});
 test("SketchUp OBJ import rejects invalid indices, empty files and oversized payloads",()=>{const m=createSketchUpModel();assert.throws(()=>importSketchUpObj(m,""),/empty/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 9"),/missing vertex/);assert.throws(()=>importSketchUpObj(m,"v 0 0 0",{maxBytes:2}),/10 MB/);});
+
+test("Interior SketchUp creates a validated room shell with four walls and optional ceiling",()=>{
+ let m=createSketchUpModel();
+ m=addInteriorSketchUpRoom(m,{width:5,depth:4,height:2.8,includeCeiling:true});
+ assert.equal(m.entities.length,6);
+ assert.equal(m.entities.filter(e=>e.name.startsWith("جدار")).length,4);
+ assert.equal(validateSketchUpModel(m).valid,true);
+ assert.throws(()=>addInteriorSketchUpRoom(createSketchUpModel(),{width:0}),/invalid/i);
+});
+test("Interior SketchUp inserts editable furniture solids with separate top geometry",()=>{
+ let m=createSketchUpModel();
+ m=addInteriorSketchUpFurniture(m,{kind:"sofa",x:1,y:1});
+ assert.equal(m.entities.length,2);
+ assert.equal(m.entities[0].type,"group");
+ assert.equal(m.entities[0].name,"أريكة");
+ assert.equal(validateSketchUpModel(m).valid,true);
+ assert.throws(()=>addInteriorSketchUpFurniture(m,{kind:"unknown"}),/Unsupported/);
+});
+test("SketchUp prism helper validates dimensions and builds closed extruded geometry",()=>{
+ const m=addSketchUpPrism(createSketchUpModel(),{id:"cabinet",width:.8,depth:.5,height:2});
+ assert.equal(m.entities[0].vertices.length,8);
+ assert.equal(m.entities[0].faces.length,6);
+ assert.equal(validateSketchUpModel(m).valid,true);
+});
