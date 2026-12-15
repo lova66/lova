@@ -31,7 +31,8 @@ export function createPhotoHistory(initialProject, limit=50){
 export function calculatePhotoHistogram(imageData, bins=256){
  if(!imageData?.data||!Number.isInteger(imageData.width)||!Number.isInteger(imageData.height)||imageData.width<=0||imageData.height<=0||imageData.data.length!==imageData.width*imageData.height*4)throw new TypeError("A valid RGBA image buffer is required.");
  if(!Number.isInteger(bins)||bins<2||bins>256)throw new RangeError("Histogram bins must be an integer from 2 to 256.");
- const red=new Uint32Array(bins),green=new Uint32Array(bins),blue=new Uint32Array(bins),luminance=new Uint32Array(bins);
- for(let i=0;i<imageData.data.length;i+=4){if(imageData.data[i+3]===0)continue;const r=imageData.data[i],g=imageData.data[i+1],b=imageData.data[i+2],bin=value=>Math.min(bins-1,Math.floor(value/256*bins));red[bin(r)]++;green[bin(g)]++;blue[bin(b)]++;luminance[bin(.2126*r+.7152*g+.0722*b)]++}
- return{bins,red:Array.from(red),green:Array.from(green),blue:Array.from(blue),luminance:Array.from(luminance),samples:red.reduce((sum,value)=>sum+value,0)};
+ const red=new Uint32Array(bins),green=new Uint32Array(bins),blue=new Uint32Array(bins),luminance=new Uint32Array(bins);let clippedShadows=0,clippedHighlights=0;
+ for(let i=0;i<imageData.data.length;i+=4){if(imageData.data[i+3]===0)continue;const r=imageData.data[i],g=imageData.data[i+1],b=imageData.data[i+2],lum=.2126*r+.7152*g+.0722*b,bin=value=>Math.min(bins-1,Math.floor(value/256*bins));red[bin(r)]++;green[bin(g)]++;blue[bin(b)]++;luminance[bin(lum)]++;if(lum<=2)clippedShadows++;if(lum>=253)clippedHighlights++}
+ const samples=red.reduce((sum,value)=>sum+value,0);
+ return{bins,red:Array.from(red),green:Array.from(green),blue:Array.from(blue),luminance:Array.from(luminance),samples,clippedShadows,clippedHighlights,shadowClipPercent:samples?clippedShadows/samples*100:0,highlightClipPercent:samples?clippedHighlights/samples*100:0};
 }
