@@ -95,3 +95,60 @@ export function insetBlenderFace(scene, id, faceIndex, amount = 0.15) {
   if (!result.valid) throw new TypeError(result.errors.join(" "));
   return next;
 }
+
+
+/** Triangulates polygon faces with a stable fan while preserving mesh vertices. */
+export function triangulateBlenderMesh(scene, id) {
+  const check = validateModelingScene(scene);
+  if (!check.valid) throw new TypeError(check.errors.join(" "));
+  const next = clone(scene);
+  const object = next.objects.find(item => item.id === id);
+  if (!object) throw new Error("Object not found.");
+  const triangles = [];
+  for (const face of object.faces) {
+    if (!Array.isArray(face) || face.length < 3) throw new TypeError("Invalid polygon face.");
+    for (let i = 1; i < face.length - 1; i++) triangles.push([face[0], face[i], face[i + 1]]);
+  }
+  object.faces = triangles;
+  next.revision++;
+  const result = validateModelingScene(next);
+  if (!result.valid) throw new TypeError(result.errors.join(" "));
+  return next;
+}
+
+/** Welds vertices within a finite tolerance and removes collapsed faces. */
+export function mergeBlenderVertices(scene, id, tolerance = 0.0001) {
+  if (!finite(tolerance) || tolerance <= 0 || tolerance > 1) {
+    throw new RangeError("Merge tolerance must be greater than zero and at most 1.");
+  }
+  const check = validateModelingScene(scene);
+  if (!check.valid) throw new TypeError(check.errors.join(" "));
+  const next = clone(scene);
+  const object = next.objects.find(item => item.id === id);
+  if (!object) throw new Error("Object not found.");
+  const kept = [], remap = [];
+  for (let i = 0; i < object.vertices.length; i++) {
+    const point = object.vertices[i];
+    let match = -1;
+    for (let j = 0; j < kept.length; j++) {
+      const other = kept[j];
+      if (Math.hypot(point.x - other.x, point.y - other.y, point.z - other.z) <= tolerance) {
+        match = j; break;
+      }
+    }
+    if (match < 0) { match = kept.length; kept.push(point); }
+    remap[i] = match;
+  }
+  const faces = [];
+  for (const face of object.faces) {
+    const mapped = face.map(index => remap[index]);
+    const unique = [...new Set(mapped)];
+    if (unique.length >= 3) faces.push(unique);
+  }
+  object.vertices = kept;
+  object.faces = faces;
+  next.revision++;
+  const result = validateModelingScene(next);
+  if (!result.valid) throw new TypeError(result.errors.join(" "));
+  return next;
+}
