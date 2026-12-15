@@ -40,3 +40,12 @@ test("Photography Studio shows RGB and luminance histogram with clipping diagnos
  assert.match(photo,/shadowClipPercent\.toFixed\(1\)/);
  assert.match(photo,/highlightClipPercent\.toFixed\(1\)/);
 });
+
+
+test("Photography Studio supports press-and-hold before and after comparison",()=>{
+ assert.match(photo,/معاينة قبل التعديل/);
+ assert.match(photo,/function drawOriginal\(target\)/);
+ assert.match(photo,/pointerdown/);
+ assert.match(photo,/pointerup/);
+ assert.match(photo,/معاينة الأصل قبل تعديلات الإضاءة والألوان والطبقات والرسم والقناع/);
+});
