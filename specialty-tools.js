@@ -271,6 +271,7 @@ let photoModel=null;
 function showPhotoStudio(){
  const prior=saved("photo").model;
  photoModel=prior||createPhotoProject({id:currentProject?.id||"photo-project"});
+ photoModel.settings={...createPhotoProject({id:photoModel.id||"photo-project"}).settings,...(photoModel.settings||{})};
  if(!Array.isArray(photoModel.layers))photoModel.layers=[];
  if(!Array.isArray(photoModel.textLayers))photoModel.textLayers=[];
  photoModel.textLayers=photoModel.textLayers.filter(item=>item&&typeof item.text==="string").map((item,index)=>({id:String(item.id||"text-"+index),text:item.text.slice(0,240),x:Number.isFinite(item.x)?Math.max(0,Math.min(1,item.x)):.5,y:Number.isFinite(item.y)?Math.max(0,Math.min(1,item.y)):.5,size:Number.isFinite(item.size)?Math.max(.01,Math.min(.3,item.size)):.06,color:/^#[0-9a-f]{6}$/i.test(item.color||"")?item.color:"#ffffff",font:["Arial","Tahoma","Georgia","system-ui"].includes(item.font)?item.font:"Arial",visible:item.visible!==false}));
