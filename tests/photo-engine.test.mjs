@@ -10,3 +10,14 @@ test("rejects invalid settings, ratios and image dimensions",()=>{assert.equal(v
 test("sharpening enhances a local bright detail and leaves source unchanged",()=>{const data=new Uint8ClampedArray(36);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=100;data[i+3]=255;}const center=16;data[center]=data[center+1]=data[center+2]=150;const original=new Uint8ClampedArray(data);const result=applyPhotoAdjustments({width:3,height:3,data},{sharpen:100});assert.ok(result.data[center]>150);assert.deepEqual(data,original);});
 test("vignette darkens image corners while retaining center brightness",()=>{const data=new Uint8ClampedArray(36);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=100;data[i+3]=255;}const result=applyPhotoAdjustments({width:3,height:3,data},{vignette:100});assert.equal(result.data[16],100);assert.ok(result.data[0]<result.data[16]);});
 test("photo detail effects are range validated",()=>{assert.equal(validatePhotoSettings({...createPhotoProject().settings,sharpen:100,vignette:100}).valid,true);assert.equal(validatePhotoSettings({...createPhotoProject().settings,sharpen:101}).valid,false);assert.equal(validatePhotoSettings({...createPhotoProject().settings,vignette:-1}).valid,false);});
+
+test("photo histogram counts RGB and luminance bins and ignores transparent pixels",async()=>{
+ const {calculatePhotoHistogram}=await import("../photo-engine.mjs");
+ const histogram=calculatePhotoHistogram({width:2,height:1,data:new Uint8ClampedArray([255,0,0,255,0,255,0,0])});
+ assert.equal(histogram.samples,1);assert.equal(histogram.red[255],1);assert.equal(histogram.green[0],1);assert.equal(histogram.blue[0],1);assert.equal(histogram.luminance[54],1);
+});
+test("photo histogram validates image buffers and bin counts",async()=>{
+ const {calculatePhotoHistogram}=await import("../photo-engine.mjs");
+ assert.throws(()=>calculatePhotoHistogram({width:0,height:1,data:new Uint8ClampedArray()}),/valid RGBA/);
+ assert.throws(()=>calculatePhotoHistogram({width:1,height:1,data:new Uint8ClampedArray(4)},1),/bins/);
+});
