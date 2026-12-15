@@ -158,6 +158,47 @@ export function buildInteriorIsometricScene(doc, { showCeiling = false } = {}) {
   return { projection:"isometric", faces, room:{width,length,height} };
 }
 
+
+// Detect plan-view collisions between furniture, fixtures and decorations using
+// the separating-axis theorem. Rugs are intentionally excluded: furniture may sit on rugs.
+export function analyzeInteriorClearances(doc, tolerance = 1e-6) {
+  ensure(doc);
+  if (!finite(tolerance) || tolerance < 0 || tolerance > 0.1) throw new RangeError("Collision tolerance must be between 0 and 0.1 m.");
+  const items = doc.data.objects;
+  const corners = item => {
+    const angle = (item.rotation || 0) * Math.PI / 180;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const cx = item.x + item.width / 2, cy = item.y + item.depth / 2;
+    return [[-item.width/2,-item.depth/2],[item.width/2,-item.depth/2],[item.width/2,item.depth/2],[-item.width/2,item.depth/2]]
+      .map(([x,y]) => [cx + x*c - y*s, cy + x*s + y*c]);
+  };
+  const project = (points, axis) => {
+    const values = points.map(([x,y]) => x*axis[0] + y*axis[1]);
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const collisions = [];
+  for (let i=0; i<items.length; i++) for (let j=i+1; j<items.length; j++) {
+    const a=items[i], b=items[j], pa=corners(a), pb=corners(b);
+    const axes = [];
+    for (const polygon of [pa,pb]) for (let k=0;k<4;k++) {
+      const p=polygon[k], q=polygon[(k+1)%4], dx=q[0]-p[0], dy=q[1]-p[1], length=Math.hypot(dx,dy);
+      if (length>1e-12) axes.push([-dy/length,dx/length]);
+    }
+    let minimumOverlap=Infinity, separated=false;
+    for (const axis of axes) {
+      const [amin,amax]=project(pa,axis), [bmin,bmax]=project(pb,axis);
+      const overlap=Math.min(amax,bmax)-Math.max(amin,bmin);
+      if (overlap<=tolerance) { separated=true; break; }
+      minimumOverlap=Math.min(minimumOverlap,overlap);
+    }
+    if (!separated) collisions.push({
+      first:{id:a.id,name:a.name}, second:{id:b.id,name:b.name},
+      penetrationDepth:minimumOverlap, severity:minimumOverlap>=0.25?"major":"minor"
+    });
+  }
+  return {valid:collisions.length===0, checkedItems:items.length, collisionCount:collisions.length, collisions};
+}
+
 export function calculateInteriorAreas(doc) {
   ensure(doc);
   const floor = doc.data.room.width * doc.data.room.length;
