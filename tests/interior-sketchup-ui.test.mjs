@@ -62,3 +62,16 @@ test("interior SketchUp allows unrestricted per-element custom colors and materi
  assert.match(source,/معدنية الخامة المخصصة/);
  assert.match(source,/يمكنك اختيار لون مختلف لكل عنصر/);
 });
+
+test("interior SketchUp exposes furniture rotation, alignment and gap measurement controls",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/rotateSketchUpEntityZ/);
+ assert.match(source,/alignSketchUpEntities/);
+ assert.match(source,/measureSketchUpEntityGap/);
+ assert.match(source,/تدوير قطعة الأثاث/);
+ assert.match(source,/محاذاة العنصرين/);
+ assert.match(source,/قياس المسافة بين العنصرين/);
+ assert.match(source,/transformTarget/);
+ assert.match(source,/alignSource/);
+ assert.match(source,/alignTarget/);
+});
