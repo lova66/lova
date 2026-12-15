@@ -982,3 +982,82 @@ body.lova-program-focused .integrated-editor-stage{display:block!important;max-w
  .workspace-home-link span:first-child{font-size:18px}
  .workspace-header-actions{margin-inline-start:0}
 }
+
+
+/* LOVA Unified Workspace — complete three-column production shell */
+body.app-page .workspace-fixed-header{display:flex;align-items:center;gap:18px;min-height:72px;padding:10px clamp(14px,2.4vw,34px);background:#f1ecdf;border-bottom:1px solid #ded6c4;box-shadow:0 5px 22px rgba(59,67,32,.07);z-index:80}
+body.app-page .workspace-fixed-header .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#465532}
+body.app-page .workspace-fixed-header .brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#687747;color:#fff}
+body.app-page .workspace-home-link{margin-inline-start:0;min-height:40px;padding:8px 15px;border:1px solid #d7ddc8;border-radius:10px;background:#fff;color:#53643a;font-size:12px;font-weight:800;text-decoration:none}
+body.app-page .workspace-home-link:hover{background:#e9eddf;border-color:#aebc91}
+body.app-page .workspace-header-actions{margin-inline-start:auto;display:flex;align-items:center;gap:12px}
+body.app-page .workbench{direction:ltr;display:grid;grid-template-columns:minmax(220px,250px) minmax(0,1fr) minmax(220px,260px);grid-template-areas:"tools canvas inspector";gap:0;max-width:1920px;min-height:calc(100vh - 72px);margin:0 auto;background:#f6f3eb}
+body.app-page .workbench>*{direction:rtl;min-width:0}
+body.app-page .work-sidebar{grid-area:tools;position:sticky;top:72px;align-self:start;height:calc(100vh - 72px);max-height:calc(100vh - 72px);overflow:auto;padding:18px 13px;background:#f1ecdf;border-right:1px solid #e2dac8;border-left:1px solid #e2dac8}
+body.app-page .work-main{grid-area:canvas;min-width:0;padding:22px clamp(14px,2vw,30px) 28px;background:#f8f6ef}
+body.app-page .workspace-inspector{grid-area:inspector;position:sticky;top:72px;align-self:start;height:calc(100vh - 72px);max-height:calc(100vh - 72px);overflow:auto;padding:19px 14px;background:#f1ecdf;border-left:1px solid #e2dac8;display:flex;flex-direction:column;gap:12px}
+.workspace-inspector-heading h2{margin:5px 0;font-size:18px;color:#3f4e30}
+.workspace-inspector-heading p,.inspector-card p{font-size:11px;line-height:1.8;color:#77796e;margin:5px 0}
+.inspector-card{display:grid;gap:9px;padding:13px;border:1px solid #e2dccd;border-radius:12px;background:#fff}
+.inspector-card h3{font-size:12px;color:#53643a;margin:0 0 3px}
+.inspector-card strong{font-size:13px;color:#343c2d;overflow-wrap:anywhere}
+.inspector-field{font-size:11px;font-weight:700;color:#687747}
+.inspector-card input[type=color]{width:100%;height:36px;border:1px solid #e5e1d6;border-radius:8px;background:#fff;padding:3px}
+.inspector-card input[type=range]{width:100%;accent-color:#687747}
+.inspector-card .text-tool-input{width:100%;min-width:0}
+.inspector-save-state{display:inline-flex;align-items:center;align-self:start;padding:6px 9px;border-radius:20px;background:#edf1e5;color:#53643a;font-size:10px;font-weight:700}
+.inspector-help{background:#fbf4e9;border-color:#efdfc9}
+body.app-page .work-title-row{margin-bottom:12px}
+body.app-page .work-title-row h1{font-size:clamp(20px,2vw,27px);color:#3f4b31}
+body.app-page .workspace-commandbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-height:58px;padding:9px 12px;margin:0 0 13px;border:1px solid #e2dccd;border-radius:12px;background:#fff;box-shadow:0 5px 18px rgba(59,67,32,.04)}
+body.app-page .workspace-command-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+body.app-page .workspace-command-label{font-size:10px;font-weight:800;color:#8a8d7d}
+body.app-page .workspace-command-button{min-height:34px;padding:7px 11px;border:1px solid #dfe3d5;border-radius:8px;background:#fbfcf8;color:#53643a;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+body.app-page .workspace-command-button:hover:not(:disabled){background:#edf1e5;border-color:#aebc91}
+body.app-page .workspace-command-button:disabled{opacity:.4;cursor:not-allowed}
+body.app-page .workspace-command-primary{background:#d27a36;border-color:#d27a36;color:#fff}
+body.app-page .workspace-command-primary:hover{background:#bb672a;color:#fff}
+body.app-page .workspace-command-divider{height:27px;width:1px;background:#e7e2d7}
+body.app-page .workspace-switcher{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid #e8e2d6;scrollbar-width:thin}
+body.app-page .workspace-mode{flex:0 0 auto;min-height:38px;border-radius:9px;padding:8px 12px;font-size:11px}
+body.app-page .workspace-mode.active{background:#687747;border-color:#687747;color:#fff}
+body.app-page .canvas-shell{min-height:360px;padding:12px;border:1px solid #e2dccd;border-radius:13px;background:#fff;box-shadow:0 12px 35px rgba(59,67,32,.07)}
+body.app-page .canvas-shell canvas{max-height:calc(100vh - 390px);min-height:340px;object-fit:contain}
+body.app-page .notes-panel{margin-top:14px;padding:13px;border:1px solid #e2dccd;border-radius:12px;background:#fff}
+body.app-page .notes-panel textarea{min-height:72px}
+body.app-page .work-sidebar details{border-radius:11px;background:#fff}
+body.app-page .work-sidebar details>summary{font-size:11px}
+body.app-page .work-sidebar .local-warning{margin-top:0!important}
+@media(max-width:1180px){
+ body.app-page .workbench{grid-template-columns:minmax(195px,220px) minmax(0,1fr) minmax(190px,220px)}
+ body.app-page .workspace-inspector{padding:14px 10px}
+ body.app-page .work-main{padding:18px 12px}
+}
+@media(max-width:900px){
+ body.app-page .workbench{grid-template-columns:minmax(190px,230px) minmax(0,1fr);grid-template-areas:"tools canvas" "inspector inspector"}
+ body.app-page .workspace-inspector{position:static;height:auto;max-height:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;border-top:1px solid #e2dac8;border-left:0}
+ .workspace-inspector-heading{grid-column:1/-1}
+}
+@media(max-width:650px){
+ body.app-page .workspace-fixed-header{gap:8px;min-height:60px;padding:8px 10px}
+ body.app-page .workspace-fixed-header .brand{font-size:16px}
+ body.app-page .workspace-fixed-header .brand-mark{width:32px;height:32px}
+ body.app-page .workspace-home-link{min-height:36px;padding:7px 9px;font-size:11px}
+ body.app-page .workspace-header-actions{gap:5px;font-size:9px}
+ body.app-page .workspace-header-actions .local-pill{display:none}
+ body.app-page .workbench{display:flex;flex-direction:column;min-height:calc(100vh - 60px)}
+ body.app-page .work-main{order:1;padding:13px 10px 18px}
+ body.app-page .work-sidebar{order:2;position:static;height:auto;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px;border:0;border-top:1px solid #e2dac8}
+ body.app-page .work-sidebar>.eyebrow,body.app-page .work-sidebar>h2,body.app-page .work-sidebar>p,body.app-page .work-sidebar>.sidebar-rule,body.app-page .work-sidebar>.workspace-project-state,body.app-page .work-sidebar>.local-warning{grid-column:1/-1}
+ body.app-page .workspace-inspector{order:3;position:static;height:auto;max-height:none;display:grid;grid-template-columns:1fr 1fr;padding:12px;border:0;border-top:1px solid #e2dac8}
+ .workspace-inspector-heading{grid-column:1/-1}
+ body.app-page .work-title-row h1{font-size:19px}
+ body.app-page .workspace-commandbar{gap:7px;padding:8px}
+ body.app-page .workspace-command-group{gap:5px}
+ body.app-page .workspace-command-note{display:none}
+ body.app-page .workspace-command-divider{display:none}
+ body.app-page .workspace-switcher{display:flex;flex-wrap:nowrap}
+ body.app-page .workspace-mode{padding:8px 10px;font-size:10px}
+ body.app-page .canvas-shell{min-height:280px;padding:6px}
+ body.app-page .canvas-shell canvas{min-height:260px;max-height:none}
+}
