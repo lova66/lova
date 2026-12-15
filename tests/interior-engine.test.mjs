@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInteriorModel, addInteriorObject, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
+import { createInteriorModel, addInteriorObject, addInteriorRug, addInteriorLight, updateInteriorItem, updateInteriorRoom, buildInteriorIsometricScene, calculateInteriorAreas, calculateInteriorEstimate, updateInteriorEstimateRates, migrateInteriorModel, validateInteriorModel, interiorItemFitsRoom, createInteriorHistory } from "../interior-engine.mjs";
 
 test("creates a measured interior project with editable material and lighting data", () => {
  const doc=createInteriorModel({id:"int-1",roomWidth:4,roomLength:5});
  assert.equal(doc.data.domainSchema,"lova.interior-model");
- assert.equal(doc.data.materials.length,2);
+ assert.equal(doc.data.materials.length,3);
  assert.equal(validateInteriorModel(doc).valid,true);
 });
 test("places furniture and calculates its floor footprint", () => {
@@ -153,4 +153,10 @@ test("ceiling finishes and cost estimates use measured room quantities and edita
  assert.equal(estimate.breakdown.floor,200);assert.equal(estimate.breakdown.ceiling,140);assert.equal(estimate.total,200+252+140+0+0+((20+50.4+20)*2));
  assert.throws(()=>updateInteriorEstimateRates(doc,{rates:{floor:-1}}),/non-negative/);
  assert.throws(()=>updateInteriorItem(doc,"materials","material-ceiling-default",{pattern:"unsupported"}),/Unsupported ceiling pattern/);
+});
+
+
+test("legacy interior projects migrate missing ceiling material, wall height and estimate settings",()=>{
+ let doc=createInteriorModel({id:"interior-legacy"});doc.data.materials=doc.data.materials.filter(x=>x.kind!=="ceiling");delete doc.data.estimates;delete doc.data.room.wallHeight;
+ const migrated=migrateInteriorModel(doc);assert.ok(migrated.data.materials.some(x=>x.kind==="ceiling"));assert.equal(migrated.data.room.wallHeight,2.8);assert.equal(migrated.data.estimates.currency,"USD");assert.equal(migrated.data.estimates.rates.ceiling,0);assert.equal(doc.data.materials.length,2);
 });

@@ -52,6 +52,21 @@ export function updateInteriorRoom(doc, patch) {
   return next;
 }
 
+export function migrateInteriorModel(doc) {
+  ensure(doc);
+  const next=clone(doc),data=next.data;
+  let changed=false;
+  data.objects ||= [];data.rugs ||= [];data.lights ||= [];data.materials ||= [];
+  if(!finite(data.room.wallHeight)||data.room.wallHeight<=0){data.room.wallHeight=2.8;changed=true}
+  if(!data.materials.some(item=>item.kind==="ceiling")){data.materials.push({id:"material-ceiling-default",name:"سقف جبس بورد",kind:"ceiling",color:"#f3f0e8",pattern:"gypsum",roughness:.85,repeat:1});changed=true}
+  if(!data.estimates){data.estimates={currency:"USD",rates:{floor:0,wall:0,ceiling:0,rug:0,labor:0}};changed=true}
+  if(!data.estimates.rates){data.estimates.rates={floor:0,wall:0,ceiling:0,rug:0,labor:0};changed=true}
+  for(const key of ["floor","wall","ceiling","rug","labor"])if(!finite(data.estimates.rates[key])){data.estimates.rates[key]=0;changed=true}
+  if(!INTERIOR_CURRENCIES.includes(data.estimates.currency)){data.estimates.currency="USD";changed=true}
+  if(changed){next.revision++;next.updatedAt=new Date().toISOString()}
+  return next;
+}
+
 export function addInteriorLight(doc, light) {
   ensure(doc);
   if (!light || !INTERIOR_LIGHT_TYPES.includes(light.type || "ceiling")) throw new TypeError("Unsupported interior light type.");
