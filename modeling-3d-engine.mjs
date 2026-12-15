@@ -26,7 +26,7 @@ export function addModelingObject(scene,{id,primitive="box",name,dimensions={},p
  const mesh=makeMesh(primitive,{...dimensions,segments});
  const transform={x:position.x??0,y:position.y??0,z:position.z??0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1};
  if(![transform.x,transform.y,transform.z].every(finite)||!/^#[0-9a-f]{6}$/i.test(color))throw new TypeError("Position and material color must be valid.");
- const object={id:objectId,name:name||({box:"مكعب / صندوق",sphere:"كرة",cylinder:"أسطوانة"}[primitive]),primitive,vertices:mesh.vertices,faces:mesh.faces,transform,material:{color,roughness:.55,metalness:0}};
+ const object={id:objectId,name:name||objectId||({box:"مكعب / صندوق",sphere:"كرة",cylinder:"أسطوانة"}[primitive]),primitive,vertices:mesh.vertices,faces:mesh.faces,transform,material:{color,roughness:.55,metalness:0}};
  const next=clone(scene);next.objects.push(object);next.revision++;return next;
 }
 export function updateModelingObject(scene,id,patch={}){
