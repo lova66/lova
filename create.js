@@ -114,7 +114,7 @@ if(new URLSearchParams(location.search).get("mode")==="ai"){
   });
   applyButton.addEventListener("click",()=>{
     document.getElementById("projectDescription").value=aiOutput.value;
-    aiStatus.textContent="تم وضع المسودة في وصف المشروع. راجع الاسم والتخصص ثم أنشئ مساحة العمل.";
+    aiStatus.textContent="تم وضع المسودة في وصف المشروع. راجع الاسم والتخصص ثم احفظ المشروع.";
     document.getElementById("projectDescription").focus();
   });
 }
@@ -154,7 +154,7 @@ form.addEventListener("submit",async event=>{
     };
     await LOVAStorage.saveProject(project);
     await LOVAStorage.saveMeta("ideaDraft",null);
-    location.href="./workspace.html?id="+encodeURIComponent(project.id);
+    location.href="./index.html#myProjects";
   }catch(error){
     message.textContent=error.message||"تعذّر حفظ المشروع. صدّر أعمالك القديمة أو أفرغ مساحة ثم حاول مجدداً.";
     message.style.color="#b65d36";
