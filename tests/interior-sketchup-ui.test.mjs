@@ -135,3 +135,12 @@ test("interior SketchUp exposes automatic ceiling light distribution controls",a
  assert.match(source,/أعمدة الإضاءة/);
  assert.match(source,/هامش التوزيع/);
 });
+
+test("interior SketchUp exposes optional editable door and window frame assemblies",async()=>{
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/addInteriorOpeningAssembly/);
+ assert.match(source,/تركيب إطار الباب أو النافذة/);
+ assert.match(source,/لون الإطار/);
+ assert.match(source,/لون الزجاج/);
+ assert.match(source,/سماكة الضلفة والزجاج/);
+});
