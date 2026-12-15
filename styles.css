@@ -104,3 +104,15 @@ button,a,.button{touch-action:manipulation}
 .revit-schedule{overflow:auto;margin:12px 0}
 .revit-validation{padding:10px;color:#4d5b36;background:#f0eddf;border-radius:8px}
 @media(max-width:680px){.revit-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.revit-controls input,.revit-controls select{max-width:none;min-width:0;width:100%}.revit-element-row{align-items:flex-start;flex-direction:column}}
+
+.rhino-workspace{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
+.rhino-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start}
+.rhino-controls h3{grid-column:1/-1;color:#4d5b36;font-size:14px;margin:8px 0 0}
+.rhino-controls hr{grid-column:1/-1;width:100%;border:0;border-top:1px solid #ded8c8}
+.rhino-field{display:grid;gap:5px;min-width:0;color:#586044;font-size:12px;font-weight:650}
+.rhino-field input,.rhino-field select{box-sizing:border-box;width:100%;min-width:0;min-height:38px;border:1px solid #d8d1c1;border-radius:7px;padding:7px;background:#fff;color:#34382d}
+.rhino-canvas-panel{min-width:0;display:grid;gap:10px}
+.rhino-viewport{min-height:380px;border:1px solid #dcd5c5;border-radius:12px;background:#f5f0e4;overflow:auto}
+.rhino-viewport svg{display:block;width:100%;min-height:360px}
+@media(max-width:850px){.rhino-workspace{grid-template-columns:1fr}.rhino-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rhino-viewport{min-height:280px}}
+@media(max-width:420px){.rhino-controls{grid-template-columns:1fr}.rhino-controls h3,.rhino-controls hr{grid-column:1}.rhino-viewport{min-height:220px}}
