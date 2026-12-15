@@ -116,3 +116,14 @@ button,a,.button{touch-action:manipulation}
 .rhino-viewport svg{display:block;width:100%;min-height:360px}
 @media(max-width:850px){.rhino-workspace{grid-template-columns:1fr}.rhino-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rhino-viewport{min-height:280px}}
 @media(max-width:420px){.rhino-controls{grid-template-columns:1fr}.rhino-controls h3,.rhino-controls hr{grid-column:1}.rhino-viewport{min-height:220px}}
+
+.archicad-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.archicad-controls input,.archicad-controls select{box-sizing:border-box;width:100%;min-width:0;min-height:38px;border:1px solid #d8d1c1;border-radius:7px;padding:7px;background:#fff;color:#34382d}
+.archicad-plan-preview{min-height:300px;max-height:620px;overflow:auto;margin:14px 0;border:1px solid #ded8c8;border-radius:12px;background:#f5f0e4}
+.archicad-plan-preview svg{display:block;width:100%;min-width:320px;height:auto}
+.archicad-element-list,.archicad-zone-list{display:grid;gap:8px;margin:12px 0}
+.archicad-element-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,140px) auto;gap:9px;align-items:center;padding:9px 12px;background:#faf8f1;border:1px solid #e1dccf;border-radius:8px}
+.archicad-schedule{overflow:auto;margin:12px 0}
+.archicad-validation{padding:10px;color:#4d5b36;background:#f0eddf;border-radius:8px}
+@media(max-width:850px){.archicad-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.archicad-controls{grid-template-columns:1fr}.archicad-element-row{grid-template-columns:1fr}.archicad-element-row select{width:100%}.archicad-plan-preview{min-height:220px}}
