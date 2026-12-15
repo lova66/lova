@@ -30,3 +30,5 @@ test("CPU path tracer rejects empty and oversized geometry and clamps render qua
 });
 
 test("Procedural material patterns alter the path-traced image",()=>{const base={triangles:triangles.map(t=>({...t,material:{...t.material,pattern:"none"}})),width:40,height:28,samples:1,bounces:2,seed:9};const wood=renderPathTracedImage({...base,triangles:base.triangles.map(t=>({...t,material:{...t.material,pattern:"wood"}}))});const plain=renderPathTracedImage(base);assert.notDeepEqual(wood.pixels,plain.pixels)});
+
+test("Equirectangular environment maps affect illumination and reflections",()=>{const map={width:4,height:2,pixels:new Uint8ClampedArray(Array.from({length:32},(_,i)=>i%4===3?255:i<16?245:20))};const args={triangles,width:40,height:28,samples:1,bounces:2,seed:4};const plain=renderPathTracedImage(args),mapped=renderPathTracedImage({...args,environmentMap:map});assert.notDeepEqual(plain.pixels,mapped.pixels)});
