@@ -378,12 +378,12 @@ export function rotateSketchUpEntityZ(model,id,degrees){
  entity.vertices=entity.vertices.map(p=>{const x=p.x+entity.transform.x-cx,y=p.y+entity.transform.y-cy;return{x:cx+x*cos-y*sin-entity.transform.x,y:cy+x*sin+y*cos-entity.transform.y,z:p.z};});
  next.revision++;return next;
 }
-export function alignSketchUpEntities(model,sourceId,targetId,{axis="x",edge="min"}={}){
+export function alignSketchUpEntities(model,sourceId,targetId,{axis="x",edge="min",sourceEdge=edge,targetEdge=edge}={}){
  if(sourceId===targetId)throw new Error("اختر عنصرين مختلفين للمحاذاة.");
- if(!["x","y","z"].includes(axis)||!["min","center","max"].includes(edge))throw new RangeError("Invalid alignment axis or edge.");
+ if(!["x","y","z"].includes(axis)||!["min","center","max"].includes(sourceEdge)||!["min","center","max"].includes(targetEdge))throw new RangeError("Invalid alignment axis or edge.");
  const next=clone(model),source=next.entities.find(e=>e.id===sourceId),target=next.entities.find(e=>e.id===targetId);if(!source||!target)throw new Error("Both alignment entities must exist.");
- const a=sketchUpWorldBounds(source),b=sketchUpWorldBounds(target),key=axis.toUpperCase(),value=box=>edge==="min"?box["min"+key]:edge==="max"?box["max"+key]:(box["min"+key]+box["max"+key])/2;
- source.transform[axis]+=value(b)-value(a);next.revision++;return next;
+ const a=sketchUpWorldBounds(source),b=sketchUpWorldBounds(target),key=axis.toUpperCase(),value=(box,edgeName)=>edgeName==="min"?box["min"+key]:edgeName==="max"?box["max"+key]:(box["min"+key]+box["max"+key])/2;
+ source.transform[axis]+=value(b,targetEdge)-value(a,sourceEdge);next.revision++;return next;
 }
 export function measureSketchUpEntityGap(model,firstId,secondId,axis="x"){
  if(!["x","y","z"].includes(axis))throw new RangeError("Gap axis must be x, y or z.");
