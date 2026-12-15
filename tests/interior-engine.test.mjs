@@ -137,9 +137,9 @@ test("interior lights can be added, positioned, colored, adjusted and removed th
 test("isometric interior scene contains room walls, floor, rugs and raised furniture faces",()=>{
  let doc=createInteriorModel({id:"interior-isometric",roomWidth:5,roomLength:6});
  doc=addInteriorObject(doc,{id:"cabinet-iso",type:"furniture",name:"خزانة",x:1,y:1,width:1,depth:.5,height:2.1});
- doc=addInteriorRug(doc,{id:"rug-iso",name:"سجادة",x:2,y:2,width:1.5,depth:2});
+ doc=addInteriorRug(doc,{id:"rug-iso",name:"سجادة",x:2,y:2,width:1.5,depth:2,rotation:30});
  const scene=buildInteriorIsometricScene(doc);assert.equal(scene.projection,"isometric");assert.equal(scene.room.height,2.8);
- assert.ok(scene.faces.some(x=>x.kind==="floor"));assert.ok(scene.faces.some(x=>x.kind==="wall"));assert.ok(scene.faces.some(x=>x.kind==="rug"&&x.id==="rug-iso"));assert.equal(scene.faces.filter(x=>x.id==="cabinet-iso").length,3);
+ assert.ok(scene.faces.some(x=>x.kind==="floor"));assert.ok(scene.faces.some(x=>x.kind==="wall"));assert.ok(scene.faces.some(x=>x.kind==="rug"&&x.id==="rug-iso"));const rotatedRug=scene.faces.find(x=>x.kind==="rug"&&x.id==="rug-iso");assert.notEqual(rotatedRug.points[0].x,rotatedRug.points[1].x);assert.equal(scene.faces.filter(x=>x.id==="cabinet-iso").length,3);
  const top=scene.faces.find(x=>x.kind==="object-top");assert.ok(top.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
 });
 
