@@ -1,3 +1,42 @@
+// Detect device capabilities and expose them to the responsive workspace styles.
+function detectAndAdaptWorkspace() {
+ const width=window.innerWidth||document.documentElement.clientWidth||0;
+ const height=window.innerHeight||document.documentElement.clientHeight||0;
+ const ua=navigator.userAgent||"";
+ const maxTouch=navigator.maxTouchPoints||0;
+ const coarse=window.matchMedia("(pointer: coarse)").matches;
+ const fine=window.matchMedia("(pointer: fine)").matches;
+ const isMobileUA=/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+ const isTabletUA=/iPad|Android(?!.*Mobile)|Tablet/i.test(ua)||(navigator.platform==="MacIntel"&&maxTouch>1);
+ let device="laptop";
+ if(isMobileUA&&!isTabletUA&&width<768)device="mobile";
+ else if(isTabletUA||(coarse&&width>=600&&width<1024))device="tablet";
+ else if(width>=1280&&fine)device="desktop";
+ else if(width>=768)device="laptop";
+ else device="mobile";
+ const orientation=width>height?"landscape":"portrait";
+ const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ document.documentElement.dataset.device=device;
+ document.body.dataset.device=device;
+ document.body.dataset.orientation=orientation;
+ document.body.classList.toggle("is-mobile",device==="mobile");
+ document.body.classList.toggle("is-tablet",device==="tablet");
+ document.body.classList.toggle("is-laptop",device==="laptop");
+ document.body.classList.toggle("is-desktop",device==="desktop");
+ document.body.classList.toggle("is-standalone",Boolean(standalone));
+ window.LOVADeviceProfile={device,orientation,width,height,standalone:Boolean(standalone)};
+ return window.LOVADeviceProfile;
+}
+(function installLOVADeviceDetection(){
+ let resizeTimer=0;
+ const update=()=>detectAndAdaptWorkspace();
+ update();
+ window.addEventListener("resize",()=>{window.clearTimeout(resizeTimer);resizeTimer=window.setTimeout(update,120)},{passive:true});
+ window.addEventListener("orientationchange",()=>window.setTimeout(update,180),{passive:true});
+ window.addEventListener("pageshow",update,{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>{window.clearTimeout(resizeTimer);resizeTimer=window.setTimeout(update,120)},{passive:true});
+})();
+
 async function initWorkspace(){
  const params=new URLSearchParams(location.search),id=params.get("id"),previewOnly=params.get("preview")==="drafting";await LOVAStorage.init();let projects=await LOVAStorage.getProjects();let project=projects.find(item=>item.id===id);if(!project&&previewOnly)project={id:"lova-drafting-preview",name:"معاينة LOVA Drafting Studio",specialty:"الهندسة المعمارية",specialtySlug:"architecture",description:"مساحة معاينة مؤقتة لبرنامج الرسم المعماري.",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),notes:"",drawing:null,specialtyWorkspace:{},previewOnly:true};
  const main=document.querySelector(".work-main"),canvas=document.getElementById("drawingCanvas"),ctx=canvas?.getContext("2d"),saveState=document.getElementById("saveState"),hint=document.getElementById("toolHint"),colorInput=document.getElementById("brushColor"),sizeInput=document.getElementById("brushSize"),textInput=document.getElementById("textInput");
