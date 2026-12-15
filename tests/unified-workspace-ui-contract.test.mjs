@@ -65,7 +65,7 @@ test("program switcher stays in the top ribbon above the central editing viewpor
   assert.match(projectRail, /ملفات المشروع والتنقل/);
   assert.match(html, /class="workspace-bottom-bar"/);
   assert.doesNotMatch(center, /workspace-switcher|mode-tool-panel|image-tools|specialty-tools-panel|workspace-commandbar/);
-  assert.match(css, /\.workspace-program-switcher/);
+  assert.match(redesign, /\.workspace-program-switcher/);
 });
 
 
@@ -87,7 +87,7 @@ test("Model A keeps both side rails independently collapsible and program switch
   const topbar = html.slice(topbarStart, topbarEnd);
   assert.match(html, /class="workspace-rail-fold" open/);
   assert.ok(topbar.indexOf('class="workspace-program-switcher"') >= 0);
-  assert.match(css, /\.workspace-program-switcher/);
+  assert.match(redesign, /\.workspace-program-switcher/);
   assert.match(css, /\.workbench:has\(\.workspace-inspector \.workspace-rail-fold:not\(\[open\]\)\)/);
 });
 
@@ -123,18 +123,18 @@ test("final responsive override keeps tools left, canvas centered and project fi
 
 
 test("workspace assets use a fresh cache key after responsive layout corrections", () => {
-  assert.match(html, /workspace\\.css\\?v=20261215-ide-1920-v8/);
-  assert.match(html, /workspace\\.js\\?v=20261215-ide-1920-v8/);
+  assert.ok(html.includes("workspace.css?v=20261215-ide-1920-v8"));
+  assert.ok(html.includes("workspace.js?v=20261215-ide-1920-v8"));
   assert.ok(html.includes("workspace=ide-1920-v8"));
 });
 
 
 test("approved laptop workspace dimensions preserve the existing editors and project rails", () => {
-  assert.match(html, /workspace-redesign\\.css\\?v=20261215-laptop-layout-v5/);
+  assert.ok(html.includes("workspace-redesign.css?v=20261215-laptop-layout-v5"));
   assert.match(redesign, /height:56px;min-height:56px;max-height:56px/);
-  assert.match(redesign, /grid-template-rows:44px 40px minmax\\(0,1fr\\)/);
-  assert.match(redesign, /grid-template-columns:340px minmax\\(0,1fr\\) 340px/);
-  assert.match(redesign, /grid-template-columns:260px minmax\\(0,1fr\\) 260px/);
+  assert.match(redesign, /grid-template-rows:44px 40px minmax\(0,1fr\)/);
+  assert.match(redesign, /grid-template-columns:340px minmax\(0,1fr\) 340px/);
+  assert.match(redesign, /grid-template-columns:260px minmax\(0,1fr\) 260px/);
   assert.match(redesign, /height:32px;min-height:32px;max-height:32px/);
   assert.match(redesign, /background-size:20px 20px,20px 20px,100px 100px,100px 100px/);
   assert.match(redesign, /grid-template-areas:"topbar topbar topbar" "specialties specialties specialties" "tools canvas files"/);
