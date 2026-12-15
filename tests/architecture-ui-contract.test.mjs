@@ -480,6 +480,12 @@ test("Interior Studio exposes carpet and moquette materials, weave patterns and 
 });
 
 
+test("Interior Studio exposes editable gypsum ceiling layout and hidden LED controls",async()=>{
+ const source=await read("specialty-tools.js");const start=source.indexOf("function showInterior()");const interior=source.slice(start,start+50000);
+ for(const token of ["configureInteriorCeilingLayout","شكل الجبس بورد","عرض بيت النور بالمتر","هبوط السقف بالمتر","عدد مستويات السقف","إضاءة LED مخفية","تطبيق تصميم الجبس بورد"])assert.ok(interior.includes(token),"missing gypsum ceiling control: "+token);
+ const engine=await read("interior-engine.mjs");assert.match(engine,/export function configureInteriorCeilingLayout/);assert.match(engine,/ceiling-floating-panel/);
+});
+
 test("Interior Studio includes kitchen and bathroom catalogues, editable finishes and room height controls",async()=>{
  const source=await read("specialty-tools.js");const start=source.indexOf("function showInterior()");const interior=source.slice(start,start+50000);
  for(const token of ["خزانة سفلية للمطبخ","خزانة علوية للمطبخ","جزيرة مطبخ","غسالة صحون","موقد طبخ","شفاط مطبخ","خزانة مغسلة حمام","حاجز دش زجاجي","تشطيب سطح الأثاث والتجهيزات","ارتفاع الغرفة بالمتر","updateInteriorRoom","تشطيب السقف","حساب التكلفة التقديرية","سعر م² الأرضية","سعر م² الجدران","سعر م² السقف"])assert.ok(interior.includes(token),"missing Interior Studio feature: "+token);
