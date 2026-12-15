@@ -93,3 +93,14 @@ button,a,.button{touch-action:manipulation}
 @media(max-width:600px){.max3d-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px}.max3d-controls .max3d-field{min-width:0}.max3d-controls button{width:100%;min-width:0}.max3d-panel{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.max3d-panel .max3d-section-title{grid-column:1/-1}.max3d-object-row button{min-height:34px}}
 
 .sketchup-viewport{width:100%;min-height:320px;overflow:auto;background:#f7f4ec;border:1px solid #ded8c8;border-radius:12px;padding:8px}.sketchup-viewport svg{display:block;width:100%;min-width:320px;height:auto;max-height:70vh}.sketchup-help{padding:12px 14px;background:#f6f4ec;border-inline-start:3px solid #d87937;border-radius:8px;color:#596044;font-size:12px;line-height:1.9}.sketchup-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.sketchup-controls .max3d-field{min-width:120px;flex:1 1 130px}@media(max-width:640px){.sketchup-viewport{min-height:240px}.sketchup-controls .max3d-field{flex-basis:calc(50% - 10px)}}
+
+/* Dedicated LOVA Revit BIM workbench */
+.revit-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:#eee8d8;border:1px solid #d6cfbc;border-radius:12px}
+.revit-controls input,.revit-controls select{min-width:92px;max-width:180px;padding:8px;border:1px solid #c8c1ad;border-radius:7px;background:#fff;color:#34382b}
+.revit-plan-preview{margin:14px 0;padding:12px;overflow:auto;background:#f5f0e4;border:1px solid #d8d1c0;border-radius:12px;min-height:220px}
+.revit-plan-preview svg{display:block;width:100%;min-width:320px;max-height:520px}
+.revit-element-list{display:grid;gap:7px;margin:12px 0}
+.revit-element-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#faf8f1;border:1px solid #e1dccf;border-radius:8px}
+.revit-schedule{overflow:auto;margin:12px 0}
+.revit-validation{padding:10px;color:#4d5b36;background:#f0eddf;border-radius:8px}
+@media(max-width:680px){.revit-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.revit-controls input,.revit-controls select{max-width:none;min-width:0;width:100%}.revit-element-row{align-items:flex-start;flex-direction:column}}
