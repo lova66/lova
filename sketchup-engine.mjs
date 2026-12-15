@@ -367,9 +367,40 @@ export function cutInteriorSketchUpWallOpening(model,wallId,{type="door",offset=
  }
  next.revision++;
  const result=validateSketchUpModel(next);if(!result.valid)throw new Error(result.errors.join(" "));
- return {model:next,opening:{type,wallId,offset,width,height,sillHeight,segments:parts.map(p=>p.id)}};
+ return {model:next,opening:{type,wallId,offset,width,height,sillHeight,segments:parts.map(p=>p.id),alongX,start,openingBottom,openingTop,minX,minY,minZ,thickness}};
 }
 
+
+export function addInteriorOpeningAssembly(model,opening,{frameColor="#806448",leafColor="#b58a5a",glassColor="#9cc8d8",frameThickness=.06,leafThickness=.035}={}) {
+ const check=validateSketchUpModel(model);if(!check.valid)throw new TypeError(check.errors.join(" "));
+ if(!opening||!["door","window"].includes(opening.type)||typeof opening.wallId!=="string"||![opening.start,opening.openingBottom,opening.openingTop,opening.minX,opening.minY,opening.minZ,opening.thickness,opening.width].every(finite)||typeof opening.alongX!=="boolean")throw new TypeError("بيانات فتحة الباب أو النافذة غير صالحة.");
+ if(![frameThickness,leafThickness].every(finite)||frameThickness<=0||leafThickness<=0||frameThickness>=opening.width/2||leafThickness>=opening.thickness)throw new RangeError("سماكة الإطار أو الضلفة غير صالحة.");
+ for(const color of [frameColor,leafColor,glassColor])if(!/^#[0-9a-f]{6}$/i.test(color))throw new RangeError("لون الإطار أو الباب أو الزجاج غير صالح.");
+ const depth=Math.max(.02,opening.thickness*.72),centerY=opening.minY+opening.thickness/2,centerX=opening.minX+opening.thickness/2;
+ let next=model;const parts=[];
+ const add=(suffix,name,x,y,z,width,dep,height,color)=>{const id=opening.wallId+"-assembly-"+suffix;next=addSketchUpPrism(next,{id,name,x,y,z,width,depth:dep,height,color});parts.push(id);};
+ const jamb=(position,index)=>{if(opening.alongX)add("jamb-"+index,"قائم إطار "+(opening.type==="door"?"باب":"نافذة"),position,centerY-depth/2,opening.openingBottom,frameThickness,depth,opening.openingTop-opening.openingBottom,frameColor);else add("jamb-"+index,"قائم إطار "+(opening.type==="door"?"باب":"نافذة"),centerX-depth/2,position,opening.openingBottom,depth,frameThickness,opening.openingTop-opening.openingBottom,frameColor);};
+ const cross=(z,suffix)=>{if(opening.alongX)add(suffix,"عارضة إطار",opening.start,centerY-depth/2,z,opening.width,depth,frameThickness,frameColor);else add(suffix,"عارضة إطار",centerX-depth/2,opening.start,z,depth,opening.width,frameThickness,frameColor);};
+ jamb(opening.start,0);jamb(opening.start+opening.width-frameThickness,1);cross(opening.openingTop-frameThickness,"header");
+ if(opening.type==="door"){
+  const inset=frameThickness*.55;
+  if(opening.alongX)add("door-leaf","ضلفة الباب",opening.start+frameThickness,centerY-leafThickness/2,opening.openingBottom+inset,Math.max(.05,opening.width-2*frameThickness),leafThickness,Math.max(.05,opening.openingTop-opening.openingBottom-inset),leafColor);
+  else add("door-leaf","ضلفة الباب",centerX-leafThickness/2,opening.start+frameThickness,opening.openingBottom+inset,leafThickness,Math.max(.05,opening.width-2*frameThickness),Math.max(.05,opening.openingTop-opening.openingBottom-inset),leafColor);
+  const hx=opening.alongX?opening.start+opening.width-frameThickness*2:centerX-.035,hy=opening.alongX?centerY-.035:opening.start+opening.width-frameThickness*2;
+  add("door-handle","مقبض الباب",hx,hy,opening.openingBottom+1.02,.07,.07,.07,"#c6a45e");
+ }else{
+  cross(opening.openingBottom,"sill");
+  if(opening.alongX){
+   add("window-glass","زجاج النافذة",opening.start+frameThickness,centerY-leafThickness/2,opening.openingBottom+frameThickness,Math.max(.05,opening.width-2*frameThickness),leafThickness,Math.max(.05,opening.openingTop-opening.openingBottom-2*frameThickness),glassColor);
+   add("window-mullion","عارضة تقسيم الزجاج",opening.start+opening.width/2-frameThickness/2,centerY-depth/2,opening.openingBottom+frameThickness,frameThickness,depth,Math.max(.05,opening.openingTop-opening.openingBottom-2*frameThickness),frameColor);
+  }else{
+   add("window-glass","زجاج النافذة",centerX-leafThickness/2,opening.start+frameThickness,opening.openingBottom+frameThickness,leafThickness,Math.max(.05,opening.width-2*frameThickness),Math.max(.05,opening.openingTop-opening.openingBottom-2*frameThickness),glassColor);
+   add("window-mullion","عارضة تقسيم الزجاج",centerX-depth/2,opening.start+opening.width/2-frameThickness/2,opening.openingBottom+frameThickness,depth,frameThickness,Math.max(.05,opening.openingTop-opening.openingBottom-2*frameThickness),frameColor);
+  }
+ }
+ const result=validateSketchUpModel(next);if(!result.valid)throw new Error(result.errors.join(" "));
+ return {model:next,parts};
+}
 
 export function validateInteriorFurniturePlacement(model,{kind="sofa",x=0,y=0,z=.04,scale=1}={}) {
  const presets={sofa:{width:2,depth:.85,height:.8},bed:{width:2,depth:1.6,height:.45},table:{width:1.2,depth:.7,height:.75},cabinet:{width:1.2,depth:.55,height:2.1}};
