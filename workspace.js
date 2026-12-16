@@ -46,9 +46,17 @@ async function save(){
  if(!project){project={id:projectId||crypto.randomUUID(),name:$("projectName").value.trim()||"مشروع جديد",specialty:current[1],specialtySlug:current[0],description:"",createdAt:new Date().toISOString()}}
  project.name=$("projectName").value.trim()||project.name;project.specialty=current[1];project.specialtySlug=current[0];project.program=activeProgram;
  project.drawing={version:1,items,mode:$("mode").value,sheetName:$("sheetName").value,gridOn};project.updatedAt=new Date().toISOString();
- try{localStorage.setItem("lova.workspace."+project.id,JSON.stringify(project.drawing))}catch(e){}
  let localSaved=false;
- try{if(window.LOVAStorage?.saveProject){await window.LOVAStorage.saveProject(project);localSaved=true}}catch(error){console.warn("LOVA local project save:",error)}
+ try{
+  if(!window.LOVAStorage?.saveProject)throw new Error("التخزين المحلي غير جاهز؛ لم يبدأ الرفع السحابي.");
+  await window.LOVAStorage.saveProject(project);
+  localStorage.setItem("lova.workspace."+project.id,JSON.stringify(project.drawing));
+  localSaved=true;
+ }catch(error){
+  console.warn("LOVA local project save:",error);
+  $("saveState").textContent="تعذر الحفظ المحلي؛ لم يبدأ الرفع السحابي: "+(error.message||"خطأ تخزين");
+  return;
+ }
  try{
   const cloud=await saveCloudProject(project);project.updatedAt=cloud.updatedAt||project.updatedAt;project.isCloud=true;
   if(window.LOVAStorage?.saveProject)await window.LOVAStorage.saveProject(project);
