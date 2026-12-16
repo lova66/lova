@@ -3,6 +3,8 @@ const CORE_SHELL = [
   "./",
   "./index.html",
   "./create.html",
+  "./account.html",
+  "./backup-utils.mjs",
   "./styles.css",
   "./create.css",
   "./storage.js",
@@ -15,7 +17,6 @@ const CORE_SHELL = [
   "./lova-icon.svg"
 ];
 const OPTIONAL_SHELL = [
-  "./backup-utils.mjs",
   "./vendor/supabase.js"
 ];
 
