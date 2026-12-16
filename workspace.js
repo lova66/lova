@@ -1,5 +1,6 @@
 import { createClient } from "./vendor/supabase.js";
 import { uploadMedia, deleteMedia } from "./media-client.mjs";
+import { saveCloudProject, getCloudProject } from "./cloud-projects.mjs";
 const SUPABASE_URL="https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -41,7 +42,23 @@ items.forEach((it,i)=>{let el;if(it.type==="خط"||it.type==="مسار"||it.type
 function showInspector(){const box=$("inspector");box.replaceChildren();if(selected<0||!items[selected]){box.innerHTML='<p class="muted">اختر أداة أو عنصرًا لعرض خصائصه.</p>';return}const it=items[selected];for(const [key,label] of [["x","الموضع X"],["y","الموضع Y"],["w","العرض"],["h","الارتفاع"],["text","النص"]]){const wrap=document.createElement("label");wrap.className="prop-row";wrap.textContent=label;const input=document.createElement("input");input.value=it[key]??"";input.addEventListener("change",()=>{snapshot();it[key]=key==="text"?input.value:Number(input.value);setDirty()});wrap.append(input);box.append(wrap)}}
 function activateTool(name){activeTool=name;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===name));$("selection").textContent="الأداة النشطة: "+name}
 function setupSpecialty(slug){current=specialties.find(x=>x[0]===slug)||specialties[0];const choices=programsBySpecialty[current[0]]||["بيئة العمل الأساسية"];const programSelect=$("program");const previous=activeProgram;programSelect.replaceChildren(...choices.map((name,i)=>new Option(name,name,i===0,i===0)));activeProgram=choices.includes(previous)?previous:choices[0];programSelect.value=activeProgram;$("programTitle").textContent=current[1]+" — "+activeProgram;$("programMode").textContent=current[4];$("units").textContent="الوحدات: "+current[3];const tools=$("tools");tools.replaceChildren();current[5].forEach((name,i)=>{const b=document.createElement("button");b.className="tool";b.dataset.tool=name;b.innerHTML='<i>'+["⌖","▱","◫","◇","▤","↔","T","／"][i%8]+'</i><span>'+name+'</span>';b.addEventListener("click",()=>activateTool(name));tools.append(b)});$("toolCount").textContent=String(current[5].length).padStart(2,"0");$("resources").replaceChildren(...current[7].map(name=>{const s=document.createElement("span");s.className="resource";s.textContent=name;return s}));$("mode").replaceChildren(...current[6].map((name,i)=>new Option(name,name,i===0,i===0)));$("modeDescription").textContent="تتغير مجموعات الأدوات والموارد وفق هذا النمط. العناصر المضافة هنا تحفظ ضمن ملف المشروع.";activateTool(current[5][0])}
-function save(){if(!project){project={id:projectId||crypto.randomUUID(),name:$("projectName").value.trim()||"مشروع جديد",specialty:current[1],specialtySlug:current[0],description:"",createdAt:new Date().toISOString()}}project.name=$("projectName").value.trim()||project.name;project.specialty=current[1];project.specialtySlug=current[0];project.program=activeProgram;project.drawing={version:1,items,mode:$("mode").value,sheetName:$("sheetName").value,gridOn};project.updatedAt=new Date().toISOString();try{localStorage.setItem("lova.workspace."+project.id,JSON.stringify(project.drawing))}catch(e){}if(window.LOVAStorage?.saveProject){window.LOVAStorage.saveProject(project).then(()=>{$("saveState").textContent="تم الحفظ محلياً ✓"}).catch(()=>{$("saveState").textContent="تعذر الحفظ"})}else $("saveState").textContent="حُفظ محلياً في مساحة العمل";recordActivity("تم حفظ المشروع: "+project.name)}
+async function save(){
+ if(!project){project={id:projectId||crypto.randomUUID(),name:$("projectName").value.trim()||"مشروع جديد",specialty:current[1],specialtySlug:current[0],description:"",createdAt:new Date().toISOString()}}
+ project.name=$("projectName").value.trim()||project.name;project.specialty=current[1];project.specialtySlug=current[0];project.program=activeProgram;
+ project.drawing={version:1,items,mode:$("mode").value,sheetName:$("sheetName").value,gridOn};project.updatedAt=new Date().toISOString();
+ try{localStorage.setItem("lova.workspace."+project.id,JSON.stringify(project.drawing))}catch(e){}
+ let localSaved=false;
+ try{if(window.LOVAStorage?.saveProject){await window.LOVAStorage.saveProject(project);localSaved=true}}catch(error){console.warn("LOVA local project save:",error)}
+ try{
+  const cloud=await saveCloudProject(project);project.updatedAt=cloud.updatedAt||project.updatedAt;project.isCloud=true;
+  if(window.LOVAStorage?.saveProject)await window.LOVAStorage.saveProject(project);
+  $("saveState").textContent=localSaved?"حُفظ محلياً وسحابياً ✓":"حُفظ سحابياً ✓";
+  recordActivity("تم حفظ المشروع سحابياً: "+project.name);
+ }catch(error){
+  $("saveState").textContent=localSaved?"حُفظ محلياً فقط — "+error.message:error.message;
+  recordActivity("تعذر الحفظ السحابي للمشروع: "+project.name);
+ }
+}
 function exportSvg(){const clone=$("canvas").cloneNode(true);clone.setAttribute("xmlns",svgNS);const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml"});download(blob,"lova-workspace.svg")}
 
 function notifyImageKitDelta(deltaBytes){const detail={provider:"imagekit",confirmed:true,deltaBytes:Number(deltaBytes),eventId:crypto.randomUUID(),at:new Date().toISOString()};window.dispatchEvent(new CustomEvent("lova:imagekit-storage-change",{detail}));try{localStorage.setItem("lova.imagekit.storage-change",JSON.stringify(detail))}catch{}}
@@ -75,4 +92,24 @@ $("canvas").addEventListener("click",ev=>{if(ev.target!==$("canvas"))return;if(a
 $("save").addEventListener("click",save);$("export").addEventListener("click",exportSvg);$("delete").addEventListener("click",()=>{if(selected<0)return;snapshot();items.splice(selected,1);selected=-1;setDirty();showInspector()});$("undo").addEventListener("click",()=>{if(!history.length)return;future.push(JSON.stringify(items));items=JSON.parse(history.pop());selected=-1;setDirty();showInspector()});$("redo").addEventListener("click",()=>{if(!future.length)return;history.push(JSON.stringify(items));items=JSON.parse(future.pop());setDirty();showInspector()});$("gridToggle").addEventListener("click",()=>{gridOn=!gridOn;$("gridToggle").textContent="الشبكة: "+(gridOn?"تشغيل":"إيقاف");render()});$("zoomFit").addEventListener("click",()=>{$("viewport").scrollTo({top:0,left:0,behavior:"smooth"});$("zoom").textContent="100%"});$("newDoc").addEventListener("click",()=>{if(!confirm("بدء لوحة جديدة؟ احفظ التغييرات أولاً."))return;snapshot();items=[];selected=-1;setDirty();showInspector()});document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addItem(b.dataset.add==="text"?"نص":b.dataset.add==="line"?"خط":"شكل")));
 $("sheetName").addEventListener("input",()=>$("sheetLabel").textContent=$("sheetName").value);
 $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({specialty:current[0],items,mode:$("mode").value},null,2)],{type:"application/json"}),"lova-project.json"));$("importSvg").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const text=await file.text();if(!text.includes("<svg")){alert("ملف SVG غير صالح");return}snapshot();const parsed=new DOMParser().parseFromString(text,"image/svg+xml");const nodes=[...parsed.querySelectorAll("rect,circle,ellipse,line,path,text")];items=nodes.slice(0,500).map(n=>({type:n.tagName==="text"?"نص":n.tagName==="path"||n.tagName==="line"?"خط":"شكل",x:+n.getAttribute("x")||+n.getAttribute("cx")||0,y:+n.getAttribute("y")||+n.getAttribute("cy")||0,w:+n.getAttribute("width")||(+n.getAttribute("r")||30)*2,h:+n.getAttribute("height")||(+n.getAttribute("r")||30)*2,text:n.textContent||"",stroke:n.getAttribute("stroke")||"#687747",fill:n.getAttribute("fill")||"none",width:+n.getAttribute("stroke-width")||2}));selected=-1;setDirty();alert("تم استيراد "+items.length+" عنصر SVG قابل للتحرير الأساسي.");e.target.value=""});
-(async()=>{if(!window.LOVAStorage)return;try{await LOVAStorage.init();if(projectId){const found=(await LOVAStorage.getProjects()).find(p=>p.id===projectId);if(found){project=found;$("projectName").value=found.name;$("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}const data=found.drawing||JSON.parse(localStorage.getItem("lova.workspace."+projectId)||"null");if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع"}}}await loadProjectAssets()}catch(e){$("saveState").textContent="تعذر تحميل بيانات المشروع"}})();
+(async()=>{
+ if(!window.LOVAStorage)return;
+ try{
+  await LOVAStorage.init();
+  if(projectId){
+   const local=(await LOVAStorage.getProjects()).find(p=>p.id===projectId)||null;
+   let cloud=null;try{cloud=await getCloudProject(projectId)}catch(error){console.warn("LOVA cloud project load:",error)}
+   const found=cloud&&(!local||Date.parse(cloud.updatedAt||0)>=Date.parse(local.updatedAt||0))?cloud:local;
+   if(found){
+    project=found;
+    if(cloud&&found===cloud)await LOVAStorage.saveProject(found);
+    $("projectName").value=found.name||"";
+    $("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);
+    if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}
+    const data=found.drawing||JSON.parse(localStorage.getItem("lova.workspace."+projectId)||"null");
+    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent=found.isCloud?"تم تحميل النسخة السحابية ✓":"تم تحميل النسخة المحلية"}
+   }
+  }
+  await loadProjectAssets();
+ }catch(e){$("saveState").textContent="تعذر تحميل بيانات المشروع"}
+})();
