@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "LOVA | لوفا — مختبر المشاريع",
+  "short_name": "LOVA",
+  "description": "مختبر المشاريع الجامعية مع حفظ محلي وإمكانية متابعة العمل دون اتصال بعد أول زيارة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf9f4",
+  "theme_color": "#687747",
+  "icons": [
+    { "src": "./lova-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
