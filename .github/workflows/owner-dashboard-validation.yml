@@ -1,5 +1,14 @@
 name: LOVA owner dashboard PR validation
 on:
+  push:
+    branches: ["fix/**"]
+    paths:
+      - "owner.html"
+      - "owner.js"
+      - "supabase/functions/lova-api/**"
+      - "tests/owner-dashboard.test.mjs"
+      - "supabase/migrations/**"
+      - ".github/workflows/owner-dashboard-validation.yml"
   pull_request:
     branches: [main]
     paths:
