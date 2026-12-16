@@ -240,6 +240,26 @@ async function accountOverview(req: Request, userId: string) {
   };
 }
 
+async function ownerMembership(req: Request) {
+  const base = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  const token = (req.headers.get("Authorization") ?? "").slice(7).trim();
+  if (!base || !key || !token) throw new Error("owner_auth_unavailable");
+  const response = await fetch(new URL("/rest/v1/rpc/is_lova_owner", base), {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: "{}",
+    signal: AbortSignal.timeout(4500)
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? "unauthorized" : "owner_check_unavailable");
+  return (await response.json()) === true;
+}
+
 async function ownerDashboard(req: Request) {
   const base = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_ANON_KEY");
@@ -264,6 +284,47 @@ async function ownerDashboard(req: Request) {
   }
   return await response.json();
 }
+
+async function imagekitUploadAuth(req: Request, origin: string) {
+  const user = await getUser(req);
+  if (!user) return respond({ error: "unauthorized" }, 401, origin);
+
+  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY");
+  if (!privateKey) {
+    return respond({ error: "imagekit_not_configured", message: "ImageKit server secret is missing." }, 503, origin);
+  }
+
+  try {
+    const token = crypto.randomUUID();
+    const expire = Math.floor(Date.now() / 1000) + 30 * 60;
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(privateKey),
+      { name: "HMAC", hash: "SHA-1" },
+      false,
+      ["sign"]
+    );
+    const signed = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      new TextEncoder().encode(token + String(expire))
+    );
+    const signature = Array.from(new Uint8Array(signed))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+
+    return respond({
+      token,
+      expire,
+      signature,
+      publicKey: "public_pwXjQXQK4/ymEgR7vihNgNxJMwQ=",
+      urlEndpoint: "https://ik.imagekit.io/ygtdayjk7"
+    }, 200, origin);
+  } catch {
+    return respond({ error: "imagekit_auth_generation_failed" }, 503, origin);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
@@ -277,6 +338,7 @@ Deno.serve(async (req: Request) => {
   const route = suffix.replace(/\/$/, "") || "/";
   if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
+  if (route === "/api/v1/media/auth" && req.method === "POST") return imagekitUploadAuth(req, origin);
   if (req.method === "GET" && route === "/api/v1/system")
     return respond({ name: "LOVA", architecture: "supabase-edge-api", services: { api: "online", catalog: "online", auth: "available", desktop_runtime: "not_provisioned" }, compute: { desktop_pool_configured: false }, note: "Serverless API only; no persistent desktop applications or long-running workers." }, 200, origin);
   if (req.method === "GET" && route === "/api/v1/apps")
@@ -289,11 +351,12 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
     try {
-      await ownerDashboard(req);
+      const owner = await ownerMembership(req);
+      if (!owner) return respond({ error: "owner_only" }, 403, origin);
       return respond({ owner: true, mfa_required: user.aal !== "aal2" }, 200, origin);
     } catch (error) {
-      const ownerDenied = error instanceof Error && error.message === "owner_only";
-      return respond({ error: ownerDenied ? "owner_only" : "owner_check_unavailable" }, ownerDenied ? 403 : 503, origin);
+      const unauthorized = error instanceof Error && error.message === "unauthorized";
+      return respond({ error: unauthorized ? "unauthorized" : "owner_check_unavailable" }, unauthorized ? 401 : 503, origin);
     }
   }
   if (route === "/api/v1/owner/dashboard" && req.method === "GET") {
