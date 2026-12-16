@@ -30,3 +30,19 @@ test("sanitizes untrusted room and wall colors before inserting SVG attributes",
  assert.match(svg,/fill="#d8c8ad"/);
  assert.match(svg,/stroke="#73776d"/);
 });
+
+
+test("rejects overlapping wall openings, allows touching edges, and validates imported plans",()=>{
+ let p=createChiefArchitectPlan({width:8,length:10});
+ p=addChiefOpening(p,{id:"window-a",type:"window",wallId:"wall-north",offset:1,width:1.5,height:1.2,sillHeight:.9});
+ const before=structuredClone(p);
+ assert.throws(()=>addChiefOpening(p,{id:"window-b",type:"window",wallId:"wall-north",offset:2,width:1,height:1,sillHeight:.9}),/cannot overlap/i);
+ assert.deepEqual(p,before);
+ const touching=addChiefOpening(p,{id:"window-c",type:"window",wallId:"wall-north",offset:2.5,width:1,height:1,sillHeight:.9});
+ assert.equal(validateChiefArchitectPlan(touching).valid,true);
+ const imported=structuredClone(touching);
+ imported.openings.push({...imported.openings[0],id:"window-imported",offset:1.2});
+ const validation=validateChiefArchitectPlan(imported);
+ assert.equal(validation.valid,false);
+ assert.match(validation.errors.join(" "),/cannot overlap/i);
+});
