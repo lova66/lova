@@ -156,7 +156,7 @@ async function loadStorageSettings(){
     $("maxProjects").value=quota.max_projects;
     $("retentionDays").value=quota.retention_days;
   }
-  if(capacity){$("warnPct").value=capacity.warn_pct;$("evalPct").value=capacity.eval_pct;$("notifyPct").value=capacity.notify_pct;}
+  if(capacity){$("warnPct").value=capacity.warn_pct;$("evalPct").value=capacity.eval_pct;$("notifyPct").value=capacity.notify_pct;$("autoExpandSetting").textContent=capacity.auto_expand?"مفعّلة":"متوقفة";const spend=Number(capacity.monthly_spend_cap_usd||0);$("monthlySpendCapSetting").textContent=spend.toLocaleString("en-US")+" USD";}
   $("settingsStatus").textContent="تم تحميل الإعدادات الحالية. لم يتم تغيير أي حد.";
   const used=Number(lastDashboard?.storage_used_bytes||0);
   const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
