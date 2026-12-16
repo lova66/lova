@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { FALLBACK_SPECIALTIES } from "../offline-catalog.mjs";
 import { listSpecializations, listTools } from "../catalog-service.mjs";
+import "./editor-core.test.mjs";
 import "./architecture-site-engine.test.mjs";
 import "./graphic-studio-history.test.mjs";
 

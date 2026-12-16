@@ -58,3 +58,14 @@ test("shared autosave flushes immediately and surfaces storage failures",async()
  await assert.rejects(failed.flush(doc),/storage offline/);
  assert.deepEqual(states.at(-1),["error","storage offline"]);
 });
+
+
+test("rejects prototype-polluting paths without mutating document or global objects",()=>{
+ const doc=createDocument({id:"prototype-guard",specialty:"graphic-design",data:{safe:{value:1}}});
+ const before=structuredClone(doc);
+ for(const path of ["__proto__.polluted","safe.__proto__.polluted","constructor.prototype.polluted","safe.constructor.prototype.polluted","prototype.polluted"]){
+  assert.throws(()=>applyOperation(doc,{type:"set",path,value:true}),/forbidden prototype property/i);
+  assert.deepEqual(doc,before);
+ }
+ assert.equal(Object.prototype.polluted,undefined);
+});
