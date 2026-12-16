@@ -106,7 +106,7 @@ async function saveUserPreferences(){
 function specialtySlugsHasValue(value){return [...specialtySlugs.values()].includes(value);}
 async function requestEmailChange(){
   const email=$("newEmail").value.trim();
-  if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){ $("emailChangeStatus").textContent="أدخل بريداً إلكترونياً صحيحاً.";return;}
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("emailChangeStatus").textContent="أدخل بريداً إلكترونياً صحيحاً.";return;}
   const button=$("changeEmail");button.disabled=true;
   try{
     const {error}=await supabase.auth.updateUser({email});
