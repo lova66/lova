@@ -27,3 +27,9 @@ test("civil workbench exposes the ETABS and SAP2000-style 2D frame solver",()=>{
  assert.match(studio,/solvePlanarFrame\(values\)/);
  assert.match(studio,/قوى نهايات العناصر/);
 });
+
+test("civil truss and frame JSON models restore from saved project workspace values",()=>{
+ assert.match(studio,/Array\.isArray\(inputs\.nodes\)\?JSON\.stringify\(inputs\.nodes,null,2\)/);
+ assert.match(studio,/Array\.isArray\(inputs\.members\)\?JSON\.stringify\(inputs\.members,null,2\)/);
+ assert.match(studio,/فرق الاتزان العزمي/);
+});
