@@ -133,3 +133,30 @@ test("ImageKit usage permission errors are explained without exposing secrets", 
   assert.match(owner, /لم يتم تحديث العداد/);
   assert.doesNotMatch(edge, /console\\.error\\([^)]*privateKey/);
 });
+
+
+test("database remediation migrations cover all flagged foreign keys and deny direct access", () => {
+  const indexes = read("supabase/migrations/20261216063000_add_missing_foreign_key_indexes.sql");
+  const deny = read("supabase/migrations/20261216064000_document_deny_client_access_internal_tables.sql");
+  const expectedIndexes = [
+    "lova_project_files_project_id_fk_idx",
+    "lova_project_tasks_user_id_fk_idx",
+    "lova_projects_specialization_slug_fk_idx",
+    "lova_runtime_sessions_project_id_fk_idx",
+    "lova_tools_specialization_slug_fk_idx",
+    "storage_accounts_plan_fk_idx",
+    "storage_folders_parent_id_fk_idx",
+    "storage_objects_folder_id_fk_idx",
+    "storage_objects_project_id_fk_idx",
+    "storage_projects_account_id_fk_idx",
+    "storage_upload_sessions_account_id_fk_idx",
+    "storage_upload_sessions_object_id_fk_idx",
+    "storage_usage_ledger_account_id_fk_idx",
+    "university_projects_author_id_fk_idx"
+  ];
+  for (const name of expectedIndexes) assert.ok(indexes.includes(name), "missing index " + name);
+  assert.match(deny, /lova_owners_deny_client_access/);
+  assert.match(deny, /lova_runtime_sessions_deny_client_access/);
+  assert.equal((deny.match(/using \(false\)/gi) || []).length, 2);
+  assert.equal((deny.match(/with check \(false\)/gi) || []).length, 2);
+});
