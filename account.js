@@ -1,6 +1,6 @@
 import { createClient } from "./vendor/supabase.js";
 import { syncProjectsBidirectional } from "./cloud-sync.mjs";
-import { getApiHealth, getApiApps, verifyApiSession, getAccountOverview } from "./api-client.mjs";
+import { verifyApiSession } from "./api-client.mjs";
 
 let serverSessionVerified = false;
 let activeUserId = null;
@@ -39,22 +39,6 @@ async function applyPasswordUpdate(prefix) {
   } finally { button.disabled = false; }
 }
 
-async function refreshApiStatus() {
-  const apiStatus = document.getElementById("apiStatus");
-  const apiCatalog = document.getElementById("apiCatalog");
-  try {
-    const [health, apps] = await Promise.all([getApiHealth(), getApiApps()]);
-    if (apiStatus) apiStatus.textContent = "الخادم متصل ويستجيب. خدمة API: " + health.service + " — استضافة Serverless.";
-    if (apiCatalog) {
-      const ready = apps.filter(app => app.state === "already_in_lova").length;
-      apiCatalog.textContent = "كتالوج التطبيقات: " + apps.length + " تطبيقاً مسجلاً؛ " + ready + " متاح حالياً داخل LOVA، والبقية غير مجهزة للتشغيل.";
-    }
-  } catch (error) {
-    if (apiStatus) apiStatus.textContent = "تعذر الوصول إلى خادم LOVA: " + (error.message || "خطأ اتصال");
-    if (apiCatalog) apiCatalog.textContent = "لم نتمكن من قراءة كتالوج التطبيقات.";
-  }
-}
-
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -79,31 +63,29 @@ const specialtySlugs = new Map([
 ]);
 
 function loadUserPreferences(user){
-  const select=$("preferredSpecialty");
-  if(select&&!select.options.length){for(const [label,slug] of specialtySlugs){select.add(new Option(label,slug));}}
   let localPrefs={};try{localPrefs=JSON.parse(localStorage.getItem("lova.user.preferences."+user.id)||"{}")}catch{}
   const metadata=user.user_metadata||{};
-  if($("displayName"))$("displayName").value=String(metadata.display_name||localPrefs.displayName||"").slice(0,60);
-  if(select)select.value=metadata.preferred_specialty||localPrefs.preferredSpecialty||"architecture";
-  if($("newEmail"))$("newEmail").value="";
-  if($("userPreferencesStatus"))$("userPreferencesStatus").textContent="التفضيلات مرتبطة بحسابك.";
+  $("displayName").value=String(metadata.display_name||localPrefs.displayName||"").slice(0,80);
+  $("phoneNumber").value=String(metadata.phone_number||localPrefs.phoneNumber||"").slice(0,24);
+  $("newEmail").value="";
+  $("userPreferencesStatus").textContent="بياناتك مرتبطة بحسابك.";
 }
 async function saveUserPreferences(){
-  if(!activeUserId){status("سجّل الدخول أولاً لحفظ إعدادات المستخدم.");return;}
+  if(!activeUserId){status("سجّل الدخول أولاً.");return;}
   const button=$("saveUserPreferences");
-  const prefs={displayName:$("displayName").value.trim().slice(0,60),preferredSpecialty:$("preferredSpecialty").value};
-  if(!specialtySlugsHasValue(prefs.preferredSpecialty)){status("اختر تخصصاً من القائمة.");return;}
+  const prefs={displayName:$("displayName").value.trim().slice(0,80),phoneNumber:$("phoneNumber").value.trim().slice(0,24)};
+  if(!prefs.displayName){$("userPreferencesStatus").textContent="أدخل اسمك.";return;}
+  if(prefs.phoneNumber&&!/^[+()0-9 .-]{6,24}$/.test(prefs.phoneNumber)){$("userPreferencesStatus").textContent="تحقق من رقم الجوال.";return;}
   button.disabled=true;
   try{
-    const {data:{user},error}=await supabase.auth.updateUser({data:{display_name:prefs.displayName,preferred_specialty:prefs.preferredSpecialty}});
+    const {data:{user},error}=await supabase.auth.updateUser({data:{display_name:prefs.displayName,phone_number:prefs.phoneNumber}});
     if(error)throw error;
     localStorage.setItem("lova.user.preferences."+activeUserId,JSON.stringify(prefs));
     if(user?.email)$("userEmail").textContent=user.email;
-    $("userPreferencesStatus").textContent="تم حفظ إعداداتك في حسابك بنجاح.";
-  }catch(error){$("userPreferencesStatus").textContent="تعذر حفظ الإعدادات: "+(error.message||"خطأ اتصال");}
+    $("userPreferencesStatus").textContent="تم حفظ الاسم ورقم الجوال في حسابك.";
+  }catch(error){$("userPreferencesStatus").textContent="تعذر الحفظ: "+(error.message||"خطأ اتصال");}
   finally{button.disabled=false;}
 }
-function specialtySlugsHasValue(value){return [...specialtySlugs.values()].includes(value);}
 async function requestEmailChange(){
   const email=$("newEmail").value.trim();
   if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("emailChangeStatus").textContent="أدخل بريداً إلكترونياً صحيحاً.";return;}
@@ -132,22 +114,6 @@ async function refreshSession(session) {
       if (!serverSessionVerified) throw new Error("هوية الجلسة لا تطابق الحساب الحالي.");
     } catch (error) {
       status("تم فتح جلسة Supabase، لكن تعذر التحقق منها عبر خادم LOVA: " + (error.message || "فشل التحقق") + ". أعد تسجيل الدخول أو حاول لاحقاً.");
-    }
-    if (serverSessionVerified) {
-      const overviewNode = $("accountOverview");
-      try {
-        const overview = await getAccountOverview(session.access_token);
-        if (overviewNode) {
-          const used = Number(overview.used_bytes || 0);
-          const quota = Number(overview.quota_bytes || 0);
-          const formatBytes = value => value < 1024 * 1024 ? (value / 1024).toFixed(0) + " كيلوبايت" : (value / (1024 * 1024)).toFixed(1) + " ميغابايت";
-          overviewNode.textContent = overview.account_ready
-            ? "الخطة: " + overview.plan + " • المشاريع السحابية النشطة: " + overview.project_count + " من " + overview.max_projects + " • التخزين المستخدم: " + formatBytes(used) + " من " + formatBytes(quota) + (overview.reserved_bytes ? " • محجوز للرفع: " + formatBytes(Number(overview.reserved_bytes)) : "")
-            : "لم تُنشأ مساحة التخزين السحابية لهذا الحساب بعد. أعد المحاولة لاحقاً.";
-        }
-      } catch (error) {
-        if (overviewNode) overviewNode.textContent = "تعذر تحميل ملخص الحساب السحابي: " + (error.message || "خطأ اتصال");
-      }
     }
     await LOVAStorage.init();
     const projects = await LOVAStorage.getProjects();
@@ -254,5 +220,3 @@ supabase.auth.getSession().then(({ data, error }) => {
   else refreshSession(data.session);
 });
 
-
-refreshApiStatus();
