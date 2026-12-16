@@ -196,6 +196,29 @@ async function saveStorageSettings(){
   }catch(error){$("settingsStatus").textContent="تعذر الحفظ: "+(error.message||"خطأ صلاحيات أو اتصال");}
   finally{$("saveStorageSettings").disabled=false;}
 }
+
+function renderImageKitUsage(data){
+  const used=Number(data.storage_used_bytes||0),quota=Number(data.storage_quota_bytes||0),remaining=Number(data.storage_remaining_bytes||0);
+  const percent=quota>0?Math.min(100,used/quota*100):0;
+  $("imageKitUsed").textContent=bytes(used);
+  $("imageKitQuota").textContent=bytes(quota);
+  $("imageKitRemaining").textContent=bytes(remaining);
+  $("imageKitBandwidth").textContent=bytes(data.bandwidth_used_bytes||0);
+  $("imageKitMeter").style.width=percent.toFixed(2)+"%";
+  $("imageKitPercent").textContent=percent.toFixed(2)+"% من حصة التخزين";
+  $("imageKitUpdated").textContent=new Date(data.generated_at).toLocaleTimeString("ar");
+  $("imageKitStatus").className=percent>=90?"owner-warning":"owner-good";
+  $("imageKitStatus").textContent="● تم جلب القياس من ImageKit • الفترة "+data.period_start+" إلى "+data.period_end_exclusive+" (النهاية غير مشمولة).";
+}
+async function refreshImageKitUsage(){
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session)return;
+  const response=await fetch(API+"/api/v1/owner/imagekit-usage",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"imagekit_usage_unavailable");
+  renderImageKitUsage(data);
+}
+
 async function refreshLiveStorage(){
   if(storagePollBusy||document.hidden||$("dashboard").hidden)return;
   storagePollBusy=true;
@@ -207,8 +230,9 @@ async function refreshLiveStorage(){
     const data=await response.json();
     renderDashboard(data);
     await loadUsers();
+    await refreshImageKitUsage();
     $("storageLiveStatus").textContent="● تحديث تلقائي • آخر قراءة: "+new Date().toLocaleTimeString("ar");
-  }catch(error){$("storageLiveStatus").textContent="تعذر تحديث القراءة اللحظية؛ ستتم المحاولة مجدداً."}
+  }catch(error){$("storageLiveStatus").textContent="تعذر تحديث Supabase. "+(error.message||"");$("imageKitStatus").textContent="تعذر تحديث ImageKit؛ ستتم المحاولة مجدداً.";}
   finally{storagePollBusy=false;}
 }
 function startStoragePolling(){
