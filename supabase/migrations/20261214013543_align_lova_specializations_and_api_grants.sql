@@ -11,10 +11,11 @@ create table if not exists public.lova_specialty_tools (
   platform text not null default 'Windows / macOS / Linux / Web',
   is_free boolean not null default true,
   is_open_source boolean not null default true,
-  access_type text not null default 'external_official'
-    check (access_type in ('external_official', 'web_app')),
+  access_type text not null default 'external_official',
   sort_order integer not null default 100,
   created_at timestamptz not null default now(),
+  constraint lova_specialty_tools_access_type
+    check (access_type in ('external_official', 'web_app')),
   constraint lova_specialty_tools_url_https check (official_url like 'https://%')
 );
 
