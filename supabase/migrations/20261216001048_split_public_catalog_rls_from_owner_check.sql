@@ -27,4 +27,4 @@ CREATE POLICY university_projects_authenticated_read
   );
 
 COMMENT ON FUNCTION public.is_lova_owner() IS
-  'Returns only whether the current authenticated subject is a LOVA owner. It is intentionally not executable by anon; public read policies must not call this function.';
+  'Returns only whether the current authenticated subject is a LOVA owner. Kept unavailable to anon; public read policies must not call this function.';
