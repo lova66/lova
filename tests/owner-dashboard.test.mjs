@@ -35,7 +35,7 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /accountQuotaTotals\?\.quota_bytes/);
   assert.match(js, /await loadUsers\(\)/);
   assert.match(js, /refreshImageKitUsage\(\)/);
-  assert.match(js, /api\/v1\/owner\/imagekit-usage/);
+  assert.match(js, /api\/v1\/storage\/status/);
   assert.match(js, /renderImageKitUsage/);
   assert.ok(html.includes('id="accountQuotaRemaining"'));
   assert.ok(html.includes('id="storageLiveStatus"'));
