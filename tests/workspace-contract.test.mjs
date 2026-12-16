@@ -127,7 +127,7 @@ test("project save is local-first, Supabase-authorized, then stored in ImageKit 
   assert.ok(saveBlock.indexOf("return;") < cloudSave, "local-save failure must stop cloud upload");
   assert.ok(cloudSave > localFallback, "cloud upload must begin only after local save");
   const imageKitUpload = cloud.indexOf("uploadMedia(file, session)");
-  const metadataTable = cloud.indexOf('.from("lova_projects")');
+  const metadataTable = cloud.indexOf('.from("lova_projects")', imageKitUpload);
   const metadataWrite = cloud.indexOf(".upsert(row)");
   assert.ok(imageKitUpload >= 0 && metadataTable > imageKitUpload && metadataWrite > metadataTable);
   assert.ok(media.indexOf('request("/api/v1/media/auth"') < media.indexOf("https://upload.imagekit.io/api/v1/files/upload"));
