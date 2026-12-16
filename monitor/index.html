@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263528">
+<meta name="robots" content="noindex,nofollow">
+<title>LOVA Control Tower | برج المراقبة</title>
+<style>
+:root{color-scheme:dark;--bg:#111a16;--panel:#1b2821;--panel2:#223229;--line:#34483a;--ink:#f0f1e8;--muted:#aab5a5;--olive:#a6b77a;--orange:#e99a57;--good:#8fcb91;--bad:#ed8e7c}
+*{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 85% 0%,#344b35 0,transparent 36%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}.shell{max-width:1450px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 22px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#85975d,#465b3e);font-weight:900;font-size:23px}.brand h1{font-size:18px;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--ink);background:var(--panel2)}.btn.primary{background:#65794a;border-color:#65794a}.hero{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding:24px 0}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--olive);font-weight:800}.hero h2{font-size:clamp(25px,4vw,38px);margin:8px 0}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.9;max-width:700px}.status-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:11px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#87947d}.dot.good{background:var(--good);box-shadow:0 0 0 4px #8fcb9120}.dot.bad{background:var(--bad)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(155deg,#223128,#19251f);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.card small{display:block;color:var(--muted);font-size:11px}.metric{font-size:27px;font-weight:800;margin:9px 0 3px;font-variant-numeric:tabular-nums}.sub{color:var(--muted);font-size:10px;line-height:1.7}.section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.section h3{margin:0;font-size:16px}.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.path{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.path-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.path strong{font-size:13px}.tag{font-size:9px;padding:5px 8px;border-radius:20px;background:#3a4032;color:#d4d7c6}.path .capacity{font-size:20px;font-weight:800;margin:10px 0 3px}.path p{margin:0;color:var(--muted);font-size:10px;line-height:1.8}.log{display:grid;gap:8px}.logitem{border:1px solid var(--line);background:#17221c;border-radius:11px;padding:12px;font-size:11px;line-height:1.8}.logitem time{display:block;color:var(--muted);font-size:9px;margin-top:3px}.notice{border:1px solid #6b573c;background:#30291e;color:#ead6b9;border-radius:12px;padding:13px;font-size:11px;line-height:1.9}.notice strong{color:#f1bd7f}.empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px;font-size:11px}.footer{padding:25px 0;color:var(--muted);font-size:10px;line-height:1.8;text-align:center}.hidden{display:none!important}.auth{max-width:480px;margin:12vh auto;padding:24px}.auth h2{margin-top:0}.auth p{color:var(--muted);font-size:12px;line-height:1.9}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.paths{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.shell{padding:14px}.grid{gap:8px}.card{padding:13px}.metric{font-size:23px}.paths{grid-template-columns:1fr}.top{align-items:flex-start}.hero{padding:18px 0}}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+<header class="top">
+ <div class="brand"><div class="mark">L</div><div><h1>LOVA CONTROL TOWER</h1><p>مركز المراقبة والتشخيص المركزي</p></div></div>
+ <div class="actions"><button class="btn" id="refresh" type="button">تحديث الحالة</button><button class="btn" id="logout" type="button">تسجيل الخروج</button></div>
+</header>
+<section class="hero">
+ <div><div class="eyebrow">LIVE OPERATIONS / OWNER ACCESS</div><h2>برج مراقبة LOVA</h2><p>واجهة مستقلة لمتابعة صحة المنصة وسجل الفحوصات. يعمل الفحص الخلفي من Supabase دون الحاجة إلى إبقاء هذه الصفحة مفتوحة.</p></div>
+ <div class="status-pill"><span class="dot" id="healthDot"></span><span id="healthLabel">جارٍ التحقق من صلاحية المالك...</span></div>
+</section>
+<div id="message" class="notice">جارٍ التحقق من الجلسة وتحميل بيانات المراقبة...</div>
+<section class="section">
+ <div class="section-head"><h3>مؤشرات المراقبة الخلفية</h3><span class="sub" id="lastUpdated">لم يتم التحديث بعد</span></div>
+ <div class="grid">
+  <article class="card"><small>حالة المهمة المجدولة</small><div class="metric" id="jobActive">—</div><div class="sub" id="schedule">الجدولة: —</div></article>
+  <article class="card"><small>آخر تشغيل</small><div class="metric" id="lastStatus">—</div><div class="sub" id="lastRun">—</div></article>
+  <article class="card"><small>تشغيلات ناجحة خلال 24 ساعة</small><div class="metric" id="successCount">—</div><div class="sub">من سجل المهمة الخلفية</div></article>
+  <article class="card"><small>تشغيلات فاشلة خلال 24 ساعة</small><div class="metric" id="failCount">—</div><div class="sub">لا تعني عدد أخطاء المستخدمين</div></article>
+ </div>
+</section>
+<section class="section">
+ <div class="section-head"><h3>خلايا التوسع الاحتياطية</h3><span class="tag">هدف تصميمي: 10,000 جلسة لكل خلية</span></div>
+ <div class="paths" id="paths"></div>
+ <p class="sub">الخلايا الست هنا سجل تخطيط فقط. لم تُنشأ خوادم مستقلة أو موازن أحمال بعد، لذلك لا يوجد تحويل حركة فعلي ولا سعة متاحة يمكن احتسابها الآن.</p>
+</section>
+<section class="section">
+ <div class="section-head"><h3>آخر نتائج الفحص</h3><span class="sub">مصدرها سجل المراقبة الدائم</span></div>
+ <div class="log" id="checks"><div class="empty">بانتظار بيانات الفحص...</div></div>
+</section>
+<section class="section">
+ <div class="notice"><strong>حدود التشغيل الحالية:</strong> هذه النسخة تعرض المراقبة الموجودة وتفصلها عن قدرات لم تُنفّذ بعد. لا تمنح الصفحة صلاحية تعديل كود الإنتاج أو تبديل حركة المستخدمين. أي إصلاح مستقبلي يمر عبر فرع منفصل واختبارات واستعادة، ولا تُعرض بيانات المشاريع أو محتويات حسابات المستخدمين هنا.</div>
+</section>
+<footer class="footer">LOVA Control Tower • دخول المالك فقط • لا تشارك رابط الجلسة أو بيانات الدخول مع أي شخص</footer>
+</div>
+<div class="auth hidden" id="auth"><div class="brand"><div class="mark">L</div><div><h1>LOVA CONTROL TOWER</h1><p>دخول المالك مطلوب</p></div></div><h2>تسجيل الدخول</h2><p>سيتم تحويلك إلى صفحة حساب LOVA لتسجيل الدخول، ثم العودة إلى برج المراقبة. لا تُدخل كلمة مرورك في صفحة غير صفحة الحساب الرسمية.</p><button class="btn primary" id="goLogin" type="button">الانتقال إلى تسجيل الدخول</button></div>
+<script type="module" src="./monitor.js"></script>
+</body></html>
