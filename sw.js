@@ -1,4 +1,4 @@
-const CACHE_NAME = "lova-offline-shell-v6";
+const CACHE_NAME = "lova-offline-shell-v7";
 const CORE_SHELL = [
   "./",
   "./index.html",
