@@ -16,6 +16,7 @@ test("owner console has the complete management navigation", () => {
 });
 
 test("owner dashboard reads verified storage metrics and account directory", () => {
+  const html = read("owner.html");
   const js = read("owner.js");
   for (const token of ["provider_storage_bytes","provider_storage_by_bucket","provider_storage_object_count","stale_upload_sessions","stale_reserved_bytes",'supabase.rpc("get_lova_owner_users")']) {
     assert.ok(js.includes(token), "missing live dashboard integration " + token);
