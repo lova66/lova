@@ -1,0 +1,28 @@
+name: LOVA standalone monitoring tower validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "monitor/**"
+      - "tests/monitor-tower.test.mjs"
+      - ".github/workflows/monitor-tower-validation.yml"
+  push:
+    branches: ["feature/standalone-monitoring-tower-2026-12-16"]
+    paths:
+      - "monitor/**"
+      - "tests/monitor-tower.test.mjs"
+      - ".github/workflows/monitor-tower-validation.yml"
+permissions:
+  contents: read
+jobs:
+  monitor-tower:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check monitor JavaScript syntax
+        run: node --check monitor/monitor.js
+      - name: Run monitoring tower contract tests
+        run: node --test tests/monitor-tower.test.mjs
