@@ -107,3 +107,15 @@ test("owner monitoring tower runs authenticated live diagnostics and reports res
   assert.match(js, /addEventListener\("click",runPlatformMonitoring\)/);
   assert.match(html, /Supabase هو المنسّق التقني وليس نموذج ذكاء اصطناعي/);
 });
+
+ 
+test("digital storage display ticks its age every second without fabricating storage growth", () => {
+  const html = read("owner.html");
+  const js = read("owner.js");
+  assert.match(html, /owner-digital-screen/);
+  assert.match(html, /id="imageKitConfirmedUsed" class="owner-digital-value"/);
+  assert.match(js, /Date\.now\(\)-imageKitLastSampleAt/);
+  assert.match(js, /setInterval\(renderImageKitCounter,1000\)/);
+  assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
+  assert.match(js, /detail\.confirmed!==true/);
+});
