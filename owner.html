@@ -2,8 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#687747"><title>لوحة المالك | LOVA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#687747"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>لوحة المالك | LOVA</title>
 <link rel="stylesheet" href="./styles.css">
 <style>
 .owner-wrap{width:min(1100px,calc(100% - 32px));margin:42px auto 80px}.owner-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.owner-head h1{font-size:clamp(28px,5vw,42px);margin:8px 0}.owner-head p{color:var(--muted);line-height:1.8}.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:26px 0}.owner-card{background:#fff;border:1px solid #e6e1d5;border-radius:12px;padding:20px;box-shadow:0 10px 28px #2b2b1a08}.owner-card small{color:#777;font-size:12px}.owner-card strong{display:block;font-size:30px;color:#596a3c;margin:10px 0 4px;direction:ltr;text-align:right}.owner-card span{font-size:11px;color:#888}.owner-panel{background:#fff;border:1px solid #e6e1d5;border-radius:12px;padding:22px;margin-top:18px}.owner-panel h2{font-size:18px;margin:0 0 14px}.owner-status{background:#f4f1e9;color:#52613a;border-radius:8px;padding:13px;font-size:13px;line-height:1.8}.owner-plans{display:flex;gap:10px;flex-wrap:wrap}.owner-plan{background:#f4f1e9;border-radius:8px;padding:12px 16px;font-size:13px}.owner-actions{display:flex;gap:10px;flex-wrap:wrap}.owner-muted{font-size:12px;color:#777;line-height:1.8}@media(max-width:600px){.owner-wrap{margin-top:28px}.owner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-card{padding:14px}.owner-card strong{font-size:24px}}
@@ -42,5 +41,6 @@
 <div class="owner-panel"><h2>استهلاك البنية التحتية</h2><p id="storageUsage" class="owner-muted">—</p><p id="databaseUsage" class="owner-muted">—</p><p id="generated" class="owner-muted">—</p></div>
 </section>
 </main>
-<script type="module" src="./owner.js"></script>
+<script type="module">import("./owner.js").catch(error=>{const note=document.createElement("p");note.setAttribute("role","status");note.textContent="لوحة المالك تحتاج اتصالاً بخدمات الحسابات. تعذر تحميلها حالياً.";document.querySelector("main")?.prepend(note);console.warn(error);});</script>
+<script src="./pwa.js"></script>
 </body></html>
