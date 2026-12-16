@@ -77,8 +77,8 @@ export function solvePlanarFrame(model) {
       model.nodes.length < 2 || model.members.length < 1) {
     throw new TypeError("A frame requires at least two nodes and one member.");
   }
-  if (model.nodes.length > 250 || model.members.length > 500) {
-    throw new RangeError("The educational frame solver is limited to 250 nodes and 500 members per model.");
+  if (model.nodes.length > 60 || model.members.length > 120) {
+    throw new RangeError("The educational frame solver is limited to 60 nodes and 120 members per model.");
   }
 
   const nodes = model.nodes;
