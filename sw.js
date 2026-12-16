@@ -4,6 +4,8 @@ const CORE_SHELL = [
   "./index.html",
   "./create.html",
   "./account.html",
+  "./audit.html",
+  "./audit.js",
   "./backup-utils.mjs",
   "./styles.css",
   "./create.css",
