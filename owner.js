@@ -21,9 +21,15 @@ let imageKitLastDeltaBytes = null;
 let imageKitLastEventAt = null;
 
 function setStatus(message,error=false){$("ownerStatus").textContent=message;$("ownerStatus").classList.toggle("error",error);}
+let monitorRefreshTimer = null;
 function setView(name){
   document.querySelectorAll("[data-view]").forEach(node=>node.hidden=node.dataset.view!==name);
   document.querySelectorAll("[data-view-target]").forEach(button=>button.classList.toggle("active",button.dataset.viewTarget===name));
+  if(monitorRefreshTimer){clearInterval(monitorRefreshTimer);monitorRefreshTimer=null;}
+  if(name==="monitoring"){
+    loadPersistentMonitoring();
+    monitorRefreshTimer=setInterval(()=>{if(!document.hidden)loadPersistentMonitoring();},60000);
+  }
 }
 document.querySelectorAll("[data-view-target]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.viewTarget)));
 
@@ -258,6 +264,42 @@ function startStoragePolling(){
   window.lovaDigitalCounterTimer=setInterval(renderImageKitCounter,1000);
   $("storageLiveStatus").textContent="تحديث بيانات التخزين تلقائياً كل 15 ثانية؛ والعمليات المؤكدة تظهر فوراً.";
 }
+async function loadPersistentMonitoring(){
+ try{
+  const {data,error}=await supabase.rpc("get_lova_monitoring_status");
+  if(error)throw error;
+  const active=data?.job_active===true;
+  $("monitorSchedulerState").textContent=active?"● تعمل على الخادم":"● الجدولة متوقفة";
+  $("monitorSchedulerState").style.color=active?"#486333":"#994d2d";
+  $("monitorSchedule").textContent=data?.schedule||"غير متاحة";
+  $("monitorRunsOk").textContent=fmt(data?.successful_runs_24h||0);
+  $("monitorRunsFailed").textContent=fmt(data?.failed_runs_24h||0);
+  $("monitorScheduledLast").textContent=data?.last_run_at?new Date(data.last_run_at).toLocaleString("ar"):"لم يسجل تشغيل بعد";
+  $("monitorScheduledResult").textContent=data?.last_run_status||"لا توجد نتيجة";
+  $("monitorSchedulerNote").className=active?"owner-good":"owner-warning";
+  $("monitorSchedulerNote").textContent=active
+   ?"المهمة مفعّلة في Supabase وتعمل مستقلة عن المتصفح. هذا يثبت تشغيل المجدول، ولا يضمن أن مزود الاستضافة لن يتعرض لانقطاع."
+   :"مهمة المراقبة غير نشطة. يلزم تدخل إداري لفحص المجدول.";
+  const rows=Array.isArray(data?.recent_checks)?data.recent_checks:[];
+  const host=$("monitorPersistentChecks");host.replaceChildren();
+  if(!rows.length){host.innerHTML='<div class="owner-empty">لا توجد نتائج محفوظة بعد.</div>';return;}
+  rows.forEach(row=>{
+   const card=document.createElement("article");card.className="monitor-check";
+   const title=document.createElement("strong");title.textContent=row.check_name==="public_site_http"?"استجابة موقع LOVA":row.check_name==="database_projects_table"?"اتصال قاعدة البيانات":row.check_name;
+   const detail=document.createElement("small");
+   detail.textContent=(row.details||"لا توجد تفاصيل")+(row.http_status?" • HTTP "+row.http_status:"")+" • "+new Date(row.checked_at).toLocaleString("ar");
+   const state=document.createElement("span");state.className="monitor-state "+(row.status==="healthy"||row.status==="recovered"?"ok":row.status==="pending"?"wait":"fail");
+   state.textContent=row.status==="healthy"?"سليم":row.status==="recovered"?"تعافى":row.status==="pending"?"قيد التحقق":"حادث";
+   card.append(title,detail,state);host.append(card);
+  });
+  const incidents=rows.filter(row=>row.status==="incident").length;
+  $("monitorDiagnostic").textContent=incidents?fmt(incidents)+" حادث ظاهر في آخر النتائج":"لا توجد حوادث ظاهرة في آخر النتائج";
+ }catch(error){
+  $("monitorSchedulerState").textContent="تعذر قراءة حالة المراقبة";
+  $("monitorSchedulerNote").className="owner-warning";
+  $("monitorSchedulerNote").textContent="تعذر تحميل سجل الخادم: "+(error.message||"تحقق من اتصال المالك.");
+ }
+}
 const MONITOR_BASE=API;
 function monitorLog(message,kind="info"){
  const host=$("monitorLog");if(!host)return;
@@ -301,7 +343,7 @@ async function runPlatformMonitoring(){
   probe("ImageKit — قراءة الاستخدام",MONITOR_BASE+"/api/v1/owner/imagekit-usage",(r,d)=>session?r.ok:r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{})
  ]);
  try{
-  const gh=await fetch("https://api.github.com/repos/zyndawd63-ops/lova/actions/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});
+  const gh=await fetch("https://api.github.com/repos/lova66/lova/actions/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});
   const data=await gh.json();const run=data.workflow_runs?.[0];
   checks.push({name:"GitHub Actions — آخر تحقق",ok:gh.ok&&!!run&&run.conclusion==="success",detail:!gh.ok?"تعذر قراءة حالة GitHub":run?"آخر تشغيل: "+(run.status==="completed"?(run.conclusion||"غير محدد"):"قيد التنفيذ"):"لا يوجد تشغيل ظاهر"});
  }catch(error){checks.push({name:"GitHub Actions — آخر تحقق",ok:false,detail:error.message||"تعذر الاتصال"});}
