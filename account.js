@@ -235,10 +235,10 @@ async function syncLocalProjects() {
 }
 
 $("resetPassword").addEventListener("click", requestPasswordReset);
-$("saveUserPreferences")?.addEventListener("click", saveUserPreferences);\n$("changeEmail")?.addEventListener("click", requestEmailChange);
+$("saveUserPreferences")?.addEventListener("click", saveUserPreferences);
+$("changeEmail")?.addEventListener("click", requestEmailChange);
 $("saveRecoveryPassword").addEventListener("click", () => applyPasswordUpdate("recovery"));
 $("changePassword").addEventListener("click", () => applyPasswordUpdate("new"));
-$("signIn").addEventListener("click", () => authAction("signin"));
 $("signUp").addEventListener("click", () => authAction("signup"));
 $("authForm").addEventListener("submit", (event) => { event.preventDefault(); authAction("signin"); });
 $("syncProjects").addEventListener("click", syncLocalProjects);
