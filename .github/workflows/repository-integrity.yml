@@ -43,9 +43,9 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t files < <(git ls-files '*.js' '*.mjs')
-          printf 'Checking %s JavaScript files\\n' "${#files[@]}"
+          printf 'Checking %s JavaScript files\n' "${#files[@]}"
           for file in "${files[@]}"; do
-            printf 'Checking %s\\n' "$file"
+            printf 'Checking %s\n' "$file"
             node --check "$file"
           done
       - name: Validate LOVA project structure and 24-specialty contract
@@ -65,8 +65,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' \\
-            ! -name 'studio-preview.test.mjs' \\
-            ! -name 'studio-program-switcher.test.mjs' | sort)
-          printf 'Running %s active test files\\n' "${#tests[@]}"
+          mapfile -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' ! -name 'studio-preview.test.mjs' ! -name 'studio-program-switcher.test.mjs' | sort)
+          printf 'Running %s active test files\n' "${#tests[@]}"
           node --test "${tests[@]}"
