@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(19);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.lova_owners'::regclass),
@@ -64,6 +64,7 @@ select ok(
         'ensure_my_storage_account',
         'get_lova_owner_dashboard',
         'is_lova_owner',
+        'is_lova_owner_aal2',
         'my_account_id'
       ])
       and p.prosecdef
@@ -86,6 +87,7 @@ select ok(
         'ensure_my_storage_account',
         'get_lova_owner_dashboard',
         'is_lova_owner',
+        'is_lova_owner_aal2',
         'my_account_id'
       ])
       and p.prosecdef
@@ -106,6 +108,7 @@ select ok(
         'ensure_my_storage_account',
         'get_lova_owner_dashboard',
         'is_lova_owner',
+        'is_lova_owner_aal2',
         'my_account_id'
       ])
       and p.prosecdef
@@ -117,6 +120,29 @@ select is(
   (select count(*)::int from public.lova_specializations where is_active),
   24,
   'database seeds exactly 24 active LOVA specializations'
+);
+
+
+select ok(
+  not has_function_privilege('anon', 'public.is_lova_owner_aal2()', 'execute'),
+  'anonymous role cannot execute the MFA-gated owner predicate'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.is_lova_owner_aal2()', 'execute'),
+  'authenticated role can use the MFA-gated owner predicate in RLS'
+);
+select ok(
+  position('aal2' in pg_get_functiondef('public.get_lova_owner_dashboard()'::regprocedure)) > 0
+  and position('mfa_required' in pg_get_functiondef('public.get_lova_owner_dashboard()'::regprocedure)) > 0,
+  'owner dashboard RPC enforces second-factor authentication'
+);
+select is(
+  (select count(*)::int from pg_policies
+   where schemaname in ('public', 'storage')
+     and (coalesce(qual, '') like '%is_lova_owner()%'
+       or coalesce(with_check, '') like '%is_lova_owner()%')),
+  0,
+  'owner RLS policies no longer use the non-MFA owner predicate'
 );
 
 select * from finish();
