@@ -48,10 +48,13 @@ export function applyOperation(doc, operation) {
   const parts = operation.path.split(".").filter(Boolean);
   if (!parts.length || ["history", "schema", "version", "id", "revision"].includes(parts[0]))
     throw new TypeError("Operation path is reserved or empty.");
+  if (parts.some(part => ["__proto__", "prototype", "constructor"].includes(part)))
+    throw new TypeError("Operation path contains a forbidden prototype property.");
   const next = clone(doc);
   let parent = next.data;
   for (const part of parts.slice(0, -1)) {
-    if (!isObject(parent[part]) && !Array.isArray(parent[part])) parent[part] = {};
+    const current = Object.prototype.hasOwnProperty.call(parent, part) ? parent[part] : undefined;
+    if (!isObject(current) && !Array.isArray(current)) parent[part] = {};
     parent = parent[part];
   }
   const key = parts.at(-1);
