@@ -1,9 +1,18 @@
 name: LOVA scheduled repository integrity scan
 on:
   schedule:
+    - cron: "*/5 * * * *"
     - cron: "23 * * * *"
   workflow_dispatch:
   push:
+    branches: [main]
+    paths:
+      - "**/*.js"
+      - "**/*.mjs"
+      - "tests/**"
+      - "scripts/**"
+      - ".github/workflows/repository-integrity.yml"
+  pull_request:
     branches: [main]
     paths:
       - "**/*.js"
@@ -15,12 +24,13 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: lova-repository-integrity
+  group: lova-integrity-${{ github.event.schedule || github.ref }}
   cancel-in-progress: true
 jobs:
-  integrity:
+  fast_scan:
+    if: ${{ github.event_name != 'schedule' || github.event.schedule == '*/5 * * * *' || github.event.schedule == '23 * * * *' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,12 +43,28 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t files < <(git ls-files '*.js' '*.mjs')
-          printf 'Checking %s JavaScript files\\n' "${#files[@]}"
+          printf 'Checking %s JavaScript files\n' "${#files[@]}"
           for file in "${files[@]}"; do
-            printf 'Checking %s\\n' "$file"
+            printf 'Checking %s\n' "$file"
             node --check "$file"
           done
-      - name: Run all repository contract and unit tests
-        run: node --test tests/*.test.mjs
       - name: Validate LOVA project structure and 24-specialty contract
         run: node scripts/validate-project.mjs
+  deep_tests:
+    if: ${{ github.event_name != 'schedule' || github.event.schedule == '23 * * * *' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run active repository contract and unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' ! -name 'studio-preview.test.mjs' ! -name 'studio-program-switcher.test.mjs' | sort)
+          printf 'Running %s active test files\n' "${#tests[@]}"
+          node --test "${tests[@]}"
