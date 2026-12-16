@@ -25,7 +25,7 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /owner\/access-check/);
   assert.match(js, /textContent/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
-  assert.match(html, /إجمالي المساحة المستخدمة المؤكدة/);
+  assert.match(html, /الحجم الرئيسي المستخدم فعلياً/);
   assert.match(html, /آخر تغيير مؤكد/);
   assert.match(js, /startStoragePolling\(\)/);
   assert.match(js, /updateAccountQuotaMeter\(\)/);
@@ -118,4 +118,16 @@ test("digital storage display ticks its age every second without fabricating sto
   assert.match(js, /setInterval\(renderImageKitCounter,1000\)/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
   assert.match(js, /detail\.confirmed!==true/);
+});
+
+
+test("ImageKit usage permission errors are explained without exposing secrets", () => {
+  const edge = read("supabase/functions/lova-api/index.ts");
+  const owner = read("owner.js");
+  assert.match(edge, /imagekit_usage_permission_required/);
+  assert.match(edge, /does not have permission to read account usage analytics/);
+  assert.match(edge, /provider_request_id/);
+  assert.match(owner, /Usage Analytics/);
+  assert.match(owner, /لم يتم تحديث العداد/);
+  assert.doesNotMatch(edge, /console\\.error\\([^)]*privateKey/);
 });
