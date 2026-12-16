@@ -361,6 +361,33 @@ async function imagekitUploadAuth(req: Request, origin: string) {
   }
 }
 
+
+async function imagekitDelete(req: Request, origin: string) {
+  const user = await getUser(req);
+  if (!user) return respond({ error: "unauthorized" }, 401, origin);
+  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY");
+  if (!privateKey) return respond({ error: "imagekit_not_configured" }, 503, origin);
+  try {
+    const body = await req.json();
+    const fileId = typeof body.fileId === "string" ? body.fileId : "";
+    const expectedPath = typeof body.filePath === "string" ? body.filePath : "";
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(fileId) || expectedPath.length > 512)
+      return respond({ error: "invalid_file_reference" }, 400, origin);
+    const prefix = "/lova/" + user.id + "/";
+    if (!expectedPath.startsWith(prefix) || expectedPath.includes(".."))
+      return respond({ error: "file_not_owned" }, 403, origin);
+    const headers = { Authorization: "Basic " + btoa(privateKey + ":"), Accept: "application/json" };
+    const detailResponse = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(fileId), { headers, signal: AbortSignal.timeout(7000), cache: "no-store" });
+    if (detailResponse.status === 404) return respond({ error: "file_not_found" }, 404, origin);
+    if (!detailResponse.ok) return respond({ error: "imagekit_file_lookup_failed" }, 502, origin);
+    const details = await detailResponse.json();
+    if (details.filePath !== expectedPath || !details.filePath.startsWith(prefix)) return respond({ error: "file_not_owned" }, 403, origin);
+    const deleted = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(fileId), { method: "DELETE", headers, signal: AbortSignal.timeout(7000) });
+    if (!deleted.ok) return respond({ error: "imagekit_delete_failed", provider_status: deleted.status }, 502, origin);
+    return respond({ ok: true, fileId, filePath: details.filePath, size: Number(details.size) || 0 }, 200, origin);
+  } catch { return respond({ error: "imagekit_delete_unavailable" }, 503, origin); }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
@@ -375,6 +402,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
   if (route === "/api/v1/media/auth" && req.method === "POST") return imagekitUploadAuth(req, origin);
+  if (route === "/api/v1/media/delete" && req.method === "POST") return imagekitDelete(req, origin);
   if (route === "/api/v1/owner/imagekit-usage" && req.method === "GET") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
