@@ -5,7 +5,7 @@ const API="https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const params=new URLSearchParams(location.search);
 const fail=(message)=>{document.body.classList.remove("owner-preview-pending");document.body.innerHTML='<main style="max-width:620px;margin:12vh auto;padding:24px;font:16px system-ui;line-height:1.9;color:#292d24"><h1>معاينة المالك</h1><p>'+message+'</p><a href="./owner.html">العودة إلى لوحة المالك</a></main>';};
-(async()=>{
+if(params.get("owner")!=="1"){document.body.classList.remove("owner-preview-pending");}else{(async()=>{
  try{
   const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
   if(!session){const next=location.pathname+location.search;location.replace("./account.html?next="+encodeURIComponent(next));return;}
@@ -18,7 +18,7 @@ const fail=(message)=>{document.body.classList.remove("owner-preview-pending");d
    const {data:level,error:levelError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
    if(levelError||level.currentLevel!=="aal2"){location.replace("./owner.html");return;}
   }
-  const prefs=(()=>{try{return JSON.parse(localStorage.getItem("lova.owner.workspace.settings")||"{}")}catch{return {}}})();
+  const prefs=(()=>{try{return JSON.parse(localStorage.getItem("lova.owner.workspace.settings")||"{}")}catch{return {}}})();}
   if(!params.has("specialty")&&prefs.defaultSpecialty)params.set("specialty",prefs.defaultSpecialty);
   document.body.classList.remove("owner-preview-pending");
   window.LOVA_OWNER_PREVIEW={authorized:true,settings:prefs,newProject:params.get("new")==="1"};
