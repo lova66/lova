@@ -73,7 +73,7 @@ test("workspace activity center stores a bounded local activity log", () => {
 });
 
 
-test("workspace supports authenticated cloud save and restore", () => {
+test("workspace supports authenticated Supabase Storage save and restore", () => {
   const workspace = read("workspace.js");
   const cloud = read("cloud-projects.mjs");
   const app = read("app.js");
