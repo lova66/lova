@@ -5,13 +5,28 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../audit.html", import.meta.url), "utf8");
 const script = await readFile(new URL("../audit.js", import.meta.url), "utf8");
 const owner = await readFile(new URL("../owner.html", import.meta.url), "utf8");
+const ownerScript = await readFile(new URL("../owner.js", import.meta.url), "utf8");
+const ownerStyles = await readFile(new URL("../owner.css", import.meta.url), "utf8");
 const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 
-test("owner console links to the platform audit center", () => {
+test("owner console links to audit and loads its dedicated responsive stylesheet and script", () => {
   assert.match(owner, /audit\.html/);
   assert.match(owner, /مراجعة المنصة/);
-  assert.match(owner, /owner\\.css/);
-  assert.match(owner, /owner\\.js/);
+  assert.match(owner, /owner\.css/);
+  assert.match(owner, /owner\.js/);
+  assert.match(owner, /id="overview"/);
+  assert.match(owner, /id="plans"/);
+  assert.match(owner, /id="infrastructure"/);
+  assert.match(ownerStyles, /@media\(max-width:760px\)/);
+  assert.match(ownerStyles, /owner-kpi-grid/);
+});
+
+test("owner MFA setup stores the newly enrolled factor id and uses the configured publishable key", () => {
+  assert.match(ownerScript, /pendingFactorId=factor\.id/);
+  assert.doesNotMatch(ownerScript, /pendingFactorId=unverified\.id/);
+  assert.match(ownerScript, /sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG/);
+  assert.match(ownerScript, /renderPlans/);
+  assert.match(ownerScript, /renderStorage/);
 });
 
 test("audit center exposes checks and report export without destructive controls", () => {
@@ -37,7 +52,8 @@ test("audit center requires owner authorization and second factor when configure
   assert.match(script, /owner_only/);
 });
 
-test("service worker pre-caches the owner-only audit center and its script", () => {
-  assert.match(worker, /\.\/audit\.html/);
-  assert.match(worker, /\.\/audit\.js/);
+test("service worker pre-caches the owner console and audit center assets", () => {
+  for (const asset of ["owner.html", "owner.js", "owner.css", "audit.html", "audit.js"]) {
+    assert.ok(worker.includes("./" + asset), "missing offline shell asset: " + asset);
+  }
 });
