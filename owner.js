@@ -100,7 +100,7 @@ function renderDashboard(data){
   $("providerStorageOverview").textContent=bytes(data.provider_storage_bytes);
   $("providerObjectOverview").textContent=fmt(data.provider_storage_object_count)+" ملف في Supabase Storage";
   $("providerStorageUsage").textContent=bytes(data.provider_storage_bytes);
-  $("providerStorageObjectCount").textContent=fmt(data.provider_storage_object_count);
+  $("providerObjectCount").textContent=fmt(data.provider_storage_object_count);
   $("databaseUsage").textContent=bytes(data.database_bytes);
   $("databaseStorageCard").textContent=bytes(data.database_bytes);
   $("storageUsage").textContent=bytes(data.storage_used_bytes);
@@ -122,6 +122,7 @@ async function loadUsers(){
   if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=9;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
+  updateAccountQuotaMeter();
 }
 function updateAccountQuotaMeter(){
   const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
@@ -224,7 +225,7 @@ async function loadDashboard(){
     if(!response.ok)throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
     renderDashboard(data);$("dashboard").hidden=false;setView("overview");
     setStatus("تم التحقق من صلاحية المالك. مؤشرات التخزين الفعلية محسوبة من ملفات Supabase Storage، وحصص LOVA معروضة منفصلة.");
-    await loadUsers();await loadStorageSettings();
+    await loadUsers();await loadStorageSettings();startStoragePolling();
   }catch(error){setStatus("تعذر تحميل لوحة المالك: "+(error.message||"خطأ اتصال"),true);}
   finally{$("refresh").disabled=false;}
 }
