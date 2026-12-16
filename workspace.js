@@ -25,7 +25,7 @@ const specialties=[
 ["transport-automotive","النقل والسيارات","نقل","مم","مركبة / مسار / أنظمة",["تحديد","مركبة","مسار","محور","عجلة","قياس","نص","خط"],["مخطط مركبة","مسار حركة","تجميع"],["مكونات","مسارات","عجلات","مواد"]],
 ["geography-urban-planning","الجغرافيا والتخطيط الحضري","تخطيط حضري","متر / كم","طبقات خرائط / استعمالات / شبكة",["تحديد","منطقة","طريق","مبنى","نقطة","قياس","نص","طبقة"],["خريطة استعمالات","شبكة طرق","تحليل موقع"],["طرق","مبانٍ","حدود","طبقات خرائط"]]
 ];
-const svgNS="http://www.w3.org/2000/svg";let current=specialties[0],items=[],selected=-1,activeTool="تحديد",history=[],future=[],gridOn=true,zoom=1,projectId=new URLSearchParams(location.search).get("id"),project=null;
+const svgNS="http://www.w3.org/2000/svg";const ownerPrefs=(()=>{try{return JSON.parse(localStorage.getItem("lova.owner.workspace.settings")||"{}")}catch{return {}}})();let current=specialties[0],items=[],selected=-1,activeTool="تحديد",history=[],future=[],gridOn=ownerPrefs.gridOn!==false,zoom=1,projectId=new URLSearchParams(location.search).get("id"),project=null;
 function svgEl(tag,attrs={}){const e=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}
 function snapshot(){history.push(JSON.stringify(items));if(history.length>60)history.shift();future=[]}
 function setDirty(){ $("saveState").textContent="تغييرات غير محفوظة";$("count").textContent=items.length+" عنصر";$("treeItems").textContent=items.length?items.map((x,i)=>"• "+x.type+" "+(i+1)).join(" / "):"لا توجد عناصر بعد";render()}
