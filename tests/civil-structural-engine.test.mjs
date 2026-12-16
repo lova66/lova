@@ -58,3 +58,27 @@ test("2D frame solver bounds model size before matrix allocation",()=>{
  const members=nodes.slice(1).map((node,index)=>({id:"M"+index,startNodeId:nodes[index].id,endNodeId:node.id}));
  assert.throws(()=>solvePlanarFrame({nodes,members}),/60 nodes and 120 members/);
 });
+
+
+test("2D frame solver preserves global equilibrium for an inclined cantilever",()=>{
+ const model={nodes:[
+  {id:"A",x:0,y:0,supportX:true,supportY:true,supportRz:true},
+  {id:"B",x:3,y:4,fyKN:-10}
+ ],members:[{id:"inclined-AB",startNodeId:"A",endNodeId:"B",areaMm2:12000,inertiaMm4:900000000,elasticModulusGPa:200}]};
+ const result=solvePlanarFrame(model);
+ const reaction=result.reactions.find(item=>item.nodeId==="A");
+ assert.ok(Math.abs(reaction.rxKN)<1e-8);
+ assert.ok(Math.abs(reaction.ryKN-10)<1e-8);
+ assert.ok(Math.abs(reaction.mzKNm-30)<1e-8);
+ assert.ok(Math.abs(result.equilibriumResidualKN.x)<1e-8);
+ assert.ok(Math.abs(result.equilibriumResidualKN.y)<1e-8);
+ assert.ok(Math.abs(result.equilibriumResidualKN.momentKNm)<1e-8);
+ assert.ok(result.nodalDisplacements.every(item=>Number.isFinite(item.dxMm)&&Number.isFinite(item.dyMm)));
+});
+
+test("2D frame solver rejects duplicate member identifiers and invalid section properties",()=>{
+ const base={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true,supportRz:true},{id:"B",x:4,y:0,supportY:true}],members:[{id:"AB",startNodeId:"A",endNodeId:"B"}]};
+ assert.throws(()=>solvePlanarFrame({...base,members:[...base.members,{...base.members[0]}]}),/Member IDs must be unique/i);
+ assert.throws(()=>solvePlanarFrame({...base,members:[{...base.members[0],areaMm2:0}]}),/Member area/i);
+ assert.throws(()=>solvePlanarFrame({...base,members:[{...base.members[0],uniformLoadKNPerM:Infinity}]}),/uniform load must be finite/i);
+});
