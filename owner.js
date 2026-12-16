@@ -10,6 +10,7 @@ const bytes = n => { n=Number(n||0); if(!Number.isFinite(n)||n<0)return "غير 
 let pendingFactorId = "";
 let lastDashboard = null;
 let userDirectory = [];
+let accountQuotaTotals = null;
 let storagePollTimer = null;
 let storagePollBusy = false;
 
@@ -120,13 +121,14 @@ async function loadUsers(){
   const {data,error}=await supabase.rpc("get_lova_owner_users");
   if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=9;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
+  accountQuotaTotals=data?.totals||null;
   renderUsers();
   updateAccountQuotaMeter();
 }
 function updateAccountQuotaMeter(){
-  const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
-  const used=userDirectory.reduce((sum,user)=>sum+Number(user.used_bytes||0),0);
-  const reserved=userDirectory.reduce((sum,user)=>sum+Number(user.reserved_bytes||0),0);
+  const quotaTotal=Number(accountQuotaTotals?.quota_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0));
+  const used=Number(accountQuotaTotals?.used_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.used_bytes||0),0));
+  const reserved=Number(accountQuotaTotals?.reserved_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.reserved_bytes||0),0));
   const committed=used+reserved;
   const remaining=Math.max(0,quotaTotal-committed);
   const percent=quotaTotal>0?committed/quotaTotal*100:0;
@@ -204,6 +206,7 @@ async function refreshLiveStorage(){
     if(!response.ok)return;
     const data=await response.json();
     renderDashboard(data);
+    await loadUsers();
     $("storageLiveStatus").textContent="● تحديث تلقائي • آخر قراءة: "+new Date().toLocaleTimeString("ar");
   }catch(error){$("storageLiveStatus").textContent="تعذر تحديث القراءة اللحظية؛ ستتم المحاولة مجدداً."}
   finally{storagePollBusy=false;}
