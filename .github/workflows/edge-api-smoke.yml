@@ -29,6 +29,7 @@ jobs:
           node --check owner.js
           node --check media-client.mjs
           node --input-type=module --check < workspace.js
+          node --test tests/owner-dashboard.test.mjs
       - name: Check public health endpoint
         run: |
           curl --fail --silent --show-error "$BASE/health/live" | tee /tmp/health.json
