@@ -86,12 +86,14 @@ function renderPlans(data){
 function renderStorage(data){
   const used=Math.max(0,Number(data.storage_used_bytes||0));
   const reserved=Math.max(0,Number(data.storage_reserved_bytes||0));
-  const total=used+reserved;
-  const usedPct=total?used/total*100:0;
-  const reservedPct=total?reserved/total*100:0;
+  const backupReserved=Math.max(0,Number(data.storage_backup_reserved_bytes||0));
+  const capacity=Number(data.storage_capacity_bytes);
+  const capacityKnown=Number.isFinite(capacity)&&capacity>0;
+  const usedPct=capacityKnown?Math.min(100,used/capacity*100):0;
+  const reservedPct=capacityKnown?Math.min(100-usedPct,reserved/capacity*100):0;
   $("storageBarUsed").style.width=usedPct+"%";
   $("storageBarReserved").style.width=reservedPct+"%";
-  $("storageUsage").textContent="مستخدم: "+bytes(used)+" • محجوز للرفع: "+bytes(reserved);
+  $("storageUsage").textContent="مستخدم: "+bytes(used)+" • محجوز للرفع: "+bytes(reserved)+" • محجوز للنسخ الاحتياطي: "+bytes(backupReserved)+(capacityKnown?" • السعة المعتمدة: "+bytes(capacity)+" • المتاح: "+bytes(data.storage_available_bytes):" • السعة الإجمالية غير مهيأة في إعدادات المنصة");
 }
 async function loadDashboard(){
   $("refresh").disabled=true;
