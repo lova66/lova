@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const expected = [
+  "architecture","interior-design","civil-structural","landscape","graphic-design","brand-identity",
+  "software-development","agriculture","health-sciences","natural-sciences","mechanical-engineering",
+  "electrical-electronics","industrial-engineering","environment-energy","product-design","fashion-design",
+  "photography","arts-drawing","film-production","education","game-development","business-marketing",
+  "transport-automotive","geography-urban-planning"
+];
+
+test("one unified workspace shell exists and references its own assets", () => {
+  const html = read("workspace.html");
+  assert.match(html, /workspace\.css/);
+  assert.match(html, /workspace\.js/);
+  assert.match(html, /id="specialty"/);
+  assert.match(html, /id="tools"/);
+  assert.match(html, /id="mode"/);
+  assert.match(html, /id="canvas"/);
+  assert.equal(existsSync(new URL("../studio-preview.html", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../studio-preview.js", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../studio-preview.css", import.meta.url)), false);
+});
+
+test("all 24 approved specialties have a dedicated workspace profile", () => {
+  const js = read("workspace.js");
+  const actual = [...js.matchAll(/^\["([^"]+)",/gm)].map((match) => match[1]);
+  assert.deepEqual(actual, expected);
+});
+
+test("specialty switching updates tools, modes, units and resources", () => {
+  const js = read("workspace.js");
+  for (const token of ["function setupSpecialty", 'current[5].forEach', 'current[6].map', 'current[7].map', 'current[3]']) {
+    assert.ok(js.includes(token), "missing specialty configuration behavior: " + token);
+  }
+});
+
+test("workspace provides local save, undo/redo and SVG import/export", () => {
+  const js = read("workspace.js");
+  for (const token of ["LOVAStorage.saveProject", "function exportSvg", 'addEventListener("click"', 'future.push', 'DOMParser']) {
+    assert.ok(js.includes(token), "missing editing capability: " + token);
+  }
+});
+
+test("new projects and project cards route to the unified workspace", () => {
+  assert.match(read("create.js"), /workspace\.html\?id=/);
+  assert.match(read("app.js"), /workspace\.html\?id=/);
+});
+
+test("offline shell caches the workspace assets", () => {
+  const sw = read("sw.js");
+  for (const path of ["workspace.html","workspace.css","workspace.js"]) assert.ok(sw.includes(path));
+});
