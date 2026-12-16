@@ -1,3 +1,47 @@
+-- The production catalog table pre-dated the restored migration history.
+-- Create its original schema here so a clean database can replay the later
+-- catalog seed and owner-policy migrations. Existing production rows are kept.
+create table if not exists public.lova_specialty_tools (
+  id uuid primary key default gen_random_uuid(),
+  specialization_slug text not null references public.lova_specializations(slug) on delete cascade,
+  name_ar text not null,
+  name_en text not null,
+  description_ar text not null,
+  official_url text not null,
+  platform text not null default 'Windows / macOS / Linux / Web',
+  is_free boolean not null default true,
+  is_open_source boolean not null default true,
+  access_type text not null default 'external_official'
+    check (access_type in ('external_official', 'web_app')),
+  sort_order integer not null default 100,
+  created_at timestamptz not null default now(),
+  constraint lova_specialty_tools_url_https check (official_url like 'https://%')
+);
+
+create index if not exists lova_specialty_tools_specialization_idx
+  on public.lova_specialty_tools (specialization_slug, sort_order);
+
+alter table public.lova_specialty_tools enable row level security;
+
+do $policy$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'lova_specialty_tools'
+      and policyname = 'lova_specialty_tools_read'
+  ) then
+    create policy lova_specialty_tools_read
+      on public.lova_specialty_tools
+      for select to anon, authenticated
+      using (true);
+  end if;
+end
+$policy$;
+
+grant select on table public.lova_specialty_tools to anon, authenticated;
+grant insert, update, delete on table public.lova_specialty_tools to authenticated;
+
 
 -- Keep legacy rows and their foreign-key relationships; expose exactly the
 -- 24 LOVA launch specialties as active catalog entries.
