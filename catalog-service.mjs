@@ -1,7 +1,7 @@
 import { FALLBACK_SPECIALTIES } from "./offline-catalog.mjs";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
 const REQUEST_TIMEOUT_MS = 7000;
 let clientPromise;
 
