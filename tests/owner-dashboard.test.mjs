@@ -10,7 +10,7 @@ test("owner console has the complete management navigation", () => {
     assert.match(html, new RegExp('data-view-target="' + section + '"'));
     assert.match(html, new RegExp('data-view="' + section + '"'));
   }
-  for (const id of ["providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","ownerStatus","mfaForm"]) {
+  for (const id of ["providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","autoExpandSetting","monthlySpendCapSetting","ownerStatus","mfaForm"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing owner dashboard control " + id);
   }
 });
