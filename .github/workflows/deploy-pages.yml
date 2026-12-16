@@ -40,6 +40,7 @@ jobs:
           node --check create.js
           node --check account.js
           node --check owner.js
+          node --check audit.js
           node --check cloud-sync.mjs
           node --input-type=module --check < workspace-bridge.mjs
           node --input-type=module --check < editor-core.mjs
@@ -77,6 +78,8 @@ jobs:
           node --input-type=module --check < offline-catalog.mjs
           node --input-type=module --check < backup-utils.mjs
           node --input-type=module --check < decor3d.js
+      - name: Test platform audit center
+        run: node --test tests/platform-audit.test.mjs
       - name: Test offline-first app shell and catalog fallback
         run: node --test tests/offline-shell.test.mjs
       - name: Test local backup and restore validation
