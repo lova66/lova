@@ -11,8 +11,8 @@
 <body class="app-page">
 <header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark">L</span><span>LOVA</span></a><div style="display:flex;gap:12px;align-items:center"><a class="text-link" href="./owner.html">دخول المالك / إعداداتي</a><a class="text-link" href="./index.html">العودة للرئيسية ←</a></div></header>
 <main class="account-wrap">
-<div class="eyebrow">حسابك في LOVA / Cloud</div><h1>حساب واحد، ومشاريعك معك.</h1>
-<p>سجّل الدخول للوصول إلى قاعدة بيانات LOVA الخاصة. تبقى مشاريعك المحلية محفوظة دائماً. بعد تسجيل الدخول والتحقق من الحساب، تُزامن تعديلات مساحة العمل تلقائياً، ويمكنك أيضاً تشغيل مزامنة يدوية من هذه الصفحة.</p>
+<div class="eyebrow">حساب LOVA</div><h1>إعدادات الحساب</h1>
+<p>بيانات الدخول ووسائل التواصل وحفظ المشاريع.</p>
 <section class="account-card">
 <h2 id="formTitle">إنشاء حساب أو تسجيل الدخول</h2>
 <form id="authForm">
@@ -22,23 +22,33 @@
 </form>
 <div id="authStatus" class="account-status" role="status">جارٍ الاتصال بخدمة الحسابات…</div>
 <div id="recoveryPanel" class="sync-panel" hidden><h2>تعيين كلمة مرور جديدة</h2><label for="recoveryPassword">كلمة المرور الجديدة</label><input id="recoveryPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل"><label for="recoveryPasswordConfirm">تأكيد كلمة المرور</label><input id="recoveryPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password"><button class="button button-primary" id="saveRecoveryPassword" type="button">حفظ كلمة المرور الجديدة</button></div>
-<div class="sync-panel" aria-live="polite">
-<h2>حالة خادم LOVA</h2>
-<p class="account-muted" id="apiStatus">جارٍ فحص واجهة API…</p>
-<p class="account-muted" id="apiCatalog">جارٍ فحص كتالوج التطبيقات…</p>
-</div>
+
 <div id="signedInPanel" hidden>
 <div class="account-user" id="userEmail"></div>
-<div class="sync-panel" id="userPreferences"><h2 class="account-section-title">الملف الشخصي والتفضيلات</h2><p class="account-muted">تُحفظ هذه البيانات ضمن ملف حسابك، وتُستعاد عند تسجيل الدخول من جهاز آخر.</p><label for="displayName">اسم العرض</label><input id="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="الاسم الذي يظهر داخل المنصة"><label for="preferredSpecialty">التخصص المفضل</label><select id="preferredSpecialty" style="width:100%;border:1px solid #ddd8cb;border-radius:7px;padding:13px;background:#fff;font:inherit"></select><div class="account-actions"><button class="button button-outline" id="saveUserPreferences" type="button">حفظ إعداداتي</button><span class="account-muted" id="userPreferencesStatus" role="status"></span></div></div>
-<div class="sync-panel"><h2>ملخص حسابك السحابي</h2><p class="account-muted" id="accountOverview">جارٍ تحميل حدود الحساب والمشاريع السحابية…</p></div>
-<div class="sync-panel" id="accountSecurity"><h2 class="account-section-title">الأمان وبيانات الدخول</h2><p class="account-muted">لا نعرض كلمة المرور الحالية ولا نخزنها داخل LOVA. تغيير البريد قد يتطلب تأكيد العنوان الجديد عبر رسالة من Supabase.</p><label for="newEmail">تغيير البريد الإلكتروني</label><input id="newEmail" type="email" maxlength="254" autocomplete="email" placeholder="البريد الإلكتروني الجديد"><button class="button button-outline" id="changeEmail" type="button">طلب تغيير البريد</button><p class="account-note" id="emailChangeStatus" role="status">سيبقى بريدك الحالي مستخدماً حتى إكمال التأكيد المطلوب.</p><label for="newPassword">كلمة مرور جديدة</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل"><label for="newPasswordConfirm">تأكيد كلمة المرور الجديدة</label><input id="newPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password"><button class="button button-outline" id="changePassword" type="button">تحديث كلمة المرور</button></div>
+<div class="sync-panel" id="userPreferences">
+<h2 class="account-section-title">البيانات الشخصية</h2>
+<label for="displayName">الاسم</label><input id="displayName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الكامل">
+<label for="phoneNumber">رقم الجوال</label><input id="phoneNumber" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="+963…">
+<div class="account-actions"><button class="button button-primary" id="saveUserPreferences" type="button">حفظ البيانات</button><span class="account-muted" id="userPreferencesStatus" role="status"></span></div>
+</div>
+<div class="sync-panel" id="accountSecurity">
+<h2 class="account-section-title">البريد وكلمة المرور</h2>
+<p class="account-muted">البريد الحالي: <strong id="userEmail" class="account-email"></strong></p>
+<label for="newEmail">بريد إلكتروني جديد</label><input id="newEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com">
+<button class="button button-outline" id="changeEmail" type="button">تحديث البريد</button>
+<p class="account-note" id="emailChangeStatus" role="status">قد يطلب منك تأكيد البريد الجديد قبل اعتماده.</p>
+<label for="newPassword">كلمة مرور جديدة</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل">
+<label for="newPasswordConfirm">تأكيد كلمة المرور</label><input id="newPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password">
+<button class="button button-outline" id="changePassword" type="button">حفظ كلمة المرور الجديدة</button>
+<p class="account-muted">لا تُعرض كلمة المرور ولا تُحفظ كنص داخل المنصة؛ يتولى Supabase Auth حمايتها.</p>
+</div>
 <div class="sync-panel" id="accountSync"><h2 class="account-section-title">المزامنة والأجهزة</h2><p class="account-muted" id="localCount">جارٍ فحص المشاريع المحلية…</p>
-<p class="sync-warning">تُرفع بيانات المشروع وملفاته الكبيرة إلى مخزن خاص بعد التحقق من الحساب. تبقى النسخ المحلية محفوظة؛ وعند تعارض تعديلين لا يتم استبدال أي نسخة تلقائياً، وتظهر النتيجة في حالة المزامنة.</p>
+<p class="account-muted">تبقى النسخ المحلية محفوظة. راجع التعارضات قبل اعتماد المزامنة.</p>
 <button class="button button-primary" id="syncProjects" type="button">مزامنة مشاريعي الآن</button>
 <button class="button button-outline" id="signOut" type="button">تسجيل الخروج من هذا الجهاز</button>
 </div></div>
 </section>
-<p class="account-muted">ملاحظة: قد يتطلب إنشاء الحساب تأكيد البريد الإلكتروني. إرسال رسالة التأكيد يعتمد على إعدادات البريد في مشروع Supabase؛ لم يتم إنشاء حساب نيابةً عنك.</p>
+
 </main>
 <script src="./storage.js"></script><script type="module">import("./account.js").catch(error=>{const target=document.getElementById("authStatus");if(target)target.textContent="تعذر تحميل مكتبة تسجيل الدخول من الشبكة الحالية. يمكنك متابعة مشاريعك المحلية، وستبقى محفوظة على هذا الجهاز. المزامنة تحتاج عودة الاتصال بخدمات الحسابات.";console.warn("LOVA cloud account module unavailable:",error);});</script>
 <script src="./pwa.js"></script>
