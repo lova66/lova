@@ -24,16 +24,16 @@
 <div id="recoveryPanel" class="sync-panel" hidden><h2>تعيين كلمة مرور جديدة</h2><label for="recoveryPassword">كلمة المرور الجديدة</label><input id="recoveryPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل"><label for="recoveryPasswordConfirm">تأكيد كلمة المرور</label><input id="recoveryPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password"><button class="button button-primary" id="saveRecoveryPassword" type="button">حفظ كلمة المرور الجديدة</button></div>
 
 <div id="signedInPanel" hidden>
-<div class="account-user" id="userEmail"></div>
+<div class="account-user"><span>البريد الحالي:</span> <strong id="userEmail" class="account-email"></strong></div>
 <div class="sync-panel" id="userPreferences">
 <h2 class="account-section-title">البيانات الشخصية</h2>
 <label for="displayName">الاسم</label><input id="displayName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الكامل">
-<label for="phoneNumber">رقم الجوال</label><input id="phoneNumber" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="+963…">
+<label for="phoneNumber">رقم الجوال</label><input id="phoneNumber" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="+963…"><p class="account-muted">للحفظ في ملفك فقط؛ لا يُستخدم للتحقق عبر الرسائل.</p>
 <div class="account-actions"><button class="button button-primary" id="saveUserPreferences" type="button">حفظ البيانات</button><span class="account-muted" id="userPreferencesStatus" role="status"></span></div>
 </div>
 <div class="sync-panel" id="accountSecurity">
 <h2 class="account-section-title">البريد وكلمة المرور</h2>
-<p class="account-muted">البريد الحالي: <strong id="userEmail" class="account-email"></strong></p>
+
 <label for="newEmail">بريد إلكتروني جديد</label><input id="newEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com">
 <button class="button button-outline" id="changeEmail" type="button">تحديث البريد</button>
 <p class="account-note" id="emailChangeStatus" role="status">قد يطلب منك تأكيد البريد الجديد قبل اعتماده.</p>
