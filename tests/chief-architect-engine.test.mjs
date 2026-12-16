@@ -1,7 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";
 import {createChiefArchitectPlan,addChiefWall,addChiefOpening,addChiefRoom,addChiefStair,addChiefCabinet,addChiefFixture,updateChiefRoof,updateChiefFinish,calculateChiefSchedules,validateChiefArchitectPlan,renderChiefArchitectPlanSvg,exportChiefArchitectJson} from "../chief-architect-engine.mjs";
 test("creates a validated residential plan with exterior walls and roof defaults",()=>{const p=createChiefArchitectPlan({width:8,length:10});assert.equal(p.walls.length,4);assert.equal(validateChiefArchitectPlan(p).valid,true);});
-test("adds interior partitions and hosted doors/windows with geometric validation",()=>{let p=createChiefArchitectPlan({width:8,length:10});p=addChiefWall(p,{id:"partition",x1:3,y1:0,x2:3,y2:5,thickness:.12});p=addChiefOpening(p,{id:"door-1",type:"door",wallId:"partition",offset:1,width:.9,height:2.1});p=addChiefOpening(p,{id:"window-1",type:"window",wallId:"wall-north",offset:2,width:1.5,height:1.2,sillHeight:.9});assert.equal(p.openings.length,2);assert.throws(()=>addChiefOpening(p,{type:"door",wallId:"partition",offset:4.5,width:1,height:2}),/fit within/);assert.throws(()=>addChiefOpening(p,{type:"window",wallId:"missing",offset:0,width:1,height:1}),/Host wall/);});
+test("adds interior partitions and hosted doors/windows with geometric validation",()=>{let p=createChiefArchitectPlan({width:8,length:10});p=addChiefWall(p,{id:"partition",x1:3,y1:0,x2:3,y2:5,thickness:.12});p=addChiefOpening(p,{id:"door-1",type:"door",wallId:"partition",offset:1,width:.9,height:2.1});p=addChiefOpening(p,{id:"window-1",type:"window",wallId:"wall-north",offset:2,width:1.5,height:1.2,sillHeight:.9});assert.equal(p.openings.length,2);assert.throws(()=>addChiefOpening(p,{type:"door",wallId:"partition",offset:4.5,width:1,height:2}),/fit within/);assert.throws(()=>addChiefOpening(p,{type:"window",wallId:"missing",offset:0,width:1,height:1}),/Host wall/);assert.throws(()=>addChiefOpening(p,{type:"window",wallId:"wall-north",offset:1,width:1,height:2.5,sillHeight:.6}),/sill elevation/);assert.throws(()=>addChiefOpening(p,{type:"window",wallId:"wall-north",offset:1,width:1,height:1,sillHeight:-.1}),/sill elevation/);});
 test("adds room schedule, computes areas and net wall areas after openings",()=>{let p=createChiefArchitectPlan({width:8,length:10});p=addChiefRoom(p,{name:"Living",x:.2,y:.2,width:4,length:4});p=addChiefOpening(p,{type:"window",wallId:"wall-north",offset:2,width:1.5,height:1.2});const q=calculateChiefSchedules(p);assert.equal(q.floorArea,16);assert.ok(Math.abs(q.openingArea-1.8)<1e-9);assert.ok(q.netWallArea<q.grossWallArea);assert.equal(q.rooms[0].perimeter,16);});
 test("roof settings validate pitch and overhang",()=>{const p=createChiefArchitectPlan();const n=updateChiefRoof(p,{type:"hip",pitch:35,overhang:.6});assert.equal(n.roof.type,"hip");assert.throws(()=>updateChiefRoof(p,{type:"hip",pitch:80,overhang:.6}),/Roof type/);});
 test("renders a safe editable plan preview and exports project JSON",()=>{let p=createChiefArchitectPlan();p=addChiefRoom(p,{name:"Living & Dining",x:.2,y:.2,width:4,length:5});p=addChiefOpening(p,{type:"door",wallId:"wall-west",offset:2,width:.9,height:2.1});const svg=renderChiefArchitectPlanSvg(p);assert.match(svg,/<svg/);assert.match(svg,/Living &amp; Dining/);assert.match(svg,/window|door/);assert.match(exportChiefArchitectJson(p),/"lova.chief-architect"/);});
@@ -29,4 +29,20 @@ test("sanitizes untrusted room and wall colors before inserting SVG attributes",
  assert.doesNotMatch(svg,/<script>|onerror=|onload=/i);
  assert.match(svg,/fill="#d8c8ad"/);
  assert.match(svg,/stroke="#73776d"/);
+});
+
+
+test("rejects overlapping wall openings, allows touching edges, and validates imported plans",()=>{
+ let p=createChiefArchitectPlan({width:8,length:10});
+ p=addChiefOpening(p,{id:"window-a",type:"window",wallId:"wall-north",offset:1,width:1.5,height:1.2,sillHeight:.9});
+ const before=structuredClone(p);
+ assert.throws(()=>addChiefOpening(p,{id:"window-b",type:"window",wallId:"wall-north",offset:2,width:1,height:1,sillHeight:.9}),/cannot overlap/i);
+ assert.deepEqual(p,before);
+ const touching=addChiefOpening(p,{id:"window-c",type:"window",wallId:"wall-north",offset:2.5,width:1,height:1,sillHeight:.9});
+ assert.equal(validateChiefArchitectPlan(touching).valid,true);
+ const imported=structuredClone(touching);
+ imported.openings.push({...imported.openings[0],id:"window-imported",offset:1.2});
+ const validation=validateChiefArchitectPlan(imported);
+ assert.equal(validation.valid,false);
+ assert.match(validation.errors.join(" "),/cannot overlap/i);
 });
