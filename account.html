@@ -18,9 +18,10 @@
 <form id="authForm">
 <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
 <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="8 أحرف على الأقل">
-<div class="account-actions"><button class="button button-primary" id="signIn" type="button">تسجيل الدخول</button><button class="button button-outline" id="signUp" type="button">إنشاء حساب</button></div>
+<div class="account-actions"><button class="button button-primary" id="signIn" type="button">تسجيل الدخول</button><button class="button button-outline" id="signUp" type="button">إنشاء حساب</button><button class="button button-outline" id="resetPassword" type="button">نسيت كلمة المرور؟</button></div>
 </form>
 <div id="authStatus" class="account-status" role="status">جارٍ الاتصال بخدمة الحسابات…</div>
+<div id="recoveryPanel" class="sync-panel" hidden><h2>تعيين كلمة مرور جديدة</h2><label for="recoveryPassword">كلمة المرور الجديدة</label><input id="recoveryPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل"><label for="recoveryPasswordConfirm">تأكيد كلمة المرور</label><input id="recoveryPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password"><button class="button button-primary" id="saveRecoveryPassword" type="button">حفظ كلمة المرور الجديدة</button></div>
 <div class="sync-panel" aria-live="polite">
 <h2>حالة خادم LOVA</h2>
 <p class="account-muted" id="apiStatus">جارٍ فحص واجهة API…</p>
@@ -29,6 +30,7 @@
 <div id="signedInPanel" hidden>
 <div class="account-user" id="userEmail"></div>
 <div class="sync-panel"><h2>ملخص حسابك السحابي</h2><p class="account-muted" id="accountOverview">جارٍ تحميل حدود الحساب والمشاريع السحابية…</p></div>
+<div class="sync-panel"><h2>إعدادات الأمان</h2><p class="account-muted">يمكنك تغيير كلمة المرور بعد تسجيل الدخول. لا نعرض كلمة المرور الحالية ولا نخزنها داخل LOVA.</p><label for="newPassword">كلمة مرور جديدة</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل"><label for="newPasswordConfirm">تأكيد كلمة المرور الجديدة</label><input id="newPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password"><button class="button button-outline" id="changePassword" type="button">تحديث كلمة المرور</button></div>
 <div class="sync-panel"><h2>مزامنة مشاريعك بين الأجهزة</h2><p class="account-muted" id="localCount">جارٍ فحص المشاريع المحلية…</p>
 <p class="sync-warning">تُرفع بيانات المشروع وملفاته الكبيرة إلى مخزن خاص بعد التحقق من الحساب. تبقى النسخ المحلية محفوظة؛ وعند تعارض تعديلين لا يتم استبدال أي نسخة تلقائياً، وتظهر النتيجة في حالة المزامنة.</p>
 <button class="button button-primary" id="syncProjects" type="button">مزامنة مشاريعي الآن</button>
