@@ -1,4 +1,4 @@
-const CACHE_NAME = "lova-offline-shell-v10";
+const CACHE_NAME = "lova-offline-shell-v11";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -25,7 +25,10 @@ const CORE_SHELL = [
   "./offline-catalog.mjs",
   "./manifest.webmanifest",
   "./pwa.js",
-  "./lova-icon.svg"
+  "./lova-icon.svg",
+  "./monitor/",
+  "./monitor/index.html",
+  "./monitor/monitor.js"
 ];
 const OPTIONAL_SHELL = [
   "./vendor/supabase.js"
@@ -57,8 +60,8 @@ async function refreshRequest(request) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Keep the essential app shell installable even when an optional asset is
-    // temporarily unreachable on a slow or filtered connection.
+    // Keep the essential app shell, including the independent monitoring
+    // interface, available from this device during a temporary origin outage.
     const coreResults = await Promise.all(CORE_SHELL.map(asset => cacheOne(cache, asset)));
     if (!coreResults.every(Boolean)) {
       throw new Error("تعذر تخزين ملفات LOVA الأساسية؛ ستتم إعادة محاولة التثبيت عند توفر الاتصال.");
@@ -80,7 +83,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  // Never cache cross-origin responses, including authentication and database APIs.
+  // Never cache cross-origin responses, especially authentication, database,
+  // upload, delete, or other user-specific API traffic.
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
