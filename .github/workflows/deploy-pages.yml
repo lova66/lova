@@ -41,6 +41,8 @@ jobs:
           node --check owner.js
           node --check owner-workspace.js
           node --check workspace.js
+          node --input-type=module --check < cloud-projects.mjs
+          node --input-type=module --check < media-client.mjs
           node --check owner-preview-guard.js
           node --check owner-workspace.js
           node --check audit.js
