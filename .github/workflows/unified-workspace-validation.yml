@@ -21,5 +21,7 @@ jobs:
           node --input-type=module --check < owner-workspace.js
           node --input-type=module --check < owner-preview-guard.js
           node --check workspace.js
+          node --input-type=module --check < cloud-projects.mjs
+          node --input-type=module --check < media-client.mjs
       - name: Workspace contract tests
         run: node --test tests/workspace-contract.test.mjs

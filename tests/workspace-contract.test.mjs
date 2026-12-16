@@ -71,3 +71,26 @@ test("workspace activity center stores a bounded local activity log", () => {
   assert.match(js, /entries\.slice\(0,30\)/);
   assert.match(js, /function renderActivity/);
 });
+
+
+test("workspace supports authenticated cloud save and restore", () => {
+  const workspace = read("workspace.js");
+  const cloud = read("cloud-projects.mjs");
+  const app = read("app.js");
+  assert.match(workspace, /saveCloudProject/);
+  assert.match(workspace, /getCloudProject/);
+  assert.match(workspace, /حُفظ محلياً وسحابياً/);
+  assert.match(cloud, /\.from\("lova_projects"\)/);
+  assert.match(cloud, /user_id: session\.user\.id/);
+  assert.match(cloud, /workspace_state:/);
+  assert.match(cloud, /uploadMedia\(file, session\)/);
+  assert.match(cloud, /deleteMedia\(file\)/);
+  assert.match(cloud, /readProjectFile/);
+  assert.match(cloud, /export async function deleteCloudProject/);
+  assert.match(cloud, /filePath\.startsWith\(prefix\)/);
+  assert.match(cloud, /\.eq\("user_id", session\.user\.id\)/);
+  assert.match(app, /listCloudProjects/);
+  assert.match(app, /deleteCloudProject/);
+  assert.match(app, /حذف المشروع وملفه السحابي/);
+  assert.match(app, /محفوظ سحابياً/);
+});
