@@ -19,7 +19,7 @@ if(params.get("owner")!=="1"){document.body.classList.remove("owner-preview-pend
    if(levelError||level.currentLevel!=="aal2"){location.replace("./owner.html");return;}
   }
   const prefs=(()=>{try{return JSON.parse(localStorage.getItem("lova.owner.workspace.settings")||"{}")}catch{return {}}})();}
-  if(!params.has("specialty")&&prefs.defaultSpecialty)params.set("specialty",prefs.defaultSpecialty);
+  if(!params.has("specialty")&&prefs.defaultSpecialty){params.set("specialty",prefs.defaultSpecialty);history.replaceState(null,"",location.pathname+"?"+params.toString());}
   document.body.classList.remove("owner-preview-pending");
   window.LOVA_OWNER_PREVIEW={authorized:true,settings:prefs,newProject:params.get("new")==="1"};
   document.getElementById("ownerModeBanner")?.removeAttribute("hidden");
