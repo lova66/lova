@@ -30,6 +30,7 @@ test("2D frame solver calculates cantilever reactions and downward deflection",(
  assert.ok(tip.dyMm<0);
  assert.ok(tip.rotationRad<0);
  assert.ok(Math.abs(result.equilibriumResidualKN.y)<1e-8);
+ assert.ok(Math.abs(result.equilibriumResidualKN.momentKNm)<1e-8);
  assert.ok(Math.abs(result.memberEndForces[0].momentStartKNm-40)<1e-8);
 });
 test("2D frame solver handles a simply supported beam with uniform distributed load",()=>{
@@ -38,6 +39,9 @@ test("2D frame solver handles a simply supported beam with uniform distributed l
  assert.ok(Math.abs(result.reactions.find(item=>item.nodeId==="A").ryKN-30)<1e-8);
  assert.ok(Math.abs(result.reactions.find(item=>item.nodeId==="B").ryKN-30)<1e-8);
  assert.ok(Math.abs(result.equilibriumResidualKN.y)<1e-8);
+ assert.ok(Math.abs(result.equilibriumResidualKN.momentKNm)<1e-8);
+ assert.ok(Math.abs(result.memberEndForces[0].momentStartKNm)<1e-8);
+ assert.ok(Math.abs(result.memberEndForces[0].momentEndKNm)<1e-8);
  assert.ok(result.memberEndForces.every(item=>Object.values(item).filter(value=>typeof value==="number").every(Number.isFinite)));
 });
 test("2D frame solver rejects unstable and malformed frame models",()=>{
