@@ -15,7 +15,7 @@ test("audit center exposes checks and report export without destructive controls
   assert.match(html, /id="runAudit"/);
   assert.match(html, /id="exportReport"/);
   assert.match(script, /checkAsset/);
-  assert.match(script, /checkStorage/);
+  assert.match(script, /checkStorage/);\n  assert.match(script, /checkSupabase/);\n  assert.match(script, /lova_specializations/);\n  assert.match(script, /auth\\/v1\\/settings/);\n  assert.match(script, /health\\/ready/);
   assert.match(script, /checkOffline/);
   assert.match(script, /checkRuntime/);
   assert.match(script, /application\/json/);
