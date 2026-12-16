@@ -161,44 +161,33 @@ async function saveStorageSettings(){
 }
 
 function renderImageKitUsage(data){
-  const used=Number(data.storage_used_bytes||0),quota=Number(data.storage_quota_bytes||0),remaining=Number(data.storage_remaining_bytes||0);
-  imageKitQuotaBytes=quota>0?quota:imageKitQuotaBytes;
-  if(imageKitProviderBaselineBytes===null){imageKitProviderBaselineBytes=used;}
-  else if(imageKitPendingDeltaBytes>0&&used>=imageKitProviderBaselineBytes+imageKitPendingDeltaBytes){imageKitProviderBaselineBytes=used;imageKitPendingDeltaBytes=0;}
-  else if(imageKitPendingDeltaBytes<0&&used<=imageKitProviderBaselineBytes+imageKitPendingDeltaBytes){imageKitProviderBaselineBytes=used;imageKitPendingDeltaBytes=0;}
-  else if(imageKitPendingDeltaBytes===0){imageKitProviderBaselineBytes=used;}
-  imageKitConfirmedBytes=Math.max(0,imageKitProviderBaselineBytes+imageKitPendingDeltaBytes);
-  const displayRemaining=Math.max(0,imageKitQuotaBytes-imageKitConfirmedBytes);
-  const percent=imageKitQuotaBytes>0?Math.min(100,imageKitConfirmedBytes/imageKitQuotaBytes*100):0;
+  const providers=Array.isArray(data.providers)?data.providers:[];
+  const tigris=providers.find(p=>p.id==="tigris");
+  const yeap=providers.find(p=>p.id==="yeap");
+  const statusText=p=>!p?"غير معروف":p.status==="not_configured"?"غير مهيأ":p.status==="credentials_present_connection_not_yet_verified"?"المفاتيح موجودة — الاتصال لم يُختبر":"غير معروف";
+  $("imageKitUsed").textContent=statusText(tigris);
+  $("imageKitQuota").textContent=statusText(yeap);
+  $("imageKitRemaining").textContent="الملفات القديمة محفوظة";
+  $("imageKitBandwidth").textContent="الحفظ المحلي فعّال";
+  $("imageKitMeter").style.width=(tigris?.configured&&yeap?.configured?"50":"0")+"%";
+  $("imageKitPercent").textContent="لا تُعلن أي خدمة عاملة قبل اختبار رفع وقراءة وحذف حقيقي.";
+  $("imageKitUpdated").textContent=new Date(data.generated_at||Date.now()).toLocaleTimeString("ar");
+  $("imageKitStatus").className=providers.every(p=>p.configured)?"owner-warning":"owner-good";
+  $("imageKitStatus").textContent="Tigris: "+statusText(tigris)+" • Yeap: "+statusText(yeap);
+  $("imageKitConfirmedUsed").textContent="غير مقاس";
+  $("imageKitTickState").textContent="تقرير اتصال";
+  $("imageKitLastDelta").textContent="لا توجد عمليات اختبار";
+  $("imageKitLastDeltaType").textContent="لم يتم تنفيذ رفع تجريبي";
+  $("imageKitRealtimeStatus").textContent=data.note||"حالة الإعداد لا تعني نجاح الاتصال الفعلي.";
   imageKitLastSampleAt=Date.now();
-  $("imageKitUsed").textContent=bytes(imageKitConfirmedBytes);
-  $("imageKitConfirmedUsed").textContent=bytes(imageKitConfirmedBytes);
-  $("imageKitQuota").textContent=bytes(imageKitQuotaBytes);
-  $("imageKitRemaining").textContent=bytes(displayRemaining);
-  $("imageKitBandwidth").textContent=bytes(data.bandwidth_used_bytes||0);
-  $("imageKitMeter").style.width=percent.toFixed(2)+"%";
-  $("imageKitPercent").textContent=percent.toFixed(2)+"% من حصة التخزين";
-  $("imageKitUpdated").textContent=new Date(data.generated_at).toLocaleTimeString("ar");
-  $("imageKitStatus").className=percent>=90?"owner-warning":"owner-good";
-  $("imageKitStatus").textContent="تم تحديث قراءة ImageKit للفترة "+data.period_start+" إلى "+data.period_end_exclusive+"."; 
   renderImageKitCounter();
 }
 async function refreshImageKitUsage(){
   const {data:{session}}=await supabase.auth.getSession();
   if(!session)return;
-  const response=await fetch(API+"/api/v1/owner/imagekit-usage",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+  const response=await fetch(API+"/api/v1/storage/status",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok){
-    const messages={
-      imagekit_usage_key_not_configured:"أضف IMAGEKIT_USAGE_PRIVATE_KEY إلى أسرار Supabase بمفتاح ImageKit محدود يملك صلاحية Usage Analytics للقراءة.",
-      imagekit_auth_invalid:"رفض ImageKit المفتاح الخاص. تحقق من المفتاح المحفوظ في أسرار Supabase.",
-      imagekit_usage_permission_required:"مفتاح ImageKit لا يملك صلاحية قراءة Usage Analytics. يلزم مفتاح بصلاحية Account management → Usage analytics → Read.",
-      imagekit_rate_limited:"ImageKit حدّ مؤقتاً من طلبات قراءة الاستخدام. ستتم إعادة المحاولة في التحديث التالي.",
-      imagekit_usage_invalid_response:"أعاد ImageKit بيانات استخدام غير صالحة؛ لم يتم تحديث العداد.",
-      imagekit_usage_unavailable:"خدمة قراءة استخدام ImageKit غير متاحة حالياً."
-    };
-    throw new Error(data.message||messages[data.error]||"تعذر قراءة استخدام ImageKit.");
-  }
+  if(!response.ok)throw new Error(data.error||"تعذر قراءة تقرير مزودي التخزين.");
   renderImageKitUsage(data);
 }
 
