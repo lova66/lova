@@ -276,10 +276,10 @@ async function ownerDashboard(req: Request) {
 
 
 async function ownerImageKitUsage(origin: string) {
-  const usagePrivateKey = Deno.env.get("IMAGEKIT_USAGE_PRIVATE_KEY");
+  const usagePrivateKey = Deno.env.get("IMAGEKIT_USAGE_PRIVATE_KEY")?.trim();
   if (!usagePrivateKey) return respond({
     error: "imagekit_usage_key_not_configured",
-    message: "Configure a separate ImageKit restricted key with Account management > Usage analytics > Read."
+    message: "Add the restricted ImageKit private key as IMAGEKIT_USAGE_PRIVATE_KEY. Grant Media Management > Read."
   }, 503, origin);
   const now = new Date();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -293,21 +293,39 @@ async function ownerImageKitUsage(origin: string) {
       signal: AbortSignal.timeout(7000), cache: "no-store"
     });
     if (!response.ok) {
+      const providerRequestId = response.headers.get("x-ik-requestId");
+      const providerBody = await response.text().catch(() => "");
+      let providerMessage = "";
+      try {
+        const parsed = JSON.parse(providerBody);
+        providerMessage = [parsed.message, parsed.help, parsed.error]
+          .find((value) => typeof value === "string" && value.trim()) ?? "";
+      } catch {
+        providerMessage = providerBody;
+      }
+      // Keep diagnostics useful while preventing a provider response from echoing the secret.
+      providerMessage = String(providerMessage)
+        .replaceAll(usagePrivateKey, "[redacted]")
+        .replace(/[\r\n\t]+/g, " ")
+        .slice(0, 240);
       const code = response.status === 401 ? "imagekit_auth_invalid"
         : response.status === 403 ? "imagekit_usage_permission_required"
         : response.status === 429 ? "imagekit_rate_limited" : "imagekit_usage_unavailable";
       const message = response.status === 401
-        ? "ImageKit rejected the configured private key."
+        ? "ImageKit rejected the configured private key. Confirm IMAGEKIT_USAGE_PRIVATE_KEY contains the restricted private key."
         : response.status === 403
-          ? "The configured ImageKit key does not have permission to read account usage analytics."
+          ? "ImageKit denied this request. Confirm the same restricted key has Media Management > Read permission and is active."
           : response.status === 429
             ? "ImageKit usage API rate limit reached; retry later."
             : "ImageKit account usage could not be retrieved.";
-      const providerRequestId = response.headers.get("x-ik-requestId");
-      console.error("[LOVA ImageKit usage]", { status: response.status, code, requestId: providerRequestId });
+      console.error("[LOVA ImageKit usage]", {
+        status: response.status, code, requestId: providerRequestId,
+        providerMessage: providerMessage || null
+      });
       return respond({
         error: code, message, provider_status: response.status,
-        provider_request_id: providerRequestId || null
+        provider_request_id: providerRequestId || null,
+        provider_message: providerMessage || null
       }, response.status === 429 ? 503 : response.status === 403 ? 403 : 502, origin);
     }
     const usage = await response.json();
@@ -322,7 +340,12 @@ async function ownerImageKitUsage(origin: string) {
       generated_at: new Date().toISOString(),
       provider_analytics_note: "ImageKit usage analytics may be delayed by a few hours."
     }, 200, origin);
-  } catch { return respond({ error: "imagekit_usage_unavailable" }, 503, origin); }
+  } catch (error) {
+    console.error("[LOVA ImageKit usage] request failed", {
+      errorName: error instanceof Error ? error.name : "unknown"
+    });
+    return respond({ error: "imagekit_usage_unavailable" }, 503, origin);
+  }
 }
 
 async function imagekitUploadAuth(req: Request, origin: string) {

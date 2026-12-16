@@ -126,7 +126,10 @@ test("ImageKit usage permission errors are explained without exposing secrets", 
   const owner = read("owner.js");
   assert.match(edge, /IMAGEKIT_USAGE_PRIVATE_KEY/);
   assert.match(edge, /imagekit_usage_permission_required/);
-  assert.match(edge, /does not have permission to read account usage analytics/);
+  assert.match(edge, /Media Management > Read/);
+  assert.match(edge, /provider_message/);
+  assert.match(edge, /providerMessage/);
+  assert.match(edge, /replaceAll\(usagePrivateKey, "\[redacted\]"\)/);
   assert.match(edge, /provider_request_id/);
   assert.match(owner, /Usage Analytics/);
   assert.match(owner, /IMAGEKIT_USAGE_PRIVATE_KEY/);
