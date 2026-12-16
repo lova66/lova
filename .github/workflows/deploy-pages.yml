@@ -23,6 +23,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Bundle Supabase SDK locally for same-origin access
+        run: |
+          npm install --prefix /tmp/lova-sdk-build --no-save --no-audit --no-fund @supabase/supabase-js@2.90.1 esbuild
+          mkdir -p "$GITHUB_WORKSPACE/vendor"
+          cd /tmp/lova-sdk-build
+          ./node_modules/.bin/esbuild @supabase/supabase-js --bundle --format=esm --platform=browser --target=es2020 --outfile="$GITHUB_WORKSPACE/vendor/supabase.js"
       - name: Validate JavaScript syntax
         run: |
           node --check storage.js
