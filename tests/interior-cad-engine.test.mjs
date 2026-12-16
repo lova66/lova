@@ -21,3 +21,14 @@ test("interior CAD rejects unsafe SVG colors and keeps failed edits atomic",()=>
  assert.deepEqual(valid,snapshot);
  assert.doesNotMatch(renderInteriorCadSvg(valid),/<script>/i);
 });
+
+test("interior CAD entity creation is atomic when document validation fails",()=>{
+ const doc=createInteriorCadDocument();
+ const before=structuredClone(doc);
+ assert.throws(()=>addInteriorCadEntity(doc,{id:"bad-type",type:"ellipse",layer:"furniture",x:1,y:1,width:1,height:1}),/Unsupported entity type/i);
+ assert.deepEqual(doc,before);
+ assert.throws(()=>addInteriorCadEntity(doc,{id:"negative-size",type:"rect",layer:"furniture",x:1,y:1,width:-1,height:1}),/dimensions cannot be negative/i);
+ assert.deepEqual(doc,before);
+ assert.throws(()=>addInteriorCadEntity(doc,{id:"bad-polyline",type:"polyline",layer:"furniture",x:1,y:1,points:[{x:0,y:0}]}),/Invalid polyline points/i);
+ assert.deepEqual(doc,before);
+});
