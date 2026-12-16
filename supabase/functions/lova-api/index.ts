@@ -293,7 +293,19 @@ async function ownerImageKitUsage(origin: string) {
       const code = response.status === 401 ? "imagekit_auth_invalid"
         : response.status === 403 ? "imagekit_usage_permission_required"
         : response.status === 429 ? "imagekit_rate_limited" : "imagekit_usage_unavailable";
-      return respond({ error: code, provider_status: response.status }, response.status === 429 ? 503 : 502, origin);
+      const message = response.status === 401
+        ? "ImageKit rejected the configured private key."
+        : response.status === 403
+          ? "The configured ImageKit key does not have permission to read account usage analytics."
+          : response.status === 429
+            ? "ImageKit usage API rate limit reached; retry later."
+            : "ImageKit account usage could not be retrieved.";
+      const providerRequestId = response.headers.get("x-ik-requestId");
+      console.error("[LOVA ImageKit usage]", { status: response.status, code, requestId: providerRequestId });
+      return respond({
+        error: code, message, provider_status: response.status,
+        provider_request_id: providerRequestId || null
+      }, response.status === 429 ? 503 : response.status === 403 ? 403 : 502, origin);
     }
     const usage = await response.json();
     const storage = Number(usage.mediaLibraryStorageBytes);
