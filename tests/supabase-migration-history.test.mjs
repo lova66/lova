@@ -23,7 +23,8 @@ const expected = [
   "20261214070331_raise_free_project_file_limit_to_50mb.sql",
   "20261214153656_grant_anon_execute_lova_owner_check.sql",
   "20261216000038_revoke_anon_lova_owner_check.sql",
-  "20261216001048_split_public_catalog_rls_from_owner_check.sql"
+  "20261216001048_split_public_catalog_rls_from_owner_check.sql",
+  "20261216011002_revoke_unsafe_authenticated_table_privileges.sql"
 ].sort();
 
 test("repository migration filenames exactly match the recorded Supabase history", async () => {
