@@ -87,7 +87,7 @@ test("workspace supports authenticated Supabase Storage save and restore", () =>
   assert.match(cloud, /deleteMedia\(file\)/);
   assert.match(cloud, /readProjectFile/);
   assert.match(cloud, /export async function deleteCloudProject/);
-  assert.match(cloud, /filePath\.startsWith\(prefix\)/);
+  assert.match(cloud, /storageKey\.startsWith\(prefix\)/);
   assert.match(cloud, /\.eq\("user_id", session\.user\.id\)/);
   assert.match(app, /listCloudProjects/);
   assert.match(app, /deleteCloudProject/);
