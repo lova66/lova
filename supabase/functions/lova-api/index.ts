@@ -317,7 +317,8 @@ Deno.serve(async (req: Request) => {
   const route = suffix.replace(/\/$/, "") || "/";
   if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
-  if (req.method === "GET" && route === "/api/v1/storage/status") return storageProviderReport(req, origin);\n  if (req.method === "GET" && route === "/api/v1/system")
+  if (req.method === "GET" && route === "/api/v1/storage/status") return storageProviderReport(req, origin);
+  if (req.method === "GET" && route === "/api/v1/system")
     return respond({ name: "LOVA", architecture: "supabase-edge-api", services: { api: "online", catalog: "online", auth: "available", desktop_runtime: "not_provisioned" }, compute: { desktop_pool_configured: false }, note: "Serverless API only; no persistent desktop applications or long-running workers." }, 200, origin);
   if (req.method === "GET" && route === "/api/v1/apps")
     return respond({ items: apps, generated_at: new Date().toISOString() }, 200, origin);
