@@ -25,6 +25,8 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /owner\/access-check/);
   assert.match(js, /textContent/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
+  assert.match(html, /إجمالي المساحة المستخدمة المؤكدة/);
+  assert.match(html, /آخر تغيير مؤكد/);
   assert.match(js, /startStoragePolling\(\)/);
   assert.match(js, /updateAccountQuotaMeter\(\)/);
   assert.ok(html.includes('id="accountQuotaTotal"'));
@@ -75,8 +77,9 @@ test("owner storage access keeps owner membership checks without requiring AAL2"
 test("owner storage counter ticks every second and accepts confirmed ImageKit deltas only", () => {
   const html = read("owner.html");
   const js = read("owner.js");
-  for (const id of ["imageKitConfirmedUsed","imageKitLastDelta","imageKitSampleAge","imageKitTickState","imageKitRealtimeStatus","imageKitLastEvent"]) assert.ok(html.includes(`id="${id}"`), "missing live counter field " + id);
-  assert.match(js, /setInterval\(renderStorageSecondTick,1000\)/);
+  for (const id of ["imageKitConfirmedUsed","imageKitLastDelta","imageKitTickState","imageKitRealtimeStatus","imageKitLastEvent"]) assert.ok(html.includes(`id="${id}"`), "missing live counter field " + id);
+  assert.match(js, /function renderImageKitCounter/);
+  assert.doesNotMatch(js, /imageKitSampleAge|renderStorageSecondTick/);
   assert.match(js, /lova:imagekit-storage-change/);
   assert.match(js, /detail\.confirmed!==true/);
   assert.match(js, /imageKitPendingDeltaBytes\+=delta/);
