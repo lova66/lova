@@ -33,9 +33,10 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t files < <(git ls-files '*.js' '*.mjs')
-          printf 'Checking %s JavaScript files\n' "${#files[@]}"
+          printf 'Checking %s JavaScript files\\n' "${#files[@]}"
           for file in "${files[@]}"; do
-            node --input-type=module --check < "$file"
+            printf 'Checking %s\\n' "$file"
+            node --check "$file"
           done
       - name: Run all repository contract and unit tests
         run: node --test tests/*.test.mjs
