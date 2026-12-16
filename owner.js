@@ -11,7 +11,6 @@ let lastDashboard = null;
 let userDirectory = [];
 let accountQuotaTotals = null;
 let storagePollTimer = null;
-let storageTickTimer = null;
 let storagePollBusy = false;
 let imageKitConfirmedBytes = null;
 let imageKitQuotaBytes = 3000000000;
@@ -181,7 +180,8 @@ function renderImageKitUsage(data){
   $("imageKitPercent").textContent=percent.toFixed(2)+"% من حصة التخزين";
   $("imageKitUpdated").textContent=new Date(data.generated_at).toLocaleTimeString("ar");
   $("imageKitStatus").className=percent>=90?"owner-warning":"owner-good";
-  $("imageKitStatus").textContent="● تم جلب القياس من ImageKit • الفترة "+data.period_start+" إلى "+data.period_end_exclusive+" (النهاية غير مشمولة).";
+  $("imageKitStatus").textContent="تم تحديث قراءة ImageKit للفترة "+data.period_start+" إلى "+data.period_end_exclusive+"."; 
+  renderImageKitCounter();
 }
 async function refreshImageKitUsage(){
   const {data:{session}}=await supabase.auth.getSession();
@@ -208,16 +208,11 @@ async function refreshLiveStorage(){
   }catch(error){$("storageLiveStatus").textContent="تعذر تحديث Supabase. "+(error.message||"");$("imageKitStatus").textContent="تعذر تحديث ImageKit؛ ستتم المحاولة مجدداً.";}
   finally{storagePollBusy=false;}
 }
-function renderStorageSecondTick(){
-  const age=imageKitLastSampleAt===null?null:Math.max(0,Math.floor((Date.now()-imageKitLastSampleAt)/1000));
-  $("imageKitSampleAge").textContent=age===null?"—":fmt(age)+" ث";
-  $("imageKitTickState").textContent=age===null?"بانتظار القياس":age<=15?"القياس حديث":"القياس يحتاج تحديثاً";
-  $("imageKitTickState").style.background=age!==null&&age<=15?"#eef2e8":"#fff2e5";
-  if(imageKitLastDeltaBytes!==null){
-    $("imageKitLastDelta").textContent=(imageKitLastDeltaBytes>0?"+":"")+bytes(Math.abs(imageKitLastDeltaBytes));
-    $("imageKitLastDeltaType").textContent=imageKitLastDeltaBytes>0?"زيادة مؤكدة":imageKitLastDeltaBytes<0?"نقص مؤكد":"لا تغير بالحجم";
-  }
-  if(imageKitLastEventAt)$("imageKitLastEvent").textContent=new Date(imageKitLastEventAt).toLocaleTimeString("ar");
+function renderImageKitCounter(){
+  $("imageKitTickState").textContent=imageKitLastSampleAt?"تحديث دوري من ImageKit":"بانتظار القراءة";
+  $("imageKitLastDelta").textContent=imageKitLastDeltaBytes===null?"—":(imageKitLastDeltaBytes>0?"+":"−")+bytes(Math.abs(imageKitLastDeltaBytes));
+  $("imageKitLastDeltaType").textContent=imageKitLastDeltaBytes===null?"لم تسجل عملية مؤكدة بعد":imageKitLastDeltaBytes>0?"زيادة بعد رفع مؤكد":imageKitLastDeltaBytes<0?"انخفاض بعد حذف مؤكد":"اكتملت العملية دون تغير بالحجم";
+  $("imageKitLastEvent").textContent=imageKitLastEventAt?new Date(imageKitLastEventAt).toLocaleTimeString("ar"):"لا توجد عملية منذ فتح اللوحة";
 }
 function acceptConfirmedImageKitChange(event){
   const detail=event?.detail||{};
@@ -234,18 +229,16 @@ function acceptConfirmedImageKitChange(event){
   const pct=Math.min(100,imageKitConfirmedBytes/imageKitQuotaBytes*100);
   $("imageKitMeter").style.width=pct.toFixed(2)+"%";
   $("imageKitPercent").textContent=pct.toFixed(2)+"% من حصة التخزين (تغييرات LOVA المؤكدة)";
-  $("imageKitRealtimeStatus").textContent="تم تسجيل تغير مؤكد من عملية LOVA. تتم مطابقة الإجمالي مع قراءة ImageKit التالية.";
-  renderStorageSecondTick();
+  $("imageKitRealtimeStatus").textContent="تم تسجيل التغير فور تأكيد عملية LOVA، وسيُطابق مع قراءة ImageKit التالية.";
+  renderImageKitCounter();
 }
 window.addEventListener("lova:imagekit-storage-change",acceptConfirmedImageKitChange);
 window.addEventListener("storage",event=>{if(event.key!=="lova.imagekit.storage-change"||!event.newValue)return;try{acceptConfirmedImageKitChange({detail:JSON.parse(event.newValue)})}catch{}});
 function startStoragePolling(){
   if(storagePollTimer)clearInterval(storagePollTimer);
-  if(storageTickTimer)clearInterval(storageTickTimer);
   storagePollTimer=setInterval(refreshLiveStorage,15000);
-  storageTickTimer=setInterval(renderStorageSecondTick,1000);
-  renderStorageSecondTick();
-  $("storageLiveStatus").textContent="● عرض العداد كل ثانية • مزامنة المصدر كل 15 ثانية";
+  renderImageKitCounter();
+  $("storageLiveStatus").textContent="تحديث بيانات التخزين تلقائياً كل 15 ثانية؛ والعمليات المؤكدة تظهر فوراً.";
 }
 const MONITOR_BASE=API;
 function monitorLog(message,kind="info"){
