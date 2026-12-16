@@ -52,20 +52,7 @@ jobs:
             -H "Access-Control-Request-Method: POST" \
             -H "Access-Control-Request-Headers: authorization,apikey,content-type" \
             "$BASE/api/v1/media/auth"
-          grep -Eiq '^access-control-allow-origin: https://lova66\.github\.io\r?        run: |
-          code=$(curl --silent --output /tmp/auth.json --write-out "%{http_code}" "$BASE/api/v1/auth/me")
-          test "$code" = "401"
-          overview_code=$(curl --silent --output /tmp/overview.json --write-out "%{http_code}" "$BASE/api/v1/account/overview")
-          test "$overview_code" = "401"
-          owner_code=$(curl --silent --output /tmp/owner.json --write-out "%{http_code}" "$BASE/api/v1/owner/dashboard")
-          test "$owner_code" = "401"
-          media_auth_code=$(curl --silent --output /tmp/media-auth.json --write-out "%{http_code}" -X POST -H "Content-Type: application/json" -d "{}" "$BASE/api/v1/media/auth")
-          test "$media_auth_code" = "401"
-          media_delete_code=$(curl --silent --output /tmp/media-delete.json --write-out "%{http_code}" -X POST -H "Content-Type: application/json" -d "{}" "$BASE/api/v1/media/delete")
-          test "$media_delete_code" = "401"
-        env:
-          BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
- /tmp/cors.headers
+          grep -Fqi 'access-control-allow-origin: https://lova66.github.io' /tmp/cors.headers
         env:
           BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
       - name: Check protected routes reject anonymous access
