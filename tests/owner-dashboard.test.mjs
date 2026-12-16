@@ -6,7 +6,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 
 test("owner console has the complete management navigation", () => {
   const html = read("owner.html");
-  for (const section of ["overview","users","storage","projects","settings","security"]) {
+  for (const section of ["overview","users","storage","projects","settings","monitoring","security"]) {
     assert.match(html, new RegExp('data-view-target="' + section + '"'));
     assert.match(html, new RegExp('data-view="' + section + '"'));
   }
@@ -85,4 +85,19 @@ test("ImageKit media integration is authenticated and ownership checked", () => 
  assert.match(client,/\/api\/v1\/media\/auth/);assert.match(client,/\/api\/v1\/media\/delete/);
  assert.match(edge,/details\.filePath !== expectedPath/);assert.match(edge,/\/lova\/" \+ user\.id \+ "\//);
  assert.match(workspace,/id="assetUpload"/);
+});
+
+test("owner monitoring tower runs authenticated live diagnostics and reports results", () => {
+  const html = read("owner.html");
+  const js = read("owner.js");
+  for (const id of ["runMonitoring","monitorChecks","monitorPassed","monitorFailed","monitorLastRun","monitorOverall","monitorDiagnostic","monitorLog"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing monitoring control " + id);
+  }
+  assert.match(js, /async function runPlatformMonitoring/);
+  assert.match(js, /health\/live/);
+  assert.match(js, /api\/v1\/apps/);
+  assert.match(js, /api\.github\.com\/repos\/zyndawd63-ops\/lova\/actions\/runs/);
+  assert.match(js, /renderMonitorChecks/);
+  assert.match(js, /addEventListener\("click",runPlatformMonitoring\)/);
+  assert.match(html, /Supabase هو المنسّق التقني وليس نموذج ذكاء اصطناعي/);
 });
