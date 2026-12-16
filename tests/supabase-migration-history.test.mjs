@@ -46,3 +46,19 @@ test("specialty tools table is created before the first catalog seed references 
   assert.match(migration, /alter table public\.lova_specialty_tools enable row level security/i);
   assert.match(migration, /grant select on table public\.lova_specialty_tools to anon, authenticated/i);
 });
+
+test("restored task and university project tables exist before their later RLS migrations", async () => {
+  const migration = await readFile(
+    new URL("../supabase/migrations/20261214013543_align_lova_specializations_and_api_grants.sql", import.meta.url),
+    "utf8"
+  );
+  const tasksCreateAt = migration.indexOf("create table if not exists public.lova_project_tasks");
+  const tasksRevokeAt = migration.indexOf("public.lova_project_tasks from anon");
+  const universityCreateAt = migration.indexOf("create table if not exists public.university_projects");
+  assert.ok(tasksCreateAt >= 0 && tasksRevokeAt > tasksCreateAt);
+  assert.ok(universityCreateAt > tasksCreateAt);
+  assert.match(migration, /alter table public\.lova_project_tasks enable row level security/i);
+  assert.match(migration, /alter table public\.university_projects enable row level security/i);
+  assert.match(migration, /grant select on table public\.university_projects to anon/i);
+  assert.match(migration, /lova_tasks_update_own/);
+});
