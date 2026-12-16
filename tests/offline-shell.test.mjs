@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { FALLBACK_SPECIALTIES } from "../offline-catalog.mjs";
+import { listSpecializations, listTools } from "../catalog-service.mjs";
+
+test("offline specialty catalog preserves the exact 24 approved fields", () => {
+  assert.equal(FALLBACK_SPECIALTIES.length, 24);
+  assert.equal(new Set(FALLBACK_SPECIALTIES.map(item => item.slug)).size, 24);
+  assert.ok(FALLBACK_SPECIALTIES.every(item => item.slug && item.name_ar && item.name_en));
+  assert.equal(FALLBACK_SPECIALTIES.some(item => /law|political/i.test(item.slug + " " + item.name_en)), false);
+});
+
+test("catalog falls back safely when the remote Supabase SDK cannot load", async () => {
+  const rows = await listSpecializations();
+  assert.equal(rows.length, 24);
+  assert.equal((await listTools()).length, 0);
+});
+
+test("offline service worker precaches the first-visit app shell and never caches cross-origin API responses", async () => {
+  const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  for (const asset of ["./index.html", "./create.html", "./storage.js", "./app.js", "./create.js", "./offline-catalog.mjs"]) {
+    assert.ok(source.includes(asset), "missing offline shell asset: " + asset);
+  }
+  assert.match(source, /url\.origin !== self\.location\.origin/);
+  assert.match(source, /request\.mode === "navigate"/);
+  for (const page of ["index.html", "create.html"]) {
+    const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    assert.match(html, /manifest\.webmanifest/);
+    assert.match(html, /pwa\.js/);
+  }
+});

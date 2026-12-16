@@ -1,0 +1,58 @@
+name: LOVA offline shell tests
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "create.html"
+      - "styles.css"
+      - "create.css"
+      - "storage.js"
+      - "app.js"
+      - "create.js"
+      - "catalog-service.mjs"
+      - "offline-catalog.mjs"
+      - "sw.js"
+      - "pwa.js"
+      - "manifest.webmanifest"
+      - "tests/offline-shell.test.mjs"
+      - ".github/workflows/offline-shell-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "create.html"
+      - "styles.css"
+      - "create.css"
+      - "storage.js"
+      - "app.js"
+      - "create.js"
+      - "catalog-service.mjs"
+      - "offline-catalog.mjs"
+      - "sw.js"
+      - "pwa.js"
+      - "manifest.webmanifest"
+      - "tests/offline-shell.test.mjs"
+      - ".github/workflows/offline-shell-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate offline shell scripts
+        run: |
+          node --check sw.js
+          node --check pwa.js
+          node --check app.js
+          node --check create.js
+          node --check catalog-service.mjs
+          node --input-type=module --check < offline-catalog.mjs
+      - name: Test offline fallback and local-first shell
+        run: node --test tests/offline-shell.test.mjs
