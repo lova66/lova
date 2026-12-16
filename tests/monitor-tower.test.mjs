@@ -50,7 +50,7 @@ test("event filtering and report exports use returned monitoring data", () => {
 test("six capacity cells are honestly marked as unprovisioned", () => {
   assert.match(js, /غير منشأة/);
   assert.match(js, /لا يوجد خادم فعلي/);
-  assert.match(html, /هدف تصميمية|هدف تصميمي/);
+  assert.match(html, /أهداف تصميمية|هدف تصميمي/);
 });
 
 test("the tower does not expose unimplemented production repair or failover actions", () => {
