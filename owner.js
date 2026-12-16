@@ -49,7 +49,7 @@ async function verifyMfaCode(event){
 async function requireOwnerMfa(){
   const {data:{session},error}=await supabase.auth.getSession();
   if(error)throw error;
-  if(!session){setStatus("لا توجد جلسة دخول. سجّل الدخول من صفحة الحساب أولاً ثم افتح لوحة المالك.",true);return false;}
+  if(!session){setStatus("جارٍ تحويلك إلى تسجيل الدخول. بعد نجاح الدخول ستعود تلقائياً إلى لوحة المالك.");location.replace("./account.html?next="+encodeURIComponent("./owner.html"));return false;}
   const ownerCheck=await fetch(API+"/api/v1/owner/mfa-check",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
   const ownerCheckData=await ownerCheck.json().catch(()=>({}));
   if(ownerCheck.status===403&&ownerCheckData.error==="owner_only"){setStatus("تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.",true);return false;}
