@@ -16,6 +16,10 @@ jobs:
         run: |
           node --input-type=module --check < app.js
           node --input-type=module --check < create.js
+          node --input-type=module --check < account.js
+          node --input-type=module --check < owner.js
+          node --input-type=module --check < owner-workspace.js
+          node --input-type=module --check < owner-preview-guard.js
           node --check workspace.js
       - name: Workspace contract tests
         run: node --test tests/workspace-contract.test.mjs
