@@ -1,8 +1,7 @@
-import { createClient } from "./vendor/supabase.js";
 const SUPABASE_URL="https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
 const OWNER_API=SUPABASE_URL+"/functions/v1/lova-api";
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let supabase=null;
 const $=id=>document.getElementById(id);
 const CORE_ASSETS=["./","./index.html","./create.html","./account.html","./styles.css","./create.css","./storage.js","./app.js","./create.js","./catalog-service.mjs","./offline-catalog.mjs","./backup-utils.mjs","./sw.js","./pwa.js","./manifest.webmanifest","./lova-icon.svg"];
 let report=[];
@@ -15,6 +14,13 @@ function render(){
  $("exportReport").disabled=!report.length;
 }
 async function authorizeOwner(){
+ try {
+  const sdk=await import("./vendor/supabase.js");
+  supabase=sdk.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ } catch(error) {
+  $("authStatus").textContent="تعذر تحميل مكتبة الاتصال الآمن. ستبقى صفحة المراجعة محمية ولن تعرض بيانات الفحص دون التحقق من المالك.";
+  return false;
+ }
  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
  if(!session){$("authStatus").textContent="لا توجد جلسة. سجّل الدخول من صفحة الحساب أولاً.";return false;}
  const response=await fetch(OWNER_API+"/api/v1/owner/mfa-check",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
@@ -77,7 +83,8 @@ async function checkRuntime(){
 async function runAudit(){
  $("runAudit").disabled=true;report=[];render();const start=performance.now();const tasks=[
  ["ملفات الواجهة الأساسية",async()=>{const results=await Promise.all(CORE_ASSETS.map(checkAsset));const missing=results.map((r,i)=>r.status==="fail"?CORE_ASSETS[i]+": "+r.detail:null).filter(Boolean);return missing.length?{status:"fail",detail:"ملفات غير متاحة: "+missing.join("؛ ")}:{status:"ok",detail:"كل الملفات الأساسية وعددها "+CORE_ASSETS.length+" متاحة."};}],
- ["اتصال Supabase",checkSupabase],\n ["التخزين المحلي",checkStorage],
+ ["اتصال Supabase",checkSupabase],
+ ["التخزين المحلي",checkStorage],
  ["حالة العمل دون اتصال",checkOffline],
  ["مساحة تخزين الجهاز",checkQuota],
  ["بدء تشغيل الواجهة",checkRuntime]
@@ -85,6 +92,7 @@ async function runAudit(){
  for(let i=0;i<tasks.length;i++){try{const result=await tasks[i][1]();if(Array.isArray(result)){for(const item of result)addResult(item.name,item.status,item.detail);}else addResult(tasks[i][0],result.status,result.detail);}catch(error){addResult(tasks[i][0],"fail",error.message||"فشل غير معروف");}$("progress").style.width=Math.round((i+1)/tasks.length*100)+"%";}
  $("duration").textContent=((performance.now()-start)/1000).toFixed(1)+" ث";$("runAudit").disabled=false;
 }
-$("runAudit").addEventListener("click",runAudit);\n$("repairOffline").addEventListener("click",async()=>{await repairOfflineCache();await runAudit();});
+$("runAudit").addEventListener("click",runAudit);
+$("repairOffline").addEventListener("click",async()=>{await repairOfflineCache();await runAudit();});
 $("exportReport").addEventListener("click",()=>{const payload={product:"LOVA",type:"platform-audit",createdAt:new Date().toISOString(),summary:{passed:report.filter(x=>x.status==="ok").length,warnings:report.filter(x=>x.status==="warn").length,failed:report.filter(x=>x.status==="fail").length},results:report};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="lova-audit-report.json";link.click();URL.revokeObjectURL(url);});
 authorizeOwner().then(allowed=>{if(allowed)runAudit();}).catch(error=>{$("authStatus").textContent="تعذر التحقق من المالك: "+error.message;});
