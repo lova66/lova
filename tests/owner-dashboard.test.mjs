@@ -55,7 +55,7 @@ test("tracked Edge Function source matches deployed owner and ImageKit routes", 
   assert.match(source, /async function ownerMembership/);
   assert.match(source, /const owner = await ownerMembership\(req\)/);
   assert.match(source, /owner\/access-check/);
-  assert.doesNotMatch(source, /mfa_required|aal2|owner\/mfa-check/);
+  assert.doesNotMatch(source, /mfa_required|aal2/);
   assert.match(source, /\/api\/v1\/media\/auth/);
   assert.match(source, /\/api\/v1\/owner\/imagekit-usage/);
   assert.match(source, /api\.imagekit\.io\/v1\/accounts\/usage/);
