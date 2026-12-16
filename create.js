@@ -154,7 +154,7 @@ form.addEventListener("submit",async event=>{
     };
     await LOVAStorage.saveProject(project);
     await LOVAStorage.saveMeta("ideaDraft",null);
-    location.href="./index.html#myProjects";
+    location.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(specialtySlug);
   }catch(error){
     message.textContent=error.message||"تعذّر حفظ المشروع. صدّر أعمالك القديمة أو أفرغ مساحة ثم حاول مجدداً.";
     message.style.color="#b65d36";

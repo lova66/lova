@@ -60,7 +60,7 @@ async function requireOwnerMfa(){
   $("mfaQr").src=factor.totp.qr_code;
   $("mfaSecret").textContent=factor.totp.secret;
   $("mfaQrWrap").hidden=false;
-  pendingFactorId=unverified.id;
+  pendingFactorId=factor.id;
   setMfaMessage("إعداد أول عامل تحقق للمالك. امسح رمز QR ثم أدخل الرمز المكوّن من 6 أرقام.");
   return false;
 }

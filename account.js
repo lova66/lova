@@ -78,6 +78,7 @@ async function refreshSession(session) {
     $("localCount").textContent = "وجدنا " + projects.length + " مشروعاً محفوظاً على هذا الجهاز. بعد تسجيل الدخول، تُزامن تعديلات مساحة العمل تلقائياً؛ ويمكنك بدء مقارنة شاملة الآن من الزر أدناه.";
     if (serverSessionVerified) status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA.");
     else status("جلسة الحساب موجودة، لكن تحقق الخادم لم يكتمل؛ لن تبدأ المزامنة قبل نجاح التحقق.");
+    if(serverSessionVerified){const next=new URLSearchParams(location.search).get("next");if(next){try{const target=new URL(next,location.origin);if(target.origin===location.origin&&target.pathname.startsWith("/"))location.replace(target.href);}catch{}}}
   } else {
     status("أدخل بريدك وكلمة المرور لتسجيل الدخول أو إنشاء حساب جديد.");
   }
