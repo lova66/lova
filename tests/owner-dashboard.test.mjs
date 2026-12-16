@@ -124,10 +124,12 @@ test("digital storage display ticks its age every second without fabricating sto
 test("ImageKit usage permission errors are explained without exposing secrets", () => {
   const edge = read("supabase/functions/lova-api/index.ts");
   const owner = read("owner.js");
+  assert.match(edge, /IMAGEKIT_USAGE_PRIVATE_KEY/);
   assert.match(edge, /imagekit_usage_permission_required/);
   assert.match(edge, /does not have permission to read account usage analytics/);
   assert.match(edge, /provider_request_id/);
   assert.match(owner, /Usage Analytics/);
+  assert.match(owner, /IMAGEKIT_USAGE_PRIVATE_KEY/);
   assert.match(owner, /لم يتم تحديث العداد/);
   assert.doesNotMatch(edge, /console\\.error\\([^)]*privateKey/);
 });
