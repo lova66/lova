@@ -1,7 +1,7 @@
 import { createClient } from "./vendor/supabase.js";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
-const SUPABASE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
+const SUPABASE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
 const API = "https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $ = id => document.getElementById(id);
