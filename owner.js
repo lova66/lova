@@ -10,6 +10,8 @@ const bytes = n => { n=Number(n||0); if(!Number.isFinite(n)||n<0)return "غير 
 let pendingFactorId = "";
 let lastDashboard = null;
 let userDirectory = [];
+let storagePollTimer = null;
+let storagePollBusy = false;
 
 function setStatus(message,error=false){$("ownerStatus").textContent=message;$("ownerStatus").classList.toggle("error",error);}
 function setMfaMessage(message){$("mfaMessage").textContent=message;}
@@ -121,6 +123,18 @@ async function loadUsers(){
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
 }
+function updateAccountQuotaMeter(){
+  const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
+  const used=userDirectory.reduce((sum,user)=>sum+Number(user.used_bytes||0),0);
+  const remaining=Math.max(0,quotaTotal-used);
+  const percent=quotaTotal>0?used/quotaTotal*100:0;
+  $("appQuotaMeter").style.width=Math.min(100,percent).toFixed(2)+"%";
+  $("appQuotaText").textContent=bytes(used)+" مستخدمة من "+bytes(quotaTotal)+" حصة مخصصة للحسابات";
+  $("appQuotaPercent").textContent=percent.toFixed(1)+"%";
+  $("accountQuotaTotal").textContent=bytes(quotaTotal);
+  $("accountQuotaUsed").textContent=bytes(used);
+  $("accountQuotaRemaining").textContent=bytes(remaining);
+}
 function renderUsers(){
   const query=($("userSearch").value||"").trim().toLowerCase();
   const filtered=userDirectory.filter(user=>[user.email,user.plan,user.storage_status].some(value=>String(value||"").toLowerCase().includes(query)));
@@ -158,12 +172,7 @@ async function loadStorageSettings(){
   }
   if(capacity){$("warnPct").value=capacity.warn_pct;$("evalPct").value=capacity.eval_pct;$("notifyPct").value=capacity.notify_pct;$("autoExpandSetting").textContent=capacity.auto_expand?"مفعّلة":"متوقفة";const spend=Number(capacity.monthly_spend_cap_usd||0);$("monthlySpendCapSetting").textContent=spend.toLocaleString("en-US")+" USD";}
   $("settingsStatus").textContent="تم تحميل الإعدادات الحالية. لم يتم تغيير أي حد.";
-  const used=Number(lastDashboard?.storage_used_bytes||0);
-  const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
-  const percent=quotaTotal>0?Math.min(100,used/quotaTotal*100):0;
-  $("appQuotaMeter").style.width=percent.toFixed(2)+"%";
-  $("appQuotaText").textContent=bytes(used)+" مستخدمة من "+bytes(quotaTotal)+" حصص الحسابات";
-  $("appQuotaPercent").textContent=percent.toFixed(1)+"%";
+  updateAccountQuotaMeter();
 }
 async function saveStorageSettings(){
   const quotaMb=Number($("quotaMb").value),fileMb=Number($("maxFileMb").value),projects=Number($("maxProjects").value),retention=Number($("retentionDays").value);
@@ -178,9 +187,28 @@ async function saveStorageSettings(){
     const {error:capacityError}=await supabase.from("storage_capacity_settings").update({warn_pct:Math.round(warn),eval_pct:Math.round(evalPct),notify_pct:Math.round(notify),updated_at:new Date().toISOString()}).eq("id",1).select("id,warn_pct,eval_pct,notify_pct").single();
     if(capacityError)throw capacityError;
     $("settingsStatus").textContent="تم حفظ حدود الخطة المجانية والتنبيهات. التوسعة التلقائية وسقف الإنفاق بقيا دون تغيير.";
-    await loadUsers();await loadStorageSettings();
+    await loadUsers();await loadStorageSettings();startStoragePolling();
   }catch(error){$("settingsStatus").textContent="تعذر الحفظ: "+(error.message||"خطأ صلاحيات أو اتصال");}
   finally{$("saveStorageSettings").disabled=false;}
+}
+async function refreshLiveStorage(){
+  if(storagePollBusy||document.hidden||$("dashboard").hidden)return;
+  storagePollBusy=true;
+  try{
+    const {data:{session},error}=await supabase.auth.getSession();
+    if(error||!session)return;
+    const response=await fetch(API+"/api/v1/owner/dashboard",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    renderDashboard(data);
+    $("storageLiveStatus").textContent="● تحديث تلقائي • آخر قراءة: "+new Date().toLocaleTimeString("ar");
+  }catch(error){$("storageLiveStatus").textContent="تعذر تحديث القراءة اللحظية؛ ستتم المحاولة مجدداً."}
+  finally{storagePollBusy=false;}
+}
+function startStoragePolling(){
+  if(storagePollTimer)clearInterval(storagePollTimer);
+  storagePollTimer=setInterval(refreshLiveStorage,15000);
+  $("storageLiveStatus").textContent="● التحديث التلقائي كل 15 ثانية";
 }
 async function loadDashboard(){
   $("refresh").disabled=true;setStatus("جارٍ التحقق من الجلسة وصلاحية المالك والتحقق بخطوتين…");
