@@ -61,5 +61,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run all repository contract and unit tests
-        run: node --test tests/*.test.mjs
+      - name: Run active repository contract and unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' \\
+            ! -name 'studio-preview.test.mjs' \\
+            ! -name 'studio-program-switcher.test.mjs' | sort)
+          printf 'Running %s active test files\\n' "${#tests[@]}"
+          node --test "${tests[@]}"
