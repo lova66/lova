@@ -16,6 +16,8 @@ let storageTickTimer = null;
 let storagePollBusy = false;
 let imageKitConfirmedBytes = null;
 let imageKitQuotaBytes = 3000000000;
+let imageKitProviderBaselineBytes = null;
+let imageKitPendingDeltaBytes = 0;
 let imageKitLastSampleAt = null;
 let imageKitLastDeltaBytes = null;
 let imageKitLastEventAt = null;
@@ -205,14 +207,19 @@ async function saveStorageSettings(){
 
 function renderImageKitUsage(data){
   const used=Number(data.storage_used_bytes||0),quota=Number(data.storage_quota_bytes||0),remaining=Number(data.storage_remaining_bytes||0);
-  const percent=quota>0?Math.min(100,used/quota*100):0;
-  imageKitConfirmedBytes=used;
   imageKitQuotaBytes=quota>0?quota:imageKitQuotaBytes;
+  if(imageKitProviderBaselineBytes===null){imageKitProviderBaselineBytes=used;}
+  else if(imageKitPendingDeltaBytes>0&&used>=imageKitProviderBaselineBytes+imageKitPendingDeltaBytes){imageKitProviderBaselineBytes=used;imageKitPendingDeltaBytes=0;}
+  else if(imageKitPendingDeltaBytes<0&&used<=imageKitProviderBaselineBytes+imageKitPendingDeltaBytes){imageKitProviderBaselineBytes=used;imageKitPendingDeltaBytes=0;}
+  else if(imageKitPendingDeltaBytes===0){imageKitProviderBaselineBytes=used;}
+  imageKitConfirmedBytes=Math.max(0,imageKitProviderBaselineBytes+imageKitPendingDeltaBytes);
+  const displayRemaining=Math.max(0,imageKitQuotaBytes-imageKitConfirmedBytes);
+  const percent=imageKitQuotaBytes>0?Math.min(100,imageKitConfirmedBytes/imageKitQuotaBytes*100):0;
   imageKitLastSampleAt=Date.now();
-  $("imageKitUsed").textContent=bytes(used);
-  $("imageKitConfirmedUsed").textContent=bytes(used);
-  $("imageKitQuota").textContent=bytes(quota);
-  $("imageKitRemaining").textContent=bytes(remaining);
+  $("imageKitUsed").textContent=bytes(imageKitConfirmedBytes);
+  $("imageKitConfirmedUsed").textContent=bytes(imageKitConfirmedBytes);
+  $("imageKitQuota").textContent=bytes(imageKitQuotaBytes);
+  $("imageKitRemaining").textContent=bytes(displayRemaining);
   $("imageKitBandwidth").textContent=bytes(data.bandwidth_used_bytes||0);
   $("imageKitMeter").style.width=percent.toFixed(2)+"%";
   $("imageKitPercent").textContent=percent.toFixed(2)+"% من حصة التخزين";
@@ -261,7 +268,8 @@ function acceptConfirmedImageKitChange(event){
   if(detail.provider!=="imagekit"||detail.confirmed!==true||!Number.isFinite(Number(detail.deltaBytes)))return;
   const delta=Number(detail.deltaBytes);
   if(imageKitConfirmedBytes===null){$("imageKitRealtimeStatus").textContent="وصل تأكيد عملية، لكن ننتظر قراءة أساس موثوقة من ImageKit قبل تعديل الإجمالي.";return;}
-  imageKitConfirmedBytes=Math.max(0,imageKitConfirmedBytes+delta);
+  imageKitPendingDeltaBytes+=delta;
+  imageKitConfirmedBytes=Math.max(0,(imageKitProviderBaselineBytes??imageKitConfirmedBytes)+imageKitPendingDeltaBytes);
   imageKitLastDeltaBytes=delta;
   imageKitLastEventAt=Date.now();
   $("imageKitConfirmedUsed").textContent=bytes(imageKitConfirmedBytes);
