@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
+
+const expected = [
+  "20261211213006_lova_cloud_phase1_schema.sql",
+  "20261211213024_lova_cloud_phase1_functions.sql",
+  "20261212203239_lova_core_workspace_and_specializations.sql",
+  "20261212211247_connect_lova_project_uploads_to_quota_storage.sql",
+  "20261212222239_allow_lova_owner_to_review_private_project_files.sql",
+  "20261214013543_align_lova_specializations_and_api_grants.sql",
+  "20261214013952_enforce_free_lova_project_limit.sql",
+  "20261214042413_remove_legacy_fixed_email_owner_bootstrap.sql",
+  "20261214050810_create_lova_runtime_sessions.sql",
+  "20261214053347_harden_upload_sessions_and_definer_search_paths.sql",
+  "20261214053503_deduplicate_owner_rls_policies.sql",
+  "20261214053613_harden_storage_signup_trigger_search_path.sql",
+  "20261214053656_restrict_internal_upload_reservation_rpc.sql",
+  "20261214062259_make_project_quota_atomic.sql",
+  "20261214062625_add_owner_dashboard_metrics.sql",
+  "20261214065416_add_private_project_version_history.sql",
+  "20261214065613_skip_incomplete_project_version_snapshots.sql",
+  "20261214070331_raise_free_project_file_limit_to_50mb.sql",
+  "20261214153656_grant_anon_execute_lova_owner_check.sql",
+  "20261216000038_revoke_anon_lova_owner_check.sql",
+  "20261216001048_split_public_catalog_rls_from_owner_check.sql"
+].sort();
+
+test("repository migration filenames exactly match the recorded Supabase history", async () => {
+  const actual = (await readdir(new URL("../supabase/migrations/", import.meta.url)))
+    .filter((name) => name.endsWith(".sql"))
+    .sort();
+  assert.deepEqual(actual, expected);
+});
