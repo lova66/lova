@@ -11,10 +11,16 @@ test("offline specialty catalog preserves the exact 24 approved fields", () => {
   assert.equal(FALLBACK_SPECIALTIES.some(item => /law|political/i.test(item.slug + " " + item.name_en)), false);
 });
 
-test("catalog falls back safely when the remote Supabase SDK cannot load", async () => {
-  const rows = await listSpecializations();
-  assert.equal(rows.length, 24);
-  assert.equal((await listTools()).length, 0);
+test("catalog falls back safely when Supabase endpoints are unreachable", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new TypeError("network unavailable"); };
+  try {
+    const rows = await listSpecializations();
+    assert.equal(rows.length, 24);
+    assert.deepEqual(await listTools(), []);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("offline service worker precaches the first-visit app shell and never caches cross-origin API responses", async () => {
