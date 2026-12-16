@@ -3,6 +3,7 @@ import { syncProjectsBidirectional } from "./cloud-sync.mjs";
 import { getApiHealth, getApiApps, verifyApiSession, getAccountOverview } from "./api-client.mjs";
 
 let serverSessionVerified = false;
+let activeUserId = null;
 
 
 async function requestPasswordReset() {
@@ -77,11 +78,28 @@ const specialtySlugs = new Map([
  ["النقل والسيارات","transport-automotive"],["الحدائق والمناظر الطبيعية","landscape"]
 ]);
 
+function loadUserPreferences(userId){
+  const select=$("preferredSpecialty");
+  if(select&&!select.options.length){for(const [label,slug] of specialtySlugs){select.add(new Option(label,slug));}}
+  let prefs={};try{prefs=JSON.parse(localStorage.getItem("lova.user.preferences."+userId)||"{}")}catch{}
+  if($("displayName"))$("displayName").value=prefs.displayName||"";
+  if(select)select.value=prefs.preferredSpecialty||"architecture";
+  if($("userPreferencesStatus"))$("userPreferencesStatus").textContent="إعدادات محلية لهذا الجهاز.";
+}
+function saveUserPreferences(){
+  if(!activeUserId){status("سجّل الدخول أولاً لحفظ إعدادات المستخدم.");return;}
+  const prefs={displayName:$("displayName").value.trim().slice(0,60),preferredSpecialty:$("preferredSpecialty").value};
+  localStorage.setItem("lova.user.preferences."+activeUserId,JSON.stringify(prefs));
+  $("userPreferencesStatus").textContent="تم حفظ التفضيلات على هذا الجهاز.";
+}
+
 async function refreshSession(session) {
   $("authForm").hidden = !!session;
   $("signedInPanel").hidden = !session;
   $("formTitle").textContent = session ? "تم تسجيل الدخول" : "إنشاء حساب أو تسجيل الدخول";
   $("userEmail").textContent = session?.user?.email || "";
+  activeUserId = session?.user?.id || null;
+  if(activeUserId)loadUserPreferences(activeUserId);
   serverSessionVerified = false;
   if (session) {
     try {
@@ -193,6 +211,7 @@ async function syncLocalProjects() {
 }
 
 $("resetPassword").addEventListener("click", requestPasswordReset);
+$("saveUserPreferences")?.addEventListener("click", saveUserPreferences);
 $("saveRecoveryPassword").addEventListener("click", () => applyPasswordUpdate("recovery"));
 $("changePassword").addEventListener("click", () => applyPasswordUpdate("new"));
 $("signIn").addEventListener("click", () => authAction("signin"));
