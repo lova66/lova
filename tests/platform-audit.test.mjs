@@ -57,3 +57,11 @@ test("service worker pre-caches the owner console and audit center assets", () =
     assert.ok(worker.includes("./" + asset), "missing offline shell asset: " + asset);
   }
 });
+
+test("owner storage visualization uses the configured platform capacity, not used-plus-reserved as a false 100 percent", () => {
+  assert.match(ownerScript, /storage_capacity_bytes/);
+  assert.match(ownerScript, /storage_backup_reserved_bytes/);
+  assert.match(ownerScript, /storage_available_bytes/);
+  assert.match(ownerScript, /used\/capacity\*100/);
+  assert.match(ownerScript, /السعة الإجمالية غير مهيأة/);
+});
