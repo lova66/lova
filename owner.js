@@ -7,7 +7,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:
 const $ = id => document.getElementById(id);
 const fmt = n => new Intl.NumberFormat("ar").format(Number(n||0));
 const bytes = n => { n=Number(n||0); if(!Number.isFinite(n)||n<0)return "غير متاح"; if(n<1024)return fmt(n)+" بايت"; if(n<1024**2)return (n/1024).toFixed(1)+" كيلوبايت"; if(n<1024**3)return (n/1024**2).toFixed(2)+" ميغابايت"; return (n/1024**3).toFixed(2)+" غيغابايت"; };
-let pendingFactorId = "";
 let lastDashboard = null;
 let userDirectory = [];
 let accountQuotaTotals = null;
@@ -23,65 +22,22 @@ let imageKitLastDeltaBytes = null;
 let imageKitLastEventAt = null;
 
 function setStatus(message,error=false){$("ownerStatus").textContent=message;$("ownerStatus").classList.toggle("error",error);}
-function setMfaMessage(message){$("mfaMessage").textContent=message;}
-function showMfa(){ $("mfaPanel").hidden=false; $("dashboard").hidden=true; }
 function setView(name){
   document.querySelectorAll("[data-view]").forEach(node=>node.hidden=node.dataset.view!==name);
   document.querySelectorAll("[data-view-target]").forEach(button=>button.classList.toggle("active",button.dataset.viewTarget===name));
 }
 document.querySelectorAll("[data-view-target]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.viewTarget)));
 
-async function verifyMfaCode(event){
-  event.preventDefault();
-  const code=$("mfaCode").value.trim();
-  if(!/^\d{6}$/.test(code)||!pendingFactorId){setMfaMessage("أدخل رمزاً صحيحاً من 6 أرقام.");return;}
-  $("mfaVerify").disabled=true;
-  try{
-    const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:pendingFactorId});
-    if(challengeError)throw challengeError;
-    const {error}=await supabase.auth.mfa.verify({factorId:pendingFactorId,challengeId:challenge.id,code});
-    if(error)throw error;
-    $("mfaPanel").hidden=true;
-    await loadDashboard();
-  }catch(error){setMfaMessage("تعذر التحقق من الرمز: "+(error.message||"تحقق من الوقت والرمز."));}
-  finally{$("mfaVerify").disabled=false;}
-}
-async function requireOwnerMfa(){
+async function requireOwnerAccess(){
   const {data:{session},error}=await supabase.auth.getSession();
   if(error)throw error;
   if(!session){setStatus("جارٍ تحويلك إلى تسجيل الدخول. بعد نجاح الدخول ستعود تلقائياً إلى لوحة المالك.");location.replace("./account.html?next="+encodeURIComponent("./owner.html"));return false;}
-  const ownerCheck=await fetch(API+"/api/v1/owner/mfa-check",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+  const ownerCheck=await fetch(API+"/api/v1/owner/access-check",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
   const ownerCheckData=await ownerCheck.json().catch(()=>({}));
   if(ownerCheck.status===403&&ownerCheckData.error==="owner_only"){setStatus("تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.",true);return false;}
   if(ownerCheck.status===401){setStatus("انتهت الجلسة. سجّل الدخول مجدداً.",true);return false;}
   if(!ownerCheck.ok)throw new Error(ownerCheckData.error||"تعذر التحقق من صلاحية المالك.");
-  if(ownerCheckData.mfa_required!==true)return true;
-  const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(assuranceError)throw assuranceError;
-  if(assurance.currentLevel==="aal2")return true;
-  showMfa();
-  const {data:factorData,error:factorError}=await supabase.auth.mfa.listFactors();
-  if(factorError)throw factorError;
-  const verified=(factorData.totp||[]).find(f=>f.status==="verified");
-  if(verified){
-    pendingFactorId=verified.id;
-    setMfaMessage("أدخل الرمز الحالي من تطبيق المصادقة لإكمال دخول المالك.");
-    $("mfaQrWrap").hidden=true;
-    return false;
-  }
-  const unverified=(factorData.all||[]).find(f=>f.factor_type==="totp"&&f.status!=="verified");
-  if(unverified){
-    const {error:removeError}=await supabase.auth.mfa.unenroll({factorId:unverified.id});
-    if(removeError)throw removeError;
-  }
-  const {data:enrolled,error:enrollError}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"LOVA Owner Console"});
-  if(enrollError)throw enrollError;
-  $("mfaQr").src=enrolled.totp.qr_code;
-  $("mfaSecret").textContent=enrolled.totp.secret;
-  $("mfaQrWrap").hidden=false;
-  pendingFactorId=enrolled.id;
-  setMfaMessage("إعداد أول عامل تحقق للمالك. امسح رمز QR ثم أدخل الرمز المكوّن من 6 أرقام.");
-  return false;
+  return true;
 }
 function renderBuckets(rows){
   const host=$("bucketRows");host.replaceChildren();
@@ -343,14 +299,13 @@ async function runPlatformMonitoring(){
  if(button)button.disabled=false;
 }
 async function loadDashboard(){
-  $("refresh").disabled=true;setStatus("جارٍ التحقق من الجلسة وصلاحية المالك والتحقق بخطوتين…");
+  $("refresh").disabled=true;setStatus("جارٍ التحقق من تسجيل الدخول وصلاحية المالك…");
   try{
-    const ready=await requireOwnerMfa();
+    const ready=await requireOwnerAccess();
     if(!ready)return;
     const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
     const response=await fetch(API+"/api/v1/owner/dashboard",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
     const data=await response.json().catch(()=>({}));
-    if(response.status===403&&data.error==="mfa_required"){setStatus("يتطلب الخادم إكمال التحقق بخطوتين.",true);return;}
     if(response.status===403||data.error==="owner_only"){setStatus("تم رفض الوصول: الحساب ليس مالكاً للمنصة.",true);return;}
     if(response.status===401){setStatus("انتهت الجلسة. سجّل الدخول مجدداً.",true);return;}
     if(!response.ok)throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
@@ -360,7 +315,6 @@ async function loadDashboard(){
   }catch(error){setStatus("تعذر تحميل لوحة المالك: "+(error.message||"خطأ اتصال"),true);}
   finally{$("refresh").disabled=false;}
 }
-$("mfaForm").addEventListener("submit",verifyMfaCode);
 $("refresh").addEventListener("click",loadDashboard);
 $("runMonitoring").addEventListener("click",runPlatformMonitoring);
 $("userSearch").addEventListener("input",renderUsers);
