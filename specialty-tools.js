@@ -1995,16 +1995,20 @@ function showCivilStudio(){
   fields.replaceChildren();const inputs=priorInputs[calculator.value]||{};
   if(calculator.value==="frame"){
    const defaults={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true,supportRz:true},{id:"B",x:6,y:0,supportX:true,supportY:true,supportRz:true},{id:"C",x:0,y:3},{id:"D",x:6,y:3,fyKN:-20}],members:[{id:"AC",startNodeId:"A",endNodeId:"C",areaMm2:8000,inertiaMm4:600000000,elasticModulusGPa:200},{id:"CD",startNodeId:"C",endNodeId:"D",areaMm2:8000,inertiaMm4:600000000,elasticModulusGPa:200,uniformLoadKNPerM:-10},{id:"DB",startNodeId:"D",endNodeId:"B",areaMm2:8000,inertiaMm4:600000000,elasticModulusGPa:200}]};
+   const nodesText=Array.isArray(inputs.nodes)?JSON.stringify(inputs.nodes,null,2):(inputs.nodesText||JSON.stringify(defaults.nodes,null,2));
+   const membersText=Array.isArray(inputs.members)?JSON.stringify(inputs.members,null,2):(inputs.membersText||JSON.stringify(defaults.members,null,2));
    const addJsonField=(id,label,value)=>{const row=node("label",{class:"civil-studio-field civil-truss-json-field"},label),area=node("textarea",{id,rows:"10","aria-label":label,"data-civil-frame-field":"true"});area.value=value;row.append(area);fields.append(row)};
-   addJsonField("civilFrameNodes","العُقد والدعامات والأحمال — JSON",inputs.nodesText||JSON.stringify(defaults.nodes,null,2));
-   addJsonField("civilFrameMembers","الأعمدة والكمرات وخصائص المقاطع والأحمال الموزعة — JSON",inputs.membersText||JSON.stringify(defaults.members,null,2));
+   addJsonField("civilFrameNodes","العُقد والدعامات والأحمال — JSON",nodesText);
+   addJsonField("civilFrameMembers","الأعمدة والكمرات وخصائص المقاطع والأحمال الموزعة — JSON",membersText);
    results.replaceChildren();status.textContent="عدّل نموذج الإطار ثنائي الأبعاد، وراجع وحدات المقاطع والأحمال، ثم شغّل التحليل الخطي المرن.";return;
   }
   if(calculator.value==="truss"){
    const defaults={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true},{id:"B",x:4,y:0,supportY:true},{id:"C",x:2,y:3,fyKN:-50}],members:[{id:"AB",startNodeId:"A",endNodeId:"B"},{id:"AC",startNodeId:"A",endNodeId:"C"},{id:"BC",startNodeId:"B",endNodeId:"C"}]};
+   const nodesText=Array.isArray(inputs.nodes)?JSON.stringify(inputs.nodes,null,2):(inputs.nodesText||JSON.stringify(defaults.nodes,null,2));
+   const membersText=Array.isArray(inputs.members)?JSON.stringify(inputs.members,null,2):(inputs.membersText||JSON.stringify(defaults.members,null,2));
    const addJsonField=(id,label,value)=>{const row=node("label",{class:"civil-studio-field civil-truss-json-field"},label),area=node("textarea",{id,rows:"9","aria-label":label,"data-civil-truss-field":"true"});area.value=value;row.append(area);fields.append(row)};
-   addJsonField("civilTrussNodes","العُقد والدعامات والأحمال — JSON",inputs.nodesText||JSON.stringify(defaults.nodes,null,2));
-   addJsonField("civilTrussMembers","القضبان ومساحات المقاطع — JSON",inputs.membersText||JSON.stringify(defaults.members,null,2));
+   addJsonField("civilTrussNodes","العُقد والدعامات والأحمال — JSON",nodesText);
+   addJsonField("civilTrussMembers","القضبان ومساحات المقاطع — JSON",membersText);
    results.replaceChildren();status.textContent="عدّل إحداثيات العقد والدعامات والأحمال والقضبان، ثم شغّل التحليل الخطي المرن.";return;
   }
   for(const [name,label,initial,min,max,step] of definitions[calculator.value]){
@@ -2046,7 +2050,7 @@ function showCivilStudio(){
     result.memberEndForces.forEach(member=>{const row=node("tr");[member.id,member.axialStartKN,member.shearStartKN,member.momentStartKNm,member.axialEndKN,member.shearEndKN,member.momentEndKNm].forEach(value=>row.append(node("td",{},typeof value==="number"?value.toFixed(3):String(value))));table.append(row)});results.append(table);
     result.reactions.forEach(reaction=>results.append(node("p",{},`ردود العقدة ${reaction.nodeId}: Rx ${reaction.rxKN.toFixed(3)} kN · Ry ${reaction.ryKN.toFixed(3)} kN · Mz ${reaction.mzKNm.toFixed(3)} kN·m`)));
     result.nodalDisplacements.forEach(item=>results.append(node("p",{},`إزاحة العقدة ${item.nodeId}: Δx ${item.dxMm.toFixed(3)} mm · Δy ${item.dyMm.toFixed(3)} mm`)));
-    addResult("أقصى إزاحة عقدية",result.maxDisplacementMm,"mm");addResult("فرق الاتزان الأفقي",result.equilibriumResidualKN.x,"kN");addResult("فرق الاتزان الرأسي",result.equilibriumResidualKN.y,"kN");
+    addResult("أقصى إزاحة عقدية",result.maxDisplacementMm,"mm");addResult("فرق الاتزان الأفقي",result.equilibriumResidualKN.x,"kN");addResult("فرق الاتزان الرأسي",result.equilibriumResidualKN.y,"kN");addResult("فرق الاتزان العزمي",result.equilibriumResidualKN.momentKNm,"kN·m");
     assumptions=result.limitations;
    }else if(calculator.value==="beam"){
     result=calculateSimplySupportedBeam(values);
