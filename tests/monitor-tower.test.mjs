@@ -53,7 +53,7 @@ test("six capacity cells are honestly marked as unprovisioned", () => {
   assert.match(html, /أهداف تصميمية|هدف تصميمي/);
 });
 
-test("the tower does not expose unimplemented production repair or failover actions", () => {
+test("source contains no escaped newline tokens that could break browser parsing", () => {\n  assert.doesNotMatch(js, /\\\\nfunction/);\n  assert.doesNotMatch(js, /\\\\n\\$\\(/);\n});\n\ntest("the tower does not expose unimplemented production repair or failover actions", () => {
   assert.doesNotMatch(html, /إصلاح تلقائي|تبديل المسار الآن|نشر الإصلاح/);
   assert.doesNotMatch(js, /deploy|delete|update\(/i);
 });
