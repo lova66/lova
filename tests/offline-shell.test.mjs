@@ -58,3 +58,13 @@ test("offline shell keeps optional services from blocking installation and serve
   assert.match(source, /Never cache cross-origin responses/);
   assert.match(source, /url\.origin !== self\.location\.origin/);
 });
+
+
+test("PWA clients reload once when a fresh service worker takes control", async () => {
+  const source = await readFile(new URL("../pwa.js", import.meta.url), "utf8");
+  assert.match(source, /addEventListener\("controllerchange"/);
+  assert.match(source, /refreshingAfterUpdate/);
+  assert.match(source, /window\.location\.reload\(\)/);
+  assert.match(source, /updateViaCache:\s*"none"/);
+  assert.match(source, /registration\.update\(\)/);
+});
