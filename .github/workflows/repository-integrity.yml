@@ -1,0 +1,43 @@
+name: LOVA scheduled repository integrity scan
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.js"
+      - "**/*.mjs"
+      - "tests/**"
+      - "scripts/**"
+      - ".github/workflows/repository-integrity.yml"
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lova-repository-integrity
+  cancel-in-progress: true
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check every tracked JavaScript module
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.js' '*.mjs')
+          printf 'Checking %s JavaScript files\n' "${#files[@]}"
+          for file in "${files[@]}"; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Run all repository contract and unit tests
+        run: node --test tests/*.test.mjs
+      - name: Validate LOVA project structure and 24-specialty contract
+        run: node scripts/validate-project.mjs
