@@ -131,7 +131,7 @@ test("ImageKit usage permission errors are explained without exposing secrets", 
   assert.match(owner, /Usage Analytics/);
   assert.match(owner, /IMAGEKIT_USAGE_PRIVATE_KEY/);
   assert.match(owner, /لم يتم تحديث العداد/);
-  assert.doesNotMatch(edge, /console\\.error\\([^)]*privateKey/);
+  assert.doesNotMatch(edge, /console\.error\([^)]*privateKey/);
 });
 
 
