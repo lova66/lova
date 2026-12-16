@@ -10,7 +10,7 @@ test("owner console has the complete management navigation", () => {
     assert.match(html, new RegExp('data-view-target="' + section + '"'));
     assert.match(html, new RegExp('data-view="' + section + '"'));
   }
-  for (const id of ["imageKitUsed","imageKitQuota","imageKitRemaining","imageKitBandwidth","imageKitMeter","imageKitStatus","providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","autoExpandSetting","monthlySpendCapSetting","ownerStatus","mfaForm"]) {
+  for (const id of ["imageKitUsed","imageKitQuota","imageKitRemaining","imageKitBandwidth","imageKitMeter","imageKitStatus","providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","autoExpandSetting","monthlySpendCapSetting","ownerStatus"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing owner dashboard control " + id);
   }
 });
@@ -21,8 +21,8 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   for (const token of ["provider_storage_bytes","provider_storage_by_bucket","provider_storage_object_count","stale_upload_sessions","stale_reserved_bytes",'supabase.rpc("get_lova_owner_users")']) {
     assert.ok(js.includes(token), "missing live dashboard integration " + token);
   }
-  assert.match(js, /AAL2|aal2/);
-  assert.match(js, /owner\/mfa-check/);
+  assert.doesNotMatch(js, /AAL2|aal2|auth\.mfa|mfaForm|mfa-check/);
+  assert.match(js, /owner\/access-check/);
   assert.match(js, /textContent/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
   assert.match(js, /startStoragePolling\(\)/);
@@ -54,6 +54,8 @@ test("tracked Edge Function source matches deployed owner and ImageKit routes", 
   const source = read("supabase/functions/lova-api/index.ts");
   assert.match(source, /async function ownerMembership/);
   assert.match(source, /const owner = await ownerMembership\(req\)/);
+  assert.match(source, /owner\/access-check/);
+  assert.doesNotMatch(source, /mfa_required|aal2|owner\/mfa-check/);
   assert.match(source, /\/api\/v1\/media\/auth/);
   assert.match(source, /\/api\/v1\/owner\/imagekit-usage/);
   assert.match(source, /api\.imagekit\.io\/v1\/accounts\/usage/);
