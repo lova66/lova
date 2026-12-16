@@ -15,6 +15,7 @@ let storagePollTimer = null;
 let storageTickTimer = null;
 let storagePollBusy = false;
 let imageKitConfirmedBytes = null;
+let imageKitQuotaBytes = 3000000000;
 let imageKitLastSampleAt = null;
 let imageKitLastDeltaBytes = null;
 let imageKitLastEventAt = null;
@@ -206,6 +207,7 @@ function renderImageKitUsage(data){
   const used=Number(data.storage_used_bytes||0),quota=Number(data.storage_quota_bytes||0),remaining=Number(data.storage_remaining_bytes||0);
   const percent=quota>0?Math.min(100,used/quota*100):0;
   imageKitConfirmedBytes=used;
+  imageKitQuotaBytes=quota>0?quota:imageKitQuotaBytes;
   imageKitLastSampleAt=Date.now();
   $("imageKitUsed").textContent=bytes(used);
   $("imageKitConfirmedUsed").textContent=bytes(used);
@@ -264,8 +266,8 @@ function acceptConfirmedImageKitChange(event){
   imageKitLastEventAt=Date.now();
   $("imageKitConfirmedUsed").textContent=bytes(imageKitConfirmedBytes);
   $("imageKitUsed").textContent=bytes(imageKitConfirmedBytes);
-  $("imageKitRemaining").textContent=bytes(Math.max(0,3000000000-imageKitConfirmedBytes));
-  const pct=Math.min(100,imageKitConfirmedBytes/3000000000*100);
+  $("imageKitRemaining").textContent=bytes(Math.max(0,imageKitQuotaBytes-imageKitConfirmedBytes));
+  const pct=Math.min(100,imageKitConfirmedBytes/imageKitQuotaBytes*100);
   $("imageKitMeter").style.width=pct.toFixed(2)+"%";
   $("imageKitPercent").textContent=pct.toFixed(2)+"% من حصة التخزين (تغييرات LOVA المؤكدة)";
   $("imageKitRealtimeStatus").textContent="تم تسجيل تغير مؤكد من عملية LOVA. تتم مطابقة الإجمالي مع قراءة ImageKit التالية.";
