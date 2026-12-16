@@ -113,7 +113,7 @@ test("all LOVA entry points use the same valid Supabase publishable key", () => 
 });
 
 
-test("project save is local-first, Supabase-authorized, then stored in ImageKit and indexed in Supabase", () => {
+test("project save remains local-first and blocks cloud sync until Tigris or Yeap is verified", () => {
   const workspace = read("workspace.js");
   const cloud = read("cloud-projects.mjs");
   const media = read("media-client.mjs");
@@ -126,10 +126,11 @@ test("project save is local-first, Supabase-authorized, then stored in ImageKit 
   assert.ok(localSave >= 0 && localFallback > localSave);
   assert.ok(saveBlock.indexOf("return;") < cloudSave, "local-save failure must stop cloud upload");
   assert.ok(cloudSave > localFallback, "cloud upload must begin only after local save");
-  const imageKitUpload = cloud.indexOf("uploadMedia(file, session)");
+  const providerGate = media.indexOf("الحفظ السحابي متوقف مؤقتاً");
+  const uploadCall = cloud.indexOf("uploadMedia(file, session)");
   const metadataWrite = cloud.indexOf(".upsert(row,");
-  assert.ok(imageKitUpload >= 0 && metadataWrite > imageKitUpload, "Supabase metadata must be committed after ImageKit upload succeeds");
-  assert.ok(media.indexOf('request("/api/v1/media/auth"') < media.indexOf("https://upload.imagekit.io/api/v1/files/upload"));
-  assert.ok(media.includes('form.append("folder",folder)'));
-  assert.ok(media.includes('"/lova/"+session.user.id'));
+  assert.ok(providerGate >= 0, "cloud upload must remain blocked until a provider is verified");
+  assert.ok(uploadCall >= 0 && metadataWrite > uploadCall, "metadata must not be written before the provider upload succeeds");
+  assert.doesNotMatch(media, /upload\.imagekit\.io/);
 });
+
