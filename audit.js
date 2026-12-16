@@ -1,5 +1,5 @@
 const SUPABASE_URL="https://leagipruoiurxmmfjnli.supabase.co";
-const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
+const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 const OWNER_API=SUPABASE_URL+"/functions/v1/lova-api";
 let supabase=null;
 const $=id=>document.getElementById(id);
