@@ -147,6 +147,8 @@ jobs:
         run: node --test tests/photo-layers-ui.test.mjs
       - name: Test universal program switcher and software names
         run: node --test tests/program-switcher.test.mjs tests/specialty-software-labels.test.mjs
+      - name: Validate user account settings
+        run: node --test tests/account-settings.test.mjs
       - name: Validate unified workspace and owner access
         run: node --test tests/no-legacy-editor.test.mjs tests/workspace-contract.test.mjs tests/owner-dashboard.test.mjs
       - name: Validate LOVA architecture
