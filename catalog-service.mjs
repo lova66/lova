@@ -17,7 +17,7 @@ function withTimeout(promise, label) {
 
 async function db() {
   if (!clientPromise) {
-    clientPromise = import("https://esm.sh/@supabase/supabase-js@2.90.1")
+    clientPromise = import("./vendor/supabase.js")
       .then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       }))
