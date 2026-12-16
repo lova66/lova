@@ -83,7 +83,12 @@ test("workspace supports authenticated Supabase Storage save and restore", () =>
   assert.match(cloud, /\.from\("lova_projects"\)/);
   assert.match(cloud, /user_id: session\.user\.id/);
   assert.match(cloud, /workspace_state:/);
-  assert.match(cloud, /uploadMedia\(file, session\)/);
+  assert.match(cloud, /lova-supabase-storage-v1/);
+  assert.match(cloud, /lova-user-files/);
+  assert.match(cloud, /supabase\.storage\.from\(BUCKET\)\.upload/);
+  assert.match(cloud, /supabase\.storage\.from\(BUCKET\)\.download/);
+  assert.match(cloud, /supabase\.storage\.from\(BUCKET\)\.remove/);
+  assert.match(cloud, /lova-imagekit-project-v1/);
   assert.match(cloud, /deleteMedia\(file\)/);
   assert.match(cloud, /readProjectFile/);
   assert.match(cloud, /export async function deleteCloudProject/);
@@ -94,7 +99,6 @@ test("workspace supports authenticated Supabase Storage save and restore", () =>
   assert.match(app, /حذف المشروع وملفه السحابي/);
   assert.match(app, /محفوظ سحابياً/);
 });
-
 test("workspace, cloud projects and media client share one Supabase publishable key", () => {
   const sources = ["workspace.js", "cloud-projects.mjs", "media-client.mjs"].map(read);
   const keys = sources.map(source => source.match(/SUPABASE_KEY\s*=\s*"([^"]+)"/)?.[1]);
