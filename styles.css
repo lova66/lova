@@ -156,3 +156,5 @@ button,a,.button{touch-action:manipulation}
 .photo-histogram-canvas{display:block;width:100%;height:auto;max-height:160px;border-radius:6px}
 
 .photo-histogram-stats{margin:0;color:#596247;font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums}
+
+.project-backup-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px}.project-backup-actions p{flex-basis:100%;margin:0;color:var(--muted);font-size:12px;line-height:1.8}.project-backup-actions button{min-height:40px}@media(max-width:520px){.project-backup-actions button{flex:1;justify-content:center}}
