@@ -20,3 +20,13 @@ test("adds editable kitchen and bathroom fixtures and renders their individual c
 test("rejects invalid fixture geometry types and colors",()=>{const p=createChiefArchitectPlan();assert.throws(()=>addChiefFixture(p,{type:"sink",x:0,y:0,width:0,depth:1}),/positive dimensions/);assert.throws(()=>addChiefFixture(p,{type:"unknown",x:0,y:0,width:1,depth:1}),/type/);assert.throws(()=>addChiefFixture(p,{type:"sink",x:0,y:0,width:1,depth:1,color:"blue"}),/hex color/);assert.equal((p.fixtures||[]).length,0);});
 
 test("validates fixture ids bounds and colors as part of the residential plan",()=>{let p=addChiefFixture(createChiefArchitectPlan(),{type:"sink",x:1,y:1,width:.8,depth:.6});assert.equal(validateChiefArchitectPlan(p).valid,true);const invalid=structuredClone(p);invalid.fixtures[0].x=99;assert.equal(validateChiefArchitectPlan(invalid).valid,false);const duplicate=structuredClone(p);duplicate.fixtures[0].id=duplicate.walls[0].id;assert.equal(validateChiefArchitectPlan(duplicate).valid,false)});
+
+test("sanitizes untrusted room and wall colors before inserting SVG attributes",()=>{
+ let p=createChiefArchitectPlan({width:8,length:10});
+ p=addChiefWall(p,{id:"unsafe-wall",x1:1,y1:1,x2:2,y2:1,color:'"><script>'});
+ p=addChiefRoom(p,{name:"Unsafe room",x:.2,y:.2,width:2,length:2,floorColor:'"><script>'});
+ const svg=renderChiefArchitectPlanSvg(p);
+ assert.doesNotMatch(svg,/<script>|onerror=|onload=/i);
+ assert.match(svg,/fill="#d8c8ad"/);
+ assert.match(svg,/stroke="#73776d"/);
+});
