@@ -43,3 +43,15 @@ test("offline service worker precaches the first-visit app shell and never cache
     assert.match(html, /pwa\.js/);
   }
 });
+
+test("offline shell keeps optional services from blocking installation and serves cached pages first", async () => {
+  const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  assert.match(source, /CORE_SHELL/);
+  assert.match(source, /OPTIONAL_SHELL/);
+  assert.match(source, /Promise\.allSettled\(OPTIONAL_SHELL/);
+  assert.match(source, /const cached = await caches\.match\(request\)/);
+  assert.match(source, /if \(cached\) \{/);
+  assert.match(source, /event\.waitUntil\(refreshRequest\(request\)\)/);
+  assert.match(source, /Never cache cross-origin responses/);
+  assert.match(source, /url\.origin !== self\.location\.origin/);
+});
