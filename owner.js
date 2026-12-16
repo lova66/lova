@@ -230,7 +230,7 @@ async function refreshLiveStorage(){
     const data=await response.json();
     renderDashboard(data);
     await loadUsers();
-    await refreshImageKitUsage();
+    try{await refreshImageKitUsage();}catch(imageKitError){$("imageKitStatus").textContent="تعذر تحديث ImageKit: "+(imageKitError.message||"تحقق من صلاحية مفتاح قراءة الاستخدام.");}
     $("storageLiveStatus").textContent="● تحديث تلقائي • آخر قراءة: "+new Date().toLocaleTimeString("ar");
   }catch(error){$("storageLiveStatus").textContent="تعذر تحديث Supabase. "+(error.message||"");$("imageKitStatus").textContent="تعذر تحديث ImageKit؛ ستتم المحاولة مجدداً.";}
   finally{storagePollBusy=false;}
