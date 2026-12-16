@@ -111,3 +111,26 @@ test("all LOVA entry points use the same valid Supabase publishable key", () => 
   assert.ok(keys[0].startsWith("sb_publishable_"), "the shared key must be a Supabase publishable key");
   assert.equal(keys[0], "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG", "the shared key must exactly match the active Supabase project key");
 });
+
+
+test("project save is local-first, Supabase-authorized, then stored in ImageKit and indexed in Supabase", () => {
+  const workspace = read("workspace.js");
+  const cloud = read("cloud-projects.mjs");
+  const media = read("media-client.mjs");
+  const saveStart = workspace.indexOf("async function save()");
+  const saveEnd = workspace.indexOf("function exportSvg", saveStart);
+  const saveBlock = workspace.slice(saveStart, saveEnd);
+  const localSave = saveBlock.indexOf("await window.LOVAStorage.saveProject(project)");
+  const localFallback = saveBlock.indexOf("localStorage.setItem(");
+  const cloudSave = saveBlock.indexOf("saveCloudProject(project)");
+  assert.ok(localSave >= 0 && localFallback > localSave);
+  assert.ok(saveBlock.indexOf("return;") < cloudSave, "local-save failure must stop cloud upload");
+  assert.ok(cloudSave > localFallback, "cloud upload must begin only after local save");
+  const imageKitUpload = cloud.indexOf("uploadMedia(file, session)");
+  const metadataTable = cloud.indexOf('.from("lova_projects")', imageKitUpload);
+  const metadataWrite = cloud.indexOf(".upsert(row)");
+  assert.ok(imageKitUpload >= 0 && metadataTable > imageKitUpload && metadataWrite > metadataTable);
+  assert.ok(media.indexOf('request("/api/v1/media/auth"') < media.indexOf("https://upload.imagekit.io/api/v1/files/upload"));
+  assert.ok(media.includes('form.append("folder",folder)'));
+  assert.ok(media.includes('"/lova/"+session.user.id'));
+});

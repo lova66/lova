@@ -27,10 +27,15 @@ async function currentSession() {
   return data.session;
 }
 
-function safeFile(row) {
+function safeFile(row, userId, projectId = row?.id) {
   const file = row?.workspace_state?.file;
-  if (!file || typeof file.fileId !== "string" || typeof file.filePath !== "string" || typeof file.url !== "string")
-    throw new Error("بيانات ملف المشروع السحابي غير مكتملة؛ لم يتم حذف أي ملف.");
+  const prefix = "/lova/" + userId + "/";
+  if (!file || typeof file.fileId !== "string" || typeof file.filePath !== "string" ||
+      typeof file.url !== "string" || !file.filePath.startsWith(prefix) ||
+      file.filePath.includes("..") || !file.url.startsWith("https://ik.imagekit.io/ygtdayjk7/"))
+    throw new Error("بيانات ملف المشروع لا تطابق ملكية حسابك؛ أُلغي الوصول حمايةً للبيانات.");
+  if (projectId && !String(file.name || "").startsWith("project-" + projectId))
+    throw new Error("اسم ملف المشروع لا يطابق معرّفه؛ أُلغي الوصول حمايةً للبيانات.");
   return file;
 }
 
@@ -113,7 +118,7 @@ export async function saveCloudProject(project) {
 
   if (previous?.workspace_state?.format === FORMAT) {
     try {
-      const oldFile = safeFile(previous);
+      const oldFile = safeFile(previous, session.user.id, project.id);
       if (oldFile.fileId !== uploaded.fileId) await deleteMedia(oldFile);
     } catch (cleanupError) {
       console.error("LOVA previous project file cleanup pending:", cleanupError);
@@ -136,7 +141,7 @@ export async function getCloudProject(id) {
   if (!data) return null;
   if (data.workspace_state?.format !== FORMAT)
     throw new Error("هذا المشروع محفوظ بالصيغة السحابية القديمة؛ لم يتم استبدال بياناته.");
-  const project = await readProjectFile(safeFile(data), data.id);
+  const project = await readProjectFile(safeFile(data, session.user.id, data.id), data.id);
   return {
     ...project,
     ...projectSummary(data),
@@ -171,7 +176,7 @@ export async function deleteCloudProject(id) {
   if (row.workspace_state?.format !== FORMAT)
     throw new Error("لا يمكن حذف هذا السجل بأمان لأنه لا يحتوي مرجع ملف ImageKit معروفاً.");
 
-  const file = safeFile(row);
+  const file = safeFile(row, session.user.id, id);
   const prefix = "/lova/" + session.user.id + "/";
   if (!file.filePath.startsWith(prefix) || file.filePath.includes(".."))
     throw new Error("مسار الملف لا يطابق ملكية حسابك؛ أُلغي الحذف حمايةً للبيانات.");
