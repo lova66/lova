@@ -79,3 +79,10 @@ test("owner storage counter ticks every second and accepts confirmed ImageKit de
   assert.match(js, /imageKitConfirmedBytes\+delta/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
 });
+
+test("ImageKit media integration is authenticated and ownership checked", () => {
+ const client=read("media-client.mjs"), edge=read("supabase/functions/lova-api/index.ts"), workspace=read("workspace.html");
+ assert.match(client,/\/api\/v1\/media\/auth/);assert.match(client,/\/api\/v1\/media\/delete/);
+ assert.match(edge,/details\.filePath !== expectedPath/);assert.match(edge,/\/lova\/" \+ user\.id \+ "\//);
+ assert.match(workspace,/id="assetUpload"/);
+});
