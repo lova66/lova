@@ -1,18 +1,20 @@
 import { createClient } from "./vendor/supabase.js";
-import { uploadMedia, deleteMedia } from "./media-client.mjs";
+import { deleteMedia } from "./media-client.mjs";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
-const FORMAT = "lova-imagekit-project-v1";
+const BUCKET = "lova-user-files";
+const FORMAT = "lova-supabase-storage-v1";
+const LEGACY_FORMAT = "lova-imagekit-project-v1";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function messageFor(error) {
   const text = String(error?.message || error || "");
-  if (/row-level security|permission denied|not allowed/i.test(text))
-    return "لا تملك صلاحية حفظ هذا المشروع في هذا الحساب.";
+  if (/row-level security|permission denied|not allowed|unauthorized|forbidden/i.test(text))
+    return "رفض Supabase عملية التخزين. تحقق من جلسة الدخول وسياسة ملكية الملفات.";
   if (/project limit|quota|limit reached/i.test(text))
     return "وصلت إلى حد المشاريع المسموح به في خطتك.";
   if (/network|fetch|timeout|load failed/i.test(text))
@@ -27,10 +29,19 @@ async function currentSession() {
   return data.session;
 }
 
-function safeFile(row) {
+function safeLegacyFile(row) {
   const file = row?.workspace_state?.file;
   if (!file || typeof file.fileId !== "string" || typeof file.filePath !== "string" || typeof file.url !== "string")
-    throw new Error("بيانات ملف المشروع السحابي غير مكتملة؛ لم يتم حذف أي ملف.");
+    throw new Error("بيانات ملف المشروع القديم غير مكتملة؛ لم يتم حذف أي ملف.");
+  return file;
+}
+
+function safeStorageFile(row, userId, projectId) {
+  const file = row?.workspace_state?.file;
+  const prefix = userId + "/projects/" + projectId + "/";
+  if (!file || file.bucket !== BUCKET || typeof file.storageKey !== "string" ||
+      !file.storageKey.startsWith(prefix) || file.storageKey.includes(".."))
+    throw new Error("مسار ملف المشروع لا يطابق ملكية حسابك؛ أُلغي الوصول حمايةً للبيانات.");
   return file;
 }
 
@@ -47,10 +58,20 @@ function projectSummary(row) {
   };
 }
 
-async function readProjectFile(file, expectedId) {
-  const response = await fetch(file.url, { method: "GET", cache: "no-store" });
-  if (!response.ok) throw new Error("تعذر تنزيل ملف المشروع من ImageKit (" + response.status + ").");
-  const project = await response.json();
+async function readProjectFile(file, expectedId, format) {
+  let payload;
+  if (format === LEGACY_FORMAT) {
+    const response = await fetch(file.url, { method: "GET", cache: "no-store" });
+    if (!response.ok) throw new Error("تعذر تنزيل ملف المشروع القديم من ImageKit (" + response.status + ").");
+    payload = await response.text();
+  } else {
+    const { data, error } = await supabase.storage.from(BUCKET).download(file.storageKey);
+    if (error) throw new Error("تعذر تنزيل ملف المشروع من Supabase Storage: " + error.message);
+    payload = await data.text();
+  }
+  let project;
+  try { project = JSON.parse(payload); }
+  catch { throw new Error("ملف المشروع السحابي ليس JSON صالحاً."); }
   if (!project || project.id !== expectedId || !project.drawing || !Array.isArray(project.drawing.items))
     throw new Error("ملف المشروع السحابي غير صالح أو لا يطابق معرّف المشروع.");
   return { ...project, isCloud: true };
@@ -73,7 +94,17 @@ export async function saveCloudProject(project) {
   const file = new File([payload], "project-" + project.id + ".json", {
     type: "application/json"
   });
-  const uploaded = await uploadMedia(file, session);
+  if (file.size > 50 * 1024 * 1024)
+    throw new Error("حجم ملف المشروع يتجاوز حد Supabase Storage البالغ 50 ميغابايت.");
+
+  const storageKey = session.user.id + "/projects/" + project.id + "/" + crypto.randomUUID() + ".json";
+  const { error: uploadError } = await supabase.storage.from(BUCKET).upload(storageKey, file, {
+    contentType: "application/json",
+    cacheControl: "0",
+    upsert: false
+  });
+  if (uploadError) throw new Error(messageFor(uploadError));
+
   const row = {
     id: project.id,
     user_id: session.user.id,
@@ -85,13 +116,12 @@ export async function saveCloudProject(project) {
     workspace_state: {
       format: FORMAT,
       file: {
-        fileId: uploaded.fileId,
-        filePath: uploaded.filePath,
-        url: uploaded.url,
-        name: uploaded.name,
-        size: uploaded.size,
-        mimeType: uploaded.mimeType,
-        createdAt: uploaded.createdAt
+        bucket: BUCKET,
+        storageKey,
+        name: file.name,
+        size: file.size,
+        mimeType: file.type,
+        createdAt: new Date().toISOString()
       }
     }
   };
@@ -103,23 +133,24 @@ export async function saveCloudProject(project) {
     .single();
 
   if (error) {
-    try { await deleteMedia(uploaded); }
-    catch (cleanupError) {
-      console.error("LOVA orphan upload cleanup failed:", cleanupError);
-      throw new Error(messageFor(error) + " تعذر تنظيف الملف الجديد تلقائياً؛ احتفظ بنسخة المشروع المحلية.");
-    }
+    const { error: cleanupError } = await supabase.storage.from(BUCKET).remove([storageKey]);
+    if (cleanupError) console.error("LOVA Supabase orphan upload cleanup failed:", cleanupError);
     throw new Error(messageFor(error));
   }
 
   if (previous?.workspace_state?.format === FORMAT) {
     try {
-      const oldFile = safeFile(previous);
-      if (oldFile.fileId !== uploaded.fileId) await deleteMedia(oldFile);
+      const oldFile = safeStorageFile(previous, session.user.id, project.id);
+      if (oldFile.storageKey !== storageKey) {
+        const { error: cleanupError } = await supabase.storage.from(BUCKET).remove([oldFile.storageKey]);
+        if (cleanupError) console.error("LOVA previous Supabase project file cleanup pending:", cleanupError);
+      }
     } catch (cleanupError) {
       console.error("LOVA previous project file cleanup pending:", cleanupError);
     }
   }
-  return { id: data.id, updatedAt: data.updated_at, isCloud: true, fileId: uploaded.fileId };
+  // Old ImageKit files remain readable for existing projects; new saves no longer depend on ImageKit.
+  return { id: data.id, updatedAt: data.updated_at, isCloud: true, storageKey };
 }
 
 export async function getCloudProject(id) {
@@ -134,9 +165,13 @@ export async function getCloudProject(id) {
     .maybeSingle();
   if (error) throw new Error(messageFor(error));
   if (!data) return null;
-  if (data.workspace_state?.format !== FORMAT)
-    throw new Error("هذا المشروع محفوظ بالصيغة السحابية القديمة؛ لم يتم استبدال بياناته.");
-  const project = await readProjectFile(safeFile(data), data.id);
+  const format = data.workspace_state?.format;
+  if (format !== FORMAT && format !== LEGACY_FORMAT)
+    throw new Error("صيغة ملف المشروع السحابي غير معروفة؛ لم يتم استبدال بياناته.");
+  const file = format === FORMAT
+    ? safeStorageFile(data, session.user.id, data.id)
+    : safeLegacyFile(data);
+  const project = await readProjectFile(file, data.id, format);
   return {
     ...project,
     ...projectSummary(data),
@@ -154,7 +189,9 @@ export async function listCloudProjects() {
     .eq("status", "active")
     .order("updated_at", { ascending: false });
   if (error) throw new Error(messageFor(error));
-  return (data || []).filter(row => row.workspace_state?.format === FORMAT).map(projectSummary);
+  return (data || [])
+    .filter(row => row.workspace_state?.format === FORMAT || row.workspace_state?.format === LEGACY_FORMAT)
+    .map(projectSummary);
 }
 
 export async function deleteCloudProject(id) {
@@ -168,16 +205,22 @@ export async function deleteCloudProject(id) {
     .maybeSingle();
   if (readError) throw new Error(messageFor(readError));
   if (!row) return { deleted: false, alreadyMissing: true };
-  if (row.workspace_state?.format !== FORMAT)
-    throw new Error("لا يمكن حذف هذا السجل بأمان لأنه لا يحتوي مرجع ملف ImageKit معروفاً.");
 
-  const file = safeFile(row);
-  const prefix = "/lova/" + session.user.id + "/";
-  if (!file.filePath.startsWith(prefix) || file.filePath.includes(".."))
-    throw new Error("مسار الملف لا يطابق ملكية حسابك؛ أُلغي الحذف حمايةً للبيانات.");
-
-  const deleted = await deleteMedia(file);
-  if (!deleted?.ok) throw new Error("لم يؤكد ImageKit حذف الملف؛ بقي سجل المشروع محفوظاً.");
+  const format = row.workspace_state?.format;
+  if (format === FORMAT) {
+    const file = safeStorageFile(row, session.user.id, id);
+    const { error: storageError } = await supabase.storage.from(BUCKET).remove([file.storageKey]);
+    if (storageError) throw new Error("تعذر حذف ملف المشروع من Supabase Storage: " + storageError.message);
+  } else if (format === LEGACY_FORMAT) {
+    const file = safeLegacyFile(row);
+    const prefix = "/lova/" + session.user.id + "/";
+    if (!file.filePath.startsWith(prefix) || file.filePath.includes(".."))
+      throw new Error("مسار الملف القديم لا يطابق ملكية حسابك؛ أُلغي الحذف حمايةً للبيانات.");
+    const deleted = await deleteMedia(file);
+    if (!deleted?.ok) throw new Error("لم يؤكد ImageKit حذف الملف القديم؛ بقي سجل المشروع محفوظاً.");
+  } else {
+    throw new Error("لا يمكن حذف هذا السجل بأمان لأن صيغة ملفه السحابي غير معروفة.");
+  }
 
   const { error: rowDeleteError } = await supabase
     .from("lova_projects")
@@ -185,7 +228,7 @@ export async function deleteCloudProject(id) {
     .eq("id", id)
     .eq("user_id", session.user.id);
   if (rowDeleteError)
-    throw new Error("حُذف الملف من ImageKit لكن تعذر حذف سجل المشروع من Supabase؛ يلزم تنظيف السجل لاحقاً.");
+    throw new Error("حُذف الملف السحابي لكن تعذر حذف سجل المشروع من Supabase؛ يلزم تنظيف السجل لاحقاً.");
 
-  return { deleted: true, releasedBytes: Number(deleted.size || file.size || 0) };
+  return { deleted: true, isSupabaseStorage: format === FORMAT };
 }
