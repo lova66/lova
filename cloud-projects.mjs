@@ -2,7 +2,7 @@ import { createClient } from "./vendor/supabase.js";
 import { uploadMedia, deleteMedia } from "./media-client.mjs";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
-const SUPABASE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
+const SUPABASE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
