@@ -4,6 +4,40 @@ import { getApiHealth, getApiApps, verifyApiSession, getAccountOverview } from "
 
 let serverSessionVerified = false;
 
+
+async function requestPasswordReset() {
+  const email = $("email").value.trim();
+  if (!email) { status("أدخل بريدك الإلكتروني أولاً لإرسال رابط استعادة كلمة المرور."); return; }
+  $("resetPassword").disabled = true;
+  try {
+    const redirectTo = new URL("./account.html?mode=recovery", location.href).href;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+    status("إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. افتح الرابط من الجهاز نفسه لإكمال التعيين.");
+  } catch (error) {
+    status("تعذر إرسال رابط الاستعادة: " + (error.message || "خطأ اتصال") + ". تحقق من إعداد رابط إعادة التوجيه في Supabase Auth.");
+  } finally { $("resetPassword").disabled = false; }
+}
+
+async function applyPasswordUpdate(prefix) {
+  const password = $(prefix + "Password").value;
+  const confirmation = $(prefix + "PasswordConfirm").value;
+  if (password.length < 8) { status("كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف."); return; }
+  if (password !== confirmation) { status("كلمتا المرور غير متطابقتين."); return; }
+  const button = prefix === "recovery" ? $("saveRecoveryPassword") : $("changePassword");
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    $(prefix + "Password").value = "";
+    $(prefix + "PasswordConfirm").value = "";
+    if (prefix === "recovery") $("recoveryPanel").hidden = true;
+    status("تم تحديث كلمة المرور بنجاح.");
+  } catch (error) {
+    status("تعذر تحديث كلمة المرور: " + (error.message || "خطأ غير معروف"));
+  } finally { button.disabled = false; }
+}
+
 async function refreshApiStatus() {
   const apiStatus = document.getElementById("apiStatus");
   const apiCatalog = document.getElementById("apiCatalog");
@@ -158,6 +192,9 @@ async function syncLocalProjects() {
   }
 }
 
+$("resetPassword").addEventListener("click", requestPasswordReset);
+$("saveRecoveryPassword").addEventListener("click", () => applyPasswordUpdate("recovery"));
+$("changePassword").addEventListener("click", () => applyPasswordUpdate("new"));
 $("signIn").addEventListener("click", () => authAction("signin"));
 $("signUp").addEventListener("click", () => authAction("signup"));
 $("authForm").addEventListener("submit", (event) => { event.preventDefault(); authAction("signin"); });
@@ -168,7 +205,7 @@ $("signOut").addEventListener("click", async () => {
   else await refreshSession(null);
 });
 
-supabase.auth.onAuthStateChange((_event, session) => { refreshSession(session).catch(error => status(error.message)); });
+supabase.auth.onAuthStateChange((event, session) => { if (event === "PASSWORD_RECOVERY") { $("recoveryPanel").hidden = false; status("تم التحقق من رابط الاستعادة. أدخل كلمة مرور جديدة."); } refreshSession(session).catch(error => status(error.message)); });
 supabase.auth.getSession().then(({ data, error }) => {
   if (error) status("تعذر فحص جلسة الحساب: " + error.message);
   else refreshSession(data.session);
