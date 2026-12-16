@@ -1,9 +1,9 @@
 const SUPABASE_URL="https://leagipruoiurxmmfjnli.supabase.co";
-const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
+const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 const OWNER_API=SUPABASE_URL+"/functions/v1/lova-api";
 let supabase=null;
 const $=id=>document.getElementById(id);
-const CORE_ASSETS=["./","./index.html","./create.html","./account.html","./styles.css","./create.css","./storage.js","./app.js","./create.js","./catalog-service.mjs","./offline-catalog.mjs","./backup-utils.mjs","./sw.js","./pwa.js","./manifest.webmanifest","./lova-icon.svg"];
+const CORE_ASSETS=["./","./index.html","./create.html","./account.html","./owner.html","./owner.js","./owner.css","./styles.css","./create.css","./storage.js","./app.js","./create.js","./catalog-service.mjs","./offline-catalog.mjs","./backup-utils.mjs","./sw.js","./pwa.js","./manifest.webmanifest","./lova-icon.svg"];
 let report=[];
 function addResult(name,status,detail){report.push({name,status,detail,checkedAt:new Date().toISOString()});render();}
 function render(){
