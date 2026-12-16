@@ -272,6 +272,7 @@ test("interior updates reject unsupported object and material types without chan
  assert.deepEqual(withObject,beforeObject);
  const beforeMaterial=structuredClone(initial);
  assert.throws(()=>updateInteriorItem(initial,"materials","material-floor-default",{kind:"unknown"}),/Unsupported interior material kind/i);
+ assert.throws(()=>updateInteriorItem(initial,"materials","material-floor-default",{kind:"wall"}),/kind cannot be changed/i);
  assert.deepEqual(initial,beforeMaterial);
  assert.throws(()=>updateInteriorItem(initial,"materials","material-floor-default",{color:"url(javascript:alert(1))"}),/six-digit hex color/i);
  assert.deepEqual(initial,beforeMaterial);
