@@ -80,6 +80,8 @@ jobs:
           node --input-type=module --check < decor3d.js
       - name: Test platform audit center
         run: node --test tests/platform-audit.test.mjs
+      - name: Verify Supabase migration history inventory
+        run: node --test tests/supabase-migration-history.test.mjs
       - name: Test offline-first app shell and catalog fallback
         run: node --test tests/offline-shell.test.mjs
       - name: Test local backup and restore validation

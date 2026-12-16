@@ -31,16 +31,26 @@ declare
 begin
   if v_uid is null then raise exception 'not_authenticated'; end if;
 
-  select * into v_acc from storage_accounts where user_id = v_uid for update;
+  select * into v_acc
+  from storage_accounts
+  where user_id = v_uid
+  for update;
+
   if not found then raise exception 'no_storage_account'; end if;
 
-  select * into v_o from storage_objects
-    where id = p_object_id and account_id = v_acc.id for update;
+  select * into v_o
+  from storage_objects
+  where id = p_object_id and account_id = v_acc.id
+  for update;
+
   if not found then raise exception 'object_not_found'; end if;
   if v_o.status <> 'pending' then raise exception 'object_not_pending'; end if;
 
-  select * into v_s from storage_upload_sessions
-    where object_id = p_object_id and account_id = v_acc.id and status = 'open' for update;
+  select * into v_s
+  from storage_upload_sessions
+  where object_id = p_object_id and account_id = v_acc.id and status = 'open'
+  for update;
+
   if not found then raise exception 'no_open_session'; end if;
 
   if v_s.expires_at is not null and v_s.expires_at <= now() then
@@ -48,7 +58,8 @@ begin
     update storage_accounts
       set reserved_bytes = greatest(0, reserved_bytes - v_s.reserved_bytes)
       where id = v_acc.id;
-    update storage_objects set status = 'rejected', updated_at = now()
+    update storage_objects
+      set status = 'rejected', updated_at = now()
       where id = v_o.id and account_id = v_acc.id;
     insert into storage_audit_logs(actor, account_id, action, details)
       values (v_uid, v_acc.id, 'upload_rejected_expired',
@@ -56,8 +67,11 @@ begin
     return jsonb_build_object('ok', false, 'error', 'upload_session_expired');
   end if;
 
-  select (metadata->>'size')::bigint into v_actual
-    from storage.objects where bucket_id = 'lova-cloud' and name = v_o.storage_key;
+  select (metadata->>'size')::bigint
+    into v_actual
+    from storage.objects
+    where bucket_id = 'lova-cloud' and name = v_o.storage_key;
+
   if v_actual is null then raise exception 'file_not_uploaded'; end if;
 
   if v_actual > v_s.reserved_bytes then
@@ -82,6 +96,7 @@ begin
     where id = v_acc.id;
   insert into storage_usage_ledger(account_id, delta_bytes, reason, object_id)
     values (v_acc.id, v_actual, 'upload', v_o.id);
+
   return jsonb_build_object('ok', true, 'size', v_actual);
 end
 $function$;
