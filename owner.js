@@ -209,7 +209,13 @@ async function refreshLiveStorage(){
   finally{storagePollBusy=false;}
 }
 function renderImageKitCounter(){
-  $("imageKitTickState").textContent=imageKitLastSampleAt?"تحديث دوري من ImageKit":"بانتظار القراءة";
+  if(imageKitLastSampleAt){
+    const elapsed=Math.max(0,Math.floor((Date.now()-imageKitLastSampleAt)/1000));
+    const hours=String(Math.floor(elapsed/3600)).padStart(2,"0");
+    const minutes=String(Math.floor((elapsed%3600)/60)).padStart(2,"0");
+    const seconds=String(elapsed%60).padStart(2,"0");
+    $("imageKitTickState").textContent="منذ آخر قراءة  "+hours+":"+minutes+":"+seconds;
+  }else{$("imageKitTickState").textContent="بانتظار القراءة";}
   $("imageKitLastDelta").textContent=imageKitLastDeltaBytes===null?"—":(imageKitLastDeltaBytes>0?"+":"−")+bytes(Math.abs(imageKitLastDeltaBytes));
   $("imageKitLastDeltaType").textContent=imageKitLastDeltaBytes===null?"لم تسجل عملية مؤكدة بعد":imageKitLastDeltaBytes>0?"زيادة بعد رفع مؤكد":imageKitLastDeltaBytes<0?"انخفاض بعد حذف مؤكد":"اكتملت العملية دون تغير بالحجم";
   $("imageKitLastEvent").textContent=imageKitLastEventAt?new Date(imageKitLastEventAt).toLocaleTimeString("ar"):"لا توجد عملية منذ فتح اللوحة";
@@ -238,6 +244,8 @@ function startStoragePolling(){
   if(storagePollTimer)clearInterval(storagePollTimer);
   storagePollTimer=setInterval(refreshLiveStorage,15000);
   renderImageKitCounter();
+  if(window.lovaDigitalCounterTimer)clearInterval(window.lovaDigitalCounterTimer);
+  window.lovaDigitalCounterTimer=setInterval(renderImageKitCounter,1000);
   $("storageLiveStatus").textContent="تحديث بيانات التخزين تلقائياً كل 15 ثانية؛ والعمليات المؤكدة تظهر فوراً.";
 }
 const MONITOR_BASE=API;
