@@ -115,9 +115,9 @@ function renderDashboard(data){
     :"لا توجد حجوزات رفع منتهية حسب آخر قراءة.";
 }
 async function loadUsers(){
-  const body=$("userRows");body.innerHTML='<tr><td colspan="8" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
+  const body=$("userRows");body.innerHTML='<tr><td colspan="9" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
   const {data,error}=await supabase.rpc("get_lova_owner_users");
-  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=8;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
+  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=9;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
 }
@@ -126,7 +126,7 @@ function renderUsers(){
   const filtered=userDirectory.filter(user=>[user.email,user.plan,user.storage_status].some(value=>String(value||"").toLowerCase().includes(query)));
   $("userCount").textContent=fmt(filtered.length)+" من "+fmt(userDirectory.length)+" حساب";
   const body=$("userRows");body.replaceChildren();
-  if(!filtered.length){body.innerHTML='<tr><td colspan="8" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
+  if(!filtered.length){body.innerHTML='<tr><td colspan="9" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
   filtered.forEach(user=>{
     const tr=document.createElement("tr");
     const cells=[
@@ -135,6 +135,7 @@ function renderUsers(){
       user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleDateString("ar"):"لم يسجل الدخول",
       user.plan||"free",
       fmt(user.project_count),
+      user.storage_status||"غير مهيأ",
       bytes(user.used_bytes),
       bytes(user.reserved_bytes),
       bytes(user.quota_bytes)
