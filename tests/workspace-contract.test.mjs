@@ -16,6 +16,9 @@ test("one unified workspace shell exists and references its own assets", () => {
   assert.match(html, /workspace\.css/);
   assert.match(html, /workspace\.js/);
   assert.match(html, /id="specialty"/);
+  assert.match(html, /id="program"/);
+  assert.match(html, /id="switchProgram"/);
+  assert.match(html, /id="activityToggle"/);
   assert.match(html, /id="tools"/);
   assert.match(html, /id="mode"/);
   assert.match(html, /id="canvas"/);
@@ -52,4 +55,19 @@ test("new projects and project cards route to the unified workspace", () => {
 test("offline shell caches the workspace assets", () => {
   const sw = read("sw.js");
   for (const path of ["workspace.html","workspace.css","workspace.js"]) assert.ok(sw.includes(path));
+});
+
+test("program switcher offers specialty-specific choices and resets on specialty change", () => {
+  const js = read("workspace.js");
+  assert.match(js, /const programsBySpecialty=/);
+  assert.match(js, /activeProgram="";setupSpecialty/);
+  assert.match(js, /recordActivity\("تم تبديل البرنامج إلى "/);
+  assert.match(js, /project\.program=activeProgram/);
+});
+
+test("workspace activity center stores a bounded local activity log", () => {
+  const js = read("workspace.js");
+  assert.match(js, /lova\.workspace\.activity/);
+  assert.match(js, /entries\.slice\(0,30\)/);
+  assert.match(js, /function renderActivity/);
 });
