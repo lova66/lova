@@ -380,7 +380,7 @@ async function imagekitUploadAuth(req: Request, origin: string) {
       token,
       expire,
       signature,
-      publicKey: "public_pwXjQXQK4/ymEgR7vihNgNxJMwQ=",
+      publicKey: "public_pwXjQXQK4/ymEgNgNxJMw=",
       urlEndpoint: "https://ik.imagekit.io/ygtdayjk7"
     }, 200, origin);
   } catch {
