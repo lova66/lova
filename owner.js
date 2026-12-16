@@ -126,13 +126,16 @@ async function loadUsers(){
 function updateAccountQuotaMeter(){
   const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
   const used=userDirectory.reduce((sum,user)=>sum+Number(user.used_bytes||0),0);
-  const remaining=Math.max(0,quotaTotal-used);
-  const percent=quotaTotal>0?used/quotaTotal*100:0;
+  const reserved=userDirectory.reduce((sum,user)=>sum+Number(user.reserved_bytes||0),0);
+  const committed=used+reserved;
+  const remaining=Math.max(0,quotaTotal-committed);
+  const percent=quotaTotal>0?committed/quotaTotal*100:0;
   $("appQuotaMeter").style.width=Math.min(100,percent).toFixed(2)+"%";
-  $("appQuotaText").textContent=bytes(used)+" مستخدمة من "+bytes(quotaTotal)+" حصة مخصصة للحسابات";
+  $("appQuotaText").textContent=bytes(committed)+" مستخدمة ومحجوزة من "+bytes(quotaTotal)+" حصة مخصصة للحسابات";
   $("appQuotaPercent").textContent=percent.toFixed(1)+"%";
   $("accountQuotaTotal").textContent=bytes(quotaTotal);
   $("accountQuotaUsed").textContent=bytes(used);
+  $("accountQuotaReserved").textContent=bytes(reserved);
   $("accountQuotaRemaining").textContent=bytes(remaining);
 }
 function renderUsers(){
