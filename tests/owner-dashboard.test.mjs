@@ -23,6 +23,14 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /AAL2|aal2/);
   assert.match(js, /owner\/mfa-check/);
   assert.match(js, /textContent/);
+  assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
+  assert.match(js, /startStoragePolling\(\)/);
+  assert.match(js, /updateAccountQuotaMeter\(\)/);
+  assert.ok(html.includes('id="accountQuotaTotal"'));
+  assert.ok(html.includes('id="accountQuotaUsed"'));
+  assert.ok(html.includes('id="accountQuotaRemaining"'));
+  assert.ok(html.includes('id="storageLiveStatus"'));
+  assert.ok(js.includes('$("providerObjectCount")'));
 });
 
 test("owner storage settings are validated and saved only on explicit action", () => {
