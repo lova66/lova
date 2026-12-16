@@ -82,8 +82,15 @@ test("workspace supports authenticated cloud save and restore", () => {
   assert.match(workspace, /حُفظ محلياً وسحابياً/);
   assert.match(cloud, /\.from\("lova_projects"\)/);
   assert.match(cloud, /user_id: session\.user\.id/);
-  assert.match(cloud, /workspace_state:/);\n  assert.match(cloud, /uploadMedia\(file, session\)/);\n  assert.match(cloud, /deleteMedia\(file\)/);\n  assert.match(cloud, /readProjectFile/);\n  assert.match(cloud, /export async function deleteCloudProject/);\n  assert.match(cloud, /filePath\.startsWith\(prefix\)/);
+  assert.match(cloud, /workspace_state:/);
+  assert.match(cloud, /uploadMedia\(file, session\)/);
+  assert.match(cloud, /deleteMedia\(file\)/);
+  assert.match(cloud, /readProjectFile/);
+  assert.match(cloud, /export async function deleteCloudProject/);
+  assert.match(cloud, /filePath\.startsWith\(prefix\)/);
   assert.match(cloud, /\.eq\("user_id", session\.user\.id\)/);
-  assert.match(app, /listCloudProjects/);\n  assert.match(app, /deleteCloudProject/);\n  assert.match(app, /حذف المشروع وملفه السحابي/);
+  assert.match(app, /listCloudProjects/);
+  assert.match(app, /deleteCloudProject/);
+  assert.match(app, /حذف المشروع وملفه السحابي/);
   assert.match(app, /محفوظ سحابياً/);
 });
