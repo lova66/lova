@@ -12,6 +12,8 @@ on:
       - "create.js"
       - "catalog-service.mjs"
       - "offline-catalog.mjs"
+      - "backup-utils.mjs"
+      - "tests/backup-utils.test.mjs"
       - "sw.js"
       - "pwa.js"
       - "manifest.webmanifest"
@@ -54,5 +56,6 @@ jobs:
           node --check create.js
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
+          node --input-type=module --check < backup-utils.mjs
       - name: Test offline fallback and local-first shell
-        run: node --test tests/offline-shell.test.mjs
+        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs
