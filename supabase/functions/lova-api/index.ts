@@ -275,151 +275,33 @@ async function ownerDashboard(req: Request) {
 }
 
 
-async function ownerImageKitUsage(origin: string) {
-  const usagePrivateKey = Deno.env.get("IMAGEKIT_USAGE_PRIVATE_KEY")?.trim();
-  if (!usagePrivateKey) return respond({
-    error: "imagekit_usage_key_not_configured",
-    message: "Add the restricted ImageKit private key as IMAGEKIT_USAGE_PRIVATE_KEY. Grant Media Management > Read."
-  }, 503, origin);
-  const now = new Date();
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  const date = (value: Date) => value.toISOString().slice(0, 10);
-  const url = new URL("https://api.imagekit.io/v1/accounts/usage");
-  url.search = new URLSearchParams({ startDate: date(start), endDate: date(end) }).toString();
-  try {
-    const response = await fetch(url, {
-      headers: { Authorization: "Basic " + btoa(usagePrivateKey + ":"), Accept: "application/json" },
-      signal: AbortSignal.timeout(7000), cache: "no-store"
-    });
-    if (!response.ok) {
-      const providerRequestId = response.headers.get("x-ik-requestId");
-      const providerBody = await response.text().catch(() => "");
-      let providerMessage = "";
-      try {
-        const parsed = JSON.parse(providerBody);
-        providerMessage = [parsed.message, parsed.help, parsed.error]
-          .find((value) => typeof value === "string" && value.trim()) ?? "";
-      } catch {
-        providerMessage = providerBody;
-      }
-      // Keep diagnostics useful while preventing a provider response from echoing the secret.
-      providerMessage = String(providerMessage)
-        .replaceAll(usagePrivateKey, "[redacted]")
-        .replace(/[\r\n\t]+/g, " ")
-        .slice(0, 240);
-      const code = response.status === 401 ? "imagekit_auth_invalid"
-        : response.status === 403 ? "imagekit_usage_permission_required"
-        : response.status === 429 ? "imagekit_rate_limited" : "imagekit_usage_unavailable";
-      const message = response.status === 401
-        ? "ImageKit rejected the configured private key. Confirm IMAGEKIT_USAGE_PRIVATE_KEY contains the restricted private key."
-        : response.status === 403
-          ? "ImageKit denied this request. Confirm the same restricted key has Media Management > Read permission and is active."
-          : response.status === 429
-            ? "ImageKit usage API rate limit reached; retry later."
-            : "ImageKit account usage could not be retrieved.";
-      console.error("[LOVA ImageKit usage]", {
-        status: response.status, code, requestId: providerRequestId,
-        providerMessage: providerMessage || null
-      });
-      return respond({
-        error: code, message, provider_status: response.status,
-        provider_request_id: providerRequestId || null,
-        provider_message: providerMessage || null
-      }, response.status === 429 ? 503 : response.status === 403 ? 403 : 502, origin);
+async function storageProviderReport(req: Request, origin: string) {
+  const user = await getUser(req);
+  if (!user) return respond({ error: "unauthorized" }, 401, origin);
+  const checks = [
+    {
+      id: "tigris",
+      label: "Tigris",
+      configured: Boolean(Deno.env.get("TIGRIS_ACCESS_KEY_ID") && Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") && Deno.env.get("TIGRIS_ENDPOINT") && Deno.env.get("TIGRIS_BUCKET")),
+      required: ["TIGRIS_ACCESS_KEY_ID", "TIGRIS_SECRET_ACCESS_KEY", "TIGRIS_ENDPOINT", "TIGRIS_BUCKET"]
+    },
+    {
+      id: "yeap",
+      label: "Yeap Cloud",
+      configured: Boolean(Deno.env.get("YEAP_ACCESS_KEY_ID") && Deno.env.get("YEAP_SECRET_ACCESS_KEY") && Deno.env.get("YEAP_ENDPOINT") && Deno.env.get("YEAP_BUCKET")),
+      required: ["YEAP_ACCESS_KEY_ID", "YEAP_SECRET_ACCESS_KEY", "YEAP_ENDPOINT", "YEAP_BUCKET"]
     }
-    const usage = await response.json();
-    const storage = Number(usage.mediaLibraryStorageBytes);
-    const bandwidth = Number(usage.bandwidthBytes);
-    if (!Number.isFinite(storage) || storage < 0 || !Number.isFinite(bandwidth) || bandwidth < 0)
-      return respond({ error: "imagekit_usage_invalid_response" }, 502, origin);
-    return respond({
-      provider: "ImageKit", storage_used_bytes: storage, storage_quota_bytes: 3000000000,
-      storage_remaining_bytes: Math.max(0, 3000000000 - storage), bandwidth_used_bytes: bandwidth,
-      quota_plan: "Forever Free", period_start: date(start), period_end_exclusive: date(end),
-      generated_at: new Date().toISOString(),
-      provider_analytics_note: "ImageKit usage analytics may be delayed by a few hours."
-    }, 200, origin);
-  } catch (error) {
-    console.error("[LOVA ImageKit usage] request failed", {
-      errorName: error instanceof Error ? error.name : "unknown"
-    });
-    return respond({ error: "imagekit_usage_unavailable" }, 503, origin);
-  }
-}
-
-async function imagekitUploadAuth(req: Request, origin: string) {
-  const user = await getUser(req);
-  if (!user) return respond({ error: "unauthorized" }, 401, origin);
-
-  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY")?.trim();
-  if (!privateKey) {
-    console.error("[LOVA ImageKit upload auth] server secret missing or empty", {
-      configured: Boolean(Deno.env.get("IMAGEKIT_PRIVATE_KEY"))
-    });
-    return respond({ error: "imagekit_not_configured", message: "ImageKit server secret is missing or empty." }, 503, origin);
-  }
-
-  try {
-    const token = crypto.randomUUID();
-    const expire = Math.floor(Date.now() / 1000) + 30 * 60;
-    const key = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(privateKey),
-      { name: "HMAC", hash: "SHA-1" },
-      false,
-      ["sign"]
-    );
-    const signed = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      new TextEncoder().encode(token + String(expire))
-    );
-    const signature = Array.from(new Uint8Array(signed))
-      .map((byte) => byte.toString(16).padStart(2, "0"))
-      .join("");
-
-    return respond({
-      token,
-      expire,
-      signature,
-      publicKey: "public_pwXjQXQK4/ymEgNgNxJMw=",
-      urlEndpoint: "https://ik.imagekit.io/ygtdayjk7"
-    }, 200, origin);
-  } catch (error) {
-    console.error("[LOVA ImageKit upload auth] signature generation failed", {
-      errorName: error instanceof Error ? error.name : "unknown",
-      errorMessage: error instanceof Error ? error.message.slice(0, 160) : "unknown"
-    });
-    return respond({ error: "imagekit_auth_generation_failed" }, 503, origin);
-  }
-}
-
-
-async function imagekitDelete(req: Request, origin: string) {
-  const user = await getUser(req);
-  if (!user) return respond({ error: "unauthorized" }, 401, origin);
-  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY");
-  if (!privateKey) return respond({ error: "imagekit_not_configured" }, 503, origin);
-  try {
-    const body = await req.json();
-    const fileId = typeof body.fileId === "string" ? body.fileId : "";
-    const expectedPath = typeof body.filePath === "string" ? body.filePath : "";
-    if (!/^[A-Za-z0-9_-]{1,160}$/.test(fileId) || expectedPath.length > 512)
-      return respond({ error: "invalid_file_reference" }, 400, origin);
-    const prefix = "/lova/" + user.id + "/";
-    if (!expectedPath.startsWith(prefix) || expectedPath.includes(".."))
-      return respond({ error: "file_not_owned" }, 403, origin);
-    const headers = { Authorization: "Basic " + btoa(privateKey + ":"), Accept: "application/json" };
-    const detailResponse = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(fileId), { headers, signal: AbortSignal.timeout(7000), cache: "no-store" });
-    if (detailResponse.status === 404) return respond({ error: "file_not_found" }, 404, origin);
-    if (!detailResponse.ok) return respond({ error: "imagekit_file_lookup_failed" }, 502, origin);
-    const details = await detailResponse.json();
-    if (details.filePath !== expectedPath || !details.filePath.startsWith(prefix)) return respond({ error: "file_not_owned" }, 403, origin);
-    const deleted = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(fileId), { method: "DELETE", headers, signal: AbortSignal.timeout(7000) });
-    if (!deleted.ok) return respond({ error: "imagekit_delete_failed", provider_status: deleted.status }, 502, origin);
-    return respond({ ok: true, fileId, filePath: details.filePath, size: Number(details.size) || 0 }, 200, origin);
-  } catch { return respond({ error: "imagekit_delete_unavailable" }, 503, origin); }
+  ].map(item => ({
+    ...item,
+    status: item.configured ? "credentials_present_connection_not_yet_verified" : "not_configured",
+    tested: false
+  }));
+  return respond({
+    generated_at: new Date().toISOString(),
+    policy: "ImageKit uploads disabled; local-first remains active. Existing ImageKit project files are preserved for legacy reads.",
+    providers: checks,
+    note: "A provider is not reported as working until a real authenticated write/read/delete test succeeds."
+  }, 200, origin);
 }
 
 Deno.serve(async (req: Request) => {
@@ -435,20 +317,7 @@ Deno.serve(async (req: Request) => {
   const route = suffix.replace(/\/$/, "") || "/";
   if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
-  if (route === "/api/v1/media/auth" && req.method === "POST") return imagekitUploadAuth(req, origin);
-  if (route === "/api/v1/media/delete" && req.method === "POST") return imagekitDelete(req, origin);
-  if (route === "/api/v1/owner/imagekit-usage" && req.method === "GET") {
-    const user = await getUser(req);
-    if (!user) return respond({ error: "unauthorized" }, 401, origin);
-    try {
-      if (!(await ownerMembership(req))) return respond({ error: "owner_only" }, 403, origin);
-      return await ownerImageKitUsage(origin);
-    } catch (error) {
-      const denied = error instanceof Error && error.message === "unauthorized";
-      return respond({ error: denied ? "unauthorized" : "owner_check_unavailable" }, denied ? 401 : 503, origin);
-    }
-  }
-  if (req.method === "GET" && route === "/api/v1/system")
+  if (req.method === "GET" && route === "/api/v1/storage/status") return storageProviderReport(req, origin);\n  if (req.method === "GET" && route === "/api/v1/system")
     return respond({ name: "LOVA", architecture: "supabase-edge-api", services: { api: "online", catalog: "online", auth: "available", desktop_runtime: "not_provisioned" }, compute: { desktop_pool_configured: false }, note: "Serverless API only; no persistent desktop applications or long-running workers." }, 200, origin);
   if (req.method === "GET" && route === "/api/v1/apps")
     return respond({ items: apps, generated_at: new Date().toISOString() }, 200, origin);
