@@ -144,10 +144,10 @@ const apps = [
     "integration": "isolated_pyodide_webassembly_runtime"
   }
 ];
-const allowedOrigins = new Set(["https://zyndawd63-ops.github.io","http://localhost:5173","http://localhost:8080"]);
+const allowedOrigins = new Set(["https://lova66.github.io","https://zyndawd63-ops.github.io","http://localhost:5173","http://localhost:8080"]);
 function respond(data: unknown, status = 200, origin = "") {
   const headers = new Headers({
-    "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://zyndawd63-ops.github.io",
+    "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://lova66.github.io",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Max-Age": "86400",
@@ -418,7 +418,7 @@ async function imagekitDelete(req: Request, origin: string) {
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
-    "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://zyndawd63-ops.github.io",
+    "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://lova66.github.io",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin"
   }});
