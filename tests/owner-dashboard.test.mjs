@@ -76,7 +76,7 @@ test("owner storage counter ticks every second and accepts confirmed ImageKit de
   assert.match(js, /setInterval\(renderStorageSecondTick,1000\)/);
   assert.match(js, /lova:imagekit-storage-change/);
   assert.match(js, /detail\.confirmed!==true/);
-  assert.match(js, /imageKitConfirmedBytes\+delta/);
+  assert.match(js, /imageKitPendingDeltaBytes\+=delta/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
 });
 
