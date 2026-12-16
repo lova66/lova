@@ -37,6 +37,23 @@ async function checkOffline(){
  try{const registration=await navigator.serviceWorker.getRegistration();if(!registration)return {status:"warn",detail:"لم يتم تسجيل Service Worker بعد. يلزم تحميل الصفحة الرئيسية مرة واحدة مع الاتصال."};const keys=await caches.keys();const cacheName=keys.find(key=>key.startsWith("lova-offline-shell-"));if(!cacheName)return {status:"warn",detail:"لم يعثر على مخبأ LOVA المحلي بعد."};const cache=await caches.open(cacheName);const required=["./index.html","./account.html","./backup-utils.mjs"];const missing=[];for(const path of required)if(!await cache.match(new URL(path,location.href).href)&&!await cache.match(path))missing.push(path);return missing.length?{status:"warn",detail:"ملفات غير موجودة في المخبأ: "+missing.join("، ")}:{status:"ok",detail:"Service Worker مسجل وملفات التطبيق الأساسية موجودة في المخبأ."};}
  catch(error){return {status:"fail",detail:"تعذر فحص وضع عدم الاتصال: "+error.message};}
 }
+async function repairOfflineCache(){
+ $("repairOffline").disabled=true;
+ try{
+  if(!("caches" in window)||!("serviceWorker" in navigator))throw new Error("المتصفح لا يدعم التخزين المؤقت أو Service Worker.");
+  const registration=await navigator.serviceWorker.getRegistration();
+  if(registration)await registration.update();
+  const cache=await caches.open("lova-offline-shell-v4");
+  const failures=[];
+  for(const path of CORE_ASSETS){
+   try{const response=await fetch(path,{cache:"reload"});if(!response.ok||response.type==="opaque")throw new Error("HTTP "+response.status);await cache.put(new URL(path,location.href).href,response.clone());}
+   catch(error){failures.push(path+" ("+error.message+")");}
+  }
+  if(failures.length)throw new Error("تعذر تحديث بعض الملفات: "+failures.join("، "));
+  addResult("إصلاح التخزين دون اتصال","ok","تم تحديث ملفات التطبيق الأساسية في مخبأ الجهاز. أعد الفحص للتحقق.");
+ }catch(error){addResult("إصلاح التخزين دون اتصال","fail",error.message||"تعذر الإصلاح.");}
+ finally{$("repairOffline").disabled=false;}
+}
 async function checkQuota(){
  if(!navigator.storage?.estimate)return {status:"warn",detail:"المتصفح لا يوفر تقدير مساحة التخزين."};
  try{const info=await navigator.storage.estimate();const usage=Number(info.usage||0),quota=Number(info.quota||0),pct=quota?Math.round(usage/quota*100):0;return pct>=90?{status:"warn",detail:"استخدام التخزين "+pct+"% ("+usage+" من "+quota+" بايت)."}:{status:"ok",detail:"استخدام التخزين "+pct+"% ("+usage+" من "+quota+" بايت)."};}
@@ -56,6 +73,6 @@ async function runAudit(){
  for(let i=0;i<tasks.length;i++){try{const result=await tasks[i][1]();addResult(tasks[i][0],result.status,result.detail);}catch(error){addResult(tasks[i][0],"fail",error.message||"فشل غير معروف");}$("progress").style.width=Math.round((i+1)/tasks.length*100)+"%";}
  $("duration").textContent=((performance.now()-start)/1000).toFixed(1)+" ث";$("runAudit").disabled=false;
 }
-$("runAudit").addEventListener("click",runAudit);
+$("runAudit").addEventListener("click",runAudit);\n$("repairOffline").addEventListener("click",async()=>{await repairOfflineCache();await runAudit();});
 $("exportReport").addEventListener("click",()=>{const payload={product:"LOVA",type:"platform-audit",createdAt:new Date().toISOString(),summary:{passed:report.filter(x=>x.status==="ok").length,warnings:report.filter(x=>x.status==="warn").length,failed:report.filter(x=>x.status==="fail").length},results:report};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="lova-audit-report.json";link.click();URL.revokeObjectURL(url);});
 authorizeOwner().then(allowed=>{if(allowed)runAudit();}).catch(error=>{$("authStatus").textContent="تعذر التحقق من المالك: "+error.message;});
