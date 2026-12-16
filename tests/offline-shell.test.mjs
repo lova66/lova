@@ -24,4 +24,10 @@ test("offline service worker precaches the first-visit app shell and never cache
   }
   assert.match(source, /url\.origin !== self\.location\.origin/);
   assert.match(source, /request\.mode === "navigate"/);
+  for (const page of ["index.html", "create.html"]) {
+    const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /fonts\\.googleapis\\.com|fonts\\.gstatic\\.com/);
+    assert.match(html, /manifest\\.webmanifest/);
+    assert.match(html, /pwa\\.js/);
+  }
 });
