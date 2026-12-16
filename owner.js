@@ -331,7 +331,7 @@ async function runPlatformMonitoring(){
   probe("Supabase Edge API — الصحة",MONITOR_BASE+"/health/live",(r,d)=>r.ok&&d.ok===true),
   probe("كتالوج التطبيقات",MONITOR_BASE+"/api/v1/apps",(r,d)=>r.ok&&Array.isArray(d.items)),
   probe("مسار لوحة المالك",MONITOR_BASE+"/api/v1/owner/dashboard",(r,d)=>session?(r.ok||r.status===403):r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{}),
-  probe("ImageKit — قراءة الاستخدام",MONITOR_BASE+"/api/v1/owner/imagekit-usage",(r,d)=>session?(r.ok||r.status===403||r.status===503):r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{})
+  probe("ImageKit — قراءة الاستخدام",MONITOR_BASE+"/api/v1/owner/imagekit-usage",(r,d)=>session?r.ok:r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{})
  ]);
  try{
   const gh=await fetch("https://api.github.com/repos/zyndawd63-ops/lova/actions/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});
