@@ -10,7 +10,7 @@ test("owner console has the complete management navigation", () => {
     assert.match(html, new RegExp('data-view-target="' + section + '"'));
     assert.match(html, new RegExp('data-view="' + section + '"'));
   }
-  for (const id of ["providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","autoExpandSetting","monthlySpendCapSetting","ownerStatus","mfaForm"]) {
+  for (const id of ["imageKitUsed","imageKitQuota","imageKitRemaining","imageKitBandwidth","imageKitMeter","imageKitStatus","providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","autoExpandSetting","monthlySpendCapSetting","ownerStatus","mfaForm"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing owner dashboard control " + id);
   }
 });
@@ -32,6 +32,9 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.ok(html.includes('id="accountQuotaReserved"'));
   assert.match(js, /accountQuotaTotals\?\.quota_bytes/);
   assert.match(js, /await loadUsers\(\)/);
+  assert.match(js, /refreshImageKitUsage\(\)/);
+  assert.match(js, /api\/v1\/owner\/imagekit-usage/);
+  assert.match(js, /renderImageKitUsage/);
   assert.ok(html.includes('id="accountQuotaRemaining"'));
   assert.ok(html.includes('id="storageLiveStatus"'));
   assert.ok(js.includes('$("providerObjectCount")'));
@@ -52,6 +55,9 @@ test("tracked Edge Function source matches deployed owner and ImageKit routes", 
   assert.match(source, /async function ownerMembership/);
   assert.match(source, /const owner = await ownerMembership\(req\)/);
   assert.match(source, /\/api\/v1\/media\/auth/);
+  assert.match(source, /\/api\/v1\/owner\/imagekit-usage/);
+  assert.match(source, /api\.imagekit\.io\/v1\/accounts\/usage/);
+  assert.match(source, /IMAGEKIT_PRIVATE_KEY/);
   assert.doesNotMatch(source, /if \(route === "\/api\/v1\/owner\/mfa-check"[\s\S]{0,450}await ownerDashboard\(req\)/);
 });
 
