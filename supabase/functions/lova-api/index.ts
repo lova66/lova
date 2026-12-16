@@ -285,6 +285,42 @@ async function ownerDashboard(req: Request) {
   return await response.json();
 }
 
+
+async function ownerImageKitUsage(origin: string) {
+  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY");
+  if (!privateKey) return respond({ error: "imagekit_not_configured" }, 503, origin);
+  const now = new Date();
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  const date = (value: Date) => value.toISOString().slice(0, 10);
+  const url = new URL("https://api.imagekit.io/v1/accounts/usage");
+  url.search = new URLSearchParams({ startDate: date(start), endDate: date(end) }).toString();
+  try {
+    const response = await fetch(url, {
+      headers: { Authorization: "Basic " + btoa(privateKey + ":"), Accept: "application/json" },
+      signal: AbortSignal.timeout(7000), cache: "no-store"
+    });
+    if (!response.ok) {
+      const code = response.status === 401 ? "imagekit_auth_invalid"
+        : response.status === 403 ? "imagekit_usage_permission_required"
+        : response.status === 429 ? "imagekit_rate_limited" : "imagekit_usage_unavailable";
+      return respond({ error: code, provider_status: response.status }, response.status === 429 ? 503 : 502, origin);
+    }
+    const usage = await response.json();
+    const storage = Number(usage.mediaLibraryStorageBytes);
+    const bandwidth = Number(usage.bandwidthBytes);
+    if (!Number.isFinite(storage) || storage < 0 || !Number.isFinite(bandwidth) || bandwidth < 0)
+      return respond({ error: "imagekit_usage_invalid_response" }, 502, origin);
+    return respond({
+      provider: "ImageKit", storage_used_bytes: storage, storage_quota_bytes: 3000000000,
+      storage_remaining_bytes: Math.max(0, 3000000000 - storage), bandwidth_used_bytes: bandwidth,
+      quota_plan: "Forever Free", period_start: date(start), period_end_exclusive: date(end),
+      generated_at: new Date().toISOString(),
+      provider_analytics_note: "ImageKit usage analytics may be delayed by a few hours."
+    }, 200, origin);
+  } catch { return respond({ error: "imagekit_usage_unavailable" }, 503, origin); }
+}
+
 async function imagekitUploadAuth(req: Request, origin: string) {
   const user = await getUser(req);
   if (!user) return respond({ error: "unauthorized" }, 401, origin);
@@ -339,6 +375,18 @@ Deno.serve(async (req: Request) => {
   if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
   if (route === "/api/v1/media/auth" && req.method === "POST") return imagekitUploadAuth(req, origin);
+  if (route === "/api/v1/owner/imagekit-usage" && req.method === "GET") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    if (user.aal !== "aal2") return respond({ error: "mfa_required" }, 403, origin);
+    try {
+      if (!(await ownerMembership(req))) return respond({ error: "owner_only" }, 403, origin);
+      return await ownerImageKitUsage(origin);
+    } catch (error) {
+      const denied = error instanceof Error && error.message === "unauthorized";
+      return respond({ error: denied ? "unauthorized" : "owner_check_unavailable" }, denied ? 401 : 503, origin);
+    }
+  }
   if (req.method === "GET" && route === "/api/v1/system")
     return respond({ name: "LOVA", architecture: "supabase-edge-api", services: { api: "online", catalog: "online", auth: "available", desktop_runtime: "not_provisioned" }, compute: { desktop_pool_configured: false }, note: "Serverless API only; no persistent desktop applications or long-running workers." }, 200, origin);
   if (req.method === "GET" && route === "/api/v1/apps")
