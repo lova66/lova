@@ -15,7 +15,13 @@ test("audit center exposes checks and report export without destructive controls
   assert.match(html, /id="runAudit"/);
   assert.match(html, /id="exportReport"/);
   assert.match(script, /checkAsset/);
-  assert.match(script, /checkStorage/);\n  assert.match(script, /checkSupabase/);\n  assert.match(script, /lova_specializations/);\n  assert.match(script, /auth\\/v1\\/settings/);\n  assert.match(script, /health\\/ready/);
+  assert.match(script, /await import\("\.\/vendor\/supabase\.js"\)/);
+  assert.doesNotMatch(script, /^import\s+.*vendor\/supabase\.js/m);
+  assert.match(script, /checkStorage/);
+  assert.match(script, /checkSupabase/);
+  assert.match(script, /lova_specializations/);
+  assert.match(script, /auth\\/v1\\/settings/);
+  assert.match(script, /health\\/ready/);
   assert.match(script, /checkOffline/);
   assert.match(script, /checkRuntime/);
   assert.match(script, /application\/json/);
