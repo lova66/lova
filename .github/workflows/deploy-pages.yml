@@ -75,9 +75,12 @@ jobs:
           node --input-type=module --check < brand-identity-engine.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
+          node --input-type=module --check < backup-utils.mjs
           node --input-type=module --check < decor3d.js
       - name: Test offline-first app shell and catalog fallback
         run: node --test tests/offline-shell.test.mjs
+      - name: Test local backup and restore validation
+        run: node --test tests/backup-utils.test.mjs
       - name: Run cloud synchronization tests
         run: node --test tests/cloud-sync.test.mjs
       - name: Test shared LOVA workspace bridge

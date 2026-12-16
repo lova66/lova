@@ -25,7 +25,7 @@ test("catalog falls back safely when Supabase endpoints are unreachable", async 
 
 test("offline service worker precaches the first-visit app shell and never caches cross-origin API responses", async () => {
   const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  for (const asset of ["./index.html", "./create.html", "./storage.js", "./app.js", "./create.js", "./offline-catalog.mjs"]) {
+  for (const asset of ["./index.html", "./create.html", "./storage.js", "./app.js", "./create.js", "./offline-catalog.mjs", "./backup-utils.mjs"]) {
     assert.ok(source.includes(asset), "missing offline shell asset: " + asset);
   }
   assert.match(source, /url\.origin !== self\.location\.origin/);

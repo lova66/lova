@@ -1,4 +1,5 @@
 import { listSpecializations } from "./catalog-service.mjs";
+import { createLocalBackup, parseLocalBackup } from "./backup-utils.mjs";
 
 const fallbackSpecialties=[
  {slug:"architecture",name_ar:"العمارة والتصميم المعماري",name_en:"Architecture"},
@@ -27,6 +28,16 @@ const fallbackSpecialties=[
  {slug:"geography-urban-planning",name_ar:"الجغرافيا والتخطيط الحضري",name_en:"Geography & Urban Planning"}
 ];
 let specialties=fallbackSpecialties;
+function downloadJson(filename, value) {
+ const blob=new Blob([JSON.stringify(value,null,2)],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function backupFileName(name="lova-backup") {
+ return String(name).normalize("NFKC").replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,60)||"lova-backup";
+}
+
 const grid=document.getElementById("specialtyGrid");
 function renderSpecialties(){
  if(!grid)return;
@@ -49,8 +60,41 @@ function renderSpecialties(){
 async function renderProjects(){
  const target=document.getElementById("projectList");if(!target)return;target.replaceChildren();const projects=await LOVAStorage.getProjects();
  if(!projects.length){const empty=document.createElement("div");empty.className="projects-empty";const title=document.createElement("strong");title.textContent="لا توجد مشاريع محفوظة بعد";const copy=document.createElement("p");copy.textContent="أنشئ مشروعك الأول وسيظهر هنا على هذا الجهاز.";const link=document.createElement("a");link.className="button button-primary";link.href="./create.html";link.textContent="إنشاء أول مشروع";empty.append(title,copy,link);target.appendChild(empty);return}
- projects.forEach(project=>{const card=document.createElement("article");card.className="project-card";const top=document.createElement("div");top.className="project-card-top";const specialty=document.createElement("span");specialty.textContent=project.specialty||"بدون تخصص";const date=document.createElement("small");date.textContent=project.updatedAt?"آخر تعديل: "+new Date(project.updatedAt).toLocaleDateString("ar"):"مشروع محلي";top.append(specialty,date);const title=document.createElement("h3");title.textContent=project.name||"مشروع دون اسم";const description=document.createElement("p");description.textContent=project.description||"لا يوجد وصف إضافي.";const actions=document.createElement("div");actions.className="project-card-actions";const remove=document.createElement("button");remove.className="button button-outline";remove.type="button";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا المشروع وملفاته المحلية من هذا المتصفح؟ لا يمكن التراجع عن الحذف."))return;await LOVAStorage.deleteProject(project.id);renderProjects()});actions.append(remove);card.append(top,title,description,actions);target.appendChild(card)});
+ projects.forEach(project=>{const card=document.createElement("article");card.className="project-card";const top=document.createElement("div");top.className="project-card-top";const specialty=document.createElement("span");specialty.textContent=project.specialty||"بدون تخصص";const date=document.createElement("small");date.textContent=project.updatedAt?"آخر تعديل: "+new Date(project.updatedAt).toLocaleDateString("ar"):"مشروع محلي";top.append(specialty,date);const title=document.createElement("h3");title.textContent=project.name||"مشروع دون اسم";const description=document.createElement("p");description.textContent=project.description||"لا يوجد وصف إضافي.";const actions=document.createElement("div");actions.className="project-card-actions";const remove=document.createElement("button");remove.className="button button-outline";remove.type="button";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا المشروع وملفاته المحلية من هذا المتصفح؟ لا يمكن التراجع عن الحذف."))return;await LOVAStorage.deleteProject(project.id);renderProjects()});const exportButton=document.createElement("button");exportButton.className="button button-outline";exportButton.type="button";exportButton.textContent="تصدير نسخة";exportButton.addEventListener("click",()=>downloadJson(backupFileName(project.name)+"-lova.json",createLocalBackup([project])));actions.append(exportButton,remove);card.append(top,title,description,actions);target.appendChild(card)});
 }
+document.getElementById("exportAllProjects")?.addEventListener("click",async()=>{
+ const status=document.getElementById("backupStatus");
+ try{
+  const projects=await LOVAStorage.getProjects();
+  if(!projects.length){if(status)status.textContent="لا توجد مشاريع لتصديرها بعد.";return}
+  const ideaDraft=await LOVAStorage.getMeta("ideaDraft");
+  downloadJson("lova-full-backup.json",createLocalBackup(projects,{ideaDraft}));
+  if(status)status.textContent="تم تجهيز نسخة احتياطية من "+projects.length+" مشروعاً. احتفظ بالملف خارج المتصفح.";
+ }catch(error){if(status)status.textContent="تعذر تصدير النسخة الاحتياطية: "+error.message}
+});
+const importButton=document.getElementById("importProjectsButton");
+const importFile=document.getElementById("importProjectsFile");
+importButton?.addEventListener("click",()=>importFile?.click());
+importFile?.addEventListener("change",async()=>{
+ const status=document.getElementById("backupStatus"),file=importFile.files?.[0];
+ if(!file)return;
+ try{
+  const parsed=parseLocalBackup(await file.text());
+  const existing=await LOVAStorage.getProjects(),known=new Set(existing.map(project=>project.id));
+  const candidates=parsed.projects.filter(project=>!known.has(project.id));
+  const capacity=Math.max(0,2-existing.length),toImport=candidates.slice(0,capacity);
+  if(!toImport.length){
+   if(status)status.textContent=candidates.length?"وصلت إلى حد المشروعين المحليين أو أن المشاريع موجودة مسبقاً. لم تُستبدل أي بيانات.":"كل مشاريع النسخة موجودة مسبقاً؛ لم تتغير بياناتك.";
+   return;
+  }
+  if(!confirm("سيتم استيراد "+toImport.length+" مشروعاً جديداً. لن تُستبدل المشاريع الموجودة. هل تتابع؟"))return;
+  for(const project of toImport)await LOVAStorage.saveProject(project);
+  if(Object.prototype.hasOwnProperty.call(parsed.metadata,"ideaDraft"))await LOVAStorage.saveMeta("ideaDraft",parsed.metadata.ideaDraft);
+  await renderProjects();
+  if(status)status.textContent="تم استيراد "+toImport.length+" مشروعاً. تم تجاوز "+(parsed.projects.length-toImport.length)+" مشروعاً مكرراً أو بسبب حد الخطة.";
+ }catch(error){if(status)status.textContent="تعذر استيراد النسخة: "+error.message}
+ finally{importFile.value=""}
+});
 document.getElementById("ideaButton").addEventListener("click",async()=>{const value=document.getElementById("ideaInput").value.trim(),feedback=document.getElementById("ideaFeedback");if(!value){feedback.textContent="اكتب وصفاً مختصراً لفكرتك أولاً.";document.getElementById("ideaInput").focus();return}try{await LOVAStorage.saveMeta("ideaDraft",{description:value,savedAt:new Date().toISOString()});feedback.textContent="حُفظ وصف الفكرة محلياً. لم يتم توليد تصميم آلي أو إرسال الوصف إلى جهة خارجية."}catch{feedback.textContent="تعذّر حفظ الوصف في المتصفح."}});
 const langToggle=document.getElementById("langToggle");langToggle.addEventListener("click",()=>{const root=document.documentElement,english=root.lang!=="en";root.lang=english?"en":"ar";root.dir=english?"ltr":"rtl";langToggle.textContent=english?"AR":"EN";renderSpecialties();document.querySelector(".announcement").textContent=english?"One platform for ideas and projects":"منصة واحدة للأفكار والمشاريع";document.querySelector(".hero h1").innerHTML=english?"From an idea<br><em>to a complete project.</em>":"من فكرة صغيرة<br><em>إلى مشروع متكامل.</em>";document.querySelector(".hero-copy>p").textContent=english?"Create a project, choose its field, and keep its files locally.":"أنشئ مشروعك، اختر تخصصه، واحتفظ بملفاته محلياً.";document.querySelector(".hero-actions .button").textContent=english?"Create a project ↗":"أنشئ مشروعاً جديداً ↗";document.querySelector("#creation .section-heading h2").textContent=english?"How would you like to prepare your project?":"كيف تريد إعداد مشروعك؟";document.querySelector("#specialties .section-heading h2").textContent=english?"24 fields in LOVA":"24 تخصصاً ضمن LOVA";document.querySelector(".manual h3").textContent=english?"Manual creation":"إنشاء يدوي";document.querySelector(".ai h3").textContent=english?"Prepare an AI brief":"تحضير فكرة للذكاء الاصطناعي"});
 (async()=>{try{await LOVAStorage.init();await renderProjects();const state=await LOVAStorage.status();const note=document.querySelector(".projects-footnote");if(note){const used=state.usage==null?"غير متاح":(state.usage/1048576).toFixed(1)+" MB";const total=state.quota==null?"غير محدد":(state.quota/1048576).toFixed(0)+" MB";note.textContent="التخزين: "+state.mode+" — المستخدم "+used+" من حصة متصفح تقديرية "+total+". النسخة القديمة محفوظة ولم تُحذف. المشاريع لا تزال على هذا الجهاز فقط."}}catch(error){console.error(error);const note=document.querySelector(".projects-footnote");if(note)note.textContent="تعذر تهيئة التخزين المحلي. لا تحذف بيانات المتصفح، واحتفظ بنسخك الاحتياطية."}})();
