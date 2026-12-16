@@ -6,6 +6,7 @@ import { createSketchUpModel, validateSketchUpModel, createSketchUpFace, pushPul
 import { createDraftingDocument, updateDraftingSheet, updateDraftingGridSpacing, calculateDraftingEntityMetrics, parseDraftingPath, insertDraftingPathPoint, removeDraftingPathPoint, addDraftingEntity, removeDraftingEntity, addDraftingLayer, removeDraftingLayer, updateDraftingLayer,reorderDraftingLayer, translateDraftingEntity, updateDraftingEntity, findDraftingSnapPoint, resizeDraftingEntity, associateDraftingDimension, constrainDraftingPoint, rotateDraftingEntity, scaleDraftingEntity, mirrorDraftingEntity, duplicateDraftingEntity, offsetDraftingLine, trimDraftingLine, extendDraftingLine, chamferDraftingLines, filletDraftingLines, arrayDraftingEntity, insertDraftingComponent, transformDraftingComponent, exportDraftingDxf, importDraftingDxf, validateDraftingDocument } from "./drafting-engine.mjs";
 import { calculateSimplySupportedBeam, calculateConcreteVolume, calculateRebarMass, calculateFootingBearingPressure, calculateColumnAxialStress, calculateEarthworkAverageEndArea, calculateSurveyCoordinate, calculateRoadCircularCurve } from "./civil-engine.mjs";
 import { solvePlanarTruss } from "./civil-structural-engine.mjs";
+import { solvePlanarFrame } from "./civil-frame-engine.mjs";
 import { calculateGearDrive, calculateShaftTorsion, calculateHelicalSpring, calculateMotorPower } from "./mechanical-engine.mjs";
 import { calculateOhmsLaw, calculateResistorNetwork, calculateLedResistor, calculateRcTimeConstant, calculateSinglePhaseAcPower } from "./electrical-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, calculateArchitectureWallElevationPanels, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
@@ -1975,7 +1976,7 @@ function showCivilStudio(){
  header("LOVA Civil & Structural Studio","حاسبات مدنية وإنشائية تعليمية بوحدات واضحة وافتراضات معلنة. النتائج تقديرية للمراجعة الأكاديمية الأولية وليست تصميماً تنفيذياً أو اعتماداً لسلامة المنشآت.");
  const toolbar=node("div",{class:"integrated-editor-controls civil-studio-controls"});
  const calculator=node("select",{id:"civilCalculator","aria-label":"نوع الحساب"});
- [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"],["roadCurve","الهندسة الأفقية للطرق — منحنى دائري"],["truss","تحليل الجمالونات المستوية 2D"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
+ [["beam","كمرة بسيطة الارتكاز"],["concrete","حجم الخرسانة"],["rebar","وزن حديد التسليح"],["footing","ضغط تربة الأساس"],["column","الإجهاد المحوري للعمود"],["earthwork","حساب الحفر والردم"],["survey","حساب الإحداثيات المساحية"],["roadCurve","الهندسة الأفقية للطرق — منحنى دائري"],["truss","تحليل الجمالونات المستوية 2D"],["frame","تحليل الإطارات المستوية 2D — ETABS / SAP2000"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
  const fields=node("div",{class:"lova-studio-fields civil-studio-fields"}),results=node("div",{class:"lova-studio-results civil-studio-results","aria-live":"polite"}),status=node("p",{class:"civil-studio-status","aria-live":"polite"});
  const definitions={
   beam:[["spanM","البحر L (م)",6,.1,500,.1],["udlKNPerM","حمل موزع w (كيلو نيوتن/م)",5,0,100000,.1],["pointLoadKN","حمل نقطي P (كيلو نيوتن)",10,0,1000000,.1],["pointLoadPositionM","موضع الحمل النقطي a من المسند الأيسر (م)",3,0,500,.1],["elasticModulusGPa","معامل المرونة E (جيجا باسكال)",25,.1,500,.1],["inertiaCm4","عزم العطالة I (سم⁴)",50000,.001,1e12,1]],
@@ -1992,6 +1993,13 @@ function showCivilStudio(){
  toolbar.append(calculator,calculate,exportButton);stage.append(toolbar,fields,results,status,node("p",{class:"civil-studio-disclaimer"},"تنبيه هندسي: هذه حاسبات مبسطة لحالات مثالية وللتعلم والتقدير الأولي فقط. لا تشمل جميع حالات التحميل أو الكود المحلي أو معاملات الأمان أو تفاصيل التنفيذ، ولا تُستخدم لاعتماد منشأ حقيقي."));
  function renderFields(){
   fields.replaceChildren();const inputs=priorInputs[calculator.value]||{};
+  if(calculator.value==="frame"){
+   const defaults={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true,supportRz:true},{id:"B",x:6,y:0,supportX:true,supportY:true,supportRz:true},{id:"C",x:0,y:3},{id:"D",x:6,y:3,fyKN:-20}],members:[{id:"AC",startNodeId:"A",endNodeId:"C",areaMm2:8000,inertiaMm4:600000000,elasticModulusGPa:200},{id:"CD",startNodeId:"C",endNodeId:"D",areaMm2:8000,inertiaMm4:600000000,elasticModulusGPa:200,uniformLoadKNPerM:-10},{id:"DB",startNodeId:"D",endNodeId:"B",areaMm2:8000,inertiaMm4:600000000,elasticModulusGPa:200}]};
+   const addJsonField=(id,label,value)=>{const row=node("label",{class:"civil-studio-field civil-truss-json-field"},label),area=node("textarea",{id,rows:"10","aria-label":label,"data-civil-frame-field":"true"});area.value=value;row.append(area);fields.append(row)};
+   addJsonField("civilFrameNodes","العُقد والدعامات والأحمال — JSON",inputs.nodesText||JSON.stringify(defaults.nodes,null,2));
+   addJsonField("civilFrameMembers","الأعمدة والكمرات وخصائص المقاطع والأحمال الموزعة — JSON",inputs.membersText||JSON.stringify(defaults.members,null,2));
+   results.replaceChildren();status.textContent="عدّل نموذج الإطار ثنائي الأبعاد، وراجع وحدات المقاطع والأحمال، ثم شغّل التحليل الخطي المرن.";return;
+  }
   if(calculator.value==="truss"){
    const defaults={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true},{id:"B",x:4,y:0,supportY:true},{id:"C",x:2,y:3,fyKN:-50}],members:[{id:"AB",startNodeId:"A",endNodeId:"B"},{id:"AC",startNodeId:"A",endNodeId:"C"},{id:"BC",startNodeId:"B",endNodeId:"C"}]};
    const addJsonField=(id,label,value)=>{const row=node("label",{class:"civil-studio-field civil-truss-json-field"},label),area=node("textarea",{id,rows:"9","aria-label":label,"data-civil-truss-field":"true"});area.value=value;row.append(area);fields.append(row)};
@@ -2004,7 +2012,7 @@ function showCivilStudio(){
   }
   results.replaceChildren();status.textContent="أدخل القيم ثم اضغط احسب النتائج.";
  }
- function readValues(){if(calculator.value==="truss")return{nodes:JSON.parse($("civilTrussNodes").value),members:JSON.parse($("civilTrussMembers").value)};return Object.fromEntries(Array.from(fields.querySelectorAll("[data-civil-field]")).map(input=>[input.name,Number(input.value)]))}
+ function readValues(){if(calculator.value==="frame")return{nodes:JSON.parse($("civilFrameNodes").value),members:JSON.parse($("civilFrameMembers").value)};if(calculator.value==="truss")return{nodes:JSON.parse($("civilTrussNodes").value),members:JSON.parse($("civilTrussMembers").value)};return Object.fromEntries(Array.from(fields.querySelectorAll("[data-civil-field]")).map(input=>[input.name,Number(input.value)]))}
  function addResult(label,value,unit){const row=node("div",{class:"civil-studio-result"});row.append(node("span",{},label),node("strong",{},Number(value).toLocaleString("en-US",{maximumFractionDigits:3})+(unit?" "+unit:"")));results.append(row)}
  function renderBeamDiagrams(result){
  const wrap=node("section",{class:"civil-beam-diagrams"}),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 900 370");svg.setAttribute("role","img");svg.setAttribute("aria-label","مخططا القص والعزم للكمرة");svg.classList.add("civil-beam-diagram-svg");
@@ -2029,6 +2037,16 @@ function showCivilStudio(){
     result.memberForces.forEach(member=>{const row=node("tr");[member.id,member.axialForceKN.toFixed(3),member.stressMPa.toFixed(3),member.extensionMm.toFixed(4),member.state==="tension"?"شد":member.state==="compression"?"ضغط":"صفر"].forEach(value=>row.append(node("td",{},String(value))));table.append(row)});results.append(table);
     result.reactions.forEach(reaction=>{const row=node("p",{},`ردود العقدة ${reaction.nodeId}: Rx ${reaction.rxKN.toFixed(3)} kN · Ry ${reaction.ryKN.toFixed(3)} kN`);results.append(row)});
     addResult("أقصى إزاحة عقدية",result.maxDisplacementMm,"mm");addResult("خطأ الاتزان الأفقي",result.equilibriumResidualKN.x,"kN");addResult("خطأ الاتزان الرأسي",result.equilibriumResidualKN.y,"kN");
+    assumptions=result.limitations;
+   }else if(calculator.value==="frame"){
+    result=solvePlanarFrame(values);
+    results.append(node("h3",{},"قوى نهايات العناصر"));
+    const table=node("table",{class:"civil-truss-results-table"}),head=node("tr");
+    ["العنصر","N بداية (kN)","V بداية (kN)","M بداية (kN·m)","N نهاية (kN)","V نهاية (kN)","M نهاية (kN·m)"].forEach(value=>head.append(node("th",{},value)));table.append(head);
+    result.memberEndForces.forEach(member=>{const row=node("tr");[member.id,member.axialStartKN,member.shearStartKN,member.momentStartKNm,member.axialEndKN,member.shearEndKN,member.momentEndKNm].forEach(value=>row.append(node("td",{},typeof value==="number"?value.toFixed(3):String(value))));table.append(row)});results.append(table);
+    result.reactions.forEach(reaction=>results.append(node("p",{},`ردود العقدة ${reaction.nodeId}: Rx ${reaction.rxKN.toFixed(3)} kN · Ry ${reaction.ryKN.toFixed(3)} kN · Mz ${reaction.mzKNm.toFixed(3)} kN·m`)));
+    result.nodalDisplacements.forEach(item=>results.append(node("p",{},`إزاحة العقدة ${item.nodeId}: Δx ${item.dxMm.toFixed(3)} mm · Δy ${item.dyMm.toFixed(3)} mm`)));
+    addResult("أقصى إزاحة عقدية",result.maxDisplacementMm,"mm");addResult("فرق الاتزان الأفقي",result.equilibriumResidualKN.x,"kN");addResult("فرق الاتزان الرأسي",result.equilibriumResidualKN.y,"kN");
     assumptions=result.limitations;
    }else if(calculator.value==="beam"){
     result=calculateSimplySupportedBeam(values);
