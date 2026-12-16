@@ -171,18 +171,7 @@ async function getUser(req: Request) {
     if (!r.ok) return null;
     const u = await r.json();
     if (typeof u.id !== "string" || !u.id) return null;
-    let aal: string | null = null;
-    try {
-      const part = token.split(".")[1];
-      if (part) {
-        const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
-        const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
-        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-        const claims = JSON.parse(new TextDecoder().decode(bytes));
-        aal = typeof claims.aal === "string" ? claims.aal : null;
-      }
-    } catch { aal = null; }
-    return { id: u.id, email: typeof u.email === "string" ? u.email : null, aal };
+    return { id: u.id, email: typeof u.email === "string" ? u.email : null };
   } catch { return null; }
 }
 
@@ -406,7 +395,6 @@ Deno.serve(async (req: Request) => {
   if (route === "/api/v1/owner/imagekit-usage" && req.method === "GET") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
-    if (user.aal !== "aal2") return respond({ error: "mfa_required" }, 403, origin);
     try {
       if (!(await ownerMembership(req))) return respond({ error: "owner_only" }, 403, origin);
       return await ownerImageKitUsage(origin);
@@ -423,13 +411,13 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     return user ? respond({ user }, 200, origin) : respond({ error: "unauthorized" }, 401, origin);
   }
-  if (route === "/api/v1/owner/mfa-check" && req.method === "GET") {
+  if (route === "/api/v1/owner/access-check" && req.method === "GET") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
     try {
       const owner = await ownerMembership(req);
       if (!owner) return respond({ error: "owner_only" }, 403, origin);
-      return respond({ owner: true, mfa_required: user.aal !== "aal2" }, 200, origin);
+      return respond({ owner: true }, 200, origin);
     } catch (error) {
       const unauthorized = error instanceof Error && error.message === "unauthorized";
       return respond({ error: unauthorized ? "unauthorized" : "owner_check_unavailable" }, unauthorized ? 401 : 503, origin);
@@ -438,7 +426,6 @@ Deno.serve(async (req: Request) => {
   if (route === "/api/v1/owner/dashboard" && req.method === "GET") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
-    if (user.aal !== "aal2") return respond({ error: "mfa_required" }, 403, origin);
     try {
       return respond(await ownerDashboard(req), 200, origin);
     } catch (error) {
