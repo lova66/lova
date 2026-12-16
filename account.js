@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
+import { createClient } from "./vendor/supabase.js";
 import { syncProjectsBidirectional } from "./cloud-sync.mjs";
 import { getApiHealth, getApiApps, verifyApiSession, getAccountOverview } from "./api-client.mjs";
 
