@@ -32,3 +32,12 @@
 - لا تعتمد صفحات LOVA الأساسية على Google Fonts أو CDN خارجي لتحميل مكتبة Supabase؛ يتم تضمين SDK محلياً في حزمة النشر، ويُحمّل الكتالوج عند الحاجة مع رجوع آمن للتخصصات المحلية.
 
 - محرك الأدوات المشتركة للتخصصات (`specialty-tools.js`) محفوظ كملف مستقل، وليس جزءاً من واجهة مساحة العمل المحذوفة.
+
+
+## Owner console and storage reporting
+- The owner console at `owner.html` includes overview, account directory, storage, projects, settings, and security sections. Owner access remains protected by server-side owner membership and AAL2 MFA.
+- Storage reporting separates application quota-ledger values (used and reserved bytes) from actual Supabase Storage object sizes read from `storage.objects` metadata and bucket-level totals. It does not claim a provider quota or remaining capacity.
+- ImageKit usage is not included in Supabase Storage totals. No global provider capacity percentage is displayed until a verified provider usage source is integrated.
+- The owner can update the free-plan quota, maximum file size, project count, retention-days setting, and warning thresholds. Auto expansion remains disabled and the configured monthly spend cap remains zero.
+- Expired open upload reservations are reported for review; the dashboard does not delete files or release reservations automatically.
+- The migration `20261216035233_add_owner_storage_reconciliation_and_user_directory.sql` adds owner-only, AAL2-protected storage reconciliation and account-directory data.
