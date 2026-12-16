@@ -78,19 +78,43 @@ const specialtySlugs = new Map([
  ["النقل والسيارات","transport-automotive"],["الحدائق والمناظر الطبيعية","landscape"]
 ]);
 
-function loadUserPreferences(userId){
+function loadUserPreferences(user){
   const select=$("preferredSpecialty");
   if(select&&!select.options.length){for(const [label,slug] of specialtySlugs){select.add(new Option(label,slug));}}
-  let prefs={};try{prefs=JSON.parse(localStorage.getItem("lova.user.preferences."+userId)||"{}")}catch{}
-  if($("displayName"))$("displayName").value=prefs.displayName||"";
-  if(select)select.value=prefs.preferredSpecialty||"architecture";
-  if($("userPreferencesStatus"))$("userPreferencesStatus").textContent="إعدادات محلية لهذا الجهاز.";
+  let localPrefs={};try{localPrefs=JSON.parse(localStorage.getItem("lova.user.preferences."+user.id)||"{}")}catch{}
+  const metadata=user.user_metadata||{};
+  if($("displayName"))$("displayName").value=String(metadata.display_name||localPrefs.displayName||"").slice(0,60);
+  if(select)select.value=metadata.preferred_specialty||localPrefs.preferredSpecialty||"architecture";
+  if($("newEmail"))$("newEmail").value="";
+  if($("userPreferencesStatus"))$("userPreferencesStatus").textContent="التفضيلات مرتبطة بحسابك.";
 }
-function saveUserPreferences(){
+async function saveUserPreferences(){
   if(!activeUserId){status("سجّل الدخول أولاً لحفظ إعدادات المستخدم.");return;}
+  const button=$("saveUserPreferences");
   const prefs={displayName:$("displayName").value.trim().slice(0,60),preferredSpecialty:$("preferredSpecialty").value};
-  localStorage.setItem("lova.user.preferences."+activeUserId,JSON.stringify(prefs));
-  $("userPreferencesStatus").textContent="تم حفظ التفضيلات على هذا الجهاز.";
+  if(!specialtySlugsHasValue(prefs.preferredSpecialty)){status("اختر تخصصاً من القائمة.");return;}
+  button.disabled=true;
+  try{
+    const {data:{user},error}=await supabase.auth.updateUser({data:{display_name:prefs.displayName,preferred_specialty:prefs.preferredSpecialty}});
+    if(error)throw error;
+    localStorage.setItem("lova.user.preferences."+activeUserId,JSON.stringify(prefs));
+    if(user?.email)$("userEmail").textContent=user.email;
+    $("userPreferencesStatus").textContent="تم حفظ إعداداتك في حسابك بنجاح.";
+  }catch(error){$("userPreferencesStatus").textContent="تعذر حفظ الإعدادات: "+(error.message||"خطأ اتصال");}
+  finally{button.disabled=false;}
+}
+function specialtySlugsHasValue(value){return [...specialtySlugs.values()].includes(value);}
+async function requestEmailChange(){
+  const email=$("newEmail").value.trim();
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("emailChangeStatus").textContent="أدخل بريداً إلكترونياً صحيحاً.";return;}
+  const button=$("changeEmail");button.disabled=true;
+  try{
+    const {error}=await supabase.auth.updateUser({email});
+    if(error)throw error;
+    $("emailChangeStatus").textContent="أرسل Supabase طلب تغيير البريد. افتح رسالة التأكيد واتبع تعليماتها؛ قد يتطلب الإعداد تأكيد البريد الحالي والجديد.";
+    $("newEmail").value="";
+  }catch(error){$("emailChangeStatus").textContent="تعذر طلب تغيير البريد: "+(error.message||"خطأ اتصال");}
+  finally{button.disabled=false;}
 }
 
 async function refreshSession(session) {
@@ -99,7 +123,7 @@ async function refreshSession(session) {
   $("formTitle").textContent = session ? "تم تسجيل الدخول" : "إنشاء حساب أو تسجيل الدخول";
   $("userEmail").textContent = session?.user?.email || "";
   activeUserId = session?.user?.id || null;
-  if(activeUserId)loadUserPreferences(activeUserId);
+  if(session?.user)loadUserPreferences(session.user);
   serverSessionVerified = false;
   if (session) {
     try {
@@ -212,9 +236,9 @@ async function syncLocalProjects() {
 
 $("resetPassword").addEventListener("click", requestPasswordReset);
 $("saveUserPreferences")?.addEventListener("click", saveUserPreferences);
+$("changeEmail")?.addEventListener("click", requestEmailChange);
 $("saveRecoveryPassword").addEventListener("click", () => applyPasswordUpdate("recovery"));
 $("changePassword").addEventListener("click", () => applyPasswordUpdate("new"));
-$("signIn").addEventListener("click", () => authAction("signin"));
 $("signUp").addEventListener("click", () => authAction("signup"));
 $("authForm").addEventListener("submit", (event) => { event.preventDefault(); authAction("signin"); });
 $("syncProjects").addEventListener("click", syncLocalProjects);
