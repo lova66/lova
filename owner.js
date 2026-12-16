@@ -6,11 +6,20 @@ const API = "https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $ = id => document.getElementById(id);
 const fmt = n => new Intl.NumberFormat("ar").format(Number(n||0));
-const bytes = n => { n=Number(n||0); if(n<1024*1024)return fmt((n/1024).toFixed(0))+" كيلوبايت"; if(n<1024**3)return (n/1024**2).toFixed(1)+" ميغابايت"; return (n/1024**3).toFixed(2)+" غيغابايت"; };
+const bytes = n => { n=Number(n||0); if(!Number.isFinite(n)||n<0)return "غير متاح"; if(n<1024)return fmt(n)+" بايت"; if(n<1024**2)return (n/1024).toFixed(1)+" كيلوبايت"; if(n<1024**3)return (n/1024**2).toFixed(2)+" ميغابايت"; return (n/1024**3).toFixed(2)+" غيغابايت"; };
 let pendingFactorId = "";
+let lastDashboard = null;
+let userDirectory = [];
 
+function setStatus(message,error=false){$("ownerStatus").textContent=message;$("ownerStatus").classList.toggle("error",error);}
 function setMfaMessage(message){$("mfaMessage").textContent=message;}
 function showMfa(){ $("mfaPanel").hidden=false; $("dashboard").hidden=true; }
+function setView(name){
+  document.querySelectorAll("[data-view]").forEach(node=>node.hidden=node.dataset.view!==name);
+  document.querySelectorAll("[data-view-target]").forEach(button=>button.classList.toggle("active",button.dataset.viewTarget===name));
+}
+document.querySelectorAll("[data-view-target]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.viewTarget)));
+
 async function verifyMfaCode(event){
   event.preventDefault();
   const code=$("mfaCode").value.trim();
@@ -29,11 +38,11 @@ async function verifyMfaCode(event){
 async function requireOwnerMfa(){
   const {data:{session},error}=await supabase.auth.getSession();
   if(error)throw error;
-  if(!session){$("ownerStatus").textContent="لا توجد جلسة دخول. سجّل الدخول من صفحة الحساب أولاً ثم افتح لوحة المالك.";return false;}
+  if(!session){setStatus("لا توجد جلسة دخول. سجّل الدخول من صفحة الحساب أولاً ثم افتح لوحة المالك.",true);return false;}
   const ownerCheck=await fetch(API+"/api/v1/owner/mfa-check",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
-  const ownerCheckData=await ownerCheck.json();
-  if(ownerCheck.status===403&&ownerCheckData.error==="owner_only"){$("ownerStatus").textContent="تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.";return false;}
-  if(ownerCheck.status===401){$("ownerStatus").textContent="انتهت الجلسة. سجّل الدخول مجدداً من صفحة الحساب.";return false;}
+  const ownerCheckData=await ownerCheck.json().catch(()=>({}));
+  if(ownerCheck.status===403&&ownerCheckData.error==="owner_only"){setStatus("تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.",true);return false;}
+  if(ownerCheck.status===401){setStatus("انتهت الجلسة. سجّل الدخول مجدداً.",true);return false;}
   if(!ownerCheck.ok)throw new Error(ownerCheckData.error||"تعذر التحقق من صلاحية المالك.");
   if(ownerCheckData.mfa_required!==true)return true;
   const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -56,47 +65,143 @@ async function requireOwnerMfa(){
   }
   const {data:enrolled,error:enrollError}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"LOVA Owner Console"});
   if(enrollError)throw enrollError;
-  const factor=enrolled;
-  $("mfaQr").src=factor.totp.qr_code;
-  $("mfaSecret").textContent=factor.totp.secret;
+  $("mfaQr").src=enrolled.totp.qr_code;
+  $("mfaSecret").textContent=enrolled.totp.secret;
   $("mfaQrWrap").hidden=false;
-  pendingFactorId=factor.id;
+  pendingFactorId=enrolled.id;
   setMfaMessage("إعداد أول عامل تحقق للمالك. امسح رمز QR ثم أدخل الرمز المكوّن من 6 أرقام.");
   return false;
 }
+function renderBuckets(rows){
+  const host=$("bucketRows");host.replaceChildren();
+  if(!Array.isArray(rows)||!rows.length){host.innerHTML='<div class="owner-empty">لم تُرجع قاعدة البيانات حاويات تخزين.</div>';return;}
+  rows.forEach(bucket=>{
+    const row=document.createElement("div");row.className="owner-bucket";
+    const name=document.createElement("div");name.textContent=bucket.bucket_name||bucket.bucket_id;
+    const details=document.createElement("small");details.textContent=(bucket.is_public?"عام":"خاص")+" • "+fmt(bucket.object_count)+" ملف";name.append(details);
+    const size=document.createElement("strong");size.textContent=bytes(bucket.bytes);
+    const pct=document.createElement("span");pct.className="owner-chip";pct.textContent="من قياس الملفات";
+    row.append(name,size,pct);host.append(row);
+  });
+}
+function renderDashboard(data){
+  lastDashboard=data;
+  $("users").textContent=fmt(data.registered_users);
+  $("newUsers").textContent=fmt(data.new_users_30d);
+  $("activeUsers").textContent=fmt(data.active_users_30d);
+  $("projects").textContent=fmt(data.cloud_projects);
+  $("projectTotal").textContent=fmt(data.cloud_projects);
+  $("projectUsers").textContent=fmt(data.registered_users);
+  $("projectSessions").textContent=fmt(data.runtime_sessions);
+  $("storageAccounts").textContent=fmt(data.storage_accounts);
+  $("sessions").textContent=fmt(data.runtime_sessions);
+  $("providerStorageOverview").textContent=bytes(data.provider_storage_bytes);
+  $("providerObjectOverview").textContent=fmt(data.provider_storage_object_count)+" ملف في Supabase Storage";
+  $("providerStorageUsage").textContent=bytes(data.provider_storage_bytes);
+  $("providerStorageObjectCount").textContent=fmt(data.provider_storage_object_count);
+  $("databaseUsage").textContent=bytes(data.database_bytes);
+  $("databaseStorageCard").textContent=bytes(data.database_bytes);
+  $("storageUsage").textContent=bytes(data.storage_used_bytes);
+  $("storageReserved").textContent=bytes(data.storage_reserved_bytes);
+  $("generated").textContent="آخر تحديث مباشر: "+new Date(data.generated_at).toLocaleString("ar");
+  $("systemHealth").textContent="● قراءات قاعدة البيانات ناجحة";
+  $("ownerVerified").textContent="● تم التحقق من المالك";
+  const plans=$("plans");plans.replaceChildren();
+  for(const [name,count] of Object.entries(data.accounts_by_plan||{})){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
+  renderBuckets(data.provider_storage_by_bucket);
+  $("staleUploadWarning").className=Number(data.stale_upload_sessions)>0?"owner-warning":"owner-good";
+  $("staleUploadWarning").textContent=Number(data.stale_upload_sessions)>0
+    ?"تنبيه: توجد "+fmt(data.stale_upload_sessions)+" جلسة رفع منتهية وبها حجوزات مقدارها "+bytes(data.stale_reserved_bytes)+". لم يتم حذفها أو تحرير الحجز تلقائياً."
+    :"لا توجد حجوزات رفع منتهية حسب آخر قراءة.";
+}
+async function loadUsers(){
+  const body=$("userRows");body.innerHTML='<tr><td colspan="8" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
+  const {data,error}=await supabase.rpc("get_lova_owner_users");
+  if(error){body.innerHTML='<tr><td colspan="8" class="owner-empty">تعذر تحميل قائمة الحسابات: '+String(error.message||"خطأ")+'</td></tr>';return;}
+  userDirectory=Array.isArray(data?.items)?data.items:[];
+  renderUsers();
+}
+function renderUsers(){
+  const query=($("userSearch").value||"").trim().toLowerCase();
+  const filtered=userDirectory.filter(user=>[user.email,user.plan,user.storage_status].some(value=>String(value||"").toLowerCase().includes(query)));
+  $("userCount").textContent=fmt(filtered.length)+" من "+fmt(userDirectory.length)+" حساب";
+  const body=$("userRows");body.replaceChildren();
+  if(!filtered.length){body.innerHTML='<tr><td colspan="8" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
+  filtered.forEach(user=>{
+    const tr=document.createElement("tr");
+    const cells=[
+      user.email||"بريد غير متاح",
+      user.created_at?new Date(user.created_at).toLocaleDateString("ar"):"—",
+      user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleDateString("ar"):"لم يسجل الدخول",
+      user.plan||"free",
+      fmt(user.project_count),
+      bytes(user.used_bytes),
+      bytes(user.reserved_bytes),
+      bytes(user.quota_bytes)
+    ];
+    cells.forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index>=4)td.className="numeric";tr.append(td);});
+    body.append(tr);
+  });
+}
+async function loadStorageSettings(){
+  const [{data:quota,error:quotaError},{data:capacity,error:capacityError}]=await Promise.all([
+    supabase.from("storage_quotas").select("plan,quota_bytes,max_file_bytes,max_projects,retention_days").eq("plan","free").maybeSingle(),
+    supabase.from("storage_capacity_settings").select("warn_pct,eval_pct,notify_pct,auto_expand,monthly_spend_cap_usd").eq("id",1).maybeSingle()
+  ]);
+  if(quotaError||capacityError){$("settingsStatus").textContent="تعذر قراءة الإعدادات: "+(quotaError?.message||capacityError?.message||"خطأ");return;}
+  if(quota){
+    $("quotaMb").value=Math.round(Number(quota.quota_bytes)/1048576);
+    $("maxFileMb").value=Math.round(Number(quota.max_file_bytes)/1048576);
+    $("maxProjects").value=quota.max_projects;
+    $("retentionDays").value=quota.retention_days;
+  }
+  if(capacity){$("warnPct").value=capacity.warn_pct;$("evalPct").value=capacity.eval_pct;$("notifyPct").value=capacity.notify_pct;}
+  $("settingsStatus").textContent="تم تحميل الإعدادات الحالية. لم يتم تغيير أي حد.";
+  const used=Number(lastDashboard?.storage_used_bytes||0);
+  const quotaTotal=userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0);
+  const percent=quotaTotal>0?Math.min(100,used/quotaTotal*100):0;
+  $("appQuotaMeter").style.width=percent.toFixed(2)+"%";
+  $("appQuotaText").textContent=bytes(used)+" مستخدمة من "+bytes(quotaTotal)+" حصص الحسابات";
+  $("appQuotaPercent").textContent=percent.toFixed(1)+"%";
+}
+async function saveStorageSettings(){
+  const quotaMb=Number($("quotaMb").value),fileMb=Number($("maxFileMb").value),projects=Number($("maxProjects").value),retention=Number($("retentionDays").value);
+  const warn=Number($("warnPct").value),evalPct=Number($("evalPct").value),notify=Number($("notifyPct").value);
+  if(![quotaMb,fileMb,projects,retention,warn,evalPct,notify].every(Number.isFinite)||quotaMb<1||fileMb<1||fileMb>quotaMb||projects<1||retention<1||warn<1||warn>=evalPct||evalPct>=notify||notify>=100){
+    $("settingsStatus").textContent="تحقق من القيم: يجب أن يكون حد الملف أقل من أو يساوي الحصة، وأن تصاعد نسب التنبيه بالترتيب.";return;
+  }
+  $("saveStorageSettings").disabled=true;$("settingsStatus").textContent="جارٍ حفظ الإعدادات…";
+  try{
+    const {error:quotaError}=await supabase.from("storage_quotas").update({quota_bytes:Math.round(quotaMb*1048576),max_file_bytes:Math.round(fileMb*1048576),max_projects:Math.round(projects),retention_days:Math.round(retention)}).eq("plan","free");
+    if(quotaError)throw quotaError;
+    const {error:capacityError}=await supabase.from("storage_capacity_settings").update({warn_pct:Math.round(warn),eval_pct:Math.round(evalPct),notify_pct:Math.round(notify),updated_at:new Date().toISOString()}).eq("id",1);
+    if(capacityError)throw capacityError;
+    $("settingsStatus").textContent="تم حفظ حدود الخطة المجانية والتنبيهات. التوسعة التلقائية وسقف الإنفاق بقيا دون تغيير.";
+    await loadUsers();await loadStorageSettings();
+  }catch(error){$("settingsStatus").textContent="تعذر الحفظ: "+(error.message||"خطأ صلاحيات أو اتصال");}
+  finally{$("saveStorageSettings").disabled=false;}
+}
 async function loadDashboard(){
-  $("refresh").disabled=true;
-  $("ownerStatus").textContent="جارٍ التحقق من الجلسة وعامل المصادقة وصلاحية المالك…";
+  $("refresh").disabled=true;setStatus("جارٍ التحقق من الجلسة وصلاحية المالك والتحقق بخطوتين…");
   try{
     const ready=await requireOwnerMfa();
-    if(!ready){$("ownerStatus").textContent="التحقق بخطوتين مطلوب قبل فتح لوحة المالك.";return;}
-    const {data:{session},error}=await supabase.auth.getSession();
-    if(error)throw error;
+    if(!ready)return;
+    const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
     const response=await fetch(API+"/api/v1/owner/dashboard",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
-    const data=await response.json();
-    if(response.status===403 && data.error==="mfa_required"){$("ownerStatus").textContent="يتطلب الخادم إكمال التحقق بخطوتين قبل عرض بيانات المالك.";return;}
-    if(response.status===403 || data.error==="owner_only"){$("ownerStatus").textContent="تم رفض الوصول: هذا الحساب ليس ضمن قائمة مالكي LOVA.";return;}
-    if(response.status===401){$("ownerStatus").textContent="انتهت الجلسة. سجّل الدخول مجدداً من صفحة الحساب.";return;}
-    if(!response.ok) throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
-    $("users").textContent=fmt(data.registered_users);
-    $("newUsers").textContent=fmt(data.new_users_30d);
-    $("activeUsers").textContent=fmt(data.active_users_30d);
-    $("projects").textContent=fmt(data.cloud_projects);
-    $("storageAccounts").textContent=fmt(data.storage_accounts);
-    $("sessions").textContent=fmt(data.runtime_sessions);
-    const plans=$("plans");plans.replaceChildren();
-    const entries=Object.entries(data.accounts_by_plan||{});
-    if(!entries.length){const el=document.createElement("span");el.className="owner-plan";el.textContent="لا توجد حسابات خطة مسجلة";plans.append(el);}
-    for(const [name,count] of entries){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
-    $("storageUsage").textContent="إجمالي استخدام التخزين المسجل: "+bytes(data.storage_used_bytes)+" • حجوزات الرفع: "+bytes(data.storage_reserved_bytes);
-    $("databaseUsage").textContent="حجم قاعدة البيانات: "+bytes(data.database_bytes);
-    $("generated").textContent="آخر تحديث: "+new Date(data.generated_at).toLocaleString("ar");
-    $("dashboard").hidden=false;
-    $("ownerStatus").textContent="تم التحقق من صلاحية المالك والتحقق بخطوتين. هذه أرقام مباشرة من قاعدة البيانات وليست تقديرات.";
-  }catch(error){$("ownerStatus").textContent="تعذر تحميل لوحة المالك: "+(error.message||"خطأ اتصال");}
+    const data=await response.json().catch(()=>({}));
+    if(response.status===403&&data.error==="mfa_required"){setStatus("يتطلب الخادم إكمال التحقق بخطوتين.",true);return;}
+    if(response.status===403||data.error==="owner_only"){setStatus("تم رفض الوصول: الحساب ليس مالكاً للمنصة.",true);return;}
+    if(response.status===401){setStatus("انتهت الجلسة. سجّل الدخول مجدداً.",true);return;}
+    if(!response.ok)throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
+    renderDashboard(data);$("dashboard").hidden=false;setView("overview");
+    setStatus("تم التحقق من صلاحية المالك. مؤشرات التخزين الفعلية محسوبة من ملفات Supabase Storage، وحصص LOVA معروضة منفصلة.");
+    await loadUsers();await loadStorageSettings();
+  }catch(error){setStatus("تعذر تحميل لوحة المالك: "+(error.message||"خطأ اتصال"),true);}
   finally{$("refresh").disabled=false;}
 }
 $("mfaForm").addEventListener("submit",verifyMfaCode);
 $("refresh").addEventListener("click",loadDashboard);
-$("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)$("ownerStatus").textContent="تعذر تسجيل الخروج: "+error.message;else location.href="./account.html";});
+$("userSearch").addEventListener("input",renderUsers);
+$("saveStorageSettings").addEventListener("click",saveStorageSettings);
+$("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)setStatus("تعذر تسجيل الخروج: "+error.message,true);else location.href="./account.html";});
 loadDashboard();
