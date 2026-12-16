@@ -1,0 +1,43 @@
+name: LOVA owner dashboard PR validation
+on:
+  push:
+    branches: ["fix/**"]
+    paths:
+      - "owner.html"
+      - "owner.js"
+      - "supabase/functions/lova-api/**"
+      - "tests/owner-dashboard.test.mjs"
+      - "supabase/migrations/**"
+      - ".github/workflows/owner-dashboard-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "owner.html"
+      - "owner.js"
+      - "supabase/functions/lova-api/**"
+      - "tests/owner-dashboard.test.mjs"
+      - "supabase/migrations/**"
+      - ".github/workflows/owner-dashboard-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate owner JavaScript syntax
+        run: node --check owner.js
+      - name: Run owner dashboard regression tests
+        run: node --test tests/owner-dashboard.test.mjs
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Function
+        run: deno check supabase/functions/lova-api/index.ts

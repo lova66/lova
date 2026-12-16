@@ -25,7 +25,7 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /owner\/access-check/);
   assert.match(js, /textContent/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
-  assert.match(html, /إجمالي المساحة المستخدمة المؤكدة/);
+  assert.match(html, /الحجم الرئيسي المستخدم فعلياً/);
   assert.match(html, /آخر تغيير مؤكد/);
   assert.match(js, /startStoragePolling\(\)/);
   assert.match(js, /updateAccountQuotaMeter\(\)/);
@@ -118,4 +118,45 @@ test("digital storage display ticks its age every second without fabricating sto
   assert.match(js, /setInterval\(renderImageKitCounter,1000\)/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
   assert.match(js, /detail\.confirmed!==true/);
+});
+
+
+test("ImageKit usage permission errors are explained without exposing secrets", () => {
+  const edge = read("supabase/functions/lova-api/index.ts");
+  const owner = read("owner.js");
+  assert.match(edge, /IMAGEKIT_USAGE_PRIVATE_KEY/);
+  assert.match(edge, /imagekit_usage_permission_required/);
+  assert.match(edge, /does not have permission to read account usage analytics/);
+  assert.match(edge, /provider_request_id/);
+  assert.match(owner, /Usage Analytics/);
+  assert.match(owner, /IMAGEKIT_USAGE_PRIVATE_KEY/);
+  assert.match(owner, /لم يتم تحديث العداد/);
+  assert.doesNotMatch(edge, /console\.error\([^)]*privateKey/);
+});
+
+
+test("database remediation migrations cover all flagged foreign keys and deny direct access", () => {
+  const indexes = read("supabase/migrations/20261216063000_add_missing_foreign_key_indexes.sql");
+  const deny = read("supabase/migrations/20261216064000_document_deny_client_access_internal_tables.sql");
+  const expectedIndexes = [
+    "lova_project_files_project_id_fk_idx",
+    "lova_project_tasks_user_id_fk_idx",
+    "lova_projects_specialization_slug_fk_idx",
+    "lova_runtime_sessions_project_id_fk_idx",
+    "lova_tools_specialization_slug_fk_idx",
+    "storage_accounts_plan_fk_idx",
+    "storage_folders_parent_id_fk_idx",
+    "storage_objects_folder_id_fk_idx",
+    "storage_objects_project_id_fk_idx",
+    "storage_projects_account_id_fk_idx",
+    "storage_upload_sessions_account_id_fk_idx",
+    "storage_upload_sessions_object_id_fk_idx",
+    "storage_usage_ledger_account_id_fk_idx",
+    "university_projects_author_id_fk_idx"
+  ];
+  for (const name of expectedIndexes) assert.ok(indexes.includes(name), "missing index " + name);
+  assert.match(deny, /lova_owners_deny_client_access/);
+  assert.match(deny, /lova_runtime_sessions_deny_client_access/);
+  assert.equal((deny.match(/using \(false\)/gi) || []).length, 2);
+  assert.equal((deny.match(/with check \(false\)/gi) || []).length, 2);
 });

@@ -188,7 +188,17 @@ async function refreshImageKitUsage(){
   if(!session)return;
   const response=await fetch(API+"/api/v1/owner/imagekit-usage",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"imagekit_usage_unavailable");
+  if(!response.ok){
+    const messages={
+      imagekit_usage_key_not_configured:"أضف IMAGEKIT_USAGE_PRIVATE_KEY إلى أسرار Supabase بمفتاح ImageKit محدود يملك صلاحية Usage Analytics للقراءة.",
+      imagekit_auth_invalid:"رفض ImageKit المفتاح الخاص. تحقق من المفتاح المحفوظ في أسرار Supabase.",
+      imagekit_usage_permission_required:"مفتاح ImageKit لا يملك صلاحية قراءة Usage Analytics. يلزم مفتاح بصلاحية Account management → Usage analytics → Read.",
+      imagekit_rate_limited:"ImageKit حدّ مؤقتاً من طلبات قراءة الاستخدام. ستتم إعادة المحاولة في التحديث التالي.",
+      imagekit_usage_invalid_response:"أعاد ImageKit بيانات استخدام غير صالحة؛ لم يتم تحديث العداد.",
+      imagekit_usage_unavailable:"خدمة قراءة استخدام ImageKit غير متاحة حالياً."
+    };
+    throw new Error(data.message||messages[data.error]||"تعذر قراءة استخدام ImageKit.");
+  }
   renderImageKitUsage(data);
 }
 
