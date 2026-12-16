@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdir } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 const expected = [
   "20261211213006_lova_cloud_phase1_schema.sql",
@@ -32,4 +32,17 @@ test("repository migration filenames exactly match the recorded Supabase history
     .filter((name) => name.endsWith(".sql"))
     .sort();
   assert.deepEqual(actual, expected);
+});
+
+test("specialty tools table is created before the first catalog seed references it", async () => {
+  const migration = await readFile(
+    new URL("../supabase/migrations/20261214013543_align_lova_specializations_and_api_grants.sql", import.meta.url),
+    "utf8"
+  );
+  const createAt = migration.indexOf("create table if not exists public.lova_specialty_tools");
+  const seedAt = migration.indexOf("insert into public.lova_specialty_tools");
+  assert.ok(createAt >= 0, "migration creates the missing specialty tools table");
+  assert.ok(seedAt > createAt, "catalog seed runs only after table creation");
+  assert.match(migration, /alter table public\.lova_specialty_tools enable row level security/i);
+  assert.match(migration, /grant select on table public\.lova_specialty_tools to anon, authenticated/i);
 });
