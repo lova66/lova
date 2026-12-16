@@ -117,7 +117,7 @@ function renderDashboard(data){
 async function loadUsers(){
   const body=$("userRows");body.innerHTML='<tr><td colspan="8" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
   const {data,error}=await supabase.rpc("get_lova_owner_users");
-  if(error){body.innerHTML='<tr><td colspan="8" class="owner-empty">تعذر تحميل قائمة الحسابات: '+String(error.message||"خطأ")+'</td></tr>';return;}
+  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=8;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
 }
@@ -172,9 +172,9 @@ async function saveStorageSettings(){
   }
   $("saveStorageSettings").disabled=true;$("settingsStatus").textContent="جارٍ حفظ الإعدادات…";
   try{
-    const {error:quotaError}=await supabase.from("storage_quotas").update({quota_bytes:Math.round(quotaMb*1048576),max_file_bytes:Math.round(fileMb*1048576),max_projects:Math.round(projects),retention_days:Math.round(retention)}).eq("plan","free");
+    const {error:quotaError}=await supabase.from("storage_quotas").update({quota_bytes:Math.round(quotaMb*1048576),max_file_bytes:Math.round(fileMb*1048576),max_projects:Math.round(projects),retention_days:Math.round(retention)}).eq("plan","free").select("plan,quota_bytes,max_file_bytes,max_projects,retention_days").single();
     if(quotaError)throw quotaError;
-    const {error:capacityError}=await supabase.from("storage_capacity_settings").update({warn_pct:Math.round(warn),eval_pct:Math.round(evalPct),notify_pct:Math.round(notify),updated_at:new Date().toISOString()}).eq("id",1);
+    const {error:capacityError}=await supabase.from("storage_capacity_settings").update({warn_pct:Math.round(warn),eval_pct:Math.round(evalPct),notify_pct:Math.round(notify),updated_at:new Date().toISOString()}).eq("id",1).select("id,warn_pct,eval_pct,notify_pct").single();
     if(capacityError)throw capacityError;
     $("settingsStatus").textContent="تم حفظ حدود الخطة المجانية والتنبيهات. التوسعة التلقائية وسقف الإنفاق بقيا دون تغيير.";
     await loadUsers();await loadStorageSettings();
