@@ -67,3 +67,15 @@ test("owner storage SQL is owner and AAL2 protected and separates provider objec
     assert.ok(sql.includes(token), "missing secure storage metric " + token);
   }
 });
+
+
+test("owner storage counter ticks every second and accepts confirmed ImageKit deltas only", () => {
+  const html = read("owner.html");
+  const js = read("owner.js");
+  for (const id of ["imageKitConfirmedUsed","imageKitLastDelta","imageKitSampleAge","imageKitTickState","imageKitRealtimeStatus","imageKitLastEvent"]) assert.ok(html.includes(`id="${id}"`), "missing live counter field " + id);
+  assert.match(js, /setInterval\(renderStorageSecondTick,1000\)/);
+  assert.match(js, /lova:imagekit-storage-change/);
+  assert.match(js, /detail\.confirmed!==true/);
+  assert.match(js, /imageKitConfirmedBytes\+delta/);
+  assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
+});
