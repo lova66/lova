@@ -11,6 +11,7 @@ test("owner console links to the platform audit center", () => {
   assert.match(owner, /audit\.html/);
   assert.match(owner, /مراجعة المنصة/);
 });
+
 test("audit center exposes checks and report export without destructive controls", () => {
   assert.match(html, /id="runAudit"/);
   assert.match(html, /id="exportReport"/);
@@ -20,18 +21,20 @@ test("audit center exposes checks and report export without destructive controls
   assert.match(script, /checkStorage/);
   assert.match(script, /checkSupabase/);
   assert.match(script, /lova_specializations/);
-  assert.match(script, /auth\\/v1\\/settings/);
-  assert.match(script, /health\\/ready/);
+  assert.ok(script.includes("auth/v1/settings"));
+  assert.ok(script.includes("health/ready"));
   assert.match(script, /checkOffline/);
   assert.match(script, /checkRuntime/);
   assert.match(script, /application\/json/);
   assert.doesNotMatch(script, /localStorage\.clear\(|caches\.delete\(/);
 });
+
 test("audit center requires owner authorization and second factor when configured", () => {
   assert.match(script, /api\/v1\/owner\/mfa-check/);
   assert.match(script, /currentLevel!=="aal2"/);
   assert.match(script, /owner_only/);
 });
+
 test("service worker pre-caches the owner-only audit center and its script", () => {
   assert.match(worker, /\.\/audit\.html/);
   assert.match(worker, /\.\/audit\.js/);
