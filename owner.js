@@ -291,6 +291,57 @@ function startStoragePolling(){
   renderStorageSecondTick();
   $("storageLiveStatus").textContent="● عرض العداد كل ثانية • مزامنة المصدر كل 15 ثانية";
 }
+const MONITOR_BASE=API;
+function monitorLog(message,kind="info"){
+ const host=$("monitorLog");if(!host)return;
+ const item=document.createElement("div");item.className="monitor-log-item";
+ const time=document.createElement("time");time.textContent=new Date().toLocaleString("ar");
+ const body=document.createElement("span");body.textContent=message;
+ item.append(time,body);host.prepend(item);
+ while(host.children.length>30)host.lastElementChild.remove();
+}
+function renderMonitorChecks(results){
+ const host=$("monitorChecks");host.replaceChildren();
+ let passed=0,failed=0;
+ results.forEach(result=>{
+  if(result.ok)passed++;else failed++;
+  const card=document.createElement("article");card.className="monitor-check";
+  const title=document.createElement("strong");title.textContent=result.name;
+  const detail=document.createElement("small");detail.textContent=result.detail;
+  const state=document.createElement("span");state.className="monitor-state "+(result.ok?"ok":"fail");state.textContent=result.ok?"يعمل":"يحتاج مراجعة";
+  card.append(title,detail,state);host.append(card);
+ });
+ $("monitorPassed").textContent=fmt(passed);$("monitorFailed").textContent=fmt(failed);
+ $("monitorLastRun").textContent=new Date().toLocaleTimeString("ar");
+ $("monitorOverall").textContent=failed?"يوجد "+fmt(failed)+" فحص متعثر":"كل الفحوص ناجحة";
+ $("monitorDiagnostic").textContent=failed?"تم رصد "+fmt(failed)+" مشكلة":"لا توجد مشكلة في آخر دورة";
+}
+async function runPlatformMonitoring(){
+ const button=$("runMonitoring");if(button)button.disabled=true;
+ $("monitorChecks").innerHTML='<div class="owner-empty">جارٍ فحص الخدمات…</div>';
+ const checks=[];
+ const probe=async(name,url,validate,headers={})=>{
+  const started=performance.now();
+  try{const response=await fetch(url,{headers,cache:"no-store"});const data=await response.json().catch(()=>({}));
+   const ok=validate(response,data);checks.push({name,ok,detail:"HTTP "+response.status+" • "+Math.round(performance.now()-started)+" ms"+(data.error?" • "+data.error:"")});
+  }catch(error){checks.push({name,ok:false,detail:error.message||"تعذر الاتصال"});}
+ };
+ const {data:{session}}=await supabase.auth.getSession();
+ await Promise.all([
+  probe("Supabase Edge API — الصحة",MONITOR_BASE+"/health/live",(r,d)=>r.ok&&d.ok===true),
+  probe("كتالوج التطبيقات",MONITOR_BASE+"/api/v1/apps",(r,d)=>r.ok&&Array.isArray(d.items)),
+  probe("مسار لوحة المالك",MONITOR_BASE+"/api/v1/owner/dashboard",(r,d)=>session?(r.ok||r.status===403):r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{}),
+  probe("ImageKit — قراءة الاستخدام",MONITOR_BASE+"/api/v1/owner/imagekit-usage",(r,d)=>session?(r.ok||r.status===403||r.status===503):r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{})
+ ]);
+ try{
+  const gh=await fetch("https://api.github.com/repos/zyndawd63-ops/lova/actions/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});
+  const data=await gh.json();const run=data.workflow_runs?.[0];
+  checks.push({name:"GitHub Actions — آخر تحقق",ok:gh.ok&&!!run&&run.conclusion==="success",detail:!gh.ok?"تعذر قراءة حالة GitHub":run?"آخر تشغيل: "+(run.status==="completed"?(run.conclusion||"غير محدد"):"قيد التنفيذ"):"لا يوجد تشغيل ظاهر"});
+ }catch(error){checks.push({name:"GitHub Actions — آخر تحقق",ok:false,detail:error.message||"تعذر الاتصال"});}
+ renderMonitorChecks(checks);
+ checks.forEach(c=>monitorLog(c.name+": "+(c.ok?"ناجح — ":"متعثر — ")+c.detail,c.ok?"ok":"error"));
+ if(button)button.disabled=false;
+}
 async function loadDashboard(){
   $("refresh").disabled=true;setStatus("جارٍ التحقق من الجلسة وصلاحية المالك والتحقق بخطوتين…");
   try{
@@ -311,6 +362,7 @@ async function loadDashboard(){
 }
 $("mfaForm").addEventListener("submit",verifyMfaCode);
 $("refresh").addEventListener("click",loadDashboard);
+$("runMonitoring").addEventListener("click",runPlatformMonitoring);
 $("userSearch").addEventListener("input",renderUsers);
 $("saveStorageSettings").addEventListener("click",saveStorageSettings);
 $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)setStatus("تعذر تسجيل الخروج: "+error.message,true);else location.href="./account.html";});
