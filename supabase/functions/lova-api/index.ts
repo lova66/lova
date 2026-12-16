@@ -276,8 +276,11 @@ async function ownerDashboard(req: Request) {
 
 
 async function ownerImageKitUsage(origin: string) {
-  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY");
-  if (!privateKey) return respond({ error: "imagekit_not_configured" }, 503, origin);
+  const usagePrivateKey = Deno.env.get("IMAGEKIT_USAGE_PRIVATE_KEY");
+  if (!usagePrivateKey) return respond({
+    error: "imagekit_usage_key_not_configured",
+    message: "Configure a separate ImageKit restricted key with Account management > Usage analytics > Read."
+  }, 503, origin);
   const now = new Date();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
@@ -286,7 +289,7 @@ async function ownerImageKitUsage(origin: string) {
   url.search = new URLSearchParams({ startDate: date(start), endDate: date(end) }).toString();
   try {
     const response = await fetch(url, {
-      headers: { Authorization: "Basic " + btoa(privateKey + ":"), Accept: "application/json" },
+      headers: { Authorization: "Basic " + btoa(usagePrivateKey + ":"), Accept: "application/json" },
       signal: AbortSignal.timeout(7000), cache: "no-store"
     });
     if (!response.ok) {
