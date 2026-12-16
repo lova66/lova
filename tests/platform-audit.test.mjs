@@ -10,6 +10,8 @@ const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 test("owner console links to the platform audit center", () => {
   assert.match(owner, /audit\.html/);
   assert.match(owner, /مراجعة المنصة/);
+  assert.match(owner, /owner\\.css/);
+  assert.match(owner, /owner\\.js/);
 });
 
 test("audit center exposes checks and report export without destructive controls", () => {
