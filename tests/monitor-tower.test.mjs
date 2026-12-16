@@ -22,10 +22,10 @@ test("owner authorization happens before private monitoring data is read", () =>
 });
 
 test("operator controls have real event handlers and implementations", () => {
-  for (const id of ["refreshBtn","pauseBtn","runDiagnostics","runDiagnostics2","copyReport","exportJson","exportCsv","eventSearch","eventFilter","goLogin"]) {
+  for (const id of ["refreshBtn","pauseBtn","runDiagnostics","runDiagnostics2","copyReport","exportJson","exportCsv","eventSearch","eventFilter","goLogin","logoutBtn"]) {
     assert.match(html, new RegExp('id="'+id+'"'));
   }
-  for (const action of ["refresh","setAutoRefresh","diagnostics","copyReport","exportJson","exportCsv","renderEvents"]) {
+  for (const action of ["refresh","setAutoRefresh","diagnostics","copyReport","exportJson","exportCsv","exportEventsJson","renderEvents"]) {
     assert.match(js, new RegExp(action));
   }
   assert.match(js, /addEventListener\("click"/);
