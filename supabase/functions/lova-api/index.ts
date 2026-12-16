@@ -240,6 +240,26 @@ async function accountOverview(req: Request, userId: string) {
   };
 }
 
+async function ownerMembership(req: Request) {
+  const base = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  const token = (req.headers.get("Authorization") ?? "").slice(7).trim();
+  if (!base || !key || !token) throw new Error("owner_auth_unavailable");
+  const response = await fetch(new URL("/rest/v1/rpc/is_lova_owner", base), {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: "{}",
+    signal: AbortSignal.timeout(4500)
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? "unauthorized" : "owner_check_unavailable");
+  return (await response.json()) === true;
+}
+
 async function ownerDashboard(req: Request) {
   const base = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_ANON_KEY");
@@ -289,11 +309,12 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
     try {
-      await ownerDashboard(req);
+      const owner = await ownerMembership(req);
+      if (!owner) return respond({ error: "owner_only" }, 403, origin);
       return respond({ owner: true, mfa_required: user.aal !== "aal2" }, 200, origin);
     } catch (error) {
-      const ownerDenied = error instanceof Error && error.message === "owner_only";
-      return respond({ error: ownerDenied ? "owner_only" : "owner_check_unavailable" }, ownerDenied ? 403 : 503, origin);
+      const unauthorized = error instanceof Error && error.message === "unauthorized";
+      return respond({ error: unauthorized ? "unauthorized" : "owner_check_unavailable" }, unauthorized ? 401 : 503, origin);
     }
   }
   if (route === "/api/v1/owner/dashboard" && req.method === "GET") {
