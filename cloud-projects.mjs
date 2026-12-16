@@ -50,7 +50,7 @@ export async function saveCloudProject(project) {
     id: project.id,
     user_id: session.user.id,
     specialization_slug: project.specialtySlug || "architecture",
-    name: String(project.name || "مشروع جديد").slice(0, 160),
+    name: String(project.name || "مشروع جديد").slice(0, 120),
     description: String(project.description || "").slice(0, 4000),
     creation_mode: "professional",
     status: "active",
