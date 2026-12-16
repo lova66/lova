@@ -352,9 +352,12 @@ async function imagekitUploadAuth(req: Request, origin: string) {
   const user = await getUser(req);
   if (!user) return respond({ error: "unauthorized" }, 401, origin);
 
-  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY");
+  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY")?.trim();
   if (!privateKey) {
-    return respond({ error: "imagekit_not_configured", message: "ImageKit server secret is missing." }, 503, origin);
+    console.error("[LOVA ImageKit upload auth] server secret missing or empty", {
+      configured: Boolean(Deno.env.get("IMAGEKIT_PRIVATE_KEY"))
+    });
+    return respond({ error: "imagekit_not_configured", message: "ImageKit server secret is missing or empty." }, 503, origin);
   }
 
   try {
@@ -383,7 +386,11 @@ async function imagekitUploadAuth(req: Request, origin: string) {
       publicKey: "public_pwXjQXQK4/ymEgNgNxJMw=",
       urlEndpoint: "https://ik.imagekit.io/ygtdayjk7"
     }, 200, origin);
-  } catch {
+  } catch (error) {
+    console.error("[LOVA ImageKit upload auth] signature generation failed", {
+      errorName: error instanceof Error ? error.name : "unknown",
+      errorMessage: error instanceof Error ? error.message.slice(0, 160) : "unknown"
+    });
     return respond({ error: "imagekit_auth_generation_failed" }, 503, origin);
   }
 }
