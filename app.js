@@ -35,7 +35,7 @@ function downloadJson(filename, value) {
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function backupFileName(name="lova-backup") {
- return String(name).normalize("NFKC").replace(/[^\\p{L}\\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,60)||"lova-backup";
+ return String(name).normalize("NFKC").replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,60)||"lova-backup";
 }
 
 const grid=document.getElementById("specialtyGrid");
