@@ -24,6 +24,12 @@ test("offline service worker precaches the first-visit app shell and never cache
   }
   assert.match(source, /url\.origin !== self\.location\.origin/);
   assert.match(source, /request\.mode === "navigate"/);
+  assert.ok(source.includes("./vendor/supabase.js"));
+  for (const modulePath of ["account.js", "owner.js", "catalog-service.mjs"]) {
+    const moduleSource = await readFile(new URL("../" + modulePath, import.meta.url), "utf8");
+    assert.doesNotMatch(moduleSource, /https:\/\/esm\.sh\/\@supabase/);
+    assert.match(moduleSource, /vendor\/supabase\.js/);
+  }
   for (const page of ["index.html", "create.html"]) {
     const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
     assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
