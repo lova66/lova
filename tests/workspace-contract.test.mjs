@@ -134,3 +134,5 @@ test("project save remains local-first and blocks cloud sync until Tigris or Yea
   assert.doesNotMatch(media, /upload\.imagekit\.io/);
 });
 
+
+// Storage provider rollout CI trigger: validate the new provider verification gate.
