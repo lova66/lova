@@ -28,6 +28,18 @@ async function checkAsset(path){
  try{const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);return {status:"ok",detail:"متاح من نفس نطاق المنصة ("+response.status+")."};}
  catch(error){return {status:"fail",detail:"تعذر تحميل الملف: "+error.message};}
 }
+async function checkSupabase(){
+ const checks=[
+  ["قاعدة البيانات والكتالوج",SUPABASE_URL+"/rest/v1/lova_specializations?select=slug&limit=1"],
+  ["خدمة تسجيل الدخول",SUPABASE_URL+"/auth/v1/settings"],
+  ["واجهة LOVA الخلفية",SUPABASE_URL+"/functions/v1/lova-api/health/ready"]
+ ];
+ const results=await Promise.all(checks.map(async([name,url])=>{
+  try{const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error("HTTP "+response.status);return {name,status:"ok",detail:"الخدمة تستجيب ("+response.status+")."};}
+  catch(error){return {name,status:"fail",detail:"تعذر الوصول: "+(error.message||"network error")};}
+ }));
+ return results;
+}
 async function checkStorage(){
  try{const key="lova.audit.probe";localStorage.setItem(key,"ok");const value=localStorage.getItem(key);localStorage.removeItem(key);if(value!=="ok")throw new Error("فشل اختبار القراءة بعد الكتابة");return {status:"ok",detail:"القراءة والكتابة والحذف في التخزين المحلي تعمل."};}
  catch(error){return {status:"fail",detail:"التخزين المحلي غير متاح: "+error.message};}
@@ -65,12 +77,12 @@ async function checkRuntime(){
 async function runAudit(){
  $("runAudit").disabled=true;report=[];render();const start=performance.now();const tasks=[
  ["ملفات الواجهة الأساسية",async()=>{const results=await Promise.all(CORE_ASSETS.map(checkAsset));const missing=results.map((r,i)=>r.status==="fail"?CORE_ASSETS[i]+": "+r.detail:null).filter(Boolean);return missing.length?{status:"fail",detail:"ملفات غير متاحة: "+missing.join("؛ ")}:{status:"ok",detail:"كل الملفات الأساسية وعددها "+CORE_ASSETS.length+" متاحة."};}],
- ["التخزين المحلي",checkStorage],
+ ["اتصال Supabase",checkSupabase],\n ["التخزين المحلي",checkStorage],
  ["حالة العمل دون اتصال",checkOffline],
  ["مساحة تخزين الجهاز",checkQuota],
  ["بدء تشغيل الواجهة",checkRuntime]
  ];
- for(let i=0;i<tasks.length;i++){try{const result=await tasks[i][1]();addResult(tasks[i][0],result.status,result.detail);}catch(error){addResult(tasks[i][0],"fail",error.message||"فشل غير معروف");}$("progress").style.width=Math.round((i+1)/tasks.length*100)+"%";}
+ for(let i=0;i<tasks.length;i++){try{const result=await tasks[i][1]();if(Array.isArray(result)){for(const item of result)addResult(item.name,item.status,item.detail);}else addResult(tasks[i][0],result.status,result.detail);}catch(error){addResult(tasks[i][0],"fail",error.message||"فشل غير معروف");}$("progress").style.width=Math.round((i+1)/tasks.length*100)+"%";}
  $("duration").textContent=((performance.now()-start)/1000).toFixed(1)+" ث";$("runAudit").disabled=false;
 }
 $("runAudit").addEventListener("click",runAudit);\n$("repairOffline").addEventListener("click",async()=>{await repairOfflineCache();await runAudit();});
