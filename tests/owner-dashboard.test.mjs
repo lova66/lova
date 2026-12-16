@@ -28,6 +28,7 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /updateAccountQuotaMeter\(\)/);
   assert.ok(html.includes('id="accountQuotaTotal"'));
   assert.ok(html.includes('id="accountQuotaUsed"'));
+  assert.ok(html.includes('id="accountQuotaReserved"'));
   assert.ok(html.includes('id="accountQuotaRemaining"'));
   assert.ok(html.includes('id="storageLiveStatus"'));
   assert.ok(js.includes('$("providerObjectCount")'));
