@@ -242,6 +242,11 @@ export function solvePlanarFrame(model) {
     };
   });
 
+  const externalMoment = nodes.reduce((sum, node, index) =>
+    sum + node.x * F[index * 3 + 1] - node.y * F[index * 3] + F[index * 3 + 2], 0);
+  const reactionMoment = nodes.reduce((sum, node, index) =>
+    sum + node.x * residual[index * 3 + 1] - node.y * residual[index * 3] + residual[index * 3 + 2], 0);
+
   return {
     method: "2D linear-elastic Euler-Bernoulli frame direct stiffness method",
     units: { force: "kN", moment: "kN·m", displacement: "mm", rotation: "rad" },
@@ -253,7 +258,8 @@ export function solvePlanarFrame(model) {
       x: (F.filter((_, index) => index % 3 === 0).reduce((a, b) => a + b, 0) +
         residual.filter((_, index) => index % 3 === 0).reduce((a, b) => a + b, 0)) / 1000,
       y: (F.filter((_, index) => index % 3 === 1).reduce((a, b) => a + b, 0) +
-        residual.filter((_, index) => index % 3 === 1).reduce((a, b) => a + b, 0)) / 1000
+        residual.filter((_, index) => index % 3 === 1).reduce((a, b) => a + b, 0)) / 1000,
+      momentKNm: (externalMoment + reactionMoment) / 1000
     },
     limitations: "Educational 2D linear-elastic frame analysis using Euler-Bernoulli members, rigid joints and small displacements. No buckling, plasticity, second-order/P-Delta effects, releases, settlement, design-code checks, load combinations or member resistance checks. Not for construction approval."
   };
