@@ -1,7 +1,7 @@
 import { createClient } from "./vendor/supabase.js";
 const API="https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api";
 const SUPABASE_URL="https://leagipruoiurxmmfjnli.supabase.co";
-const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBs";
+const SUPABASE_KEY="sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 const authClient=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 async function request(path,session,body){
  const response=await fetch(API+path,{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body||{}),cache:"no-store"});
