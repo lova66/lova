@@ -94,3 +94,10 @@ test("workspace supports authenticated cloud save and restore", () => {
   assert.match(app, /حذف المشروع وملفه السحابي/);
   assert.match(app, /محفوظ سحابياً/);
 });
+
+test("workspace, cloud projects and media client share one Supabase publishable key", () => {
+  const sources = ["workspace.js", "cloud-projects.mjs", "media-client.mjs"].map(read);
+  const keys = sources.map(source => source.match(/SUPABASE_KEY\s*=\s*"([^"]+)"/)?.[1]);
+  assert.ok(keys.every(Boolean), "each Supabase client must declare its publishable key");
+  assert.equal(new Set(keys).size, 1, "all workspace modules must use the same Supabase publishable key");
+});
