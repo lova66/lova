@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./app.js",
   "./create.js",
   "./catalog-service.mjs",
+  "./vendor/supabase.js",
   "./offline-catalog.mjs",
   "./manifest.webmanifest",
   "./pwa.js",
