@@ -274,6 +274,7 @@ function acceptConfirmedImageKitChange(event){
   renderStorageSecondTick();
 }
 window.addEventListener("lova:imagekit-storage-change",acceptConfirmedImageKitChange);
+window.addEventListener("storage",event=>{if(event.key!=="lova.imagekit.storage-change"||!event.newValue)return;try{acceptConfirmedImageKitChange({detail:JSON.parse(event.newValue)})}catch{}});
 function startStoragePolling(){
   if(storagePollTimer)clearInterval(storagePollTimer);
   if(storageTickTimer)clearInterval(storageTickTimer);
