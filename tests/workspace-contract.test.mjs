@@ -105,7 +105,7 @@ test("workspace, cloud projects and media client share one Supabase publishable 
 
 test("all LOVA entry points use the same valid Supabase publishable key", () => {
   const sources = ["account.js", "catalog-service.mjs", "workspace.js", "cloud-projects.mjs", "media-client.mjs", "owner.js"].map(read);
-  const keys = sources.map(source => source.match(/(?:SUPABASE_PUBLISHABLE_KEY|SUPABASE_KEY)\\s*=\\s*"([^"]+)"/)?.[1]);
+  const keys = sources.map(source => source.match(/(?:SUPABASE_PUBLISHABLE_KEY|SUPABASE_KEY)\s*=\s*"([^"]+)"/)?.[1]);
   assert.ok(keys.every(Boolean), "each entry point must declare its Supabase publishable key");
   assert.equal(new Set(keys).size, 1, "all LOVA entry points must use the same Supabase publishable key");
   assert.ok(keys[0].startsWith("sb_publishable_"), "the shared key must be a Supabase publishable key");
