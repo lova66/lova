@@ -103,7 +103,6 @@ function renderDashboard(data){
   $("providerObjectCount").textContent=fmt(data.provider_storage_object_count);
   $("databaseUsage").textContent=bytes(data.database_bytes);
   $("databaseStorageCard").textContent=bytes(data.database_bytes);
-  $("storageUsage").textContent=bytes(data.storage_used_bytes);
   $("storageReserved").textContent=bytes(data.storage_reserved_bytes);
   $("generated").textContent="آخر تحديث مباشر: "+new Date(data.generated_at).toLocaleString("ar");
   $("systemHealth").textContent="● قراءات قاعدة البيانات ناجحة";
