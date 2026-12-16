@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { FALLBACK_SPECIALTIES } from "../offline-catalog.mjs";
 import { listSpecializations, listTools } from "../catalog-service.mjs";
+import "./interior-engine.test.mjs";
 
 test("offline specialty catalog preserves the exact 24 approved fields", () => {
   assert.equal(FALLBACK_SPECIALTIES.length, 24);

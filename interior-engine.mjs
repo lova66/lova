@@ -159,6 +159,10 @@ export function updateInteriorItem(doc, collection, id, patch) {
   const next = clone(doc), item = next.data[collection].find(entry => entry.id === id);
   if (!item) throw new Error("Interior item not found.");
   const merged = { ...item, ...clone(patch), id };
+  if (collection === "objects" && !["furniture", "fixture", "decoration"].includes(merged.type)) throw new TypeError("Unsupported interior object type.");
+  if (collection === "materials" && !["floor", "wall", "ceiling"].includes(merged.kind)) throw new TypeError("Unsupported interior material kind.");
+  if (collection === "materials" && merged.kind !== item.kind) throw new TypeError("Interior material kind cannot be changed during an item update.");
+  if (collection === "materials" && !/^#[0-9a-f]{6}$/i.test(merged.color || "")) throw new TypeError("Interior material color must be a six-digit hex color.");
   if (collection === "rugs" && !INTERIOR_RUG_PATTERNS.includes(merged.pattern || "solid")) throw new TypeError("Unsupported rug pattern.");
   if(collection==="rugs"&&!INTERIOR_RUG_MATERIALS.includes(merged.material||"wool"))throw new TypeError("Unsupported rug material.");
   if(collection==="rugs"&&!INTERIOR_RUG_EDGE_STYLES.includes(merged.edgeStyle||"bound"))throw new TypeError("Unsupported rug edge style.");

@@ -262,3 +262,18 @@ test("interior clearance analysis detects rotated furniture collisions but permi
  assert.equal(analyzeInteriorClearances(separated).valid,true);
  assert.throws(()=>analyzeInteriorClearances(separated,-1),/tolerance/);
 });
+
+
+test("interior updates reject unsupported object and material types without changing the source",()=>{
+ const initial=createInteriorModel({id:"interior-update-validation"});
+ const withObject=addInteriorObject(initial,{id:"validation-sofa",type:"furniture",name:"Sofa",x:1,y:1,width:1,depth:1});
+ const beforeObject=structuredClone(withObject);
+ assert.throws(()=>updateInteriorItem(withObject,"objects","validation-sofa",{type:"unknown"}),/Unsupported interior object type/i);
+ assert.deepEqual(withObject,beforeObject);
+ const beforeMaterial=structuredClone(initial);
+ assert.throws(()=>updateInteriorItem(initial,"materials","material-floor-default",{kind:"unknown"}),/Unsupported interior material kind/i);
+ assert.throws(()=>updateInteriorItem(initial,"materials","material-floor-default",{kind:"wall"}),/kind cannot be changed/i);
+ assert.deepEqual(initial,beforeMaterial);
+ assert.throws(()=>updateInteriorItem(initial,"materials","material-floor-default",{color:"url(javascript:alert(1))"}),/six-digit hex color/i);
+ assert.deepEqual(initial,beforeMaterial);
+});
