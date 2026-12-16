@@ -48,3 +48,9 @@ test("2D frame solver rejects unstable and malformed frame models",()=>{
  const invalid={nodes:[{id:"A",x:0,y:0,supportX:true,supportY:true,supportRz:true},{id:"B",x:4,y:0}],members:[{id:"AB",startNodeId:"A",endNodeId:"B",inertiaMm4:0}]};
  assert.throws(()=>solvePlanarFrame(invalid),/Second moment of area/);
 });
+
+test("2D frame solver bounds model size before matrix allocation",()=>{
+ const nodes=Array.from({length:251},(_,index)=>({id:"N"+index,x:index,y:0,supportX:index===0,supportY:index===0,supportRz:index===0}));
+ const members=nodes.slice(1).map((node,index)=>({id:"M"+index,startNodeId:nodes[index].id,endNodeId:node.id}));
+ assert.throws(()=>solvePlanarFrame({nodes,members}),/250 nodes and 500 members/);
+});
