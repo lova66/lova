@@ -52,17 +52,16 @@ test("owner storage settings are validated and saved only on explicit action", (
   assert.match(js, /addEventListener\("click",saveStorageSettings\)/);
 });
 
-test("tracked Edge Function source matches deployed owner and ImageKit routes", () => {
+test("tracked Edge Function exposes provider diagnostics and disables ImageKit routes", () => {
   const source = read("supabase/functions/lova-api/index.ts");
   assert.match(source, /async function ownerMembership/);
   assert.match(source, /const owner = await ownerMembership\(req\)/);
   assert.match(source, /owner\/access-check/);
   assert.doesNotMatch(source, /mfa_required|aal2/);
-  assert.match(source, /\/api\/v1\/media\/auth/);
-  assert.match(source, /\/api\/v1\/owner\/imagekit-usage/);
-  assert.match(source, /api\.imagekit\.io\/v1\/accounts\/usage/);
-  assert.match(source, /IMAGEKIT_PRIVATE_KEY/);
-  assert.doesNotMatch(source, /if \(route === "\/api\/v1\/owner\/mfa-check"[\s\S]{0,450}await ownerDashboard\(req\)/);
+  assert.match(source, /\/api\/v1\/storage\/status/);
+  assert.match(source, /TIGRIS_ACCESS_KEY_ID/);
+  assert.match(source, /YEAP_ACCESS_KEY_ID/);
+  assert.doesNotMatch(source, /\/api\/v1\/media\/(auth|delete)/);
 });
 
 test("owner storage access keeps owner membership checks without requiring AAL2", () => {
@@ -86,11 +85,12 @@ test("owner storage counter ticks every second and accepts confirmed ImageKit de
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
 });
 
-test("ImageKit media integration is authenticated and ownership checked", () => {
- const client=read("media-client.mjs"), edge=read("supabase/functions/lova-api/index.ts"), workspace=read("workspace.html");
- assert.match(client,/\/api\/v1\/media\/auth/);assert.match(client,/\/api\/v1\/media\/delete/);
- assert.match(edge,/details\.filePath !== expectedPath/);assert.match(edge,/\/lova\/" \+ user\.id \+ "\//);
- assert.match(workspace,/id="assetUpload"/);
+test("new media uploads are blocked until a storage provider is verified", () => {
+ const client=read("media-client.mjs"), edge=read("supabase/functions/lova-api/index.ts");
+ assert.match(client,/getStorageProviderReport/);
+ assert.match(client,/storage\/status/);
+ assert.match(client,/الحفظ السحابي متوقف مؤقتاً/);
+ assert.doesNotMatch(edge,/\/api\/v1\/media\/(auth|delete)/);
 });
 
 test("owner monitoring tower runs authenticated live diagnostics and reports results", () => {
