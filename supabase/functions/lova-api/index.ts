@@ -411,7 +411,7 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     return user ? respond({ user }, 200, origin) : respond({ error: "unauthorized" }, 401, origin);
   }
-  if (route === "/api/v1/owner/access-check" && req.method === "GET") {
+  if (["/api/v1/owner/access-check","/api/v1/owner/mfa-check"].includes(route) && req.method === "GET") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
     try {
