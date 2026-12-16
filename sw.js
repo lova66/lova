@@ -1,5 +1,5 @@
-const CACHE_NAME = "lova-offline-shell-v3";
-const APP_SHELL = [
+const CACHE_NAME = "lova-offline-shell-v4";
+const CORE_SHELL = [
   "./",
   "./index.html",
   "./create.html",
@@ -9,18 +9,49 @@ const APP_SHELL = [
   "./app.js",
   "./create.js",
   "./catalog-service.mjs",
-  "./backup-utils.mjs",
-  "./vendor/supabase.js",
   "./offline-catalog.mjs",
   "./manifest.webmanifest",
   "./pwa.js",
   "./lova-icon.svg"
 ];
+const OPTIONAL_SHELL = [
+  "./backup-utils.mjs",
+  "./vendor/supabase.js"
+];
+
+async function cacheOne(cache, asset) {
+  try {
+    const response = await fetch(new Request(asset, { cache: "reload" }));
+    if (response.ok && response.type === "basic") await cache.put(asset, response);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function refreshRequest(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic") {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    return null;
+  }
+}
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    // Keep the essential app shell installable even when an optional asset is
+    // temporarily unreachable on a slow or filtered connection.
+    const coreResults = await Promise.all(CORE_SHELL.map(asset => cacheOne(cache, asset)));
+    if (!coreResults.every(Boolean)) {
+      throw new Error("تعذر تخزين ملفات LOVA الأساسية؛ ستتم إعادة محاولة التثبيت عند توفر الاتصال.");
+    }
+    await Promise.allSettled(OPTIONAL_SHELL.map(asset => cacheOne(cache, asset)));
     await self.skipWaiting();
   })());
 });
@@ -37,23 +68,18 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  // Never cache cross-origin responses, including authentication and database APIs.
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        const fallback = await caches.match(new URL("./index.html", self.registration.scope).href);
-        return fallback || Response.error();
+      const cached = await caches.match(request) || await caches.match(new URL("./index.html", self.registration.scope).href);
+      if (cached) {
+        event.waitUntil(refreshRequest(request));
+        return cached;
       }
+      const fresh = await refreshRequest(request);
+      return fresh || Response.error();
     })());
     return;
   }
@@ -61,17 +87,10 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) {
-      event.waitUntil(fetch(request).then(async response => {
-        if (response.ok) (await caches.open(CACHE_NAME)).put(request, response.clone());
-      }).catch(() => {}));
+      event.waitUntil(refreshRequest(request));
       return cached;
     }
-    try {
-      const response = await fetch(request);
-      if (response.ok && response.type === "basic") (await caches.open(CACHE_NAME)).put(request, response.clone());
-      return response;
-    } catch {
-      return Response.error();
-    }
+    const fresh = await refreshRequest(request);
+    return fresh || Response.error();
   })());
 });
