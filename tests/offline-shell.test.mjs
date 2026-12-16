@@ -47,6 +47,9 @@ test("offline service worker precaches the first-visit app shell and never cache
 test("offline shell keeps optional services from blocking installation and serves cached pages first", async () => {
   const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(source, /CORE_SHELL/);
+  const core = source.split("const CORE_SHELL = [")[1]?.split("];")[0] || "";
+  assert.ok(core.includes("./account.html"), "account page must be cached for offline navigation");
+  assert.ok(core.includes("./backup-utils.mjs"), "backup module must be cached because app.js imports it");
   assert.match(source, /OPTIONAL_SHELL/);
   assert.match(source, /Promise\.allSettled\(OPTIONAL_SHELL/);
   assert.match(source, /const cached = await caches\.match\(request\)/);
