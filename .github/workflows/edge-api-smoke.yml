@@ -27,6 +27,8 @@ jobs:
           node --check api-client.mjs
           node --check account.js
           node --check owner.js
+          node --check media-client.mjs
+          node --input-type=module --check < workspace.js
       - name: Check public health endpoint
         run: |
           curl --fail --silent --show-error "$BASE/health/live" | tee /tmp/health.json
@@ -47,5 +49,9 @@ jobs:
           test "$overview_code" = "401"
           owner_code=$(curl --silent --output /tmp/owner.json --write-out "%{http_code}" "$BASE/api/v1/owner/dashboard")
           test "$owner_code" = "401"
+          media_auth_code=$(curl --silent --output /tmp/media-auth.json --write-out "%{http_code}" -X POST -H "Content-Type: application/json" -d "{}" "$BASE/api/v1/media/auth")
+          test "$media_auth_code" = "401"
+          media_delete_code=$(curl --silent --output /tmp/media-delete.json --write-out "%{http_code}" -X POST -H "Content-Type: application/json" -d "{}" "$BASE/api/v1/media/delete")
+          test "$media_delete_code" = "401"
         env:
           BASE: https://leagipruoiurxmmfjnli.supabase.co/functions/v1/lova-api
