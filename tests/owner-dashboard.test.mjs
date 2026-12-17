@@ -94,7 +94,7 @@ test("owner console does not render a digital storage display", () => {
 test("owner dashboard is decoupled from external storage provider diagnostics", () => {
   const owner = read("owner.js");
   const html = read("owner.html");
-  assert.doesNotMatch(owner + html, /Tigris|Yeap|ImageKit|storage\\/status/);
+  assert.doesNotMatch(owner + html, /Tigris|Yeap|ImageKit|storage\/status/);
 });
 
 
