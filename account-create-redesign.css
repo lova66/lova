@@ -1,0 +1,26 @@
+/* LOVA account and project setup pages: consistent olive/beige/orange system. */
+.lv-account,.lv-create-page{background:#f7f4ec;color:#283027;min-height:100vh}
+.lv-account .site-header,.lv-create-page .site-header{height:74px;padding-inline:clamp(16px,5vw,70px);background:#faf8f2;border-bottom:1px solid #e4ddcf}
+.lv-account .brand,.lv-create-page .brand{color:#343c30}
+.lv-account .brand-mark,.lv-create-page .brand-mark{background:#596744}
+.lv-account .account-wrap{width:min(820px,calc(100% - 32px));margin:46px auto 80px}
+.lv-account .account-wrap h1{font-size:clamp(32px,5vw,48px);color:#343c30;letter-spacing:-1px}
+.lv-account .account-wrap>p{font-size:13px;line-height:2}
+.lv-account .account-card{border:1px solid #e4ddcf;border-radius:16px;padding:clamp(20px,4vw,36px);box-shadow:0 18px 48px #343c3010;background:#fffefa}
+.lv-account .account-card h2{color:#465536}
+.lv-account .account-card input,.lv-account .account-card select{min-height:46px;border-radius:9px;border-color:#ded8ca;background:#fff}
+.lv-account .account-card button{min-height:42px;border-radius:9px}
+.lv-account .account-status{border:1px solid #e1e4d7;border-radius:9px}
+.lv-create-page .setup-wrap{width:min(850px,calc(100% - 32px));margin:44px auto 80px}
+.lv-create-page .setup-wrap h1{font-size:clamp(36px,5vw,56px);line-height:1.28;color:#343c30;letter-spacing:-1px}
+.lv-create-page .setup-intro{font-size:13px;line-height:2;color:#777d70;max-width:640px}
+.lv-create-page .setup-card{padding:clamp(20px,4vw,36px);border:1px solid #e4ddcf;border-radius:16px;background:#fffefa;box-shadow:0 18px 48px #343c3010}
+.lv-create-page .setup-card label{display:block;color:#465536;font-weight:750;font-size:12px;margin:17px 0 7px}
+.lv-create-page .setup-card input,.lv-create-page .setup-card select,.lv-create-page .setup-card textarea{width:100%;border:1px solid #ded8ca;border-radius:9px;background:#fff;padding:13px;font:inherit;color:#283027}
+.lv-create-page .setup-card input,.lv-create-page .setup-card select{min-height:47px}
+.lv-create-page .setup-card textarea{resize:vertical;min-height:115px}
+.lv-create-page .setup-card input:focus,.lv-create-page .setup-card select:focus,.lv-create-page .setup-card textarea:focus{outline:2px solid #aeb995;outline-offset:1px}
+.lv-create-page .setup-card .button{min-height:46px;border-radius:9px;margin-top:12px}
+.lv-create-page .mode-note{background:#f0eee4;border:1px solid #e4ddcf;border-radius:10px;padding:14px 16px;margin:18px 0;color:#62695b}
+.lv-create-page .mode-note p{font-size:11px;line-height:1.9;margin:6px 0 0}
+@media(max-width:600px){.lv-account .account-wrap,.lv-create-page .setup-wrap{margin-top:28px}.lv-account .site-header,.lv-create-page .site-header{padding-inline:14px}.lv-account .account-wrap{width:calc(100% - 24px)}}
