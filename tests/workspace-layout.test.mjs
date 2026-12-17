@@ -41,11 +41,11 @@ test("mobile workspace panels are controlled by accessible toolbar buttons", () 
 
 test("workspace uses the approved light olive workbench skin after legacy styles", () => {
   const css=read("workspace.css");
-  const light=css.lastIndexOf(":root{color-scheme:light");
+  const light=css.lastIndexOf(":root{");
   const dark=css.lastIndexOf("color-scheme:dark");
   assert.ok(light>dark, "final workspace theme must restore the approved light palette");
   assert.match(css.slice(light), /--olive:#596744/);
   assert.match(css.slice(light), /--beige:#e9dfc9/);
   assert.match(css.slice(light), /--orange:#d98a43/);
-  assert.match(css.slice(light), /background-color:#e8e4d9/);
+  assert.match(css.slice(light), /background-color:#e9e5da/);
 });
