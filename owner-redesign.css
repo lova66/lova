@@ -1,0 +1,15 @@
+/* LOVA owner console layout refinements. Existing owner views, IDs and access logic remain intact. */
+.owner-page{background:#f4f0e7}
+.owner-header{min-height:72px}
+.owner-shell{width:min(1640px,100%);grid-template-columns:258px minmax(0,1fr);gap:26px;padding:26px clamp(14px,2.5vw,40px)}
+.owner-sidebar{min-height:calc(100vh - 124px);border-radius:18px;padding:18px 13px}
+.owner-nav button{min-height:44px}
+.owner-main{max-width:1280px}
+.owner-heading{padding:8px 2px 18px;border-bottom:1px solid #e4ddce}
+.owner-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.owner-card,.owner-panel{border-radius:15px}
+.owner-panel{padding:22px}
+.owner-view{min-width:0}
+.owner-table-wrap{max-width:100%}
+@media(max-width:900px){.owner-shell{grid-template-columns:1fr;gap:14px;padding:14px}.owner-sidebar{min-height:0}.owner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.owner-shell{padding:10px}.owner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.owner-panel{padding:14px}.owner-header{min-height:60px}}
