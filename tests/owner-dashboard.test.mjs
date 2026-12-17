@@ -85,29 +85,16 @@ test("owner monitoring tower runs authenticated live diagnostics and reports res
 });
 
  
-test("digital storage display ticks its age every second without fabricating storage growth", () => {
-  const html = read("owner.html");
-  const js = read("owner.js");
-  assert.match(html, /owner-digital-screen/);
-  assert.match(html, /id="imageKitConfirmedUsed" class="owner-digital-value"/);
-  assert.match(js, /Date\.now\(\)-imageKitLastSampleAt/);
-  assert.match(js, /setInterval\(renderImageKitCounter,1000\)/);
-  assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
-  assert.match(js, /detail\.confirmed!==true/);
+test("owner console does not render a digital storage display", () => {
+  assert.doesNotMatch(read("owner.html"), /owner-digital-screen|imageKitConfirmedUsed/);
+  assert.doesNotMatch(read("owner.js"), /renderImageKitCounter|imageKitLastSampleAt/);
 });
 
 
-test("Tigris and Yeap provider report does not claim untested services are working", () => {
-  const edge = read("supabase/functions/lova-api/index.ts");
+test("owner dashboard is decoupled from external storage provider diagnostics", () => {
   const owner = read("owner.js");
-  assert.match(edge, /TIGRIS_ACCESS_KEY_ID/);
-  assert.match(edge, /YEAP_ACCESS_KEY_ID/);
-  assert.match(edge, /credentials_present_connection_not_yet_verified/);
-  assert.match(edge, /not_configured/);
-  assert.match(edge, /tested: false/);
-  assert.match(owner, /storage\/status/);
-  assert.match(owner, /لا تُعلن أي خدمة عاملة قبل اختبار رفع وقراءة وحذف حقيقي/);
-  assert.doesNotMatch(edge, /IMAGEKIT_USAGE_PRIVATE_KEY/);
+  const html = read("owner.html");
+  assert.doesNotMatch(owner + html, /Tigris|Yeap|ImageKit|storage\\/status/);
 });
 
 
