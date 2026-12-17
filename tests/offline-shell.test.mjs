@@ -49,6 +49,10 @@ test("offline shell keeps optional services from blocking installation and serve
   assert.match(source, /CORE_SHELL/);
   const core = source.split("const CORE_SHELL = [")[1]?.split("];")[0] || "";
   assert.ok(core.includes("./account.html"), "account page must be cached for offline navigation");
+  for (const asset of ["./specialties.html","./projects.html","./brand-refresh.css","./site-redesign.css","./design-system.css","./account-create-redesign.css","./owner-redesign.css"]) {
+    assert.ok(core.includes(asset), "missing offline design/page asset: " + asset);
+  }
+  assert.match(source, /lova-offline-shell-v12/);
   assert.ok(core.includes("./backup-utils.mjs"), "backup module must be cached because app.js imports it");
   assert.match(source, /OPTIONAL_SHELL/);
   assert.match(source, /Promise\.allSettled\(OPTIONAL_SHELL/);

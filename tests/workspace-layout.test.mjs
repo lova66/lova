@@ -25,3 +25,27 @@ test("workspace preserves editing and project recovery hooks", () => {
   for(const id of ["save","export","newDoc","importSvg","exportJson","undo","redo","delete","gridToggle","zoomFit","activityToggle","specialty","program","switchProgram","mode","stroke","lineWidth"]) assert.ok(html.includes('id="'+id+'"'),"missing "+id);
   for(const token of ["async function save()","function exportSvg()","async function exportProjectFile","function setupSpecialty(slug)","LOVAStorage.saveProject(currentProject)","function recordActivity","buildDxf()","buildSvg()","buildPngBlob()"]) assert.ok(js.includes(token),"missing "+token);
 });
+
+test("mobile workspace panels are controlled by accessible toolbar buttons", () => {
+  const html=read("workspace.html"), js=read("workspace.js"), css=read("workspace.css");
+  assert.ok(html.includes('id="workspaceMobileToolbar"'));
+  assert.ok(html.includes('data-workspace-panel="workspaceLeftPanel"'));
+  assert.ok(html.includes('data-workspace-panel="workspaceRightPanel"'));
+  assert.ok(html.includes('id="workspaceLeftPanel"') && html.includes('id="workspaceRightPanel"'));
+  assert.match(js, /data-workspace-panel/);
+  assert.match(js, /aria-expanded/);
+  assert.match(js, /Escape/);
+  assert.match(css, /\.app-editor-layout>\.panel\.left\.is-open/);
+  assert.match(css, /\.app-editor-layout>\.panel\.right\.is-open/);
+});
+
+test("workspace uses the approved light olive workbench skin after legacy styles", () => {
+  const css=read("workspace.css");
+  const light=css.lastIndexOf(":root{");
+  const dark=css.lastIndexOf("color-scheme:dark");
+  assert.ok(light>dark, "final workspace theme must restore the approved light palette");
+  assert.match(css.slice(light), /--olive:#596744/);
+  assert.match(css.slice(light), /--beige:#e9dfc9/);
+  assert.match(css.slice(light), /--orange:#d98a43/);
+  assert.match(css.slice(light), /background-color:#e9e5da/);
+});

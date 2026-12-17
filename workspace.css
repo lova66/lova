@@ -320,3 +320,103 @@ body{font-family:Arial,"Noto Sans Arabic",Tahoma,sans-serif;background:#111b25}
  .app-editor-ribbon{min-width:100%;overflow-x:auto}
  .app-editor-ribbon .ribbon-group{padding-inline:9px}
 }
+
+/* LOVA Hybrid Professional — restore the approved light Olive workbench skin. */
+:root{
+ color-scheme:light;
+ --olive:#596744;--olive-dark:#343c30;--olive-soft:#eef0e8;
+ --orange:#d98a43;--orange-soft:#f6eadb;--beige:#e9dfc9;
+ --paper:#f7f3ea;--ink:#283027;--muted:#777d70;
+ --line:#e4ddcf;--panel:#fffdf8;--shadow:0 12px 34px rgba(43,52,36,.08)
+}
+html,body{background:#e9dfc9;color:#283027;color-scheme:light}
+.app-editor-top{min-height:68px;padding:8px 18px;background:#343c30;color:#fff;border-bottom:1px solid #252d23;box-shadow:0 5px 18px #252d2318}
+.app-editor-top .brand,.app-editor-top .brand b{color:#fff}
+.app-editor-top .brand small,.app-editor-top .top small{color:#d8ddce}
+.app-editor-top .mark{background:#d98a43;color:#fff;border-radius:10px}
+.app-editor-top .project input{color:#fff;background:transparent;border-color:#77816c}
+.app-editor-top .program select{background:#f7f3ea;color:#283027;border:1px solid #c9cdbf;border-radius:8px}
+.app-editor-top .button-soft{background:#596744;color:#fff;border-color:#788568;border-radius:8px}
+.app-editor-top .button-primary{background:#d98a43;color:#fff;border-color:#d98a43;border-radius:8px}
+.app-editor-top .save-state{color:#f3e8d7}
+.app-editor-ribbon{background:#e8e2d5;color:#343c30;border-bottom:1px solid #d5cdbd;box-shadow:0 2px 8px #343c300b}
+.app-editor-ribbon .ribbon-group{border-left-color:#d1c9ba}
+.app-editor-ribbon .ribbon-group b{color:#485638;border-top-color:#d4cbbb}
+.app-editor-ribbon button{background:#fffdf8;border:1px solid #ded8cb;color:#343c30;border-radius:7px}
+.app-editor-ribbon button:hover,.app-editor-ribbon button.active{background:#eef0e8;border-color:#aab69a;color:#343c30}
+.app-editor-ribbon .ribbon-info,.app-editor-ribbon .ribbon-info span{color:#343c30}
+.app-editor-ribbon .ribbon-info small{color:#777d70}
+.app-editor-layout{
+ height:calc(100dvh - 144px);min-height:560px;
+ grid-template-columns:270px minmax(360px,1fr) 310px;
+ gap:10px;padding:10px;background:#e9dfc9
+}
+.app-editor-layout .panel,.app-editor-layout .center{
+ border:1px solid #e0d9ca;border-radius:12px;background:#fffdf8;color:#283027;
+ box-shadow:0 8px 24px rgba(43,52,36,.07)
+}
+.app-editor-layout .panel{scrollbar-color:#c5cbb5 transparent}
+.app-editor-layout .panel-head{min-height:42px;padding:0 13px;background:#f1eee4;color:#485638;border-bottom:1px solid #e4ddcf;font-size:11px}
+.app-editor-layout .panel-head span{color:#777d70}
+.app-editor-layout .tools{display:flex;flex-direction:column;gap:4px;padding:9px;background:#fffdf8;border-bottom:1px solid #e4ddcf}
+.app-editor-layout .tool{width:100%;min-height:42px;padding:5px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:#283027;font-size:11px}
+.app-editor-layout .tool i{color:#596744;background:#eef0e8;border:1px solid #dfe4d5;border-radius:6px}
+.app-editor-layout .tool:hover{background:#f4f4ed;border-color:#dfe4d5}
+.app-editor-layout .tool.active{background:#eef0e8;border-color:#aab99a;color:#343c30;box-shadow:inset -3px 0 #d98a43}
+.app-editor-layout .tree{color:#283027;border-bottom-color:#e4ddcf}
+.app-editor-layout .tree-root{color:#343c30}
+.app-editor-layout .tree-child{color:#777d70}
+.app-editor-layout .resource{background:#eef0e8;border-color:#dce2d1;color:#485638;border-radius:16px}
+.app-editor-layout .center{background:#e9e5da;overflow:hidden}
+.app-editor-layout .context{min-height:46px;padding:0 14px;background:#fffdf8;color:#283027;border-bottom:1px solid #e4ddcf}
+.app-editor-layout .context strong{color:#343c30;font-size:11px}
+.app-editor-layout .context small,.app-editor-layout .context-right{color:#777d70}
+.app-editor-layout .live{color:#596744}
+.app-editor-layout .viewport{background-color:#e9e5da;background-image:radial-gradient(#c4c5b7 1px,transparent 1px);background-size:18px 18px;padding:18px}
+.app-editor-layout .sheet{width:100%;height:100%;min-height:0;padding:0;background:#fffdf8;color:#283027;border:1px solid #ded8cb;border-radius:5px;box-shadow:0 14px 36px #343c3018}
+.app-editor-layout #canvas{background:#fffdf8}
+.app-editor-layout #canvas .object{stroke:#596744}
+.app-editor-layout #canvas .object.selected{stroke:#d98a43!important}
+.app-editor-layout .statusbar{min-height:28px;background:#343c30;color:#f7f3ea;border-top:0}
+.app-editor-layout .statusbar span{color:#f0eadf}
+.app-editor-layout .mode-card{padding:12px;background:#faf8f1;border-bottom:1px solid #e4ddcf}
+.app-editor-layout .mode-card small{color:#485638}
+.app-editor-layout .mode-card select,.app-editor-layout .field input,.app-editor-layout .inspector input,.app-editor-layout .inspector select{
+ background:#fff;color:#283027;border:1px solid #ded8cb;border-radius:7px
+}
+.app-editor-layout .inspector{padding:12px;gap:10px}
+.app-editor-layout .muted,.app-editor-layout .field{color:#777d70}
+.app-editor-layout .notice{background:#f6eadb;border-right-color:#d98a43;color:#785b3e;border-radius:8px}
+.app-editor-layout .field{padding:0 12px 10px}
+.app-editor-layout .field input[type=color]{height:36px}
+.command-console{background:#343c30;border-top:1px solid #4d5943;color:#e5e9dd}
+.console-title{color:#f4f2e9;border-bottom-color:#596744}
+.console-title span{color:#d7b58d}
+.console-prompt{color:#f0b879}
+.console-prompt span{color:#e2e8d8}
+.workspace-mobile-toolbar{display:none}
+.workspace-mobile-toolbar button{min-height:42px;flex:1;background:#fffdf8;color:#343c30;border:1px solid #d6d2c5;border-radius:9px;font-weight:700}
+.workspace-mobile-toolbar button[aria-expanded="true"]{background:#eef0e8;border-color:#9eae89;box-shadow:inset 0 -2px #d98a43}
+@media(max-width:1120px){
+ .app-editor-layout{grid-template-columns:235px minmax(300px,1fr) 275px}
+}
+@media(max-width:820px){
+ .app-editor-layout{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(420px,62dvh);gap:8px;padding:8px}
+ .workspace-mobile-toolbar{grid-column:1/-1;display:flex;gap:8px;order:0}
+ .app-editor-layout>.panel.left,.app-editor-layout>.panel.right{display:none;max-height:48dvh;overflow:auto;order:1}
+ .app-editor-layout>.panel.left.is-open,.app-editor-layout>.panel.right.is-open{display:flex;order:1}
+ .app-editor-layout>.center{order:2;min-height:420px}
+ .app-editor-layout .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .app-editor-layout .tool{min-height:44px}
+ .app-editor-layout .sheet{width:900px;max-width:none;min-height:520px}
+ .app-editor-layout .viewport{justify-content:start;place-items:center start;padding:12px}
+ .command-console{height:76px;min-height:76px}
+}
+@media(max-width:520px){
+ .app-editor-layout{grid-template-rows:auto minmax(400px,60dvh);padding:6px}
+ .app-editor-layout>.center{min-height:400px}
+ .app-editor-layout .sheet{width:780px;min-height:494px}
+ .app-editor-layout .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-mobile-toolbar button{font-size:11px;padding:8px 6px}
+ .app-editor-top .top-actions button{padding:7px 8px;font-size:10px}
+}
