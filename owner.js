@@ -59,34 +59,19 @@ function renderDashboard(data){
   $("projectTotal").textContent=fmt(data.cloud_projects);
   $("projectUsers").textContent=fmt(data.registered_users);
   $("projectSessions").textContent=fmt(data.runtime_sessions);
-  $("storageAccounts").textContent=fmt(data.storage_accounts);
   $("sessions").textContent=fmt(data.runtime_sessions);
-  $("providerStorageOverview").textContent=bytes(data.provider_storage_bytes);
-  $("providerObjectOverview").textContent=fmt(data.provider_storage_object_count)+" ملف في Supabase Storage";
-  $("providerStorageUsage").textContent=bytes(data.provider_storage_bytes);
-  $("providerObjectCount").textContent=fmt(data.provider_storage_object_count);
-  $("databaseUsage").textContent=bytes(data.database_bytes);
-  $("databaseStorageCard").textContent=bytes(data.database_bytes);
-  $("storageReserved").textContent=bytes(data.storage_reserved_bytes);
   $("generated").textContent="آخر تحديث مباشر: "+new Date(data.generated_at).toLocaleString("ar");
   $("systemHealth").textContent="● قراءات قاعدة البيانات ناجحة";
   $("ownerVerified").textContent="● تم التحقق من المالك";
   const plans=$("plans");plans.replaceChildren();
   for(const [name,count] of Object.entries(data.accounts_by_plan||{})){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
-  renderBuckets(data.provider_storage_by_bucket);
-  $("staleUploadWarning").className=Number(data.stale_upload_sessions)>0?"owner-warning":"owner-good";
-  $("staleUploadWarning").textContent=Number(data.stale_upload_sessions)>0
-    ?"تنبيه: توجد "+fmt(data.stale_upload_sessions)+" جلسة رفع منتهية وبها حجوزات مقدارها "+bytes(data.stale_reserved_bytes)+". لم يتم حذفها أو تحرير الحجز تلقائياً."
-    :"لا توجد حجوزات رفع منتهية حسب آخر قراءة.";
 }
 async function loadUsers(){
   const body=$("userRows");body.innerHTML='<tr><td colspan="9" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
   const {data,error}=await supabase.rpc("get_lova_owner_users");
-  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=9;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
+  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=5;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
-  accountQuotaTotals=data?.totals||null;
   renderUsers();
-  updateAccountQuotaMeter();
 }
 function updateAccountQuotaMeter(){
   const quotaTotal=Number(accountQuotaTotals?.quota_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0));
@@ -105,7 +90,7 @@ function updateAccountQuotaMeter(){
 }
 function renderUsers(){
   const query=($("userSearch").value||"").trim().toLowerCase();
-  const filtered=userDirectory.filter(user=>[user.email,user.plan,user.storage_status].some(value=>String(value||"").toLowerCase().includes(query)));
+  const filtered=userDirectory.filter(user=>[user.email,user.plan].some(value=>String(value||"").toLowerCase().includes(query)));
   $("userCount").textContent=fmt(filtered.length)+" من "+fmt(userDirectory.length)+" حساب";
   const body=$("userRows");body.replaceChildren();
   if(!filtered.length){body.innerHTML='<tr><td colspan="9" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
@@ -117,135 +102,10 @@ function renderUsers(){
       user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleDateString("ar"):"لم يسجل الدخول",
       user.plan||"free",
       fmt(user.project_count),
-      user.storage_status||"غير مهيأ",
-      bytes(user.used_bytes),
-      bytes(user.reserved_bytes),
-      bytes(user.quota_bytes)
     ];
-    cells.forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index>=4)td.className="numeric";tr.append(td);});
+    cells.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
     body.append(tr);
   });
-}
-async function loadStorageSettings(){
-  const [{data:quota,error:quotaError},{data:capacity,error:capacityError}]=await Promise.all([
-    supabase.from("storage_quotas").select("plan,quota_bytes,max_file_bytes,max_projects,retention_days").eq("plan","free").maybeSingle(),
-    supabase.from("storage_capacity_settings").select("warn_pct,eval_pct,notify_pct,auto_expand,monthly_spend_cap_usd").eq("id",1).maybeSingle()
-  ]);
-  if(quotaError||capacityError){$("settingsStatus").textContent="تعذر قراءة الإعدادات: "+(quotaError?.message||capacityError?.message||"خطأ");return;}
-  if(quota){
-    $("quotaMb").value=Math.round(Number(quota.quota_bytes)/1048576);
-    $("maxFileMb").value=Math.round(Number(quota.max_file_bytes)/1048576);
-    $("maxProjects").value=quota.max_projects;
-    $("retentionDays").value=quota.retention_days;
-  }
-  if(capacity){$("warnPct").value=capacity.warn_pct;$("evalPct").value=capacity.eval_pct;$("notifyPct").value=capacity.notify_pct;$("autoExpandSetting").textContent=capacity.auto_expand?"مفعّلة":"متوقفة";const spend=Number(capacity.monthly_spend_cap_usd||0);$("monthlySpendCapSetting").textContent=spend.toLocaleString("en-US")+" USD";}
-  $("settingsStatus").textContent="تم تحميل الإعدادات الحالية. لم يتم تغيير أي حد.";
-  updateAccountQuotaMeter();
-}
-async function saveStorageSettings(){
-  const quotaMb=Number($("quotaMb").value),fileMb=Number($("maxFileMb").value),projects=Number($("maxProjects").value),retention=Number($("retentionDays").value);
-  const warn=Number($("warnPct").value),evalPct=Number($("evalPct").value),notify=Number($("notifyPct").value);
-  if(![quotaMb,fileMb,projects,retention,warn,evalPct,notify].every(Number.isFinite)||quotaMb<1||fileMb<1||fileMb>quotaMb||projects<1||retention<1||warn<1||warn>=evalPct||evalPct>=notify||notify>=100){
-    $("settingsStatus").textContent="تحقق من القيم: يجب أن يكون حد الملف أقل من أو يساوي الحصة، وأن تصاعد نسب التنبيه بالترتيب.";return;
-  }
-  $("saveStorageSettings").disabled=true;$("settingsStatus").textContent="جارٍ حفظ الإعدادات…";
-  try{
-    const {error:quotaError}=await supabase.from("storage_quotas").update({quota_bytes:Math.round(quotaMb*1048576),max_file_bytes:Math.round(fileMb*1048576),max_projects:Math.round(projects),retention_days:Math.round(retention)}).eq("plan","free").select("plan,quota_bytes,max_file_bytes,max_projects,retention_days").single();
-    if(quotaError)throw quotaError;
-    const {error:capacityError}=await supabase.from("storage_capacity_settings").update({warn_pct:Math.round(warn),eval_pct:Math.round(evalPct),notify_pct:Math.round(notify),updated_at:new Date().toISOString()}).eq("id",1).select("id,warn_pct,eval_pct,notify_pct").single();
-    if(capacityError)throw capacityError;
-    $("settingsStatus").textContent="تم حفظ حدود الخطة المجانية والتنبيهات. التوسعة التلقائية وسقف الإنفاق بقيا دون تغيير.";
-    await loadUsers();await loadStorageSettings();startStoragePolling();
-  }catch(error){$("settingsStatus").textContent="تعذر الحفظ: "+(error.message||"خطأ صلاحيات أو اتصال");}
-  finally{$("saveStorageSettings").disabled=false;}
-}
-
-function renderImageKitUsage(data){
-  const providers=Array.isArray(data.providers)?data.providers:[];
-  const tigris=providers.find(p=>p.id==="tigris");
-  const yeap=providers.find(p=>p.id==="yeap");
-  const statusText=p=>!p?"غير معروف":p.status==="not_configured"?"غير مهيأ":p.status==="credentials_present_connection_not_yet_verified"?"المفاتيح موجودة — الاتصال لم يُختبر":"غير معروف";
-  $("imageKitUsed").textContent=statusText(tigris);
-  $("imageKitQuota").textContent=statusText(yeap);
-  $("imageKitRemaining").textContent="الملفات القديمة محفوظة";
-  $("imageKitBandwidth").textContent="الحفظ المحلي فعّال";
-  $("imageKitMeter").style.width=(tigris?.configured&&yeap?.configured?"50":"0")+"%";
-  $("imageKitPercent").textContent="لا تُعلن أي خدمة عاملة قبل اختبار رفع وقراءة وحذف حقيقي.";
-  $("imageKitUpdated").textContent=new Date(data.generated_at||Date.now()).toLocaleTimeString("ar");
-  $("imageKitStatus").className=providers.every(p=>p.configured)?"owner-warning":"owner-good";
-  $("imageKitStatus").textContent="Tigris: "+statusText(tigris)+" • Yeap: "+statusText(yeap);
-  $("imageKitConfirmedUsed").textContent="غير مقاس";
-  $("imageKitTickState").textContent="تقرير اتصال";
-  $("imageKitLastDelta").textContent="لا توجد عمليات اختبار";
-  $("imageKitLastDeltaType").textContent="لم يتم تنفيذ رفع تجريبي";
-  $("imageKitRealtimeStatus").textContent=data.note||"حالة الإعداد لا تعني نجاح الاتصال الفعلي.";
-  imageKitLastSampleAt=Date.now();
-  renderImageKitCounter();
-}
-async function refreshImageKitUsage(){
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session)return;
-  const response=await fetch(API+"/api/v1/storage/status",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"تعذر قراءة تقرير مزودي التخزين.");
-  renderImageKitUsage(data);
-}
-
-async function refreshLiveStorage(){
-  if(storagePollBusy||document.hidden||$("dashboard").hidden)return;
-  storagePollBusy=true;
-  try{
-    const {data:{session},error}=await supabase.auth.getSession();
-    if(error||!session)return;
-    const response=await fetch(API+"/api/v1/owner/dashboard",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
-    if(!response.ok)return;
-    const data=await response.json();
-    renderDashboard(data);
-    await loadUsers();
-    try{await refreshImageKitUsage();}catch(imageKitError){$("imageKitStatus").textContent="تعذر تحديث ImageKit: "+(imageKitError.message||"تحقق من صلاحية مفتاح قراءة الاستخدام.");}
-    $("storageLiveStatus").textContent="● تحديث تلقائي • آخر قراءة: "+new Date().toLocaleTimeString("ar");
-  }catch(error){$("storageLiveStatus").textContent="تعذر تحديث Supabase. "+(error.message||"");$("imageKitStatus").textContent="تعذر تحديث ImageKit؛ ستتم المحاولة مجدداً.";}
-  finally{storagePollBusy=false;}
-}
-function renderImageKitCounter(){
-  if(imageKitLastSampleAt){
-    const elapsed=Math.max(0,Math.floor((Date.now()-imageKitLastSampleAt)/1000));
-    const hours=String(Math.floor(elapsed/3600)).padStart(2,"0");
-    const minutes=String(Math.floor((elapsed%3600)/60)).padStart(2,"0");
-    const seconds=String(elapsed%60).padStart(2,"0");
-    $("imageKitTickState").textContent="منذ آخر قراءة  "+hours+":"+minutes+":"+seconds;
-  }else{$("imageKitTickState").textContent="بانتظار القراءة";}
-  $("imageKitLastDelta").textContent=imageKitLastDeltaBytes===null?"—":(imageKitLastDeltaBytes>0?"+":"−")+bytes(Math.abs(imageKitLastDeltaBytes));
-  $("imageKitLastDeltaType").textContent=imageKitLastDeltaBytes===null?"لم تسجل عملية مؤكدة بعد":imageKitLastDeltaBytes>0?"زيادة بعد رفع مؤكد":imageKitLastDeltaBytes<0?"انخفاض بعد حذف مؤكد":"اكتملت العملية دون تغير بالحجم";
-  $("imageKitLastEvent").textContent=imageKitLastEventAt?new Date(imageKitLastEventAt).toLocaleTimeString("ar"):"لا توجد عملية منذ فتح اللوحة";
-}
-function acceptConfirmedImageKitChange(event){
-  const detail=event?.detail||{};
-  if(detail.provider!=="imagekit"||detail.confirmed!==true||!Number.isFinite(Number(detail.deltaBytes)))return;
-  const delta=Number(detail.deltaBytes);
-  if(imageKitConfirmedBytes===null){$("imageKitRealtimeStatus").textContent="وصل تأكيد عملية، لكن ننتظر قراءة أساس موثوقة من ImageKit قبل تعديل الإجمالي.";return;}
-  imageKitPendingDeltaBytes+=delta;
-  imageKitConfirmedBytes=Math.max(0,(imageKitProviderBaselineBytes??imageKitConfirmedBytes)+imageKitPendingDeltaBytes);
-  imageKitLastDeltaBytes=delta;
-  imageKitLastEventAt=Date.now();
-  $("imageKitConfirmedUsed").textContent=bytes(imageKitConfirmedBytes);
-  $("imageKitUsed").textContent=bytes(imageKitConfirmedBytes);
-  $("imageKitRemaining").textContent=bytes(Math.max(0,imageKitQuotaBytes-imageKitConfirmedBytes));
-  const pct=Math.min(100,imageKitConfirmedBytes/imageKitQuotaBytes*100);
-  $("imageKitMeter").style.width=pct.toFixed(2)+"%";
-  $("imageKitPercent").textContent=pct.toFixed(2)+"% من حصة التخزين (تغييرات LOVA المؤكدة)";
-  $("imageKitRealtimeStatus").textContent="تم تسجيل التغير فور تأكيد عملية LOVA، وسيُطابق مع قراءة ImageKit التالية.";
-  renderImageKitCounter();
-}
-window.addEventListener("lova:imagekit-storage-change",acceptConfirmedImageKitChange);
-window.addEventListener("storage",event=>{if(event.key!=="lova.imagekit.storage-change"||!event.newValue)return;try{acceptConfirmedImageKitChange({detail:JSON.parse(event.newValue)})}catch{}});
-function startStoragePolling(){
-  if(storagePollTimer)clearInterval(storagePollTimer);
-  storagePollTimer=setInterval(refreshLiveStorage,15000);
-  renderImageKitCounter();
-  if(window.lovaDigitalCounterTimer)clearInterval(window.lovaDigitalCounterTimer);
-  window.lovaDigitalCounterTimer=setInterval(renderImageKitCounter,1000);
-  $("storageLiveStatus").textContent="تحديث بيانات التخزين تلقائياً كل 15 ثانية؛ والعمليات المؤكدة تظهر فوراً.";
 }
 const MONITOR_BASE=API;
 function monitorLog(message,kind="info"){
@@ -310,14 +170,13 @@ async function loadDashboard(){
     if(response.status===401){setStatus("انتهت الجلسة. سجّل الدخول مجدداً.",true);return;}
     if(!response.ok)throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
     renderDashboard(data);$("dashboard").hidden=false;setView("overview");
-    setStatus("تم التحقق من صلاحية المالك. مؤشرات التخزين الفعلية محسوبة من ملفات Supabase Storage، وحصص LOVA معروضة منفصلة.");
-    await loadUsers();await loadStorageSettings();startStoragePolling();
+    setStatus("تم التحقق من صلاحية المالك. بيانات المنصة محمّلة.");
+    await loadUsers();
   }catch(error){setStatus("تعذر تحميل لوحة المالك: "+(error.message||"خطأ اتصال"),true);}
   finally{$("refresh").disabled=false;}
 }
 $("refresh").addEventListener("click",loadDashboard);
-$("runMonitoring").addEventListener("click",runPlatformMonitoring);
+$("runMonitoring")?.addEventListener("click",runPlatformMonitoring);
 $("userSearch").addEventListener("input",renderUsers);
-$("saveStorageSettings").addEventListener("click",saveStorageSettings);
 $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)setStatus("تعذر تسجيل الخروج: "+error.message,true);else location.href="./account.html";});
 loadDashboard();
