@@ -11,6 +11,8 @@
  };
  const normalize=s=>s.replace(/\s+/g," ").trim();
  function read(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return {}}}
+ const originalText=new WeakMap();
+ function translateBody(en){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(!originalText.has(node))originalText.set(node,node.nodeValue);const original=originalText.get(node);node.nodeValue=en?(dict[normalize(original)]||original):original;}}
  function apply(){
   const p=read(),c=palettes[p.palette]||palettes.olive;
   const root=document.documentElement;
@@ -26,7 +28,7 @@
   root.style.setProperty("--olive-soft",c.soft);
   root.style.setProperty("--orange",c.orange);
   root.dataset.lovaPalette=p.palette||"olive";
-  const en=p.language==="en";root.lang=en?"en":"ar";root.dir=en?"ltr":"rtl";
+  const en=p.language==="en";root.lang=en?"en":"ar";root.dir=en?"ltr":"rtl";translateBody(en);window.dispatchEvent(new Event("lova:languagechange"));
   document.querySelectorAll("[data-lova-ar][data-lova-en]").forEach(el=>{el.textContent=en?el.dataset.lovaEn:el.dataset.lovaAr});
   document.querySelectorAll("[data-lova-ar-placeholder][data-lova-en-placeholder]").forEach(el=>el.placeholder=en?el.dataset.lovaEnPlaceholder:el.dataset.lovaArPlaceholder);
   document.querySelectorAll("[data-lova-ar-title][data-lova-en-title]").forEach(el=>el.title=en?el.dataset.lovaEnTitle:el.dataset.lovaArTitle);
@@ -46,6 +48,7 @@
   theme.addEventListener("click",()=>{panel.hidden=!panel.hidden;theme.setAttribute("aria-expanded",String(!panel.hidden))});
   host.append(lang,theme);document.body.append(panel);
   apply();
+  new MutationObserver(()=>{const v=read();translateBody(v.language==="en")}).observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })();
