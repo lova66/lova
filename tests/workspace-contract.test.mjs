@@ -13,8 +13,8 @@ const expected = [
 
 test("one unified workspace shell exists and references its own assets", () => {
   const html = read("workspace.html");
-  assert.match(html, /workspace\\.css/);
-  assert.match(html, /workspace\\.js/);
+  assert.match(html, /workspace\.css/);
+  assert.match(html, /workspace\.js/);
   for (const id of ["specialty","program","switchProgram","activityToggle","tools","mode","canvas","save","export"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
@@ -26,7 +26,7 @@ test("one unified workspace shell exists and references its own assets", () => {
 
 test("all 24 approved specialties have a dedicated workspace profile", () => {
   const js = read("workspace.js");
-  const actual = [...js.matchAll(/^\\["([^"]+)",/gm)].map(match => match[1]);
+  const actual = [...js.matchAll(/^\["([^"]+)",/gm)].map(match => match[1]);
   assert.deepEqual(actual, expected);
 });
 
@@ -46,8 +46,8 @@ test("workspace provides device-local save, portable project export, undo/redo a
 });
 
 test("new projects and project cards route to the unified workspace", () => {
-  assert.match(read("create.js"), /workspace\\.html\\?id=/);
-  assert.match(read("app.js"), /workspace\\.html\\?id=/);
+  assert.match(read("create.js"), /workspace\.html\?id=/);
+  assert.match(read("app.js"), /workspace\.html\?id=/);
 });
 
 test("offline shell caches the workspace assets", () => {
@@ -59,14 +59,14 @@ test("program switcher offers specialty-specific choices and resets on specialty
   const js = read("workspace.js");
   assert.match(js, /const programsBySpecialty=/);
   assert.match(js, /activeProgram="";setupSpecialty/);
-  assert.match(js, /recordActivity\\("تم تبديل البرنامج إلى "/);
-  assert.match(js, /project\\.program=activeProgram/);
+  assert.match(js, /recordActivity\("تم تبديل البرنامج إلى "/);
+  assert.match(js, /project\.program=activeProgram/);
 });
 
 test("workspace activity center stores a bounded local activity log", () => {
   const js = read("workspace.js");
-  assert.match(js, /lova\\.workspace\\.activity/);
-  assert.match(js, /entries\\.slice\\(0,30\\)/);
+  assert.match(js, /lova\.workspace\.activity/);
+  assert.match(js, /entries\.slice\(0,30\)/);
   assert.match(js, /function renderActivity/);
 });
 
@@ -78,5 +78,5 @@ test("project saving is entirely local and the user can export a portable copy",
   assert.ok(saveBlock.includes("await window.LOVAStorage.saveProject(project)"));
   assert.ok(saveBlock.includes("localStorage.setItem("));
   assert.ok(saveBlock.includes("function exportProjectFile()"));
-  assert.doesNotMatch(saveBlock, /saveCloudProject|fetch\\(|supabase|ImageKit|Tigris|Yeap/);
+  assert.doesNotMatch(saveBlock, /saveCloudProject|fetch\(|supabase|ImageKit|Tigris|Yeap/);
 });
