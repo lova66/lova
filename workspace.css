@@ -316,7 +316,7 @@ body{font-family:Arial,"Noto Sans Arabic",Tahoma,sans-serif;background:#111b25}
  justify-content:center;white-space:normal
 }
 @media(max-width:820px){
- .app-editor-top{min-width:1000px}
- .app-editor-ribbon{min-width:max-content}
+ .app-editor-top{min-width:0;width:100%;overflow-x:auto}
+ .app-editor-ribbon{min-width:100%;overflow-x:auto}
  .app-editor-ribbon .ribbon-group{padding-inline:9px}
 }
