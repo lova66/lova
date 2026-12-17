@@ -75,9 +75,9 @@ test("projects retain an editable recovery copy and export a discipline-appropri
   const saveStart = workspace.indexOf("async function save()");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
-  assert.ok(saveBlock.includes("await window.LOVAStorage.saveProject(project)"));
-  assert.ok(saveBlock.includes("localStorage.setItem("));
-  assert.ok(saveBlock.includes("function exportProjectFile()"));
+  assert.ok(saveBlock.includes("await window.LOVAStorage.saveProject(currentProject)"));
+  assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
+  assert.ok(saveBlock.includes("async function exportProjectFile"));
   assert.doesNotMatch(saveBlock, /saveCloudProject|fetch\(|supabase|ImageKit|Tigris|Yeap|saveMethod/);
 });
 
