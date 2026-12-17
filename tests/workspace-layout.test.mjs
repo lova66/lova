@@ -5,7 +5,11 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 
 test("workspace follows the approved three-zone professional layout", () => {
   const html=read("workspace.html"), css=read("workspace.css");
-  assert.match(html,/<main class="layout app-editor-layout">[\\s\\S]*class="panel left"[\\s\\S]*class="center"[\\s\\S]*class="panel right"/);
+  const mainAt=html.indexOf('<main class="layout app-editor-layout">');
+  const leftAt=html.indexOf('class="panel left"',mainAt);
+  const centerAt=html.indexOf('class="center"',leftAt);
+  const rightAt=html.indexOf('class="panel right"',centerAt);
+  assert.ok(mainAt>=0 && leftAt>mainAt && centerAt>leftAt && rightAt>centerAt, "workspace zones must be left, center, right");
   for (const id of ["treeItems","tools","inspector","mode","canvas","ribbon-actions"]) assert.ok(html.includes(id), "missing "+id);
   assert.ok(css.includes("grid-template-columns:260px minmax(320px,1fr) 292px"));
   assert.ok(css.includes("--olive:#596744"));
