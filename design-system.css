@@ -1,0 +1,62 @@
+/* LOVA Hybrid Professional shared foundation — Olive / Beige / Orange.
+   Intentionally conservative: page-specific layouts and behavior remain owned by their current stylesheets. */
+:root{
+  --lova-olive:#596744;
+  --lova-olive-deep:#343c30;
+  --lova-olive-soft:#eef0e8;
+  --lova-beige:#e9dfc9;
+  --lova-paper:#f7f3ea;
+  --lova-orange:#d98a43;
+  --lova-orange-soft:#f6eadb;
+  --lova-ink:#283027;
+  --lova-muted:#777d70;
+  --lova-line:#e4ddcf;
+  --lova-surface:#fffdf8;
+  --lova-shadow-soft:0 8px 26px rgba(43,52,36,.07);
+  --lova-shadow-raised:0 16px 42px rgba(43,52,36,.11);
+  --olive:var(--lova-olive);
+  --olive-dark:var(--lova-olive-deep);
+  --olive-soft:var(--lova-olive-soft);
+  --orange:var(--lova-orange);
+  --orange-soft:var(--lova-orange-soft);
+  --beige:var(--lova-beige);
+  --paper:var(--lova-paper);
+  --ink:var(--lova-ink);
+  --muted:var(--lova-muted);
+  --line:var(--lova-line);
+  --panel:var(--lova-surface);
+  --lv-paper:var(--lova-paper);
+  --lv-ink:var(--lova-ink);
+  --lv-olive:var(--lova-olive);
+  --lv-deep:var(--lova-olive-deep);
+  --lv-orange:var(--lova-orange);
+  --lv-line:var(--lova-line);
+  --admin-olive:var(--lova-olive);
+  --admin-deep:var(--lova-olive-deep);
+  --admin-orange:var(--lova-orange);
+  --admin-beige:var(--lova-beige);
+  --admin-line:var(--lova-line);
+  --admin-ink:var(--lova-ink);
+}
+:where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea):focus-visible{
+  outline:2px solid var(--lova-orange);
+  outline-offset:3px;
+}
+:where(.lv-btn,.button,.button-primary,.button-soft,.account-actions button,.owner-header-actions button){
+  min-height:42px;
+}
+:where(.lv-entry,.specialty-item,.project-card,.projects-empty,.account-card,.owner-card,.owner-panel,.panel,.center){
+  border-color:var(--lova-line);
+}
+:where(.lv-entry,.specialty-item,.project-card,.owner-card,.owner-panel){
+  box-shadow:var(--lova-shadow-soft);
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
