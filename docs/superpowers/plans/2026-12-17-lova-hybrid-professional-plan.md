@@ -40,3 +40,7 @@
 - The existing `.github/workflows/deploy-pages.yml` deploys Pages only from `main`; leave its deployment trigger unchanged.
 - Add a separate pull-request validation workflow with no deployment permissions or deploy steps.
 - GitHub Actions is the available remote test runner. If the branch workflow cannot run, report that limitation and do not claim tests passed.
+
+
+## Baseline test-suite note
+The repository-wide glob `node --test tests/*.test.mjs` includes two legacy studio-preview tests that reference the intentionally removed `studio-preview.html`. The pull-request workflow therefore mirrors the explicit supported regression commands from the existing Pages workflow and adds the new design-system test, rather than running the stale glob. The two legacy tests remain untouched.
