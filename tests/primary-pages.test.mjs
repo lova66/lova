@@ -6,7 +6,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 
 test("home page leads with the approved LOVA promise and keeps clear entry points", () => {
   const html = read("index.html");
-  assert.match(html, /<h1>فكرة تدخل المنصة،<br><span>ومشروع متكامل يخرج منها\\.<\\/span><\\/h1>/);
+  assert.ok(html.includes('<h1>فكرة تدخل المنصة،<br><span>ومشروع متكامل يخرج منها.</span></h1>'));
   for (const href of ["./specialties.html","./create.html","./projects.html"]) assert.ok(html.includes(href));
 });
 
