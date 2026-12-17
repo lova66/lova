@@ -15,10 +15,10 @@ test("one unified workspace shell exists and references its own assets", () => {
   const html = read("workspace.html");
   assert.match(html, /workspace\.css/);
   assert.match(html, /workspace\.js/);
-  for (const id of ["specialty","program","switchProgram","activityToggle","tools","mode","canvas","save","saveMethod","export"]) {
+  for (const id of ["specialty","program","switchProgram","activityToggle","tools","mode","canvas","save","export"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
-  assert.doesNotMatch(html, /assetUpload|ImageKit|Cloud|سحابي/);
+  assert.doesNotMatch(html, /id="saveMethod"|assetUpload|ImageKit|Cloud|سحابي/);
   assert.equal(existsSync(new URL("../studio-preview.html", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.js", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.css", import.meta.url)), false);
@@ -37,9 +37,9 @@ test("specialty switching updates tools, modes, units and resources", () => {
   }
 });
 
-test("workspace provides device-local save, portable project export, undo/redo and SVG import/export", () => {
+test("workspace provides specialty-specific open-format export, undo/redo and SVG import/export", () => {
   const js = read("workspace.js");
-  for (const token of ["async function save()", "LOVAStorage.saveProject", "function exportProjectFile()", ".lova.json", "function exportSvg()", "future.push", "DOMParser"]) {
+  for (const token of ["async function save()", "LOVAStorage.saveProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
   assert.doesNotMatch(js, /saveCloudProject|getCloudProject|uploadMedia|deleteMedia|ImageKit|supabase/);
@@ -70,7 +70,7 @@ test("workspace activity center stores a bounded local activity log", () => {
   assert.match(js, /function renderActivity/);
 });
 
-test("project saving is entirely local and the user can export a portable copy", () => {
+test("projects retain an editable recovery copy and export a discipline-appropriate interoperable format", () => {
   const workspace = read("workspace.js");
   const saveStart = workspace.indexOf("async function save()");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
@@ -78,5 +78,14 @@ test("project saving is entirely local and the user can export a portable copy",
   assert.ok(saveBlock.includes("await window.LOVAStorage.saveProject(project)"));
   assert.ok(saveBlock.includes("localStorage.setItem("));
   assert.ok(saveBlock.includes("function exportProjectFile()"));
-  assert.doesNotMatch(saveBlock, /saveCloudProject|fetch\(|supabase|ImageKit|Tigris|Yeap/);
+  assert.doesNotMatch(saveBlock, /saveCloudProject|fetch\(|supabase|ImageKit|Tigris|Yeap|saveMethod/);
+});
+
+
+test("CAD ribbon commands remain horizontally grouped and do not wrap into vertical stacks", () => {
+  const html = read("workspace.html");
+  const css = read("workspace.css");
+  assert.match(html, /class="ribbon-actions"/);
+  assert.match(css, /\.app-editor-ribbon \.ribbon-actions\s*\{[^}]*flex-direction:row;flex-wrap:nowrap/s);
+  assert.match(css, /\.app-editor-ribbon \.ribbon-group\s*\{[^}]*flex-wrap:nowrap/s);
 });
