@@ -9,16 +9,6 @@ const fmt = n => new Intl.NumberFormat("ar").format(Number(n||0));
 const bytes = n => { n=Number(n||0); if(!Number.isFinite(n)||n<0)return "غير متاح"; if(n<1024)return fmt(n)+" بايت"; if(n<1024**2)return (n/1024).toFixed(1)+" كيلوبايت"; if(n<1024**3)return (n/1024**2).toFixed(2)+" ميغابايت"; return (n/1024**3).toFixed(2)+" غيغابايت"; };
 let lastDashboard = null;
 let userDirectory = [];
-let accountQuotaTotals = null;
-let storagePollTimer = null;
-let storagePollBusy = false;
-let imageKitConfirmedBytes = null;
-let imageKitQuotaBytes = 3000000000;
-let imageKitProviderBaselineBytes = null;
-let imageKitPendingDeltaBytes = 0;
-let imageKitLastSampleAt = null;
-let imageKitLastDeltaBytes = null;
-let imageKitLastEventAt = null;
 
 function setStatus(message,error=false){$("ownerStatus").textContent=message;$("ownerStatus").classList.toggle("error",error);}
 function setView(name){
@@ -67,26 +57,11 @@ function renderDashboard(data){
   for(const [name,count] of Object.entries(data.accounts_by_plan||{})){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
 }
 async function loadUsers(){
-  const body=$("userRows");body.innerHTML='<tr><td colspan="9" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
+  const body=$("userRows");body.innerHTML='<tr><td colspan="5" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
   const {data,error}=await supabase.rpc("get_lova_owner_users");
   if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=5;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
-}
-function updateAccountQuotaMeter(){
-  const quotaTotal=Number(accountQuotaTotals?.quota_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.quota_bytes||0),0));
-  const used=Number(accountQuotaTotals?.used_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.used_bytes||0),0));
-  const reserved=Number(accountQuotaTotals?.reserved_bytes ?? userDirectory.reduce((sum,user)=>sum+Number(user.reserved_bytes||0),0));
-  const committed=used+reserved;
-  const remaining=Math.max(0,quotaTotal-committed);
-  const percent=quotaTotal>0?committed/quotaTotal*100:0;
-  $("appQuotaMeter").style.width=Math.min(100,percent).toFixed(2)+"%";
-  $("appQuotaText").textContent=bytes(committed)+" مستخدمة ومحجوزة من "+bytes(quotaTotal)+" حصة مخصصة للحسابات";
-  $("appQuotaPercent").textContent=percent.toFixed(1)+"%";
-  $("accountQuotaTotal").textContent=bytes(quotaTotal);
-  $("accountQuotaUsed").textContent=bytes(used);
-  $("accountQuotaReserved").textContent=bytes(reserved);
-  $("accountQuotaRemaining").textContent=bytes(remaining);
 }
 function renderUsers(){
   const query=($("userSearch").value||"").trim().toLowerCase();
@@ -147,7 +122,6 @@ async function runPlatformMonitoring(){
   probe("Supabase Edge API — الصحة",MONITOR_BASE+"/health/live",(r,d)=>r.ok&&d.ok===true),
   probe("كتالوج التطبيقات",MONITOR_BASE+"/api/v1/apps",(r,d)=>r.ok&&Array.isArray(d.items)),
   probe("مسار لوحة المالك",MONITOR_BASE+"/api/v1/owner/dashboard",(r,d)=>session?(r.ok||r.status===403):r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{}),
-  probe("ImageKit — قراءة الاستخدام",MONITOR_BASE+"/api/v1/owner/imagekit-usage",(r,d)=>session?r.ok:r.status===401,session?{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}:{})
  ]);
  try{
   const gh=await fetch("https://api.github.com/repos/zyndawd63-ops/lova/actions/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});
