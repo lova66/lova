@@ -42,6 +42,17 @@ export async function verifyApiSession(accessToken) {
   return request("/api/v1/auth/me", { token: accessToken });
 }
 
+
+export async function getStorageProviderStatus(accessToken) {
+  if (!accessToken) throw new Error("لا توجد جلسة دخول.");
+  return request("/api/v1/storage/status", { token: accessToken });
+}
+export async function beginStorageOAuth(accessToken, provider) {
+  if (!accessToken) throw new Error("لا توجد جلسة دخول.");
+  if (!["box", "dropbox"].includes(provider)) throw new Error("مزود تخزين غير مدعوم.");
+  return request("/api/v1/storage/" + provider + "/connect", { token: accessToken });
+}
+
 export async function getAccountOverview(accessToken) {
   if (!accessToken) throw new Error("لا توجد جلسة دخول.");
   return request("/api/v1/account/overview", { token: accessToken });

@@ -1,6 +1,7 @@
 import { createClient } from "./vendor/supabase.js";
 import { syncProjectsBidirectional } from "./cloud-sync.mjs";
 import { verifyApiSession } from "./api-client.mjs";
+import { getStorageProviderStatus, beginStorageOAuth } from "./api-client.mjs";
 
 let serverSessionVerified = false;
 let activeUserId = null;
@@ -99,6 +100,58 @@ async function requestEmailChange(){
   finally{button.disabled=false;}
 }
 
+
+async function refreshCloudStorage(session) {
+  const target = $("storageStatus");
+  if (!target) return;
+  if (!session?.access_token || !serverSessionVerified) {
+    target.textContent = "يجب التحقق من جلسة الحساب أولاً.";
+    return;
+  }
+  try {
+    const report = await getStorageProviderStatus(session.access_token);
+    const providers = Array.isArray(report.providers) ? report.providers : [];
+    const line = (id, label) => {
+      const item = providers.find(p => p.id === id);
+      if (!item) return label + ": تعذر قراءة الحالة.";
+      if (item.connected) return label + ": مفوّض ومتصل بحساب LOVA (اختبار الملفات لم يُجرَ بعد).";
+      if (item.configured) return label + ": جاهز لبدء التفويض.";
+      return label + ": بيانات التطبيق غير مكتملة في إعدادات الخادم.";
+    };
+    target.textContent = line("box", "Box") + "\n" + line("dropbox", "Dropbox");
+    const params = new URLSearchParams(location.search);
+    if (params.get("storage_connected") === "1") {
+      target.textContent = "نجح تفويض " + (params.get("storage_provider") === "box" ? "Box" : "Dropbox") + ".\n" + target.textContent;
+      history.replaceState({}, "", location.pathname + location.hash);
+    } else if (params.get("storage_connected") === "0") {
+      target.textContent = "لم يكتمل التفويض: " + (params.get("storage_error") || "تحقق من إعدادات التطبيق.") + "\n" + target.textContent;
+      history.replaceState({}, "", location.pathname + location.hash);
+    }
+  } catch (error) {
+    target.textContent = "تعذر قراءة حالة التخزين: " + (error.message || "خطأ اتصال");
+  }
+}
+async function connectCloudStorage(provider) {
+  const button = $(provider === "box" ? "connectBox" : "connectDropbox");
+  const { data, error } = await supabase.auth.getSession();
+  const session = data?.session;
+  if (error || !session?.access_token) {
+    $("storageStatus").textContent = "سجّل الدخول أولاً.";
+    return;
+  }
+  button.disabled = true;
+  try {
+    const verified = await verifyApiSession(session.access_token);
+    if (verified?.user?.id !== session.user.id) throw new Error("تعذر التحقق من هوية الحساب.");
+    const result = await beginStorageOAuth(session.access_token, provider);
+    if (!result.authorization_url) throw new Error("لم يُنشأ رابط التفويض.");
+    location.assign(result.authorization_url);
+  } catch (error) {
+    $("storageStatus").textContent = "تعذر بدء ربط " + (provider === "box" ? "Box" : "Dropbox") + ": " + (error.message || "خطأ اتصال");
+    button.disabled = false;
+  }
+}
+
 async function refreshSession(session) {
   $("authForm").hidden = !!session;
   $("signedInPanel").hidden = !session;
@@ -118,7 +171,7 @@ async function refreshSession(session) {
     await LOVAStorage.init();
     const projects = await LOVAStorage.getProjects();
     $("localCount").textContent = "وجدنا " + projects.length + " مشروعاً محفوظاً على هذا الجهاز. بعد تسجيل الدخول، تُزامن تعديلات مساحة العمل تلقائياً؛ ويمكنك بدء مقارنة شاملة الآن من الزر أدناه.";
-    if (serverSessionVerified) status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA.");
+    if (serverSessionVerified) { status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA."); await refreshCloudStorage(session); }
     else status("جلسة الحساب موجودة، لكن تحقق الخادم لم يكتمل؛ لن تبدأ المزامنة قبل نجاح التحقق.");
     if(serverSessionVerified){const next=new URLSearchParams(location.search).get("next");if(next){try{const target=new URL(next,location.origin);if(target.origin===location.origin&&target.pathname.startsWith("/"))location.replace(target.href);}catch{}}}
   } else {
@@ -208,6 +261,9 @@ $("changePassword").addEventListener("click", () => applyPasswordUpdate("new"));
 $("signUp").addEventListener("click", () => authAction("signup"));
 $("authForm").addEventListener("submit", (event) => { event.preventDefault(); authAction("signin"); });
 $("syncProjects").addEventListener("click", syncLocalProjects);
+$("connectBox")?.addEventListener("click", () => connectCloudStorage("box"));
+$("connectDropbox")?.addEventListener("click", () => connectCloudStorage("dropbox"));
+$("refreshStorage")?.addEventListener("click", async () => { const { data } = await supabase.auth.getSession(); await refreshCloudStorage(data?.session); });
 $("signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   if (error) status("تعذر تسجيل الخروج: " + error.message);
