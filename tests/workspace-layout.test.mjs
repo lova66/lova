@@ -5,7 +5,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 
 test("workspace follows the approved three-zone professional layout", () => {
   const html=read("workspace.html"), css=read("workspace.css");
-  assert.match(html,/<main class="layout app-editor-layout">[\s\S]*class="panel left"[\s\\S]*class="center"[\s\\S]*class="panel right"/);
+  assert.match(html,/<main class="layout app-editor-layout">[\s\S]*class="panel left"[\s\S]*class="center"[\s\S]*class="panel right"/);
   assert.match(html,/id="treeItems"/);
   assert.match(html,/id="assetUpload"/);
   assert.match(html,/id="tools"/);
