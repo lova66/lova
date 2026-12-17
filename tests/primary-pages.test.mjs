@@ -18,6 +18,7 @@ test("specialty directory exposes accessible search and a live result count", ()
   assert.match(html, /id="specialtyResults"/);
   assert.match(js, /specialtySearch.*addEventListener\("input"/s);
   assert.match(js, /name_ar.*name_en.*slug/s);
+  assert.match(js, /function normalizeSearch\(value\)/);
 });
 
 test("project library exposes search and a source filter without removing project actions", () => {
