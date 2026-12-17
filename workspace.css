@@ -1,4 +1,4 @@
-:root{color-scheme:light;--olive:#687846;--olive-dark:#485832;--olive-soft:#e9eddf;--orange:#e98738;--orange-soft:#fff0df;--beige:#f1eddf;--paper:#fffdf7;--ink:#30352b;--muted:#7d8273;--line:#dedbcf;--panel:#faf8f0;--shadow:0 8px 26px #3e422b12}
+:root{color-scheme:light;--olive:#596744;--olive-dark:#343c30;--olive-soft:#eef0e8;--orange:#d98a43;--orange-soft:#f6eadb;--beige:#e9dfc9;--paper:#f7f3ea;--ink:#283027;--muted:#777d70;--line:#e4ddcf;--panel:#fffdf8;--shadow:0 12px 34px rgba(43,52,36,.08)}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
 body{background:var(--beige);color:var(--ink);font:13px/1.5 system-ui,"Noto Sans Arabic",Tahoma,sans-serif}
@@ -101,3 +101,7 @@ html[dir=ltr] .app-sidebar{border-left:0;border-right:1px solid #e1e3d8}html[dir
 :root[data-lova-theme="dark"] .app-editor-layout .sheet{background:#f8f8f2;color:#333;border-color:#414a3d}
 :root[data-lova-theme="dark"] .app-editor-layout .context small,:root[data-lova-theme="dark"] .app-editor-layout .muted,:root[data-lova-theme="dark"] .app-editor-layout .helper{color:#bac3b0}
 :root[data-lova-theme="dark"] .lova-pref-button{background:#252c23;color:#e8ecdf;border-color:#4a5740}
+
+/* LOVA signature workspace finish */
+.top{background:var(--olive-dark);color:#f7f3ea;border-bottom:1px solid #252d23;box-shadow:0 8px 24px #222b2018}.top .brand,.top .brand b{color:#f7f3ea}.top .brand small,.top small{color:#d8ddce}.mark{background:var(--orange);color:#fff}.project input{color:#fff;border-bottom-color:#77816c}.program select{background:#f7f3ea;border-color:#77816c}.save-state{color:#f0d7b8}.ribbon{background:#e5dfd1;border-bottom-color:#d6cebd}.ribbon-group{border-left-color:#d0c8b7}.ribbon-group b{color:var(--olive-dark)}.layout{gap:12px;padding:12px}.panel,.center{border-radius:13px;border-color:var(--line);background:var(--panel);box-shadow:var(--shadow)}.panel-head{background:#f1eee4;border-bottom:1px solid var(--line);color:var(--olive-dark);padding:13px 15px}.viewport{background-color:#e8e4d9;background-image:radial-gradient(#c9c7b9 1px,transparent 1px);background-size:18px 18px}.sheet{box-shadow:0 18px 50px #3332;border:1px solid #d9d4c7}.statusbar{background:var(--olive-dark);color:#f7f3ea;border-top:0}.statusbar span{color:#e6e9df}.button-primary{background:var(--orange);border-color:var(--orange)}.button-primary:hover{background:#c97935}.button-soft{background:var(--olive-soft);border-color:#d8decd;color:var(--olive-dark)}.owner-banner{background:var(--olive-dark)}
+@media(max-width:850px){.top{gap:10px;padding:9px 12px}.top-project{gap:7px}.layout{padding:8px;gap:8px}}
