@@ -40,7 +40,7 @@ function backupFileName(name="lova-backup") {
 }
 
 function normalizeSearch(value){
- return String(value??"").normalize("NFKC").replace(/[\\u064B-\\u065F\\u0670]/g,"").toLocaleLowerCase().trim();
+ return String(value??"").normalize("NFKC").replace(/[\u064B-\u065F\u0670]/g,"").toLocaleLowerCase().trim();
 }
 const grid=document.getElementById("specialtyGrid");
 const specialtySearch=document.getElementById("specialtySearch");
