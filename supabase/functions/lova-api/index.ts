@@ -529,6 +529,14 @@ Deno.serve(async (req: Request) => {
       return respond({ error: "account_overview_unavailable", message: error instanceof Error ? error.message : "Could not read account overview." }, 503, origin);
     }
   }
+  if (["/api/v1/media/auth", "/api/v1/media/delete"].includes(route) && req.method === "POST") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    return respond({
+      error: "media_storage_unavailable",
+      message: "Media cloud operations remain disabled until a provider passes authenticated upload and read-back verification."
+    }, 503, origin);
+  }
   if (route === "/api/v1/sessions" && req.method === "POST") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
