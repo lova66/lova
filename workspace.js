@@ -1,4 +1,21 @@
 const $=id=>document.getElementById(id);
+const workspacePanelButtons=[...document.querySelectorAll("[data-workspace-panel]")];
+function closeWorkspaceMobilePanels(){
+ workspacePanelButtons.forEach(button=>{
+  const panel=$(button.dataset.workspacePanel);
+  panel?.classList.remove("is-open");
+  button.setAttribute("aria-expanded","false");
+ });
+}
+workspacePanelButtons.forEach(button=>button.addEventListener("click",()=>{
+ const panel=$(button.dataset.workspacePanel);
+ const shouldOpen=!!panel&&!panel.classList.contains("is-open");
+ closeWorkspaceMobilePanels();
+ if(shouldOpen){panel.classList.add("is-open");button.setAttribute("aria-expanded","true")}
+}));
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeWorkspaceMobilePanels();
+});
 const specialties=[
 ["architecture","العمارة والتصميم المعماري","معماري","متر","مسقط / واجهات / قطاعات",["تحديد","جدار","باب","نافذة","غرفة","قياس","نص","خط"],["مخطط معماري","واجهة","قطاع","كتلة ثلاثية الأبعاد"],["جدران","فتحات","أبواب","نوافذ","أثاث","مواد"]],
 ["interior-design","التصميم الداخلي والديكور","داخلي","متر","تخطيط / تأثيث / خامات",["تحديد","غرفة","أثاث","إضاءة","خامة","قياس","نص","خط"],["مخطط توزيع","لوحة خامات","مشهد داخلي"],["أثاث","إضاءة","أرضيات","جدران","أقمشة","ألوان"]],
