@@ -4,52 +4,33 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("owner console has the complete management navigation", () => {
+test("owner console exposes management navigation without cloud storage controls", () => {
   const html = read("owner.html");
-  for (const section of ["overview","users","storage","projects","settings","monitoring","security"]) {
+  for (const section of ["overview","users","projects","settings","monitoring","security"]) {
     assert.match(html, new RegExp('data-view-target="' + section + '"'));
     assert.match(html, new RegExp('data-view="' + section + '"'));
   }
-  for (const id of ["imageKitUsed","imageKitQuota","imageKitRemaining","imageKitBandwidth","imageKitMeter","imageKitStatus","providerStorageUsage","providerObjectCount","bucketRows","staleUploadWarning","userRows","saveStorageSettings","autoExpandSetting","monthlySpendCapSetting","ownerStatus"]) {
-    assert.ok(html.includes('id="' + id + '"'), "missing owner dashboard control " + id);
-  }
+  assert.doesNotMatch(html, /data-view-target="storage"|data-view="storage"|Supabase Storage|ImageKit|Tigris|Yeap|التخزين السحابي/);
 });
 
-test("owner dashboard reads verified storage metrics and account directory", () => {
+test("owner dashboard reads account and project metrics without storage management", () => {
   const html = read("owner.html");
   const js = read("owner.js");
-  for (const token of ["provider_storage_bytes","provider_storage_by_bucket","provider_storage_object_count","stale_upload_sessions","stale_reserved_bytes",'supabase.rpc("get_lova_owner_users")']) {
-    assert.ok(js.includes(token), "missing live dashboard integration " + token);
-  }
-  assert.doesNotMatch(js, /AAL2|aal2|auth\.mfa|mfaForm|mfa-check/);
+  assert.match(js, /supabase\.rpc\("get_lova_owner_users"\)/);
+  assert.match(js, /data\.registered_users/);
+  assert.match(js, /data\.cloud_projects/);
   assert.match(js, /owner\/access-check/);
-  assert.match(js, /textContent/);
-  assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
-  assert.match(html, /حالة مزوّدي التخزين السحابي/);
-  assert.match(html, /آخر اختبار فعلي/);
-  assert.match(js, /startStoragePolling\(\)/);
-  assert.match(js, /updateAccountQuotaMeter\(\)/);
-  assert.ok(html.includes('id="accountQuotaTotal"'));
-  assert.ok(html.includes('id="accountQuotaUsed"'));
-  assert.ok(html.includes('id="accountQuotaReserved"'));
-  assert.match(js, /accountQuotaTotals\?\.quota_bytes/);
   assert.match(js, /await loadUsers\(\)/);
-  assert.match(js, /refreshImageKitUsage\(\)/);
-  assert.match(js, /api\/v1\/storage\/status/);
-  assert.match(js, /renderImageKitUsage/);
-  assert.ok(html.includes('id="accountQuotaRemaining"'));
-  assert.ok(html.includes('id="storageLiveStatus"'));
-  assert.ok(js.includes('$("providerObjectCount")'));
+  assert.ok(html.includes('id="userRows"'));
+  assert.ok(html.includes('id="projectTotal"'));
+  assert.doesNotMatch(html + js, /ImageKit|Tigris|Yeap|provider_storage_bytes|storage_quotas|storage_capacity_settings|refreshLiveStorage/);
 });
 
-test("owner storage settings are validated and saved only on explicit action", () => {
+test("owner console does not expose storage quota or provider controls", () => {
+  const html = read("owner.html");
   const js = read("owner.js");
-  assert.match(js, /async function saveStorageSettings/);
-  assert.match(js, /fileMb>quotaMb/);
-  assert.match(js, /warn>=evalPct/);
-  assert.match(js, /monthly_spend_cap_usd/);
-  assert.match(js, /auto_expand/);
-  assert.match(js, /addEventListener\("click",saveStorageSettings\)/);
+  assert.doesNotMatch(html, /saveStorageSettings|quotaMb|imageKitUsed|providerStorageUsage|data-view="storage"/);
+  assert.doesNotMatch(js, /saveStorageSettings|loadStorageSettings|storage_quotas|storage_capacity_settings/);
 });
 
 test("tracked Edge Function exposes provider diagnostics and disables ImageKit routes", () => {
@@ -73,16 +54,11 @@ test("owner storage access keeps owner membership checks without requiring AAL2"
 });
 
 
-test("owner storage counter ticks every second and accepts confirmed ImageKit deltas only", () => {
+test("owner console does not display provider counters or cloud storage activity", () => {
   const html = read("owner.html");
   const js = read("owner.js");
-  for (const id of ["imageKitConfirmedUsed","imageKitLastDelta","imageKitTickState","imageKitRealtimeStatus","imageKitLastEvent"]) assert.ok(html.includes(`id="${id}"`), "missing live counter field " + id);
-  assert.match(js, /function renderImageKitCounter/);
-  assert.doesNotMatch(js, /imageKitSampleAge|renderStorageSecondTick/);
-  assert.match(js, /lova:imagekit-storage-change/);
-  assert.match(js, /detail\.confirmed!==true/);
-  assert.match(js, /imageKitPendingDeltaBytes\+=delta/);
-  assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
+  assert.doesNotMatch(html, /imageKitConfirmedUsed|imageKitLastDelta|imageKitTickState|imageKitRealtimeStatus/);
+  assert.doesNotMatch(js, /renderImageKitCounter|lova:imagekit-storage-change|refreshLiveStorage/);
 });
 
 test("new media uploads are blocked until a storage provider is verified", () => {
