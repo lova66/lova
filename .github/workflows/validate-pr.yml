@@ -22,6 +22,7 @@ jobs:
         run: |
           set -e
           node --test tests/design-system.test.mjs
+          node --test tests/primary-pages.test.mjs
           node --test tests/platform-audit.test.mjs
           node --test tests/offline-shell.test.mjs
           node --test tests/backup-utils.test.mjs
