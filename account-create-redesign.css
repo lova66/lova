@@ -24,3 +24,19 @@
 .lv-create-page .mode-note{background:#f0eee4;border:1px solid #e4ddcf;border-radius:10px;padding:14px 16px;margin:18px 0;color:#62695b}
 .lv-create-page .mode-note p{font-size:11px;line-height:1.9;margin:6px 0 0}
 @media(max-width:600px){.lv-account .account-wrap,.lv-create-page .setup-wrap{margin-top:28px}.lv-account .site-header,.lv-create-page .site-header{padding-inline:14px}.lv-account .account-wrap{width:calc(100% - 24px)}}
+
+/* Pro-style account navigation: sectioned, responsive, and behavior-preserving. */
+.lv-account .account-settings-layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:start;margin-top:18px}
+.lv-account .account-settings-nav{position:sticky;top:88px;display:grid;gap:5px;padding:8px;background:#f7f3ea;border:1px solid #e4ddcf;border-radius:12px}
+.lv-account .account-settings-nav a{display:flex;align-items:center;min-height:42px;padding:9px 10px;border-radius:8px;color:#596744;font-size:11px;font-weight:700;white-space:nowrap;transition:background .16s,color .16s}
+.lv-account .account-settings-nav a:hover,.lv-account .account-settings-nav a:focus-visible{background:#eef0e8;color:#343c30}
+.lv-account .account-settings-content{min-width:0}
+.lv-account .account-settings-content .sync-panel{margin:0 0 12px;padding:18px;border:1px solid #e4ddcf;border-radius:12px;background:#fffefa}
+.lv-account .account-settings-content .sync-panel:last-child{margin-bottom:0}
+.lv-account .account-settings-content .sync-panel h2{margin-bottom:14px}
+@media(max-width:760px){
+ .lv-account .account-settings-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .lv-account .account-settings-nav{position:static;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:7px}
+ .lv-account .account-settings-nav a{flex:0 0 auto;min-height:40px;padding-inline:12px}
+ .lv-account .account-settings-content .sync-panel{padding:15px}
+}
