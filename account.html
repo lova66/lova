@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./design-system.css">
 </head>
 <body class="app-page lv-account">
-<header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark">L</span><span>LOVA</span></a><div style="display:flex;gap:12px;align-items:center"><a class="text-link" href="./owner.html">دخول المالك / إعداداتي</a><a class="text-link" href="./index.html">العودة للرئيسية ←</a></div></header>
+<header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark">L</span><span>LOVA</span></a><div style="display:flex;gap:12px;align-items:center"><a class="text-link" href="./index.html">العودة للرئيسية ←</a></div></header>
 <main class="account-wrap">
 <div class="eyebrow">حساب LOVA</div><h1>إعدادات الحساب</h1>
 <p>بيانات الدخول ووسائل التواصل وحفظ المشاريع.</p>
@@ -27,6 +27,7 @@
 
 <div id="signedInPanel" hidden>
 <div class="account-user"><span>البريد الحالي:</span> <strong id="userEmail" class="account-email"></strong></div>
+<div class="account-settings-layout"><nav class="account-settings-nav" aria-label="أقسام إعدادات الحساب"><a href="#userPreferences">البيانات الشخصية</a><a href="#accountSecurity">البريد وكلمة المرور</a><a href="#accountSync">المزامنة والأجهزة</a><a href="#cloudStorage">التخزين المرتبط</a></nav><div class="account-settings-content">
 <div class="sync-panel" id="userPreferences">
 <h2 class="account-section-title">البيانات الشخصية</h2>
 <label for="displayName">الاسم</label><input id="displayName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الكامل">
@@ -59,7 +60,7 @@
 </div>
 <div class="account-status" id="storageStatus" role="status">لم يتم فحص حالة التخزين بعد.</div>
 <p class="account-muted">حالة «متصل» تعني اكتمال تفويض OAuth وحفظ الرموز. لن نعرض الخدمة على أنها مجرّبة للتخزين قبل نجاح اختبار رفع وتنزيل ملف.</p>
-</div></div>
+</div></div></div></div>
 </section>
 
 </main>
