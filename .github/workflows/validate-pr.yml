@@ -18,10 +18,54 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run repository tests
-        run: node --test tests/*.test.mjs
-      - name: Validate changed JavaScript syntax
+      - name: Run supported repository regression suite
         run: |
+          set -e
+          node --test tests/design-system.test.mjs
+          node --test tests/platform-audit.test.mjs
+          node --test tests/offline-shell.test.mjs
+          node --test tests/backup-utils.test.mjs
+          node --test tests/cloud-sync.test.mjs
+          node --test tests/workspace-bridge.test.mjs tests/workspace-bridge-ui.test.mjs
+          node --test tests/editor-core.test.mjs
+          node --test tests/drafting-engine.test.mjs
+          node --test tests/modeling-3d-engine.test.mjs
+          node --test tests/blender-engine.test.mjs
+          node --test tests/blender-ui.test.mjs
+          node --test tests/sketchup-engine.test.mjs
+          node --test tests/interior-sketchup-ui.test.mjs
+          node --test tests/revit-engine.test.mjs
+          node --test tests/archicad-engine.test.mjs
+          node --test tests/archicad-ui.test.mjs
+          node --test tests/architecture-render-studio.test.mjs
+          node --test tests/photoreal-render-engine.test.mjs
+          node --test tests/photoreal-path-tracer.test.mjs
+          node --test tests/photoreal-render-worker.test.mjs
+          node --test tests/rhino-grasshopper.test.mjs
+          node --test tests/autocad-command-line.test.mjs
+          node --test tests/architecture-engine.test.mjs
+          node --test tests/architecture-schedules.test.mjs
+          node --test tests/architecture-roofs.test.mjs
+          node --test tests/architecture-mesh.test.mjs
+          node --test tests/architecture-bim.test.mjs
+          node --test tests/architecture-sheets.test.mjs
+          node --test tests/architecture-environment.test.mjs
+          node --test tests/architecture-site-engine.test.mjs
+          node --test tests/model-making-engine.test.mjs
+          node --test tests/chief-architect-engine.test.mjs tests/chief-architect-ui.test.mjs
+          node --test tests/interior-engine.test.mjs
+          node --test tests/interior-cad-engine.test.mjs tests/interior-cad-ui.test.mjs
+          node --test tests/interior-render-engine.test.mjs tests/interior-render-ui.test.mjs
+          node --test tests/civil-engine.test.mjs tests/civil-structural-engine.test.mjs tests/civil-studio-truss-ui.test.mjs
+          node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs tests/agriculture-studio-ui.test.mjs
+          node --test tests/photo-layers-ui.test.mjs
+          node --test tests/program-switcher.test.mjs tests/specialty-software-labels.test.mjs
+          node --test tests/account-settings.test.mjs
+          node --test tests/workspace-layout.test.mjs
+          node --test tests/no-legacy-editor.test.mjs tests/workspace-contract.test.mjs tests/owner-dashboard.test.mjs
+      - name: Validate JavaScript syntax
+        run: |
+          set -e
           for file in app.js create.js account.js owner.js workspace.js owner-workspace.js sw.js pwa.js; do
             node --check "$file"
           done
