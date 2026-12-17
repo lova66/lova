@@ -1,56 +1,62 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#687747" /><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="LOVA — مختبر رقمي لتحويل الأفكار إلى مشاريع قابلة للتطوير والتنفيذ." />
-  <title>LOVA | مختبر المشاريع الرقمية</title>
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#687747"><link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="LOVA — بيئة عمل متكاملة للمشاريع والتخصصات.">
+<title>LOVA | بيئة العمل</title><link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <div class="announcement">مساحة واحدة للفكرة، والتصميم، والبناء، والتطوير</div>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="LOVA home"><span class="brand-mark">L</span><span>LOVA</span></a>
-    <nav aria-label="التنقل الرئيسي"><a href="#specialties">التخصصات</a><a href="./workspace.html">مساحة العمل</a><a href="./owner.html">الإدارة</a><a href="#workflow">كيف تعمل</a><a href="#myProjects">مشاريعي</a></nav>
-    <div class="header-actions"><button class="lang" id="langToggle" type="button">EN</button><a class="button button-small button-outline" href="./account.html">الحساب</a><a class="button button-small button-outline" href="./create.html">ابدأ مشروعك</a></div>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> مختبر المشاريع الرقمية</div>
-        <h1>من فكرة صغيرة<br><em>إلى مشروع متكامل.</em></h1>
-        <p>أنشئ مشروعك، اختر تخصصه، واحتفظ بملفاته محلياً. يمكنك وصف فكرتك وتجهيزها للتطوير لاحقاً.</p>
-        <div class="hero-actions"><a class="button button-primary" href="./create.html">أنشئ مشروعاً جديداً <span>↗</span></a><a class="button button-outline" href="./workspace.html">افتح مساحة العمل <span>↗</span></a></div>
-        
-      </div>
-      <div class="hero-visual" aria-label="تصور مشروع LOVA">
-        <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
-        <div class="visual-card card-back"><span class="mini-label">PROJECT / 024</span><div class="wireframe"><i></i><i></i><i></i><b></b></div></div>
-        <div class="visual-card card-front"><div class="visual-top"><span class="live-dot"></span><span>PROJECT PREVIEW</span><span>•••</span></div><div class="plan-grid"><div class="plan-side"><span></span><span></span><span></span><span></span></div><div class="plan-drawing"><div class="room room-a"></div><div class="room room-b"></div><div class="room room-c"></div><div class="room room-d"></div></div></div><div class="visual-bottom"><span>Project concept</span><strong>01 — Design</strong></div></div>
-        <div class="floating-tag tag-top"><span>✦</span> فكرة ← مشروع</div><div class="floating-tag tag-bottom"><span class="tag-check">✓</span> قابل للتحرير والتطوير</div>
-      </div>
-    </section>
-    <section class="trust-strip"><span>منصة واحدة</span><i></i><span>24 تخصصاً</span><i></i><span>إنشاء يدوي</span><i></i><span>مختبر مشاريع متكامل</span></section>
-    <section class="section creation-section" id="creation">
-      <div class="section-heading"><div><div class="eyebrow">ابدأ من هنا</div><h2>كيف تريد إنشاء مشروعك؟</h2></div><p>اختر طريقة إعداد بيانات مشروعك.</p></div>
-      <div class="creation-grid">
-        <article class="creation-card manual"><div class="card-icon">⌘</div><div class="card-kicker">01 / تحكّم كامل</div><h3>إنشاء يدوي</h3><p>ابدأ مشروعك واختر تخصصك وحدد متطلباتك، ثم احفظ بياناته وملفاته.</p><a href="./create.html?mode=manual" class="card-action">اختر التخصص وابدأ <span>↗</span></a><div class="card-decoration manual-decoration">▤</div></article>
-        <article class="creation-card ai"><div class="card-icon">✳</div><div class="card-kicker">02 / نقطة انطلاق ذكية</div><h3>تحضير فكرة للذكاء الاصطناعي</h3><p>اكتب وصف فكرتك واحفظه كمدخل للمشروع. التوليد الآلي غير مفعّل حتى ربط مزوّد فعلي.</p><label class="idea-label" for="ideaInput">صف فكرتك باختصار</label><textarea id="ideaInput" placeholder="مثال: أريد تصميم منزل معاصر بمساحة 180 متراً..."></textarea><button class="button button-primary" id="ideaButton" type="button">تحضير الوصف <span>↗</span></button><div class="card-decoration ai-decoration">✳</div></article>
-      </div>
-      <p class="prototype-note" id="ideaFeedback" role="status">لا يتم إرسال وصفك إلى خدمة خارجية. التوليد يحتاج ربط مزوّد ذكاء اصطناعي فعلي.</p>
-    </section>
-    <section class="section projects-section" id="myProjects">
-      <div class="section-heading"><div><div class="eyebrow">ملفاتك المحلية</div><h2>مشاريعي</h2></div><p>المشاريع المحفوظة في هذا المتصفح فقط. يمكنك فتحها أو حذفها أو تصدير نسخة احتياطية من جهازك.</p></div>
-      <div id="projectList" class="project-list" aria-live="polite"></div>
-      <div class="project-backup-actions"><button class="button button-outline" id="exportAllProjects" type="button">تصدير نسخة احتياطية كاملة</button><button class="button button-outline" id="importProjectsButton" type="button">استيراد نسخة احتياطية</button><input id="importProjectsFile" type="file" accept=".json,application/json" hidden><p id="backupStatus" role="status" aria-live="polite"></p></div>
-      <div class="projects-footnote">جارٍ تهيئة التخزين المحلي الآمن...</div>
-    </section>
-    <section class="section specialties-section" id="specialties">
-      <div class="section-heading"><div><div class="eyebrow">مجالات العمل</div><h2>24 تخصصاً ضمن LOVA</h2></div><p>اختر المجال المناسب لفكرتك. تضم LOVA كتالوج أدوات منظماً لكل تخصص، مع تمييز الأدوات المرتبطة خارجياً عن الأدوات المتاحة لكل تخصص.</p></div>
-      <div class="specialty-grid" id="specialtyGrid"></div>
-    </section>
-    <section class="workflow-section" id="workflow"><div class="workflow-inner"><div><div class="eyebrow light-eyebrow">منهجية LOVA</div><h2>الفكرة هي البداية.<br><em>والعمل الحقيقي هو الأساس.</em></h2></div><div class="workflow-steps"><div><b>01</b><span><strong>اختر المجال</strong><small>حدد نوع المشروع والتخصص المناسب.</small></span></div><div><b>02</b><span><strong>أنشئ وحرّر</strong><small>جهّز متطلبات مشروعك وملفاته.</small></span></div><div><b>03</b><span><strong>احفظ وصدّر</strong><small>احتفظ بنسخة محلية من ملفاتك.</small></span></div></div></div></section>
-  </main>
-  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>LOVA</span></a><span>فكرة تدخل المنصة، ومشروع متكامل يخرج منها.</span><span>© LOVA</span></footer>
-  <script src="./storage.js"></script><script type="module" src="./app.js"></script>
-<script src="./pwa.js"></script>
+<body class="lova-app-home">
+<div class="announcement app-announcement"><span class="announcement-mark"></span> بيئة عملك الإبداعية والهندسية — مشاريعك في مكان واحد</div>
+<header class="site-header app-topbar">
+<a class="brand" href="./index.html" aria-label="LOVA الرئيسية"><span class="brand-mark">L</span><span>LOVA</span></a>
+<div class="app-top-context"><span class="context-kicker">مساحة العمل الرئيسية</span><strong>مختبر المشاريع</strong></div>
+<nav aria-label="التنقل الرئيسي"><a href="#specialties">التخصصات</a><a href="./workspace.html">مساحة العمل</a><a href="#myProjects">مشاريعي</a><a href="./owner.html">الإدارة</a></nav>
+<div class="header-actions"><button class="lang" id="langToggle" type="button">EN</button><a class="button button-small button-outline" href="./account.html">الحساب</a><a class="button button-small button-primary" href="./create.html">مشروع جديد <span>＋</span></a></div>
+</header>
+<main class="app-main">
+<aside class="app-sidebar" aria-label="القائمة الجانبية">
+<div class="sidebar-profile"><span class="profile-mark">L</span><div><strong>مساحة LOVA</strong><small>مختبر المشاريع الرقمية</small></div></div>
+<div class="sidebar-caption">مساحة العمل</div>
+<a class="sidebar-link active" href="./index.html"><span>⌂</span> نظرة عامة</a>
+<a class="sidebar-link" href="#myProjects"><span>▣</span> مشاريعي</a>
+<a class="sidebar-link" href="#specialties"><span>◈</span> التخصصات الـ24</a>
+<a class="sidebar-link" href="./workspace.html"><span>▤</span> فتح مساحة التحرير</a>
+<div class="sidebar-caption">إدارة المنصة</div>
+<a class="sidebar-link" href="./account.html"><span>◉</span> الحساب والاشتراك</a>
+<a class="sidebar-link" href="./owner.html"><span>⚙</span> لوحة المالك</a>
+<div class="sidebar-storage"><span class="storage-icon">▱</span><strong>ملفاتك ومشاريعك</strong><p>تظهر هنا المشاريع المتاحة في مساحة التخزين الحالية. لا تُعرض سعة غير مؤكدة.</p><a href="#myProjects">عرض المكتبة ←</a></div>
+<div class="sidebar-footer">LOVA Workspace <span>v1</span></div>
+</aside>
+<div class="app-content">
+<section class="welcome-panel">
+<div class="welcome-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> WORKSPACE / 01</div><h1>مرحباً بك في <em>مختبر LOVA.</em></h1><p>من الفكرة إلى مشروع قابل للتحرير. اختر تخصصك، افتح مساحة العمل، وواصل البناء من مكان واحد.</p><div class="welcome-actions"><a class="button button-primary" href="./create.html">＋ إنشاء مشروع جديد</a><a class="button button-outline" href="./workspace.html">فتح مساحة العمل ↗</a></div></div>
+<div class="welcome-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-window"><div class="art-window-bar"><i></i><i></i><i></i><span>LOVA / PROJECT</span></div><div class="art-canvas"><div class="art-plan"><b></b><i></i><i></i><i></i></div><div class="art-side"><span></span><span></span><span></span><span></span></div></div><div class="art-window-foot"><span>PROJECT WORKSPACE</span><strong>01 — DESIGN</strong></div></div><div class="art-chip">24 تخصصاً <b>✦</b></div></div>
+</section>
+<section class="quick-actions" aria-label="اختصارات">
+<a class="quick-card" href="./create.html?mode=manual"><span class="quick-icon">＋</span><span><strong>إنشاء مشروع</strong><small>ابدأ من الصفر واختر تخصصك</small></span><b>↗</b></a>
+<a class="quick-card" href="./workspace.html"><span class="quick-icon">▤</span><span><strong>مساحة التحرير</strong><small>افتح أدوات المشروع الحالية</small></span><b>↗</b></a>
+<a class="quick-card" href="#specialties"><span class="quick-icon">◈</span><span><strong>استكشف التخصصات</strong><small>24 بيئة عمل متخصصة</small></span><b>↗</b></a>
+</section>
+<section class="section projects-section app-section" id="myProjects">
+<div class="section-heading"><div><div class="eyebrow">PROJECT LIBRARY</div><h2>مشاريعي</h2></div><p>المشاريع المحفوظة في مساحة التخزين المتاحة لهذا الجهاز أو الحساب.</p></div>
+<div id="projectList" class="project-list" aria-live="polite"></div>
+<div class="project-backup-actions"><button class="button button-outline" id="exportAllProjects" type="button">تصدير نسخة احتياطية كاملة</button><button class="button button-outline" id="importProjectsButton" type="button">استيراد نسخة احتياطية</button><input id="importProjectsFile" type="file" accept=".json,application/json" hidden><p id="backupStatus" role="status" aria-live="polite"></p></div>
+<div class="projects-footnote">جارٍ تهيئة التخزين المحلي...</div>
+</section>
+<section class="section specialties-section app-section" id="specialties">
+<div class="section-heading"><div><div class="eyebrow">SPECIALTY WORKSPACES</div><h2>اختر بيئة تخصصك</h2></div><p>لكل تخصص مساحة وأدواته الخاصة. اختر المجال لبدء مشروع جديد.</p></div>
+<div class="specialty-grid" id="specialtyGrid"></div>
+</section>
+<section class="creation-section app-ai-strip" id="creation">
+<div class="ai-strip-heading"><span class="ai-orb">✳</span><div><div class="eyebrow">LOVA AI / LOCAL ENGINE</div><h2>حضّر فكرتك للمساعد الذكي</h2><p>يمكنك حفظ وصف الفكرة محلياً الآن. محرك الذكاء المحلي وتنفيذ الأوامر قيد التجهيز والاختبار.</p></div></div>
+<label class="idea-label" for="ideaInput">وصف المشروع</label><textarea id="ideaInput" placeholder="مثال: صمّم مساحة عمل صغيرة بطابع هادئ..."></textarea>
+<div class="ai-strip-actions"><button class="button button-primary" id="ideaButton" type="button">حفظ وصف الفكرة</button><p class="prototype-note" id="ideaFeedback" role="status">لن يتم إرسال الوصف إلى خدمة خارجية.</p></div>
+</section>
+<footer class="app-footer"><a class="brand footer-brand" href="./index.html"><span class="brand-mark">L</span><span>LOVA</span></a><span>فكرة تدخل المنصة، ومشروع متكامل يخرج منها.</span><span>© LOVA</span></footer>
+</div>
+</main>
+<script src="./storage.js"></script><script type="module" src="./app.js"></script><script src="./pwa.js"></script>
+<script src="./preferences.js"></script>
 </body></html>

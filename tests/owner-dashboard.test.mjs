@@ -25,8 +25,8 @@ test("owner dashboard reads verified storage metrics and account directory", () 
   assert.match(js, /owner\/access-check/);
   assert.match(js, /textContent/);
   assert.match(js, /setInterval\(refreshLiveStorage,15000\)/);
-  assert.match(html, /الحجم الرئيسي المستخدم فعلياً/);
-  assert.match(html, /آخر تغيير مؤكد/);
+  assert.match(html, /حالة مزوّدي التخزين السحابي/);
+  assert.match(html, /آخر اختبار فعلي/);
   assert.match(js, /startStoragePolling\(\)/);
   assert.match(js, /updateAccountQuotaMeter\(\)/);
   assert.ok(html.includes('id="accountQuotaTotal"'));
