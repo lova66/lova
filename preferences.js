@@ -28,6 +28,8 @@
   root.style.setProperty("--olive-soft",c.soft);
   root.style.setProperty("--orange",c.orange);
   root.dataset.lovaPalette=p.palette||"olive";
+  const dark=p.theme==="dark";root.dataset.lovaTheme=dark?"dark":"light";root.style.colorScheme=dark?"dark":"light";
+  const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.setAttribute("content",dark?"#20251f":"#687747");
   const en=p.language==="en";root.lang=en?"en":"ar";root.dir=en?"ltr":"rtl";translateBody(en);window.dispatchEvent(new Event("lova:languagechange"));
   document.querySelectorAll("[data-lova-ar][data-lova-en]").forEach(el=>{el.textContent=en?el.dataset.lovaEn:el.dataset.lovaAr});
   document.querySelectorAll("[data-lova-ar-placeholder][data-lova-en-placeholder]").forEach(el=>el.placeholder=en?el.dataset.lovaEnPlaceholder:el.dataset.lovaArPlaceholder);
@@ -40,12 +42,12 @@
   const p=read();
   const lang=document.createElement("button");lang.type="button";lang.id="lovaLanguageToggle";lang.className="lova-pref-button";lang.textContent=p.language==="en"?"العربية":"English";lang.setAttribute("aria-label","تغيير لغة الواجهة");
   lang.addEventListener("click",()=>{const v=read();v.language=v.language==="en"?"ar":"en";localStorage.setItem(KEY,JSON.stringify(v));apply()});
-  const theme=document.createElement("button");theme.type="button";theme.className="lova-pref-button";theme.textContent="◐ اللون";theme.setAttribute("aria-expanded","false");
+  const theme=document.createElement("button");theme.type="button";theme.className="lova-pref-button";theme.textContent=p.theme==="dark"?"☀ الوضع النهاري":"☾ الوضع الليلي";theme.setAttribute("aria-expanded","false");
   const panel=document.createElement("div");panel.id="lovaPreferencePanel";panel.className="lova-pref-panel";panel.hidden=true;
-  const title=document.createElement("strong");title.textContent="لون التطبيق";panel.append(title);
+  const title=document.createElement("strong");title.textContent="ألوان الهوية";panel.append(title);
   Object.entries(palettes).forEach(([id,c])=>{const b=document.createElement("button");b.type="button";b.className="lova-palette-choice";b.innerHTML='<i style="background:'+c.olive+'"></i><span>'+c.name+'</span>';b.addEventListener("click",()=>{const v=read();v.palette=id;delete v.custom;localStorage.setItem(KEY,JSON.stringify(v));apply()});panel.append(b)});
   const label=document.createElement("label");label.className="lova-custom-color";label.textContent="لون رئيسي مخصص";const input=document.createElement("input");input.type="color";input.value=p.custom||palettes[p.palette||"olive"].olive;input.addEventListener("input",()=>{const v=read();v.custom=input.value;localStorage.setItem(KEY,JSON.stringify(v));apply()});label.append(input);panel.append(label);
-  theme.addEventListener("click",()=>{panel.hidden=!panel.hidden;theme.setAttribute("aria-expanded",String(!panel.hidden))});
+  theme.addEventListener("click",()=>{const v=read();v.theme=v.theme==="dark"?"light":"dark";localStorage.setItem(KEY,JSON.stringify(v));apply();theme.textContent=v.theme==="dark"?"☀ الوضع النهاري":"☾ الوضع الليلي";});
   host.append(lang,theme);document.body.append(panel);
   apply();
   new MutationObserver(()=>{const v=read();translateBody(v.language==="en")}).observe(document.body,{childList:true,subtree:true});
