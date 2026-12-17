@@ -9,7 +9,7 @@ const [home,app,create,createJs,storage,workspace,workspaceJs,workspaceCss,sw,ow
 assert.equal((app.match(/\{slug:"[^"]+"/g)||[]).length,24,"Home fallback must contain exactly 24 specialties.");
 assert.equal((createJs.match(/\{slug:"[^"]+"/g)||[]).length,24,"Project creation fallback must contain exactly 24 specialties.");
 assert.match(home,/href="\.\/workspace\.html"/,"Homepage must expose the unified workspace.");
-assert.match(home,/افتح مساحة العمل/,"Homepage must provide a visible workspace action.");
+assert.match(home,/href="\.\/workspace\.html">مساحة العمل</,"Homepage must provide a visible workspace action.");
 assert.match(createJs,/workspace\.html\?id=/,"New projects must route into the workspace.");
 assert.match(app,/workspace\.html\?id=/,"Saved project cards must route into the workspace.");
 assert.match(workspace,/workspace\.css/);
