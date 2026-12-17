@@ -40,15 +40,23 @@ function backupFileName(name="lova-backup") {
 }
 
 const grid=document.getElementById("specialtyGrid");
+const specialtyPhotos={
+ architecture:"photo-1487958449943-2429e8be8625", "interior-design":"photo-1600210492486-724fe5c67fb0", "civil-structural":"photo-1504307651254-35680f356dfd", landscape:"photo-1470252649378-9c29740c9fa8", "graphic-design":"photo-1558655146-d09347e92766", "brand-identity":"photo-1634942536790-2536d2d3f0b4", "software-development":"photo-1518770660439-4636190af475", "health-sciences":"photo-1576091160399-112ba8d25d1d", "natural-sciences":"photo-1532094349884-543bc11b234d", "mechanical-engineering":"photo-1581092160562-40aa08e78837", "electrical-electronics":"photo-1518770660439-4636190af475", "environment-energy":"photo-1473341304170-971dccb5ac1e", "product-design":"photo-1494438639946-1ebd1d20bf85", "fashion-design":"photo-1529139574466-a303027c1d8b", photography:"photo-1452587925148-ce544e77e70d", "arts-drawing":"photo-1513364776144-60967b0f800f", "film-production":"photo-1485846234645-a62644f84728", education:"photo-1509062522246-3755977927d7", "game-development":"photo-1542751371-adc38448a05e", "business-marketing":"photo-1460925895917-afdab827c52f", "transport-automotive":"photo-1511919884226-fd3cad34687c", "geography-urban-planning":"photo-1519501025264-65ba15a82390"
+};
 function renderSpecialties(){
  if(!grid)return;
  grid.replaceChildren();
  const english=document.documentElement.lang==="en";
- specialties.forEach((item,index)=>{
+ const visible=specialties.filter(item=>!["agriculture","industrial-engineering"].includes(item.slug));
+ visible.forEach((item,index)=>{
   const button=document.createElement("button");button.type="button";button.className="specialty-item";
+  const photo=document.createElement("div");photo.className="specialty-photo";
+  const img=document.createElement("img");img.alt="صورة "+(item.name_ar||"التخصص");img.loading="lazy";img.decoding="async";img.src="https://images.unsplash.com/"+(specialtyPhotos[item.slug]||"photo-1487958449943-2429e8be8625")+"?auto=format&fit=crop&w=900&q=80";
+  img.addEventListener("error",()=>{img.hidden=true;photo.classList.add("photo-fallback")},{once:true});photo.appendChild(img);
+  const info=document.createElement("div");info.className="specialty-info";
   const number=document.createElement("span");number.className="specialty-number";number.textContent=String(index+1).padStart(2,"0");
   const label=document.createElement("span");label.className="specialty-name";label.textContent=english?(item.name_en||item.name_ar):item.name_ar;
-  button.append(number,label);
+  const go=document.createElement("span");go.className="specialty-go";go.textContent="↗";info.append(number,label,go);button.append(photo,info);
   button.addEventListener("click",()=>{sessionStorage.setItem("lova.selectedSpecialtySlug",item.slug);location.href="./create.html?specialty="+encodeURIComponent(item.slug)});
   grid.appendChild(button);
  });
@@ -100,6 +108,6 @@ importFile?.addEventListener("change",async()=>{
  }catch(error){if(status)status.textContent="تعذر استيراد النسخة: "+error.message}
  finally{importFile.value=""}
 });
-document.getElementById("ideaButton").addEventListener("click",async()=>{const value=document.getElementById("ideaInput").value.trim(),feedback=document.getElementById("ideaFeedback");if(!value){feedback.textContent="اكتب وصفاً مختصراً لفكرتك أولاً.";document.getElementById("ideaInput").focus();return}try{await LOVAStorage.saveMeta("ideaDraft",{description:value,savedAt:new Date().toISOString()});feedback.textContent="حُفظ وصف الفكرة محلياً. لم يتم توليد تصميم آلي أو إرسال الوصف إلى جهة خارجية."}catch{feedback.textContent="تعذّر حفظ الوصف في المتصفح."}});
+document.getElementById("ideaButton")?.addEventListener("click",async()=>{const value=document.getElementById("ideaInput").value.trim(),feedback=document.getElementById("ideaFeedback");if(!value){feedback.textContent="اكتب وصفاً مختصراً لفكرتك أولاً.";document.getElementById("ideaInput").focus();return}try{await LOVAStorage.saveMeta("ideaDraft",{description:value,savedAt:new Date().toISOString()});feedback.textContent="حُفظ وصف الفكرة محلياً. لم يتم توليد تصميم آلي أو إرسال الوصف إلى جهة خارجية."}catch{feedback.textContent="تعذّر حفظ الوصف في المتصفح."}});
 document.getElementById("langToggle")?.remove();window.addEventListener("lova:languagechange",renderSpecialties);
 (async()=>{try{await LOVAStorage.init();await renderProjects();const state=await LOVAStorage.status();const note=document.querySelector(".projects-footnote");if(note){const used=state.usage==null?"غير متاح":(state.usage/1048576).toFixed(1)+" MB";const total=state.quota==null?"غير محدد":(state.quota/1048576).toFixed(0)+" MB";note.textContent="التخزين: "+state.mode+" — المستخدم "+used+" من حصة متصفح تقديرية "+total+". النسخة القديمة محفوظة ولم تُحذف. يمكنك حفظ مشاريعك محلياً على هذا الجهاز أو سحابياً في حسابك بعد تسجيل الدخول."}}catch(error){console.error(error);const note=document.querySelector(".projects-footnote");if(note)note.textContent="تعذر تهيئة التخزين المحلي. لا تحذف بيانات المتصفح، واحتفظ بنسخك الاحتياطية."}})();
