@@ -31,3 +31,15 @@ test("email and password changes use Supabase Auth without storing plaintext pas
   assert.match(js, /changePassword.*addEventListener/);
   assert.doesNotMatch(js, /localStorage\.setItem\([^,]*password/i);
 });
+
+test("signed-in account settings use responsive Pro navigation without exposing the owner route", () => {
+  const html=read("account.html"), css=read("account-create-redesign.css");
+  assert.match(html, /class="account-settings-nav"/);
+  for (const id of ["userPreferences","accountSecurity","accountSync","cloudStorage"]) {
+    assert.ok(html.includes('href="#' + id + '"'), "missing account section link " + id);
+  }
+  assert.doesNotMatch(html, /href="\.\/owner\.html"/);
+  assert.match(css, /\.account-settings-layout/);
+  assert.match(css, /\.account-settings-nav/);
+  assert.match(css, /@media\(max-width:760px\)/);
+});
