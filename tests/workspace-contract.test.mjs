@@ -15,7 +15,7 @@ test("one unified workspace shell exists and references its own assets", () => {
   const html = read("workspace.html");
   assert.match(html, /workspace\.css/);
   assert.match(html, /workspace\.js/);
-  for (const id of ["specialty","program","switchProgram","activityToggle","tools","mode","canvas","save","export"]) {
+  for (const id of ["specialty","program","switchProgram","activityToggle","tools","mode","canvas","save","saveMethod","export"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
   assert.doesNotMatch(html, /assetUpload|ImageKit|Cloud|سحابي/);
