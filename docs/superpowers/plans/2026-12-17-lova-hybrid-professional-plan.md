@@ -46,3 +46,5 @@
 The repository-wide glob `node --test tests/*.test.mjs` includes two legacy studio-preview tests that reference the intentionally removed `studio-preview.html`. The pull-request workflow therefore mirrors the explicit supported regression commands from the existing Pages workflow and adds the new design-system test, rather than running the stale glob. The two legacy tests remain untouched.
 
 The PR validation workflow now mirrors the exact 42 test invocations from the current Pages validation workflow, plus the new shared-design-system contract test; this avoids the two obsolete preview tests and preserves the repository's supported test matrix.
+
+Task 2 RED: added `tests/primary-pages.test.mjs` first. It specifies the approved homepage promise, specialty search/count, project search/source filter, removal of stale ImageKit messaging, and accessible horizontally scrollable mobile navigation. Implementation follows only after the failing run is confirmed.
