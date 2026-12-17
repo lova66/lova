@@ -7,7 +7,6 @@ test("workspace follows the approved three-zone professional layout", () => {
   const html=read("workspace.html"), css=read("workspace.css");
   assert.match(html,/<main class="layout app-editor-layout">[\s\S]*class="panel left"[\s\S]*class="center"[\s\S]*class="panel right"/);
   assert.match(html,/id="treeItems"/);
-  assert.match(html,/id="assetUpload"/);
   assert.match(html,/id="tools"/);
   assert.match(html,/id="inspector"/);
   assert.match(html,/id="mode"/);
@@ -19,8 +18,8 @@ test("workspace follows the approved three-zone professional layout", () => {
   assert.match(css,/@media\(max-width:520px\)/);
 });
 
-test("workspace preserves all live editing and project service hooks", () => {
+test("workspace preserves editing and device-local project hooks", () => {
   const html=read("workspace.html"), js=read("workspace.js");
-  for(const id of ["save","export","newDoc","importSvg","exportJson","undo","redo","delete","gridToggle","zoomFit","activityToggle","assetUpload","specialty","program","switchProgram","mode","stroke","lineWidth"]) assert.ok(html.includes('id="'+id+'"'),"missing "+id);
-  for(const token of ["function save()","function exportSvg()","function setupSpecialty(slug)","uploadMedia(file,session)","deleteMedia(asset)","LOVAStorage.saveProject","function renderProjectAssets"]) assert.ok(js.includes(token),"missing "+token);
+  for(const id of ["save","export","newDoc","importSvg","exportJson","undo","redo","delete","gridToggle","zoomFit","activityToggle","specialty","program","switchProgram","mode","stroke","lineWidth"]) assert.ok(html.includes('id="'+id+'"'),"missing "+id);
+  for(const token of ["async function save()","function exportSvg()","function exportProjectFile()","function setupSpecialty(slug)","LOVAStorage.saveProject","function recordActivity"]) assert.ok(js.includes(token),"missing "+token);
 });
