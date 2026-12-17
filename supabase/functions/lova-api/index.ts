@@ -304,6 +304,151 @@ async function storageProviderReport(req: Request, origin: string) {
   }, 200, origin);
 }
 
+
+
+function storageProviderCredentials(provider: "box" | "dropbox") {
+  if (provider === "box") return {
+    clientId: Deno.env.get("BOX_CLIENT_ID") ?? "",
+    clientSecret: Deno.env.get("BOX_CLIENT_SECRET") ?? ""
+  };
+  return {
+    clientId: Deno.env.get("DROPBOX_APP_KEY") ?? "",
+    clientSecret: Deno.env.get("DROPBOX_APP_SECRET") ?? ""
+  };
+}
+function storageRedirectUri(provider: "box" | "dropbox") {
+  const base = Deno.env.get("SUPABASE_URL")?.replace(/\/$/, "");
+  if (!base) throw new Error("storage_oauth_unavailable");
+  return base + "/functions/v1/lova-api/api/v1/storage/" + provider + "/callback";
+}
+function storageTokenName(provider: "box" | "dropbox", userId: string) {
+  return "lova_" + provider + "_token_" + userId.toLowerCase();
+}
+async function sha256Hex(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function serviceHeaders() {
+  const base = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!base || !key) throw new Error("storage_vault_unavailable");
+  return { base: base.replace(/\/$/, ""), key, headers: {
+    apikey: key, Authorization: "Bearer " + key,
+    "Content-Type": "application/json", Accept: "application/json"
+  }};
+}
+async function vaultRpc(name: string, body: Record<string, unknown>) {
+  const svc = serviceHeaders();
+  const response = await fetch(svc.base + "/rest/v1/rpc/" + name, {
+    method: "POST", headers: svc.headers, body: JSON.stringify(body),
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!response.ok) throw new Error("storage_vault_operation_failed");
+  return await response.json().catch(() => null);
+}
+async function saveStorageToken(provider: "box" | "dropbox", userId: string, token: Record<string, unknown>) {
+  await vaultRpc("lova_vault_put_secret", {
+    p_name: storageTokenName(provider, userId),
+    p_secret: JSON.stringify(token),
+    p_description: "LOVA " + provider + " OAuth tokens for user " + userId
+  });
+}
+async function loadStorageToken(provider: "box" | "dropbox", userId: string) {
+  const result = await vaultRpc("lova_vault_get_secret", { p_name: storageTokenName(provider, userId) });
+  if (typeof result !== "string" || !result) return null;
+  try {
+    const value = JSON.parse(result);
+    return value && typeof value.access_token === "string" ? value as Record<string, unknown> : null;
+  } catch { return null; }
+}
+async function startStorageOAuth(provider: "box" | "dropbox", req: Request, origin: string) {
+  const user = await getUser(req);
+  if (!user) return respond({ error: "unauthorized" }, 401, origin);
+  const credentials = storageProviderCredentials(provider);
+  if (!credentials.clientId || !credentials.clientSecret) {
+    return respond({ error: "provider_credentials_missing", provider }, 503, origin);
+  }
+  const stateBytes = crypto.getRandomValues(new Uint8Array(32));
+  const state = Array.from(stateBytes).map(x => x.toString(16).padStart(2, "0")).join("");
+  const stateHash = await sha256Hex(state);
+  const svc = serviceHeaders();
+  const insert = await fetch(svc.base + "/rest/v1/lova_storage_oauth_states", {
+    method: "POST",
+    headers: { ...svc.headers, Prefer: "return=minimal" },
+    body: JSON.stringify({
+      state_hash: stateHash, user_id: user.id, provider,
+      expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+    }),
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!insert.ok) return respond({ error: "oauth_state_store_failed" }, 503, origin);
+  const redirectUri = storageRedirectUri(provider);
+  const authorize = new URL(provider === "box"
+    ? "https://account.box.com/api/oauth2/authorize"
+    : "https://www.dropbox.com/oauth2/authorize");
+  authorize.searchParams.set("client_id", credentials.clientId);
+  authorize.searchParams.set("response_type", "code");
+  authorize.searchParams.set("redirect_uri", redirectUri);
+  authorize.searchParams.set("state", state);
+  if (provider === "dropbox") authorize.searchParams.set("token_access_type", "offline");
+  return respond({ provider, authorization_url: authorize.toString(), redirect_uri: redirectUri, expires_in: 600 }, 200, origin);
+}
+async function finishStorageOAuth(provider: "box" | "dropbox", req: Request) {
+  const url = new URL(req.url);
+  const frontend = Deno.env.get("LOVA_FRONTEND_URL") || "https://lova66.github.io/lova/";
+  const finish = (ok: boolean, reason?: string) => {
+    const target = new URL(frontend);
+    target.searchParams.set("storage_provider", provider);
+    target.searchParams.set("storage_connected", ok ? "1" : "0");
+    if (reason) target.searchParams.set("storage_error", reason);
+    return Response.redirect(target.toString(), 303);
+  };
+  const state = url.searchParams.get("state") ?? "";
+  const code = url.searchParams.get("code") ?? "";
+  if (!state || !code || url.searchParams.has("error")) return finish(false, "authorization_cancelled");
+  const stateHash = await sha256Hex(state);
+  const consumed = await vaultRpc("lova_consume_storage_oauth_state", {
+    p_state_hash: stateHash, p_provider: provider
+  });
+  const userId = Array.isArray(consumed) && typeof consumed[0]?.user_id === "string" ? consumed[0].user_id : "";
+  if (!userId) return finish(false, "invalid_or_expired_state");
+  const credentials = storageProviderCredentials(provider);
+  if (!credentials.clientId || !credentials.clientSecret) return finish(false, "provider_credentials_missing");
+  const redirectUri = storageRedirectUri(provider);
+  const form = new URLSearchParams({
+    grant_type: "authorization_code", code,
+    client_id: credentials.clientId,
+    client_secret: credentials.clientSecret,
+    redirect_uri: redirectUri
+  });
+  const tokenUrl = provider === "box"
+    ? "https://api.box.com/oauth2/token"
+    : "https://api.dropboxapi.com/oauth2/token";
+  let tokenResponse: Response;
+  try {
+    tokenResponse = await fetch(tokenUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: form.toString(), signal: AbortSignal.timeout(12000)
+    });
+  } catch { return finish(false, "token_exchange_unavailable"); }
+  if (!tokenResponse.ok) return finish(false, "token_exchange_failed");
+  const tokenData = await tokenResponse.json().catch(() => null);
+  if (!tokenData || typeof tokenData.access_token !== "string") return finish(false, "invalid_token_response");
+  const token = {
+    access_token: tokenData.access_token,
+    refresh_token: typeof tokenData.refresh_token === "string" ? tokenData.refresh_token : null,
+    token_type: typeof tokenData.token_type === "string" ? tokenData.token_type : "Bearer",
+    expires_at: typeof tokenData.expires_in === "number" ? Date.now() + tokenData.expires_in * 1000 : null,
+    account_id: typeof tokenData.account_id === "string" ? tokenData.account_id : null,
+    scope: typeof tokenData.scope === "string" ? tokenData.scope : null
+  };
+  try { await saveStorageToken(provider, userId, token); }
+  catch { return finish(false, "secure_token_storage_failed"); }
+  return finish(true);
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
@@ -317,7 +462,33 @@ Deno.serve(async (req: Request) => {
   const route = suffix.replace(/\/$/, "") || "/";
   if (req.method === "GET" && ["/","/health/live","/health/ready"].includes(route))
     return respond({ ok: true, service: "lova-api-edge", hosting: "supabase-edge-functions" }, 200, origin);
-  if (req.method === "GET" && route === "/api/v1/storage/status") return storageProviderReport(req, origin);
+  if (req.method === "GET" && route === "/api/v1/storage/status") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    const baseReport = await storageProviderReport(req, origin);
+    const providers = [];
+    for (const provider of ["box", "dropbox"] as const) {
+      const credentials = storageProviderCredentials(provider);
+      let connected = false;
+      try { connected = Boolean(await loadStorageToken(provider, user.id)); } catch { /* report unavailable without leaking details */ }
+      providers.push({
+        id: provider, label: provider === "box" ? "Box" : "Dropbox",
+        configured: Boolean(credentials.clientId && credentials.clientSecret),
+        connected, tested: false,
+        status: connected ? "oauth_connected_storage_test_pending" :
+          (credentials.clientId && credentials.clientSecret ? "ready_to_authorize" : "not_configured")
+      });
+    }
+    const originalData = await baseReport.json().catch(() => ({}));
+    return respond({ ...originalData, providers: [...(Array.isArray(originalData.providers) ? originalData.providers : []), ...providers] }, 200, origin);
+  }
+  const oauthMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/(connect|callback)$/);
+  if (oauthMatch && req.method === "GET") {
+    const provider = oauthMatch[1] as "box" | "dropbox";
+    return oauthMatch[2] === "connect"
+      ? await startStorageOAuth(provider, req, origin)
+      : await finishStorageOAuth(provider, req);
+  }
   if (req.method === "GET" && route === "/api/v1/system")
     return respond({ name: "LOVA", architecture: "supabase-edge-api", services: { api: "online", catalog: "online", auth: "available", desktop_runtime: "not_provisioned" }, compute: { desktop_pool_configured: false }, note: "Serverless API only; no persistent desktop applications or long-running workers." }, 200, origin);
   if (req.method === "GET" && route === "/api/v1/apps")
