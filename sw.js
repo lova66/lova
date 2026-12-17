@@ -1,10 +1,17 @@
-const CACHE_NAME = "lova-offline-shell-v11";
+const CACHE_NAME = "lova-offline-shell-v12";
 const CORE_SHELL = [
   "./",
   "./index.html",
+  "./specialties.html",
+  "./projects.html",
   "./create.html",
   "./workspace.html",
   "./workspace.css",
+  "./design-system.css",
+  "./brand-refresh.css",
+  "./site-redesign.css",
+  "./account-create-redesign.css",
+  "./owner-redesign.css",
   "./workspace.js",
   "./cloud-projects.mjs",
   "./media-client.mjs",
@@ -25,6 +32,7 @@ const CORE_SHELL = [
   "./offline-catalog.mjs",
   "./manifest.webmanifest",
   "./pwa.js",
+  "./preferences.js",
   "./lova-icon.svg",
   "./monitor/",
   "./monitor/index.html",
