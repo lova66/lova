@@ -15,11 +15,11 @@ test("workspace follows the approved three-zone professional layout", () => {
   assert.match(css,/--olive:#596744/);
   assert.match(css,/--beige:#e9dfc9/);
   assert.match(css,/--orange:#d98a43/);
-  assert.match(css,/@media\(max-width:520px\)/);
+  assert.match(css,/@media\(max-width:520px\)/);\n  assert.match(html,/class="ribbon-actions"/);\n  assert.match(css,/\.app-editor-ribbon \.ribbon-actions\\s*\\{[^}]*flex-direction:row;flex-wrap:nowrap/s);
 });
 
 test("workspace preserves editing and device-local project hooks", () => {
   const html=read("workspace.html"), js=read("workspace.js");
   for(const id of ["save","export","newDoc","importSvg","exportJson","undo","redo","delete","gridToggle","zoomFit","activityToggle","specialty","program","switchProgram","mode","stroke","lineWidth"]) assert.ok(html.includes('id="'+id+'"'),"missing "+id);
-  for(const token of ["async function save()","function exportSvg()","function exportProjectFile()","function setupSpecialty(slug)","LOVAStorage.saveProject","function recordActivity"]) assert.ok(js.includes(token),"missing "+token);
+  for(const token of ["async function save()","function exportSvg()","async function exportProjectFile","function setupSpecialty(slug)","LOVAStorage.saveProject(currentProject)","function recordActivity","buildDxf()","buildSvg()","buildPngBlob()"]) assert.ok(js.includes(token),"missing "+token);
 });
