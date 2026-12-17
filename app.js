@@ -40,14 +40,14 @@ function backupFileName(name="lova-backup") {
 }
 
 const grid=document.getElementById("specialtyGrid");
-const specialtyPhotos={
+const specialtyPhotos={ agriculture:"photo-1500382017468-9049fed747ef", "industrial-engineering":"photo-1581092160562-40aa08e78837",
  architecture:"photo-1487958449943-2429e8be8625", "interior-design":"photo-1600210492486-724fe5c67fb0", "civil-structural":"photo-1504307651254-35680f356dfd", landscape:"photo-1470252649378-9c29740c9fa8", "graphic-design":"photo-1558655146-d09347e92766", "brand-identity":"photo-1634942536790-2536d2d3f0b4", "software-development":"photo-1518770660439-4636190af475", "health-sciences":"photo-1576091160399-112ba8d25d1d", "natural-sciences":"photo-1532094349884-543bc11b234d", "mechanical-engineering":"photo-1581092160562-40aa08e78837", "electrical-electronics":"photo-1518770660439-4636190af475", "environment-energy":"photo-1473341304170-971dccb5ac1e", "product-design":"photo-1494438639946-1ebd1d20bf85", "fashion-design":"photo-1529139574466-a303027c1d8b", photography:"photo-1452587925148-ce544e77e70d", "arts-drawing":"photo-1513364776144-60967b0f800f", "film-production":"photo-1485846234645-a62644f84728", education:"photo-1509062522246-3755977927d7", "game-development":"photo-1542751371-adc38448a05e", "business-marketing":"photo-1460925895917-afdab827c52f", "transport-automotive":"photo-1511919884226-fd3cad34687c", "geography-urban-planning":"photo-1519501025264-65ba15a82390"
 };
 function renderSpecialties(){
  if(!grid)return;
  grid.replaceChildren();
  const english=document.documentElement.lang==="en";
- const visible=specialties.filter(item=>!["agriculture","industrial-engineering"].includes(item.slug));
+ const visible=specialties;
  visible.forEach((item,index)=>{
   const button=document.createElement("button");button.type="button";button.className="specialty-item";
   const photo=document.createElement("div");photo.className="specialty-photo";
