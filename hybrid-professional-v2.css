@@ -104,7 +104,7 @@ body:has(.app-editor-layout){background:#e9e5d9}
 .app-editor-layout .console-title{border-color:#59664a}
 .app-editor-layout .console-lines p{color:#d2d9c4}
 .app-editor-layout .console-prompt{color:#f1b878}
-.app-editor-layout .workspace-mobile-toolbar{background:#e9e5d9}
+.app-editor-layout .workspace-mobile-toolbar{display:none;background:#e9e5d9}
 body.app-page .site-header{background:#fbf9f3;border-bottom:1px solid var(--hy-line);box-shadow:0 6px 22px #303a2508}
 body.app-page .brand-mark{background:linear-gradient(145deg,#718451,#435331);border-radius:12px}
 body.app-page .account-wrap,body.app-page .setup-wrap{max-width:1050px}
@@ -143,7 +143,7 @@ body.owner-page .owner-card,body.owner-page .owner-panel{border-radius:15px;box-
  .app-editor-layout #workspaceLeftPanel,.app-editor-layout #workspaceRightPanel{display:none;position:fixed;z-index:80;top:15px;bottom:15px;width:min(88vw,340px);max-height:calc(100dvh - 30px);box-shadow:0 20px 70px #1e271b55}
  .app-editor-layout #workspaceLeftPanel{left:10px}
  .app-editor-layout #workspaceRightPanel{right:10px}
- .app-editor-layout #workspaceLeftPanel.mobile-open,.app-editor-layout #workspaceRightPanel.mobile-open{display:block}
+ .app-editor-layout #workspaceLeftPanel.is-open,.app-editor-layout #workspaceRightPanel.is-open{display:block}
  .app-editor-layout .workspace-mobile-toolbar{display:flex;position:sticky;top:0;z-index:50;gap:8px;padding:8px}
  .app-editor-layout .workspace-mobile-toolbar button{flex:1;border-radius:9px;background:#fbf9f3}
 }
