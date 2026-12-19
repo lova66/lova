@@ -43,6 +43,7 @@ test("LOVA project and reference tools do not call an external AI provider",asyn
   assert.doesNotMatch(toolsSource,/aihorde\.net|AI Horde/);
   assert.match(toolsSource,/const cameraDefaults=/);
   assert.doesNotMatch(toolsSource,/^>\{/m,"orphaned editor fragments must not remain");
+  assert.doesNotMatch(toolsSource,/\\n\s*(?:const|function|let|if|for|return|stage|controls|window|document)/,"escaped line breaks must not split JavaScript statements");
 });
 
 test("workspace exposes the specialty program hub through an on-demand loader",async()=>{
