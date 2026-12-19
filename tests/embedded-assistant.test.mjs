@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {buildLocalProjectDraft,formatLocalProjectDraft,listSupportedAssistantSpecialties} from "../embedded-assistant.mjs";
 
 test("local assistant supports all 24 LOVA specialties",()=>{
@@ -33,4 +34,11 @@ test("medical and structural plans carry their domain safety notes",()=>{
   const structural=buildLocalProjectDraft({idea:"دراسة أولية لمبنى في موقع محدد مع أحمال ومواد",specialtySlug:"civil-structural"});
   assert.match(medical.safetyNote,/لا يقدم تشخيصاً أو علاجاً/);
   assert.match(structural.safetyNote,/ليست تصميماً معتمداً/);
+});
+
+test("LOVA project and reference tools do not call an external AI provider",async()=>{
+  const createSource=await readFile(new URL("../create.js",import.meta.url),"utf8");
+  const toolsSource=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+  assert.doesNotMatch(createSource,/aihorde\.net|aihorde\.net/);
+  assert.doesNotMatch(toolsSource,/aihorde\.net|AI Horde/);
 });
