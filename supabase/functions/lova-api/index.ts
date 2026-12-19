@@ -299,8 +299,8 @@ async function storageProviderReport(req: Request, origin: string) {
       id: "tigris",
       label: "Tigris",
       role: "optional_s3_compatible_object_storage",
-      configured: Boolean(Deno.env.get("TIGRIS_ACCESS_KEY_ID") && Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") && Deno.env.get("TIGRIS_ENDPOINT") && Deno.env.get("TIGRIS_BUCKET")),
-      required: ["TIGRIS_ACCESS_KEY_ID", "TIGRIS_SECRET_ACCESS_KEY", "TIGRIS_ENDPOINT", "TIGRIS_BUCKET"]
+      configured: Boolean(Deno.env.get("TIGRIS_ACCESS_KEY_ID") && Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") && Deno.env.get("TIGRIS_BUCKET")),
+      required: ["TIGRIS_ACCESS_KEY_ID", "TIGRIS_SECRET_ACCESS_KEY", "TIGRIS_BUCKET"]
     },
     {
       id: "yeap",
