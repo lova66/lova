@@ -129,6 +129,7 @@ test("Box and Dropbox expose authenticated per-user list, upload, and download r
   assert.match(api, /content\.dropboxapi\.com\/2\/files\/download/);
   assert.match(api, /file\.size > 50 \* 1024 \* 1024/);
   assert.match(api, /content_length_required/);
+  assert.match(api, /downloadBody\.byteLength > 50 \* 1024 \* 1024/);
   assert.match(api, /storage_provider_not_connected/);
 });
 
