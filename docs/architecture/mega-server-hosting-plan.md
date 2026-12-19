@@ -61,3 +61,31 @@ Render Free is not selected: its web services sleep after 15 minutes without inb
 - Proton Drive: not connected and not part of this server.
 - No server, bucket, database migration, credential, or user file was created or changed by this plan.
 - Do not deploy, merge, or publish without a separate explicit approval.
+## Existing LOVA backend inspection
+
+The repository already contains a modular Node backend. The root `Dockerfile` starts `backend/start.mjs`, which launches the catalog, session-control, and gateway processes. The gateway currently verifies Supabase users for `/api/v1/auth/me` and the session endpoint, but there are no MEGA routes or MEGA SDK bindings. The current backend is therefore the integration point; a second unrelated API server is not needed.
+
+An isolated compatibility spike has been added under `backend/mega-connector/`. It pins the official MEGA SDK and vcpkg revisions and provides a CMake link-smoke target. The workflow `.github/workflows/mega-sdk-compatibility.yml` builds this target on an Ubuntu GitHub runner. This checks upstream build/link compatibility only; it is not a running connector and does not authenticate to MEGA.
+
+## Current Railway Free limits checked against official documentation
+
+- $0 plan with $5 of resource usage each month; no credit card required.
+- One project with up to three services.
+- Per service maximum: 1 vCPU and 0.5 GB RAM.
+- One 0.5 GB volume and one 10 GB bucket per Free workspace.
+- Container services sleep after 5–10 minutes without outbound activity and wake on the next request.
+- When the $5 allowance is exhausted, services stop until the next billing cycle.
+- A service that sends periodic outbound traffic can stay awake, but that consumes the same monthly allowance and is not an acceptable always-on guarantee.
+
+Official reference: https://docs.railway.com/pricing/free-plan
+
+## Next implementation gate
+
+1. Run the pinned SDK compatibility workflow and retain the result.
+2. Measure the built SDK/runtime memory footprint on a realistic host; do not infer Railway compatibility from GitHub runner success.
+3. Implement a native SDK worker with explicit MFA login, session dump/restore, listing, streaming upload/download, cancellation, and logout. Confirm SDK session semantics before persisting anything.
+4. Add a Node gateway adapter that authenticates LOVA users and maps each verified user to a separate encrypted session record. Never accept a caller-supplied user ID as authority.
+5. Add integration tests for per-user isolation, MFA, revocation, transfer integrity, cancellation, and secret redaction.
+6. Only after those gates pass, provision the Railway project/service and test its free resource limits. No paid upgrade or card-based plan is allowed.
+
+At the time of this update, no Railway project/service has been provisioned and no MEGA API route has been enabled.
