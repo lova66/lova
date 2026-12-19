@@ -38,6 +38,14 @@ test("large assets are externalized once and their private references are restor
   assert.match(sync, /supabase\.storage\.from\("lova-cloud"\)\.download/);
 });
 
+test("cloud asset references are restricted to the authenticated user's storage prefix", () => {
+  assert.match(sync, /tenant\/lova\/user\/\"\+context\.userId/);
+  assert.match(sync, /tenant\/lova\/user\/\"\+userId/);
+  assert.match(sync, /value\.key\.includes\("\.\."\)/);
+  assert.match(sync, /supabase\.auth\.getSession\(\)/);
+  assert.match(projects, /userId: session\.user\.id/);
+});
+
 test("legacy ImageKit project files remain readable without new ImageKit writes", () => {
   assert.match(projects, /LEGACY_FORMAT = "lova-imagekit-project-v1"/);
   assert.match(projects, /https:\/\/ik\.imagekit\.io/);
