@@ -388,7 +388,7 @@ async function storageAccessToken(provider: "box" | "dropbox", userId: string) {
   const token = await loadStorageToken(provider, userId);
   if (!token || typeof token.access_token !== "string") throw new Error("storage_provider_not_connected");
   const expiresAt = typeof token.expires_at === "number" ? token.expires_at : 0;
-  if (!expiresAt || expiresAt > Date.now() + 60_000) return token.access_token;
+  if (expiresAt && expiresAt > Date.now() + 60_000) return token.access_token;
   if (typeof token.refresh_token !== "string" || !token.refresh_token) throw new Error("storage_provider_reauthorization_required");
   const credentials = storageProviderCredentials(provider);
   if (!credentials.clientId || !credentials.clientSecret) throw new Error("provider_credentials_missing");
