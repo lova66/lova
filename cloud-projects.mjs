@@ -164,6 +164,7 @@ export async function saveCloudProject(project) {
   const context = {
     supabase,
     remoteId: project.id,
+    userId: session.user.id,
     cache,
     uploaded: 0,
     sequence: 0,
