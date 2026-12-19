@@ -577,7 +577,9 @@ async function smokeTestImageKit(userId: string) {
     });
     if (!read.ok) throw new Error("provider_readback_failed");
     const metadata = await read.json().catch(() => null);
-    if (!metadata || metadata.name !== name || typeof metadata.fileId !== "string") throw new Error("provider_integrity_check_failed");
+    if (!metadata || metadata.name !== name || typeof metadata.fileId !== "string" || typeof metadata.url !== "string") throw new Error("provider_integrity_check_failed");
+    const delivered = await fetch(metadata.url, { signal: AbortSignal.timeout(15000) });
+    if (!delivered.ok || await delivered.text() !== body) throw new Error("provider_integrity_check_failed");
     const remove = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(file.fileId), {
       method: "DELETE", headers: { Authorization: authorization }, signal: AbortSignal.timeout(15000)
     });
