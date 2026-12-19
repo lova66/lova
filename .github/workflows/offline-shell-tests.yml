@@ -25,6 +25,7 @@ on:
       - "tests/cloud-sync.test.mjs"
       - "media-client.mjs"
       - "account.js"
+      - "api-client.mjs"
       - "account.html"
       - "tests/cloud-storage-integration.test.mjs"
       - "tests/account-settings.test.mjs"
