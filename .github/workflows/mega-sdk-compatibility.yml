@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: mega-sdk-compatibility-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build-official-sdk:
     runs-on: ubuntu-24.04
