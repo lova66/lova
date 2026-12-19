@@ -148,3 +148,10 @@ test("account settings expose an embedded Box and Dropbox file browser without e
   assert.match(accountHtml, /id="loadStorageFiles"/);
   assert.match(accountHtml, /id="uploadStorageFile"/);
 });
+
+
+test("workspace and owner storage controls open the in-platform cloud storage center", () => {
+  assert.match(workspace, /id="openCloudStorage"[^>]+href="\.\/account\.html#cloudStorage"/);
+  assert.match(accountHtml, /id="cloudStorage"/);
+  assert.match(await readFile(new URL("../owner.js", import.meta.url), "utf8"), /link\.href="\.\/account\.html#cloudStorage"/);
+});
