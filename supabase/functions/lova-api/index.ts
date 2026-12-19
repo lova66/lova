@@ -383,6 +383,37 @@ async function loadStorageToken(provider: "box" | "dropbox", userId: string) {
     return value && typeof value.access_token === "string" ? value as Record<string, unknown> : null;
   } catch { return null; }
 }
+
+async function storageAccessToken(provider: "box" | "dropbox", userId: string) {
+  const token = await loadStorageToken(provider, userId);
+  if (!token || typeof token.access_token !== "string") throw new Error("storage_provider_not_connected");
+  const expiresAt = typeof token.expires_at === "number" ? token.expires_at : 0;
+  if (!expiresAt || expiresAt > Date.now() + 60_000) return token.access_token;
+  if (typeof token.refresh_token !== "string" || !token.refresh_token) throw new Error("storage_provider_reauthorization_required");
+  const credentials = storageProviderCredentials(provider);
+  if (!credentials.clientId || !credentials.clientSecret) throw new Error("provider_credentials_missing");
+  const form = new URLSearchParams({
+    grant_type: "refresh_token", refresh_token: token.refresh_token,
+    client_id: credentials.clientId, client_secret: credentials.clientSecret
+  });
+  const tokenUrl = provider === "box" ? "https://api.box.com/oauth2/token" : "https://api.dropboxapi.com/oauth2/token";
+  const refreshed = await fetch(tokenUrl, {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body: form.toString(), signal: AbortSignal.timeout(12000)
+  });
+  if (!refreshed.ok) throw new Error("storage_provider_token_refresh_failed");
+  const data = await refreshed.json().catch(() => null);
+  if (!data || typeof data.access_token !== "string") throw new Error("storage_provider_token_refresh_invalid");
+  const next = {
+    ...token, access_token: data.access_token,
+    refresh_token: typeof data.refresh_token === "string" ? data.refresh_token : token.refresh_token,
+    token_type: typeof data.token_type === "string" ? data.token_type : "Bearer",
+    expires_at: typeof data.expires_in === "number" ? Date.now() + data.expires_in * 1000 : null,
+    scope: typeof data.scope === "string" ? data.scope : token.scope ?? null
+  };
+  await saveStorageToken(provider, userId, next);
+  return next.access_token as string;
+}
 async function startStorageOAuth(provider: "box" | "dropbox", req: Request, origin: string) {
   const user = await getUser(req);
   if (!user) return respond({ error: "unauthorized" }, 401, origin);
@@ -657,6 +688,72 @@ Deno.serve(async (req: Request) => {
       return respond({ error: unauthorized ? "unauthorized" : "owner_check_unavailable" }, unauthorized ? 401 : 503, origin);
     }
     return await runStorageProviderSmokeTest(smokeMatch[1], user.id, origin);
+  }
+
+  const cloudFilesMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/files$/);
+  const cloudDownloadMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/files\/([^/]+)\/content$/);
+  if ((cloudFilesMatch && ["GET", "POST"].includes(req.method)) || (cloudDownloadMatch && req.method === "GET")) {
+    const provider = (cloudFilesMatch?.[1] ?? cloudDownloadMatch?.[1]) as "box" | "dropbox";
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    let accessToken: string;
+    try { accessToken = await storageAccessToken(provider, user.id); }
+    catch (error) {
+      const code = error instanceof Error ? error.message : "storage_provider_unavailable";
+      const status = code === "storage_provider_not_connected" || code === "storage_provider_reauthorization_required" ? 409 : 503;
+      return respond({ error: code, provider }, status, origin);
+    }
+    const headers = { Authorization: "Bearer " + accessToken, Accept: "application/json" };
+    if (cloudFilesMatch && req.method === "GET") {
+      const upstream = provider === "box"
+        ? await fetch("https://api.box.com/2.0/folders/0/items?limit=100&fields=id%2Cname%2Csize%2Cmodified_at%2Ctype", { headers, signal: AbortSignal.timeout(15000) })
+        : await fetch("https://api.dropboxapi.com/2/files/list_folder", { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ path: "", recursive: false, include_deleted: false, limit: 100 }), signal: AbortSignal.timeout(15000) });
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) return respond({ error: "storage_provider_list_failed", provider }, 502, origin);
+      return respond({ provider, items: provider === "box" ? (data.entries ?? []) : (data.entries ?? []), has_more: Boolean(data.next_marker || data.has_more), cursor: data.next_marker ?? data.cursor ?? null }, 200, origin);
+    }
+    if (cloudFilesMatch && req.method === "POST") {
+      const contentLength = Number(req.headers.get("Content-Length") || 0);
+      if (contentLength > 55 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
+      let form: FormData;
+      try { form = await req.formData(); } catch { return respond({ error: "multipart_form_required" }, 400, origin); }
+      const file = form.get("file");
+      if (!(file instanceof File) || file.size < 1) return respond({ error: "file_required" }, 400, origin);
+      if (file.size > 50 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
+      const cleanName = file.name.normalize("NFKC").replace(/[\\/\\u0000-\\u001f\\u007f]/g, "_").replace(/\\.\\./g, "_").slice(0, 150) || "upload.bin";
+      const name = "LOVA_" + user.id.slice(0, 8) + "_" + crypto.randomUUID().slice(0, 8) + "_" + cleanName;
+      let upstream: Response;
+      if (provider === "box") {
+        const payload = new FormData();
+        payload.set("attributes", new Blob([JSON.stringify({ name, parent: { id: "0" } })], { type: "application/json" }));
+        payload.set("file", file, name);
+        upstream = await fetch("https://upload.box.com/api/2.0/files/content", { method: "POST", headers: { Authorization: "Bearer " + accessToken }, body: payload, signal: AbortSignal.timeout(30000) });
+      } else {
+        const args = { path: "/" + name, mode: "add", autorename: true, mute: true, strict_conflict: false };
+        upstream = await fetch("https://content.dropboxapi.com/2/files/upload", { method: "POST", headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/octet-stream", "Dropbox-API-Arg": JSON.stringify(args) }, body: new Uint8Array(await file.arrayBuffer()), signal: AbortSignal.timeout(30000) });
+      }
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) return respond({ error: "storage_provider_upload_failed", provider }, 502, origin);
+      const item = provider === "box" ? (data.entries?.[0] ?? null) : data;
+      if (!item) return respond({ error: "storage_provider_upload_response_invalid", provider }, 502, origin);
+      return respond({ provider, uploaded: true, item }, 201, origin);
+    }
+    if (cloudDownloadMatch) {
+      const rawId = decodeURIComponent(cloudDownloadMatch[3]);
+      if (!rawId || rawId.length > 512 || /[\\r\\n]/.test(rawId)) return respond({ error: "invalid_file_id" }, 400, origin);
+      const upstream = provider === "box"
+        ? await fetch("https://api.box.com/2.0/files/" + encodeURIComponent(rawId) + "/content", { headers: { Authorization: "Bearer " + accessToken }, redirect: "follow", signal: AbortSignal.timeout(30000) })
+        : await fetch("https://content.dropboxapi.com/2/files/download", { method: "POST", headers: { Authorization: "Bearer " + accessToken, "Dropbox-API-Arg": JSON.stringify({ path: rawId }) }, signal: AbortSignal.timeout(30000) });
+      if (!upstream.ok) return respond({ error: "storage_provider_download_failed", provider }, 502, origin);
+      const contentType = upstream.headers.get("Content-Type") || "application/octet-stream";
+      const disposition = upstream.headers.get("Content-Disposition") || "attachment";
+      return new Response(await upstream.arrayBuffer(), { status: 200, headers: {
+        "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://lova66.github.io",
+        "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Cache-Control": "no-store",
+        "Content-Type": contentType, "Content-Disposition": disposition
+      }});
+    }
   }
   const oauthMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/(connect|callback)$/);
   if (oauthMatch && req.method === "GET") {
