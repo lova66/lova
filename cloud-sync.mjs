@@ -32,13 +32,18 @@ function blobToDataUrl(blob){
     reader.readAsDataURL(blob);
   });
 }
-async function uploadAsset({supabase,remoteId,blob,name,contentType}){
+async function uploadAsset({supabase,remoteId,userId,blob,name,contentType}){
   const {data:reservationData,error:reservationError}=await supabase.rpc("begin_lova_project_upload",{
     p_project_id:remoteId,p_name:name,p_size:blob.size,p_content_type:contentType
   });
   if(reservationError)throw reservationError;
   const reservation=Array.isArray(reservationData)?reservationData[0]:reservationData;
   if(!reservation?.out_object_id||!reservation?.out_storage_key)throw new Error("لم ينشئ الخادم حجزاً صالحاً للملف.");
+  const expectedPrefix="tenant/lova/user/"+userId+"/";
+  if(!userId||!reservation.out_storage_key.startsWith(expectedPrefix)||reservation.out_storage_key.includes("..")){
+    await supabase.rpc("cancel_lova_project_upload",{p_object_id:reservation.out_object_id}).catch(()=>{});
+    throw new Error("مسار الملف المحجوز لا يطابق ملكية الحساب؛ أُلغي الرفع حمايةً للبيانات.");
+  }
   try{
     const {error:uploadError}=await supabase.storage.from("lova-cloud").upload(reservation.out_storage_key,blob,{contentType,upsert:false});
     if(uploadError)throw uploadError;
@@ -59,7 +64,7 @@ async function externalizeAssets(value,context,path="project"){
     if(hash&&context.cache[hash])return assertAssetOwner(context.cache[hash],context.userId);
     const type=blob.type||"application/octet-stream";
     const name="lova-"+(hash?hash.slice(0,16):String(++context.sequence))+"."+extensionFor(type);
-    const marker=await uploadAsset({supabase:context.supabase,remoteId:context.remoteId,blob,name,contentType:type});
+    const marker=await uploadAsset({supabase:context.supabase,remoteId:context.remoteId,userId:context.userId,blob,name,contentType:type});
     if(hash)context.cache[hash]=marker;
     context.uploaded++;
     context.onProgress("رفع ملفات المشروع: "+context.uploaded+" ملف…");
