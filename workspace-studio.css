@@ -102,3 +102,7 @@
 .lova-program-toolbar{background:#f4efdf!important;border-color:#d8cfb9!important}
 .lova-program-toolbar button,.lova-program-toolbar select{max-width:100%}
 @media(max-width:760px){.lova-programs-hub{margin:12px 8px;padding:14px;border-radius:14px}.lova-programs-intro{grid-template-columns:1fr}.lova-programs-controls{grid-template-columns:1fr}.specialty-tool-group-grid{grid-template-columns:1fr}.integrated-editor-stage{padding:12px}.lova-program-toolbar{align-items:stretch}.lova-program-toolbar>*{max-width:100%}}
+
+
+.lova-load-programs{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:0;border-radius:11px;background:#596744;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.lova-load-programs:disabled{opacity:.65;cursor:wait}
