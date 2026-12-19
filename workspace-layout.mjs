@@ -26,6 +26,9 @@
   if(info)info.after(controls);else ribbon?.append(controls);
   const preset=controls.querySelector("#studioLayoutPreset");
   const splitButton=controls.querySelector("#studioSplitToggle");
+  const toggleLeft=document.createElement("button");toggleLeft.type="button";toggleLeft.id="studioToggleLeft";toggleLeft.textContent="الأدوات";toggleLeft.title="إظهار أو إخفاء لوحة الأدوات";
+  const toggleRight=document.createElement("button");toggleRight.type="button";toggleRight.id="studioToggleRight";toggleRight.textContent="الخصائص";toggleRight.title="إظهار أو إخفاء لوحة الخصائص";
+  controls.insertBefore(toggleLeft,splitButton);controls.insertBefore(toggleRight,splitButton);
   const personalSelect=controls.querySelector("#studioPersonalLayouts");
   function specialtyKey(){return specialty?.value||"default"}
   function applyConfig(next){
@@ -38,7 +41,10 @@
     left.style.removeProperty("top");left.style.removeProperty("left");left.style.removeProperty("right");left.style.removeProperty("width");left.style.removeProperty("height");
     right.style.removeProperty("top");right.style.removeProperty("left");right.style.removeProperty("right");right.style.removeProperty("width");right.style.removeProperty("height");
     left.style.gridArea=config.leftArea||"left";right.style.gridArea=config.rightArea||"right";
-    center.classList.toggle("studio-split-active",!!config.split);
+    root.classList.toggle("studio-split-active",!!config.split);
+    root.classList.toggle("studio-left-hidden",config.leftVisible===false);
+    root.classList.toggle("studio-right-hidden",config.rightVisible===false);
+    syncPreview();
     splitButton.setAttribute("aria-pressed",String(!!config.split));
     splitButton.textContent=config.split?"إلغاء تقسيم العرض":"تقسيم العرض";
   }
@@ -57,6 +63,8 @@
     (store.personal||[]).forEach(item=>personalSelect.add(new Option(item.name,item.id)));
     if((store.personal||[]).some(item=>item.id===selected))personalSelect.value=selected;
   }
+  toggleLeft.addEventListener("click",()=>{config.leftVisible=!config.leftVisible;applyConfig(config);saveCurrent()});
+  toggleRight.addEventListener("click",()=>{config.rightVisible=!config.rightVisible;applyConfig(config);saveCurrent()});
   function applyPreset(name){
     if(name==="focus")applyConfig({...config,leftVisible:false,rightVisible:false,leftWidth:210,rightWidth:240});
     else if(name==="review")applyConfig({...config,leftVisible:true,rightVisible:true,leftWidth:210,rightWidth:330,split:true});
@@ -111,7 +119,7 @@
       button.setAttribute("aria-pressed","false");
     }else{
       const rect=panel.getBoundingClientRect();
-      panel.classList.remove("studio-panel-collapsed");panel.classList.add("studio-floating-panel");
+      panel.classList.remove("studio-panel-collapsed");panel.classList.add("studio-floating-panel");panel.querySelector(".panel-head").draggable=false;
       panel.style.top=Math.max(12,rect.top)+"px";panel.style.left=Math.max(12,rect.left)+"px";panel.style.right="auto";
       panel.style.width=Math.max(260,rect.width)+"px";panel.style.height=Math.min(innerHeight-24,Math.max(260,rect.height))+"px";
       button.setAttribute("aria-pressed","true");
@@ -135,6 +143,18 @@
       config.leftVisible=true;config.rightVisible=true;saveCurrent();hideDockZones();
     });
   });
+  const sourceCanvas=document.getElementById("canvas");
+  const preview=document.createElement("section");preview.className="studio-split-preview";preview.setAttribute("aria-label","معاينة متزامنة للوحة العمل");
+  preview.innerHTML='<div class="studio-preview-head"><strong>معاينة متزامنة</strong><span>قراءة فقط</span></div><div class="studio-preview-body"><svg viewBox="0 0 1200 760" role="img" aria-label="معاينة لوحة المشروع"></svg></div>';
+  const previewSvg=preview.querySelector("svg");const viewport=root.querySelector(".viewport");const commandConsole=root.querySelector(".command-console");if(viewport&&commandConsole)center.insertBefore(preview,commandConsole);
+  function syncPreview(){
+    if(!sourceCanvas||!previewSvg)return;
+    previewSvg.setAttribute("viewBox",sourceCanvas.getAttribute("viewBox")||"0 0 1200 760");
+    previewSvg.replaceChildren(...[...sourceCanvas.childNodes].map(node=>node.cloneNode(true)));
+    previewSvg.querySelectorAll("[id]").forEach((node,index)=>{node.id="studio-preview-"+index+"-"+node.id});
+    previewSvg.querySelectorAll("[fill],[stroke]").forEach(node=>{for(const attr of ["fill","stroke"]){const value=node.getAttribute(attr);if(value?.startsWith("url(#"))node.setAttribute(attr,value.replace("url(#","url(#studio-preview-0-"))}});
+  }
+  if(sourceCanvas)new MutationObserver(syncPreview).observe(sourceCanvas,{childList:true,subtree:true,attributes:true,characterData:true});
   function makeResizer(side){
     const handle=document.createElement("div");handle.className="studio-resize-handle studio-resize-handle-"+side;handle.setAttribute("role","separator");handle.setAttribute("aria-orientation","vertical");handle.setAttribute("aria-label",side==="left"?"تغيير عرض لوحة اليسار":"تغيير عرض لوحة اليمين");root.append(handle);
     handle.addEventListener("pointerdown",event=>{
@@ -176,9 +196,9 @@
   function saveToolOrder(){
     const store=readStore();store.toolPrefs=store.toolPrefs||{};const prefs=store.toolPrefs[specialtyKey()]||{favorites:[]};prefs.order=[...tools.querySelectorAll(".tool")].map(node=>node.dataset.tool);store.toolPrefs[specialtyKey()]=prefs;writeStore(store);
   }
-  const observer=new MutationObserver(refreshTools);if(tools)observer.observe(tools,{childList:true});
+  const observer=new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches?.(".tool")||node.querySelector?.(".tool"))&&node.dataset?.studioBound!=="1")))refreshTools()});if(tools)observer.observe(tools,{childList:true});
   if(specialty)specialty.addEventListener("change",()=>{saveCurrent();queueMicrotask(()=>{loadSpecialty();refreshPersonal();refreshTools()})});
   addPanelControls(left,"الأدوات");addPanelControls(right,"الخصائص");
-  loadSpecialty();refreshPersonal();refreshTools();
+  loadSpecialty();refreshPersonal();refreshTools();syncPreview();
   window.LOVAStudioLayout={save:saveCurrent,reset:()=>{applyConfig(defaultConfig());saveCurrent()},getConfig:()=>clone(config)};
 })();
