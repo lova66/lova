@@ -28,6 +28,12 @@ on:
       - "pwa.js"
       - "manifest.webmanifest"
       - "tests/offline-shell.test.mjs"
+      - "audit.html"
+      - "audit.js"
+      - "tests/platform-audit.test.mjs"
+      - "projects.html"
+      - "create.html"
+      - "workspace.html"
       - ".github/workflows/offline-shell-tests.yml"
   push:
     branches: [main]
