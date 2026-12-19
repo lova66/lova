@@ -298,12 +298,14 @@ async function storageProviderReport(req: Request, origin: string) {
     {
       id: "tigris",
       label: "Tigris",
+      role: "optional_s3_compatible_object_storage",
       configured: Boolean(Deno.env.get("TIGRIS_ACCESS_KEY_ID") && Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") && Deno.env.get("TIGRIS_ENDPOINT") && Deno.env.get("TIGRIS_BUCKET")),
       required: ["TIGRIS_ACCESS_KEY_ID", "TIGRIS_SECRET_ACCESS_KEY", "TIGRIS_ENDPOINT", "TIGRIS_BUCKET"]
     },
     {
       id: "yeap",
       label: "Yeap Cloud",
+      role: "optional_s3_compatible_object_storage",
       configured: Boolean(Deno.env.get("YEAP_ACCESS_KEY_ID") && Deno.env.get("YEAP_SECRET_ACCESS_KEY") && Deno.env.get("YEAP_ENDPOINT") && Deno.env.get("YEAP_BUCKET")),
       required: ["YEAP_ACCESS_KEY_ID", "YEAP_SECRET_ACCESS_KEY", "YEAP_ENDPOINT", "YEAP_BUCKET"]
     }
@@ -468,6 +470,143 @@ async function finishStorageOAuth(provider: "box" | "dropbox", req: Request) {
   return finish(true);
 }
 
+
+function hex(bytes: Uint8Array) {
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+async function digestHex(value: Uint8Array | string) {
+  const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+}
+async function hmac(key: Uint8Array, value: string) {
+  const imported = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", imported, new TextEncoder().encode(value)));
+}
+async function s3SigningKey(secret: string, date: string, region: string) {
+  const kDate = await hmac(new TextEncoder().encode("AWS4" + secret), date);
+  const kRegion = await hmac(kDate, region);
+  const kService = await hmac(kRegion, "s3");
+  return await hmac(kService, "aws4_request");
+}
+function encodeS3Path(path: string) {
+  return path.split("/").map(part => encodeURIComponent(part).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase())).join("/");
+}
+async function signedS3Request(provider: "tigris" | "yeap", method: "PUT" | "GET" | "DELETE", key: string, body?: Uint8Array) {
+  const config = provider === "tigris" ? {
+    access: Deno.env.get("TIGRIS_ACCESS_KEY_ID") ?? "",
+    secret: Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") ?? "",
+    endpoint: Deno.env.get("TIGRIS_ENDPOINT") ?? "https://t3.storage.dev",
+    bucket: Deno.env.get("TIGRIS_BUCKET") ?? "",
+    region: Deno.env.get("TIGRIS_REGION") ?? "auto"
+  } : {
+    access: Deno.env.get("YEAP_ACCESS_KEY_ID") ?? "",
+    secret: Deno.env.get("YEAP_SECRET_ACCESS_KEY") ?? "",
+    endpoint: Deno.env.get("YEAP_ENDPOINT") ?? "",
+    bucket: Deno.env.get("YEAP_BUCKET") ?? "",
+    region: Deno.env.get("YEAP_REGION") ?? "slc1"
+  };
+  if (!config.access || !config.secret || !config.bucket || !config.endpoint) throw new Error("provider_not_configured");
+  const endpoint = new URL(config.endpoint);
+  if (endpoint.protocol !== "https:") throw new Error("provider_endpoint_must_use_https");
+  const canonicalUri = (endpoint.pathname.replace(/\/$/, "") + "/" + encodeS3Path(config.bucket + "/" + key)).replace(/\/{2,}/g, "/");
+  const url = new URL(endpoint.origin + canonicalUri);
+  const payload = body ?? new Uint8Array();
+  const payloadHash = await digestHex(payload);
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const date = amzDate.slice(0, 8);
+  const canonicalHeaders = "host:" + url.host + "\n" + "x-amz-content-sha256:" + payloadHash + "\n" + "x-amz-date:" + amzDate + "\n";
+  const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+  const canonicalRequest = [method, url.pathname, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const scope = date + "/" + config.region + "/s3/aws4_request";
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, await digestHex(canonicalRequest)].join("\n");
+  const signingKey = await s3SigningKey(config.secret, date, config.region);
+  const signature = hex(await hmac(signingKey, stringToSign));
+  const authorization = "AWS4-HMAC-SHA256 Credential=" + config.access + "/" + scope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
+  const headers = new Headers({
+    "x-amz-content-sha256": payloadHash,
+    "x-amz-date": amzDate,
+    Authorization: authorization
+  });
+  if (method === "PUT") headers.set("Content-Type", "text/plain; charset=utf-8");
+  return await fetch(url, { method, headers, body: method === "PUT" ? payload : undefined, signal: AbortSignal.timeout(15000) });
+}
+async function smokeTestS3(provider: "tigris" | "yeap", userId: string) {
+  const body = new TextEncoder().encode("LOVA provider verification " + crypto.randomUUID());
+  const key = "lova-smoke/" + userId + "/" + crypto.randomUUID() + ".txt";
+  let uploaded = false;
+  try {
+    const put = await signedS3Request(provider, "PUT", key, body);
+    if (!put.ok) throw new Error("provider_upload_failed");
+    uploaded = true;
+    const get = await signedS3Request(provider, "GET", key);
+    if (!get.ok) throw new Error("provider_read_failed");
+    const downloaded = new Uint8Array(await get.arrayBuffer());
+    if (await digestHex(downloaded) !== await digestHex(body)) throw new Error("provider_integrity_check_failed");
+    const del = await signedS3Request(provider, "DELETE", key);
+    if (!del.ok) throw new Error("provider_delete_failed");
+    uploaded = false;
+    return { configured: true, tested: true, upload: "success", readback: "success", integrity: "matched", delete: "success" };
+  } finally {
+    if (uploaded) {
+      try { await signedS3Request(provider, "DELETE", key); } catch { /* leave provider state explicit in result */ }
+    }
+  }
+}
+async function smokeTestImageKit(userId: string) {
+  const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY") ?? "";
+  const endpoint = Deno.env.get("IMAGEKIT_URL_ENDPOINT") ?? "";
+  if (!privateKey || !Deno.env.get("IMAGEKIT_PUBLIC_KEY") || !endpoint) throw new Error("provider_not_configured");
+  const name = "lova-smoke-" + crypto.randomUUID() + ".txt";
+  const body = "LOVA ImageKit verification " + crypto.randomUUID();
+  const form = new FormData();
+  form.set("file", new Blob([body], { type: "text/plain" }), name);
+  form.set("fileName", name);
+  form.set("folder", "/lova-smoke/" + userId);
+  const authorization = "Basic " + btoa(privateKey + ":");
+  const uploaded = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+    method: "POST", headers: { Authorization: authorization }, body: form, signal: AbortSignal.timeout(20000)
+  });
+  if (!uploaded.ok) throw new Error("provider_upload_failed");
+  const file = await uploaded.json().catch(() => null);
+  if (!file || typeof file.fileId !== "string") throw new Error("provider_upload_response_invalid");
+  let deleted = false;
+  try {
+    const read = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(file.fileId), {
+      headers: { Authorization: authorization }, signal: AbortSignal.timeout(15000)
+    });
+    if (!read.ok) throw new Error("provider_readback_failed");
+    const metadata = await read.json().catch(() => null);
+    if (!metadata || metadata.name !== name || typeof metadata.fileId !== "string") throw new Error("provider_integrity_check_failed");
+    const remove = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(file.fileId), {
+      method: "DELETE", headers: { Authorization: authorization }, signal: AbortSignal.timeout(15000)
+    });
+    if (!remove.ok) throw new Error("provider_delete_failed");
+    deleted = true;
+    return { configured: true, tested: true, upload: "success", readback: "success", integrity: "metadata_matched", delete: "success" };
+  } finally {
+    if (!deleted) {
+      try {
+        await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(file.fileId), {
+          method: "DELETE", headers: { Authorization: authorization }, signal: AbortSignal.timeout(10000)
+        });
+      } catch { /* best-effort cleanup; no credentials or provider body are returned */ }
+    }
+  }
+}
+async function runStorageProviderSmokeTest(provider: string, userId: string, origin: string) {
+  try {
+    const result = provider === "imagekit"
+      ? await smokeTestImageKit(userId)
+      : await smokeTestS3(provider as "tigris" | "yeap", userId);
+    return respond({ provider, ...result, generated_at: new Date().toISOString() }, 200, origin);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "provider_test_failed";
+    const status = message === "provider_not_configured" ? 409 : 502;
+    return respond({ provider, configured: message !== "provider_not_configured", tested: false, error: message, generated_at: new Date().toISOString() }, status, origin);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
@@ -500,6 +639,12 @@ Deno.serve(async (req: Request) => {
     }
     const originalData = await baseReport.json().catch(() => ({}));
     return respond({ ...originalData, providers: [...(Array.isArray(originalData.providers) ? originalData.providers : []), ...providers] }, 200, origin);
+  }
+  const smokeMatch = route.match(/^\/api\/v1\/storage\/providers\/(imagekit|tigris|yeap)\/smoke-test$/);
+  if (smokeMatch && req.method === "POST") {
+    const user = await getUser(req);
+    if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    return await runStorageProviderSmokeTest(smokeMatch[1], user.id, origin);
   }
   const oauthMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/(connect|callback)$/);
   if (oauthMatch && req.method === "GET") {
