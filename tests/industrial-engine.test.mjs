@@ -21,3 +21,15 @@ test("production capacity calculates theoretical output and utilization",()=>{co
 test("production capacity rejects invalid cycle time and planned output",()=>{assert.throws(()=>calculateProductionCapacity({availableTimeMinutes:420,cycleTimeMinutes:0}),/Cycle time/);assert.throws(()=>calculateProductionCapacity({availableTimeMinutes:420,cycleTimeMinutes:2,plannedUnits:-1}),/Planned units/)});
 test("break-even calculates contribution margin, units, revenue and planned profit",()=>{const r=calculateBreakEven({fixedCosts:10000,variableCostPerUnit:30,sellingPricePerUnit:50,plannedUnits:700});assert.equal(r.contributionMarginPerUnit,20);assert.equal(r.breakEvenUnits,500);assert.equal(r.breakEvenWholeUnits,500);assert.equal(r.breakEvenRevenue,25000);assert.equal(r.plannedOperatingProfit,4000);assert.equal(r.marginOfSafetyUnits,200)});
 test("break-even rejects selling price at or below variable cost",()=>{assert.throws(()=>calculateBreakEven({fixedCosts:100,variableCostPerUnit:20,sellingPricePerUnit:20}),/must exceed/);assert.throws(()=>calculateBreakEven({fixedCosts:-1,variableCostPerUnit:2,sellingPricePerUnit:3}),/Fixed costs/)});
+
+test("industrial workbench exposes production capacity and break-even calculators",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ const start=source.indexOf("function showIndustrialStudio()");
+ const end=source.indexOf("\\nfunction showMechanicalStudio()",start);
+ const studio=source.slice(start,end);
+ assert.match(studio,/\["capacity","الطاقة الإنتاجية والاستغلال"\]/);
+ assert.match(studio,/\["breakEven","تحليل نقطة التعادل"\]/);
+ assert.match(studio,/calculateProductionCapacity\(values\)/);
+ assert.match(studio,/calculateBreakEven\(values\)/);
+});
