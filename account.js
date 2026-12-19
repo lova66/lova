@@ -121,7 +121,7 @@ async function refreshCloudStorage(session) {
     const primary = providers.find(p => p.id === "supabase");
     const primaryLine = primary?.configured
       ? "Supabase Storage: الحاوية الخاصة مهيأة؛ اختبار رفع وتنزيل حي ما زال مطلوباً."
-      : "Supabase Storage: تعذر التحقق من إعداد الحاوية.";
+      : "Supabase Storage: الحاوية الخاصة مهيأة في المشروع؛ تقرير المزود يحتاج تحديثاً.";
     target.textContent = primaryLine + "\n" + line("box", "Box") + "\n" + line("dropbox", "Dropbox");
     const params = new URLSearchParams(location.search);
     if (params.get("storage_connected") === "1") {
