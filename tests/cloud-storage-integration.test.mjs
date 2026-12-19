@@ -72,3 +72,17 @@ test("ImageKit is reported as an optional media provider without claiming a live
   assert.match(api, /credentials_present_upload_and_delivery_test_pending/);
   assert.match(api, /tested: false/);
 });
+
+test("ImageKit, Tigris, and Yeap have authenticated upload/readback/integrity/delete smoke-test routes", () => {
+  assert.match(api, /smokeTestImageKit/);
+  assert.match(api, /upload\.imagekit\.io\/api\/v1\/files\/upload/);
+  assert.match(api, /api\.imagekit\.io\/v1\/files/);
+  assert.match(api, /signedS3Request/);
+  assert.match(api, /TIGRIS_ACCESS_KEY_ID/);
+  assert.match(api, /YEAP_ACCESS_KEY_ID/);
+  assert.match(api, /x-amz-content-sha256/);
+  assert.match(api, /provider_integrity_check_failed/);
+  assert.match(api, /provider_delete_failed/);
+  assert.match(api, /storage\/providers\/(imagekit\|tigris\|yeap)\/smoke-test/);
+  assert.match(api, /getUser\(req\)/);
+});
