@@ -1,4 +1,4 @@
-name: LOVA offline shell tests
+name: LOVA online platform tests
 
 on:
   pull_request:
@@ -50,14 +50,14 @@ permissions:
   contents: read
 
 jobs:
-  offline-shell:
+  online-platform:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate offline shell scripts
+      - name: Validate online platform scripts
         run: |
           node --check sw.js
           node --check pwa.js
@@ -70,5 +70,5 @@ jobs:
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
           node --input-type=module --check < backup-utils.mjs
-      - name: Test offline fallback and local-first shell
+      - name: Test online-only platform and cloud-first projects
         run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs
