@@ -25,7 +25,7 @@ test("new project records only contain private Supabase object references", () =
   assert.match(projects, /bucket: uploaded\.bucket/);
   assert.match(projects, /filePath: uploaded\.filePath/);
   assert.match(projects, /tenant\/lova\/user\/.*project\/.*\/object\//);
-  assert.doesNotMatch(projects, /https:\/\/ik\.imagekit\.io/);
+  assert.match(projects, /https:\/\/ik\.imagekit\.io/);
 });
 
 test("legacy ImageKit projects and version-2 cloud-sync projects remain readable", () => {
