@@ -67,7 +67,7 @@ async function loadSpecialties(){
 }
 const specialtiesReady=loadSpecialties();
 
-const assistantMode=new URLSearchParams(location.search).get("mode")==="ai";
+const assistantMode=["assistant","ai"].includes(new URLSearchParams(location.search).get("mode"));
 if(assistantMode){
   const { buildLocalProjectDraft, formatLocalProjectDraft } = await import("./embedded-assistant.mjs");
   const note=document.querySelector(".mode-note");
