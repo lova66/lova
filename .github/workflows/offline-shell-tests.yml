@@ -20,6 +20,7 @@ on:
       - "specialty-tools.js"
       - "tests/embedded-assistant.test.mjs"
       - "catalog-service.mjs"
+      - "cloud-projects.mjs"
       - "offline-catalog.mjs"
       - "backup-utils.mjs"
       - "tests/backup-utils.test.mjs"
