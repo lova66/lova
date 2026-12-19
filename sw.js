@@ -35,6 +35,7 @@ const CORE_SHELL = [
   "./embedded-assistant.mjs",
   "./embedded-assistant.css",
   "./workspace-assistant.mjs",
+  "./specialty-tools.js",
   "./catalog-service.mjs",
   "./offline-catalog.mjs",
   "./manifest.webmanifest",
