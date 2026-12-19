@@ -1,3 +1,4 @@
+import {buildLocalProjectDraft,formatLocalProjectDraft} from "./embedded-assistant.mjs";
 import { createLovaWorkspacePackage, mergeLovaWorkspacePackage, recordLovaWorkspaceActivity, getLovaWorkspaceSummary } from "./workspace-bridge.mjs";
 import { createArchicadProject, validateArchicadProject, addArchicadStory, addArchicadElement, updateArchicadElement, removeArchicadElement, addArchicadComposite, assignArchicadComposite, addArchicadZone, calculateArchicadSchedule, calculateArchicadZones, createArchicadView, createArchicadLayout, renderArchicadPlanSvg, renderArchicadElevationSvg, renderArchicadSectionSvg, renderArchicad3dSvg, exportArchicadProject, importArchicadProject } from "./archicad-engine.mjs";
 import { createRevitModel, validateRevitModel, addRevitLevel, addRevitElement, updateRevitElement, removeRevitElement, calculateRevitSchedule, calculateRevitQuantities, exportRevitModel, renderRevitPlanSvg, addRevitType, assignRevitType, createRevitView, createRevitSheet, importRevitModel, renderRevitElevationSvg, renderRevitSectionSvg, exportRevitScheduleCsv } from "./revit-engine.mjs";
@@ -2580,12 +2581,39 @@ function compactEditorTools(){
  const bars=Array.from(stage.querySelectorAll('.integrated-editor-controls'));if(!bars.length)return;
  const details=node('details',{class:'lova-editor-tools'});details.append(node('summary',{},'أدوات التعديل والتصدير'));bars[0].before(details);bars.forEach(bar=>details.append(bar));
 }
+function mountEmbeddedAssistant(target,editor){
+ const panel=node("details",{class:"lova-embedded-assistant"});
+ const summary=node("summary",{},"مساعد LOVA المحلي · تخطيط المشروع من الوصف");
+ const description=node("p",{},"محرك قواعد تخصصي يعمل داخل LOVA دون نموذج أو API ذكاء اصطناعي خارجي. يحوّل وصفك إلى خطة ومخرجات ومراحل؛ لا ينفذ بعد رسومات تخصصية معقدة تلقائياً.");
+ const prompt=node("textarea",{rows:"3",maxlength:"1200","aria-label":"وصف المشروع للمساعد المحلي"});
+ prompt.placeholder="صف ما تريد إنجازه في هذا البرنامج…";
+ const run=btn("حلّل الوصف وأنشئ خطة",async()=>{
+  const idea=prompt.value.trim();
+  try{
+   const draft=buildLocalProjectDraft({idea,specialtySlug:selectedSlug,specialtyName:editor.name});
+   output.textContent=formatLocalProjectDraft(draft);
+   if(currentProject&&!currentProject.previewOnly){
+    currentProject.assistantPlans=currentProject.assistantPlans||{};
+    currentProject.assistantPlans[selectedSlug]={version:1,engine:draft.engine,draft,updatedAt:new Date().toISOString()};
+    const saved=await saveNow();
+    statusLine.textContent=saved?"تم إنشاء الخطة وحفظها ضمن المشروع.":"أُنشئت الخطة، لكن لم يتأكد حفظها في المشروع.";
+   }else{
+    statusLine.textContent="أُنشئت الخطة محلياً للمعاينة. افتح مشروعاً محفوظاً لحفظها ضمن بيانات المشروع.";
+   }
+  }catch(error){statusLine.textContent=error.message||"تعذر إعداد الخطة."}
+ });
+ const statusLine=node("p",{class:"lova-assistant-inline-status","aria-live":"polite"},"الوصف يعالج محلياً على جهازك.");
+ const output=node("pre",{class:"lova-assistant-inline-output","aria-live":"polite"});
+ panel.append(summary,description,prompt,run,statusLine,output);
+ const toolbar=target.querySelector(".lova-program-toolbar");
+ if(toolbar)toolbar.after(panel);else target.prepend(panel);
+}
 function showSelected(editorId){
  const editor=editors.find(e=>e.id===editorId);if(!editor){leaveProgram();return}
  try{
   activeEditorId=editor.id;grid.hidden=true;document.body.classList.add('lova-program-focused');document.body.dataset.lovaEditor=editor.id;
   document.querySelectorAll('.lova-program-toolbar').forEach(el=>el.remove());
-  if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);compactEditorTools()}
+  if(editor.kind){document.body.classList.add('lova-native-editor');document.querySelector('.workspace-mode[data-mode="specialty"]')?.click();renderEditor(editor);stage.hidden=false;enterProgramChrome(editor,stage);mountEmbeddedAssistant(stage,editor);compactEditorTools()}
   else{document.body.classList.remove('lova-native-editor');document.querySelector('.workspace-mode[data-mode="'+editor.mode+'"]')?.click();const main=document.querySelector('.work-main');if(main)enterProgramChrome(editor,main)}
   setStatus("تم فتح "+editor.name+" داخل مساحة العمل.");
  }catch(error){
