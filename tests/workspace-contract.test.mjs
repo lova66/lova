@@ -66,10 +66,10 @@ test("program switcher offers specialty-specific choices and resets on specialty
   assert.match(js, /project\.program=activeProgram/);
 });
 
-test("workspace activity center stores a bounded local activity log", () => {
+test("workspace activity center keeps a bounded session activity log", () => {
   const js = read("workspace.js");
-  assert.match(js, /lova\.workspace\.activity/);
-  assert.match(js, /entries\.slice\(0,30\)/);
+  assert.match(js, /activityEntries=activityEntries\.slice\(0,30\)/);
+  assert.doesNotMatch(js, /lova\.workspace\.activity/);
   assert.match(js, /function renderActivity/);
 });
 
