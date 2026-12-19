@@ -9,6 +9,9 @@ const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
 const api = await readFile(new URL("../supabase/functions/lova-api/index.ts", import.meta.url), "utf8");
+const account = await readFile(new URL("../account.js", import.meta.url), "utf8");
+const accountHtml = await readFile(new URL("../account.html", import.meta.url), "utf8");
+const apiClient = await readFile(new URL("../api-client.mjs", import.meta.url), "utf8");
 
 test("large workspace assets use the private LOVA Supabase bucket and quota lifecycle", () => {
   assert.match(sync, /begin_lova_project_upload/);
@@ -85,4 +88,16 @@ test("ImageKit, Tigris, and Yeap have authenticated upload/readback/integrity/de
   assert.match(api, /provider_delete_failed/);
   assert.match(api, /storage\/providers\/(imagekit\|tigris\|yeap)\/smoke-test/);
   assert.match(api, /getUser\(req\)/);
+});
+
+test("account settings expose secure optional-provider smoke tests without browser secrets", () => {
+  assert.match(apiClient, /testStorageProvider/);
+  assert.match(apiClient, /timeout: 60000/);
+  assert.match(account, /runProviderTest/);
+  assert.match(account, /testStorageProvider\(session\.access_token, provider\)/);
+  assert.match(accountHtml, /id="testImagekit"/);
+  assert.match(accountHtml, /id="testTigris"/);
+  assert.match(accountHtml, /id="testYeap"/);
+  assert.match(accountHtml, /id="connectBox"/);
+  assert.match(accountHtml, /id="connectDropbox"/);
 });
