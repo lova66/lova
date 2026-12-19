@@ -39,7 +39,7 @@ function mockSupabase(initial=[]){
       async download(key){calls.downloads++;return{data:new Blob(["asset"],{type:"image/png"}),error:null}}
     }}},
     async rpc(name,args){
-      if(name==="begin_lova_project_upload")return{data:[{out_object_id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",out_session_id:"dddddddd-dddd-4ddd-8ddd-dddddddddddd",out_storage_key:"tenant/test/asset"}],error:null};
+      if(name==="begin_lova_project_upload")return{data:[{out_object_id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",out_session_id:"dddddddd-dddd-4ddd-8ddd-dddddddddddd",out_storage_key:"tenant/lova/user/"+uid+"/project/"+projectId+"/object/asset"}],error:null};
       if(name==="complete_upload")return{data:{ok:true},error:null};
       if(name==="cancel_lova_project_upload")return{data:true,error:null};
       throw new Error("Unexpected RPC "+name);
@@ -85,7 +85,7 @@ test("uploads large data URLs once and reuses their private reference",async()=>
 test("restores cloud files and preserves the asset cache metadata",async()=>{
   const {supabase,calls}=mockSupabase();
   const marker={__lova_cloud_asset__:true,key:"tenant/lova/user/"+uid+"/object",contentType:"image/png",size:5};
-  const restored=await cloudSyncInternals.restoreAssets({image:marker,cloudAssetCache:{hash:marker}},supabase);
+  const restored=await cloudSyncInternals.restoreAssets({image:marker,cloudAssetCache:{hash:marker}},supabase,uid);
   assert.match(restored.image,/^data:image\/png;base64,/);
   assert.deepEqual(restored.cloudAssetCache.hash,marker);
   assert.equal(calls.downloads,1);
