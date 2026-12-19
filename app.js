@@ -1,6 +1,6 @@
 import { listSpecializations } from "./catalog-service.mjs";
 import { createLocalBackup, parseLocalBackup } from "./backup-utils.mjs";
-import { listCloudProjects, deleteCloudProject, saveCloudProject } from "./cloud-projects.mjs";
+import { listCloudProjects, saveCloudProject } from "./cloud-projects.mjs";
 
 let specialties=[];
 function downloadJson(filename, value) {
