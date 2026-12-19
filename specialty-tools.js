@@ -8,7 +8,7 @@ import { createDraftingDocument, updateDraftingSheet, updateDraftingGridSpacing,
 import { calculateSimplySupportedBeam, calculateConcreteVolume, calculateRebarMass, calculateFootingBearingPressure, calculateColumnAxialStress, calculateEarthworkAverageEndArea, calculateSurveyCoordinate, calculateRoadCircularCurve } from "./civil-engine.mjs";
 import { solvePlanarTruss } from "./civil-structural-engine.mjs";
 import { calculateGearDrive, calculateShaftTorsion, calculateHelicalSpring, calculateMotorPower } from "./mechanical-engine.mjs";
-import { calculateOhmsLaw, calculateResistorNetwork, calculateLedResistor, calculateRcTimeConstant, calculateSinglePhaseAcPower } from "./electrical-engine.mjs";
+import { calculateOhmsLaw, calculateResistorNetwork, calculateLedResistor, calculateRcTimeConstant, calculateSinglePhaseAcPower, calculateThreePhasePower } from "./electrical-engine.mjs";
 import { createArchitectureModel, addArchitectureElement, updateArchitectureElement, removeArchitectureElement, validateArchitectureModel, addArchitectureLevel, updateArchitectureLevel, removeArchitectureLevel, duplicateArchitectureElement, calculateArchitectureSummary, migrateArchitectureLayers, updateArchitectureLayer, updateArchitectureSite, addArchitectureAxis, removeArchitectureAxis, calculateWallOpeningSegments, calculateArchitectureWallElevationPanels, snapArchitectureOpeningToWall, selectArchitectureFacadeElements, selectArchitectureSectionElements, ARCHITECTURE_DEFAULT_HEIGHTS } from "./architecture-engine.mjs";
 import { createInteriorCadDocument, createInteriorCadFromDesign, addInteriorCadEntity, updateInteriorCadEntity, removeInteriorCadEntity, setInteriorCadLayer, setInteriorCadGrid, renderInteriorCadSvg, exportInteriorCadDxf, importInteriorCadDxf } from "./interior-cad-engine.mjs";
 import { createChiefArchitectPlan, addChiefWall, addChiefOpening, addChiefRoom, addChiefStair, addChiefCabinet, addChiefFixture, updateChiefRoof, updateChiefFinish, calculateChiefSchedules, validateChiefArchitectPlan, renderChiefArchitectPlanSvg, exportChiefArchitectJson } from "./chief-architect-engine.mjs";
@@ -1920,16 +1920,17 @@ function showModel3DStudio(){
 }
 function showElectricalStudio(){
  const prior=saved("electrical"),priorInputs={...(prior.inputs||{})};
- header("LOVA Electrical & Electronics Studio","حاسبات كهربائية وإلكترونية تعليمية: قانون أوم، شبكات المقاومات، تحديد مقاومة LED، دوائر RC، والقدرة أحادية الطور. أدخل القيم بوحداتها الظاهرة واحفظ التقرير.");
+ header("LOVA Electrical & Electronics Studio","حاسبات كهربائية وإلكترونية تعليمية: قانون أوم، شبكات المقاومات، تحديد مقاومة LED، دوائر RC، والقدرة أحادية وثلاثية الطور. أدخل القيم بوحداتها الظاهرة واحفظ التقرير.");
  const toolbar=node("div",{class:"integrated-editor-controls electrical-studio-controls"}),calculator=node("select",{id:"electricalCalculator","aria-label":"نوع الحساب"});
- [["ohms","قانون أوم والقدرة"],["network","شبكة المقاومات"],["led","مقاومة LED"],["rc","دائرة RC"],["ac","القدرة أحادية الطور"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
+ [["ohms","قانون أوم والقدرة"],["network","شبكة المقاومات"],["led","مقاومة LED"],["rc","دائرة RC"],["ac","القدرة أحادية الطور"],["threePhase","القدرة ثلاثية الطور المتزنة"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
  const fields=node("div",{class:"lova-studio-fields electrical-studio-fields"}),results=node("div",{class:"lova-studio-results electrical-studio-results","aria-live":"polite"}),status=node("p",{class:"electrical-studio-status","aria-live":"polite"});
  const definitions={
  ohms:[["voltageV","الجهد (V)",12,.001,1e6,.01],["resistanceOhm","المقاومة (Ω)",1000,.001,1e12,.1]],
  network:[["resistorsOhm","قيم المقاومات بالأوم — افصل بفاصلة","100, 220, 330",null,null,null],["connection","طريقة التوصيل — series أو parallel","series",null,null,null]],
  led:[["supplyVoltageV","جهد المصدر (V)",12,.01,1000,.01],["forwardVoltageV","جهد LED الأمامي (V)",2,.01,1000,.01],["currentMA","تيار LED المطلوب (mA)",20,.01,10000,.01]],
  rc:[["resistanceKOhm","المقاومة (kΩ)",10,.001,1e9,.01],["capacitanceMicroF","السعة (µF)",100,.001,1e9,.01]],
- ac:[["voltageRmsV","الجهد الفعال RMS (V)",230,.01,1e6,.01],["currentRmsA","التيار الفعال RMS (A)",5,0,1e8,.01],["powerFactor","معامل القدرة",.85,0,1,.01]]
+ ac:[["voltageRmsV","الجهد الفعال RMS (V)",230,.01,1e6,.01],["currentRmsA","التيار الفعال RMS (A)",5,0,1e8,.01],["powerFactor","معامل القدرة",.85,0,1,.01]],
+ threePhase:[["lineVoltageV","جهد الخط بين الأطوار RMS (V)",400,.01,1e6,.01],["lineCurrentA","تيار الخط RMS (A)",10,0,1e8,.01],["powerFactor","معامل القدرة",.85,0,1,.01]]
  };
  let lastReport=null;
  const calculate=btn("احسب النتائج",runCalculation),exportButton=btn("تصدير تقرير JSON",()=>{if(!lastReport){setStatus("احسب النتائج أولاً.");return}download("lova-electrical-report.json",JSON.stringify(lastReport,null,2),"application/json;charset=utf-8")});
@@ -1942,7 +1943,8 @@ function showElectricalStudio(){
   else if(calculator.value==="network"){const resistorsOhm=String(values.resistorsOhm).split(/[,;\s]+/).filter(Boolean).map(Number);result=calculateResistorNetwork({resistorsOhm,connection:values.connection});addResult("عدد المقاومات",result.resistorCount,"");addResult("المقاومة المكافئة",result.equivalentOhm,"Ω");assumptions="مقاومات مثالية؛ لا يشمل تأثير الحرارة أو التفاوت."}
   else if(calculator.value==="led"){result=calculateLedResistor(values);addResult("المقاومة الحسابية",result.requiredOhm,"Ω");addResult("أقرب قيمة E12 لا تقل عن المطلوب",result.recommendedOhm,"Ω");addResult("قدرة المقاومة عند القيمة المختارة",result.resistorPowerW,"W");assumptions="LED واحد على مصدر مستمر؛ تحقق من حدود التيار والقدرة الفعلية للمكونات."}
   else if(calculator.value==="rc"){result=calculateRcTimeConstant(values);addResult("ثابت الزمن τ",result.tauMs,"ms");addResult("زمن 3τ",result.threeTauMs,"ms");addResult("زمن 5τ",result.fiveTauMs,"ms");assumptions="دائرة RC من الدرجة الأولى؛ 5τ تقريباً للوصول إلى حالة الاستقرار."}
-  else{result=calculateSinglePhaseAcPower(values);addResult("القدرة الظاهرية",result.apparentVA,"VA");addResult("القدرة الفعالة",result.realW,"W");addResult("القدرة المتفاعلة",result.reactiveVAR,"var");assumptions="نظام أحادي الطور وقيم RMS ومعامل قدرة مدخل؛ لا يشمل التشوه التوافقي."}
+  else if(calculator.value==="ac"){result=calculateSinglePhaseAcPower(values);addResult("القدرة الظاهرية",result.apparentVA,"VA");addResult("القدرة الفعالة",result.realW,"W");addResult("القدرة المتفاعلة",result.reactiveVAR,"var");assumptions="نظام أحادي الطور وقيم RMS ومعامل قدرة مدخل؛ لا يشمل التشوه التوافقي."}
+  else{result=calculateThreePhasePower(values);addResult("القدرة الظاهرية",result.apparentVA,"VA");addResult("القدرة الفعالة",result.realW,"W");addResult("القدرة المتفاعلة",result.reactiveVAR,"var");assumptions="نظام ثلاثي الطور متزن، جهد خط RMS بين الأطوار، تيار خط RMS، ومعامل قدرة مدخل؛ لا يشمل عدم الاتزان أو التشوه التوافقي."}
   priorInputs[calculator.value]=values;lastReport={calculator:calculator.value,inputs:values,results:result,assumptions,generatedAt:new Date().toISOString()};status.textContent="اكتمل الحساب. راجع الافتراضات وحدود الاستخدام.";save();
  }catch(error){results.replaceChildren();lastReport=null;status.textContent="تعذر الحساب: "+(error.message||"راجع القيم والوحدات.")}}
  calculator.value=prior.calculator||"ohms";calculator.addEventListener("change",()=>{lastReport=null;renderFields()});renderFields();if(prior.calculator)runCalculation();
