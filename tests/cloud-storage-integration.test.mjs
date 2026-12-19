@@ -39,7 +39,7 @@ test("legacy ImageKit projects and version-2 cloud-sync projects remain readable
 
 test("project library does not advertise cloud deletion before safe deletion is available", () => {
   assert.match(app, /الحذف السحابي غير متاح حالياً/);
-  assert.match(app, /remove\.disabled = true/);
+  assert.match(app, /remove\\.disabled=true/);
 });
 
 test("cloud deletion remains fail-closed until quota-aware deletion is implemented", () => {
