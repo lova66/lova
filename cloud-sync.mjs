@@ -190,7 +190,7 @@ async function pushProject(local,remote,userId,supabase,storage,map,onProgress){
     workspace_state:{version:2,project:cloudProject,local_project_id:String(local.id)},
     updated_at:new Date().toISOString()
   };
-  const {data,error}=await supabase.from("lova_projects").update(payload).eq("id",remoteId).select("updated_at").single();
+  const {data,error}=await supabase.from("lova_projects").update(payload).eq("id",remoteId).eq("user_id",userId).select("updated_at").single();
   if(error)throw error;
   const saved={...local,remoteId,cloudAssetCache:cache,remoteSyncedAt:data.updated_at,remoteSyncedLocalUpdatedAt:local.updatedAt||null};
   await storage.saveProject(saved);
@@ -260,7 +260,7 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
   const localRemoteIds=new Set(latestLocal.map(p=>p.remoteId||(UUID.test(p.id)?p.id:null)).filter(Boolean));
   for(const remote of remoteRows||[]){
     if(matchedRemote.has(remote.id)||localRemoteIds.has(remote.id))continue;
-    if(latestLocal.length>=2){summary.skipped++;continue}
+    if(latestLocal.length>=projectLimit){summary.skipped++;continue}
     try{
       onProgress("تنزيل مشروع محفوظ في حسابك…");
       const restored=await pullProject(remote,null,supabase,specialtySlugs,userId);
