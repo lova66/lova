@@ -93,13 +93,9 @@ async function renderProjects({refresh=true}={}){
   const description=document.createElement("p");description.textContent=project.description||"لا يوجد وصف إضافي.";
   const actions=document.createElement("div");actions.className="project-card-actions";
   const open=document.createElement("a");open.className="button button-primary";open.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(project.specialtySlug||"architecture");open.textContent="فتح مساحة العمل";
-  const remove=document.createElement("button");remove.className="button button-outline";remove.type="button";remove.textContent="حذف المشروع وملفه السحابي";
-  remove.addEventListener("click",async()=>{
-   const prompt="سيُحذف ملف المشروع من التخزين السحابي ثم سجله السحابي. لا يمكن التراجع. هل تتابع؟";
-   if(!confirm(prompt))return;remove.disabled=true;
-   try{await deleteCloudProject(project.id);await renderProjects()}
-   catch(error){remove.disabled=false;alert("تعذر حذف المشروع: "+error.message)}
-  });
+  const remove=document.createElement("button");remove.className="button button-outline";remove.type="button";
+  remove.textContent="الحذف السحابي غير متاح حالياً";remove.disabled=true;
+  remove.title="سيُفعّل الحذف بعد إضافة إجراء آمن يحدّث الملف وحصة التخزين وسجل المشروع معاً.";
   const exportButton=document.createElement("button");exportButton.className="button button-outline";exportButton.type="button";exportButton.textContent="تصدير نسخة";exportButton.addEventListener("click",()=>downloadJson(backupFileName(project.name)+"-lova.json",createLocalBackup([project])));
   actions.append(open,exportButton,remove);card.append(top,title,description,actions);target.appendChild(card);
  });
