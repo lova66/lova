@@ -6,12 +6,20 @@ const media = await readFile(new URL("../media-client.mjs", import.meta.url), "u
 const projects = await readFile(new URL("../cloud-projects.mjs", import.meta.url), "utf8");
 const sync = await readFile(new URL("../cloud-sync.mjs", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
+const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
 
 test("large workspace assets use the private LOVA Supabase bucket and quota lifecycle", () => {
   assert.match(sync, /begin_lova_project_upload/);
   assert.match(sync, /supabase\.storage\.from\("lova-cloud"\)\.upload/);
   assert.match(sync, /complete_upload/);
   assert.match(sync, /cancel_lova_project_upload/);
+});
+
+test("project creation, opening, and workspace saves use the cloud project service", () => {
+  assert.match(create, /saveCloudProject\(project\)/);
+  assert.match(workspace, /getCloudProject/);
+  assert.match(workspace, /saveCloudProject/);
 });
 
 test("project saves require an authenticated owner and persist cloud state", () => {
