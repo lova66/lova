@@ -42,13 +42,13 @@ const FREE_PROJECT_LIMIT=2;
 const select=document.getElementById("projectSpecialty");
 const form=document.getElementById("projectForm");
 const message=document.getElementById("formMessage");
-let specialties=fallbackSpecialties;
+let specialties=[];
 
 async function loadSpecialties(){
   try{
     const rows=await listSpecializations();
     if(Array.isArray(rows)&&rows.length===24)specialties=rows;
-  }catch(error){message.textContent="تعذر الاتصال بكتالوج LOVA السحابي. تحقق من الإنترنت ثم أعد المحاولة.";select.disabled=true;throw error}
+  }catch(error){message.textContent="تعذر الاتصال بكتالوج LOVA السحابي. تحقق من الإنترنت ثم أعد المحاولة.";select.disabled=true;return false}
   select.replaceChildren();
   const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="اختر التخصص";select.appendChild(placeholder);
   const english=document.documentElement.lang==="en";
@@ -63,6 +63,7 @@ async function loadSpecialties(){
   const requestedName=params.get("specialtyName")||sessionStorage.getItem("lova.selectedSpecialty");
   const slug=requestedSlug||legacyAliases.get(requestedName)||"";
   if(specialties.some(item=>item.slug===slug))select.value=slug;
+  return true;
   sessionStorage.removeItem("lova.selectedSpecialtySlug");
   sessionStorage.removeItem("lova.selectedSpecialty");
 }
@@ -124,7 +125,7 @@ if(assistantMode){
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
-    await specialtiesReady;
+    if(!await specialtiesReady)throw new Error("تعذر تحميل التخصصات من الخادم. أعد تحميل الصفحة بعد التحقق من الاتصال.");
     const projects=await listCloudProjects();
     if(projects.length>=FREE_PROJECT_LIMIT){
       message.textContent="وصلت إلى حد المشروعين في الخطة المجانية على حسابك السحابي.";
@@ -136,7 +137,7 @@ form.addEventListener("submit",async event=>{
     if(!name||!specialty){message.textContent="أدخل اسم المشروع واختر تخصصه.";return}
     const now=new Date().toISOString();
     const project={
-      id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+      id:crypto.randomUUID(),
       name,specialty:specialty.name_ar,specialtySlug,
       description:document.getElementById("projectDescription").value.trim(),
       createdAt:now,updatedAt:now,notes:"",drawing:{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}
