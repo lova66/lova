@@ -41,7 +41,7 @@ test("large assets are externalized once and their private references are restor
 test("cloud asset references are restricted to the authenticated user's storage prefix", () => {
   assert.match(sync, /assertAssetOwner/);
   assert.match(sync, /context\.userId/);
-  assert.match(sync, /value\.key\.includes\("\.\."\)/);
+  assert.match(sync, /marker\\.key\\.includes("\.\."\)/);
   assert.match(sync, /supabase\.auth\.getSession\(\)/);
   assert.match(projects, /userId: session\.user\.id/);
 });
