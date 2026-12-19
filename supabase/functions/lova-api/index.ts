@@ -532,8 +532,8 @@ async function signedS3Request(provider: "tigris" | "yeap", method: "PUT" | "GET
   return await fetch(url, { method, headers, body: method === "PUT" ? payload : undefined, signal: AbortSignal.timeout(15000) });
 }
 async function smokeTestS3(provider: "tigris" | "yeap", userId: string) {
-  if (provider === "yeap" && Deno.env.get("YEAP_SMOKE_TEST_ENABLED") !== "true")
-    throw new Error("provider_test_requires_explicit_enable");
+  const enabled = provider === "yeap" ? Deno.env.get("YEAP_SMOKE_TEST_ENABLED") : Deno.env.get("TIGRIS_SMOKE_TEST_ENABLED");
+  if (enabled !== "true") throw new Error("provider_test_requires_explicit_enable");
   const body = new TextEncoder().encode("LOVA provider verification " + crypto.randomUUID());
   const key = "lova-smoke/" + userId + "/" + crypto.randomUUID() + ".txt";
   let uploaded = false;
@@ -556,6 +556,7 @@ async function smokeTestS3(provider: "tigris" | "yeap", userId: string) {
   }
 }
 async function smokeTestImageKit(userId: string) {
+  if (Deno.env.get("IMAGEKIT_SMOKE_TEST_ENABLED") !== "true") throw new Error("provider_test_requires_explicit_enable");
   const privateKey = Deno.env.get("IMAGEKIT_PRIVATE_KEY") ?? "";
   const endpoint = Deno.env.get("IMAGEKIT_URL_ENDPOINT") ?? "";
   if (!privateKey || !Deno.env.get("IMAGEKIT_PUBLIC_KEY") || !endpoint) throw new Error("provider_not_configured");
