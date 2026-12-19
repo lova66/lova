@@ -4,6 +4,11 @@
   --lova-orange:#df8740;--lova-orange-deep:#c96e2e;--lova-beige:#e9dfcd;
   --lova-paper:#faf8f2;--lova-surface:#fffefa;--lova-ink:#283027;--lova-muted:#74796d;
   --lova-line:#e4ddcf;--lova-shadow:0 16px 44px rgba(48,58,37,.09);
+  --hy-olive:var(--lova-olive);--hy-olive-2:var(--lova-olive);--hy-olive-pale:var(--lova-olive-soft);
+  --hy-beige:var(--lova-beige);--hy-paper:var(--lova-paper);--hy-orange:var(--lova-orange);
+  --hy-ink:var(--lova-ink);--hy-muted:var(--lova-muted);--hy-line:var(--lova-line);
+  --admin-olive:var(--lova-olive);--admin-deep:var(--lova-olive-deep);--admin-orange:var(--lova-orange);
+  --admin-beige:var(--lova-beige);--admin-line:var(--lova-line);--admin-ink:var(--lova-ink);
   --olive:var(--lova-olive);--olive-dark:var(--lova-olive-deep);--olive-soft:var(--lova-olive-soft);
   --orange:var(--lova-orange);--beige:var(--lova-beige);--paper:var(--lova-paper);--ink:var(--lova-ink);--muted:var(--lova-muted);--line:var(--lova-line);--panel:var(--lova-surface);
   color-scheme:light;
@@ -145,6 +150,11 @@ html[data-lova-theme="dark"]{
  --lova-orange:#f0a064;--lova-orange-deep:#e58b48;--lova-beige:#34382e;
  --lova-paper:#171b16;--lova-surface:#222820;--lova-ink:#edf0e7;--lova-muted:#a8af9e;
  --lova-line:#3b4435;--lova-shadow:0 18px 48px rgba(0,0,0,.26);
+ --hy-olive:var(--lova-olive);--hy-olive-2:var(--lova-olive);--hy-olive-pale:var(--lova-olive-soft);
+ --hy-beige:var(--lova-beige);--hy-paper:var(--lova-paper);--hy-orange:var(--lova-orange);
+ --hy-ink:var(--lova-ink);--hy-muted:var(--lova-muted);--hy-line:var(--lova-line);
+ --admin-olive:var(--lova-olive);--admin-deep:var(--lova-olive-deep);--admin-orange:var(--lova-orange);
+ --admin-beige:var(--lova-beige);--admin-line:var(--lova-line);--admin-ink:var(--lova-ink);
  --olive:var(--lova-olive);--olive-dark:var(--lova-olive-deep);--olive-soft:var(--lova-olive-soft);
  --orange:var(--lova-orange);--beige:var(--lova-beige);--paper:var(--lova-paper);--ink:var(--lova-ink);--muted:var(--lova-muted);--line:var(--lova-line);--panel:var(--lova-surface);
 }
