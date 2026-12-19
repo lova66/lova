@@ -158,37 +158,59 @@ test("downloads a cloud-only project onto the device",async()=>{
 
 
 
-test("lists only the requested project's private version history",async()=>{
+test("lists private project versions only after verifying the signed-in owner",async()=>{
   const version={id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",project_id:projectId,version_no:3,project_name:"مشروع",source_updated_at:"2026-01-03T00:00:00.000Z",created_at:"2026-01-03T00:00:00.000Z"};
-  let filters=[];
-  const supabase={from(table){
+  const projectFilters=[],versionFilters=[];
+  const supabase={auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},from(table){
+    const q={select(){return this},eq(k,v){(table==="lova_projects"?projectFilters:versionFilters).push([k,v]);return this}};
+    if(table==="lova_projects")return{...q,maybeSingle:async()=>({data:{id:projectId},error:null})};
     assert.equal(table,"lova_project_versions");
-    const q={select(){return this},eq(k,v){filters.push([k,v]);return this},order(){return this},limit:async n=>({data:[version].slice(0,n),error:null})};
-    return q;
+    return{...q,order(){return this},limit:async n=>({data:[version].slice(0,n),error:null})};
   }};
   const rows=await listProjectVersions({supabase,remoteId:projectId,limit:20});
   assert.equal(rows.length,1);
-  assert.deepEqual(filters,[["project_id",projectId]]);
+  assert.deepEqual(projectFilters,[["id",projectId],["user_id",uid]]);
+  assert.deepEqual(versionFilters,[["project_id",projectId]]);
 });
 
-test("restores a private project version and refreshes sync watermarks",async()=>{
+test("refuses version history when the project is not owned by the signed-in user",async()=>{
+  const supabase={auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},from(table){
+    assert.equal(table,"lova_projects");
+    return{select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null})};
+  }};
+  await assert.rejects(()=>listProjectVersions({supabase,remoteId:projectId}),/لا تملك صلاحية/);
+});
+
+test("restores a private project version only after verifying ownership and refreshes sync watermarks",async()=>{
   const versionId="cccccccc-cccc-4ccc-8ccc-cccccccccccc";
   const version={id:versionId,project_id:projectId,project_name:"نسخة سابقة",workspace_state:{version:2,project:{id:"local-1",name:"نسخة سابقة",specialty:"الهندسة المعمارية",specialtySlug:"architecture",description:"وصف محفوظ",updatedAt:"2026-01-01T00:00:00.000Z"}}};
-  let remoteUpdate=null;
+  let remoteUpdate=null,versionRead=false;
   const supabase={auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},from(table){
-    if(table==="lova_project_versions")return{select(){return this},eq(){return this},single:async()=>({data:version,error:null})};
+    if(table==="lova_project_versions")return{select(){return this},eq(){return this},single:async()=>{versionRead=true;return{data:version,error:null}}};
     assert.equal(table,"lova_projects");
-    return{update(payload){remoteUpdate=payload;return this},eq(key,value){if(key==="id")assert.equal(value,projectId);else if(key==="user_id")assert.equal(value,uid);else assert.fail("Unexpected restore filter: "+key);return this},select(){return this},single:async()=>({data:{updated_at:"2026-01-05T00:00:00.000Z"},error:null})};
+    return{select(){return this},maybeSingle:async()=>({data:{id:projectId},error:null}),update(payload){remoteUpdate=payload;return this},eq(key,value){if(key==="id")assert.equal(value,projectId);else if(key==="user_id")assert.equal(value,uid);else assert.fail("Unexpected project filter: "+key);return this},single:async()=>({data:{updated_at:"2026-01-05T00:00:00.000Z"},error:null})};
   }};
   const saved=[];
   const storage={async getProjects(){return[{id:"local-1",remoteId:projectId,name:"الحالي",createdAt:"2026-01-01T00:00:00.000Z"}]},async saveProject(project){saved.push(project)}};
   const restored=await restoreProjectVersion({supabase,storage,remoteId:projectId,localId:"local-1",versionId});
+  assert.equal(versionRead,true);
   assert.equal(remoteUpdate.name,"نسخة سابقة");
   assert.equal(restored.name,"نسخة سابقة");
   assert.equal(restored.description,"وصف محفوظ");
   assert.equal(restored.remoteSyncedAt,"2026-01-05T00:00:00.000Z");
   assert.equal(restored.remoteSyncedLocalUpdatedAt,restored.updatedAt);
   assert.equal(saved.length,1);
+});
+
+test("does not read or restore a version when the project belongs to another account",async()=>{
+  let versionRead=false;
+  const supabase={auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},from(table){
+    assert.equal(table,"lova_projects");
+    return{select(){return this},eq(){return this},maybeSingle:async()=>({data:null,error:null})};
+  }};
+  const storage={async getProjects(){return[{id:"local-1",remoteId:projectId}]},async saveProject(){assert.fail("must not save")}};
+  await assert.rejects(()=>restoreProjectVersion({supabase,storage,remoteId:projectId,localId:"local-1",versionId:"cccccccc-cccc-4ccc-8ccc-cccccccccccc"}),/لا تملك صلاحية/);
+  assert.equal(versionRead,false);
 });
 
 test("does not upload a new cloud project after the account plan limit is reached",async()=>{
