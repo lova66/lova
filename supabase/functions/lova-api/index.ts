@@ -307,7 +307,7 @@ async function storageProviderReport(req: Request, origin: string) {
   }));
   return respond({
     generated_at: new Date().toISOString(),
-    policy: "New workspace project files use the private Supabase lova-cloud bucket with quota reservation and completion checks. Existing ImageKit references remain readable for legacy projects.",
+    policy: "Project state is stored in Supabase Postgres; large assets are externalized to the private lova-cloud bucket with quota reservation and completion checks. Existing ImageKit references remain readable for legacy projects.",
     providers: checks,
     note: "A provider is not reported as working until a real authenticated write/read/delete test succeeds."
   }, 200, origin);
