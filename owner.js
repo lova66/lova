@@ -29,16 +29,87 @@ async function requireOwnerAccess(){
   return true;
 }
 function renderBuckets(rows){
-  const host=$("bucketRows");host.replaceChildren();
-  if(!Array.isArray(rows)||!rows.length){host.innerHTML='<div class="owner-empty">لم تُرجع قاعدة البيانات حاويات تخزين.</div>';return;}
+  const host=$("ownerStorageBuckets");if(!host)return;host.replaceChildren();
+  if(!Array.isArray(rows)||!rows.length){host.innerHTML='<div class="owner-empty">لا توجد حاويات ظاهرة في قياس Storage.</div>';return;}
   rows.forEach(bucket=>{
     const row=document.createElement("div");row.className="owner-bucket";
-    const name=document.createElement("div");name.textContent=bucket.bucket_name||bucket.bucket_id;
+    const name=document.createElement("div");name.textContent=bucket.bucket_name||bucket.bucket_id||"حاوية";
     const details=document.createElement("small");details.textContent=(bucket.is_public?"عام":"خاص")+" • "+fmt(bucket.object_count)+" ملف";name.append(details);
     const size=document.createElement("strong");size.textContent=bytes(bucket.bytes);
-    const pct=document.createElement("span");pct.className="owner-chip";pct.textContent="من قياس الملفات";
+    const pct=document.createElement("span");pct.className="owner-chip";pct.textContent="حجم فعلي";
     row.append(name,size,pct);host.append(row);
   });
+}
+function renderStorageLedger(data){
+  $("ownerStorageUsed").textContent=bytes(data.storage_used_bytes);
+  $("ownerStorageReserved").textContent=bytes(data.storage_reserved_bytes);
+  $("ownerStorageAvailable").textContent=bytes(data.storage_available_bytes);
+  $("ownerStorageActual").textContent=bytes(data.provider_storage_bytes);
+  $("ownerStorageObjectCount").textContent=fmt(data.provider_storage_object_count)+" ملف داخل Storage";
+  const capacity=Number(data.storage_capacity_bytes||0),used=Number(data.storage_used_bytes||0),reserved=Number(data.storage_reserved_bytes||0);
+  const percent=capacity>0?Math.min(100,((used+reserved)/capacity)*100):0;
+  $("ownerStorageCapacity").textContent=capacity>0?"السعة المعتمدة: "+bytes(capacity):"السعة غير متاحة";
+  $("ownerStorageMeter").style.width=percent.toFixed(1)+"%";
+  $("ownerStorageUsageLabel").textContent="المستخدم والحجوزات: "+bytes(used+reserved)+" من "+bytes(capacity);
+  $("ownerStoragePercent").textContent=capacity>0?percent.toFixed(1)+"%":"غير متاح";
+  $("ownerStorageLedgerNote").textContent="المستخدم: "+bytes(used)+" • المحجوز: "+bytes(reserved)+" • المحجوز للنسخ الاحتياطية: "+bytes(data.storage_backup_reserved_bytes)+". الحجم الفعلي في الحاويات يُعرض منفصلاً ولا يُضاف إلى سجل الحصة.";
+  renderBuckets(data.provider_storage_by_bucket);
+  $("ownerStaleUploads").textContent=fmt(data.stale_upload_sessions)+" جلسة رفع منتهية ما زالت مفتوحة، بإجمالي حجز "+bytes(data.stale_reserved_bytes)+". لم يتم إلغاء الحجوزات أو حذف الملفات تلقائياً.";
+}
+function providerStatusText(provider){
+  if(provider.id==="supabase")return "المخزن الأساسي؛ قياسات الحاويات متاحة، واختبار دورة رفع/قراءة مستقل غير مؤكد.";
+  if(provider.id==="box"||provider.id==="dropbox")return provider.connected?"تم العثور على رمز OAuth محفوظ؛ اختبار الملفات ليس دليلاً على نقل مشاريع LOVA.":provider.configured?"بيانات OAuth مهيأة؛ يحتاج حساب المالك إلى إكمال الربط.":"لم تكتمل بيانات تطبيق OAuth على الخادم.";
+  if(!provider.configured)return "غير مهيأ على الخادم؛ لم يتم تأكيد اتصال حي.";
+  return "الإعدادات موجودة؛ لم يتم تأكيد اختبار رفع وقراءة حي.";
+}
+function renderStorageProviders(providers){
+  const host=$("ownerStorageProviders");if(!host)return;host.replaceChildren();
+  const items=Array.isArray(providers)?providers:[];
+  if(!items.length){host.innerHTML='<div class="owner-empty">لم تصل بيانات مزودي التخزين.</div>';return;}
+  let connected=0,configured=0;
+  items.forEach(provider=>{
+    if(provider.connected)connected++;if(provider.configured)configured++;
+    const card=document.createElement("article");card.className="monitor-check";
+    const title=document.createElement("strong");title.textContent=provider.label||provider.id;
+    const detail=document.createElement("small");detail.textContent=providerStatusText(provider);
+    const state=document.createElement("span");state.className="monitor-state "+(provider.connected?"ok":provider.configured?"wait":"fail");
+    state.textContent=provider.connected?"OAuth مرتبط":provider.configured?"مهيأ، غير مختبر":"غير مهيأ";
+    card.append(title,detail,state);
+    if(provider.id==="box"||provider.id==="dropbox"){
+      const actions=document.createElement("div");actions.className="owner-actions";actions.style.marginTop="10px";
+      if(provider.connected){const link=document.createElement("a");link.className="owner-btn";link.href="./account.html";link.textContent="إدارة الملفات";actions.append(link);}
+      else if(provider.configured){const button=document.createElement("button");button.type="button";button.className="owner-btn primary";button.textContent="ربط "+(provider.label||provider.id);button.addEventListener("click",()=>connectOwnerStorage(provider.id,button));actions.append(button);}
+      else{const button=document.createElement("button");button.type="button";button.className="owner-btn";button.disabled=true;button.textContent="إعداد OAuth مطلوب";actions.append(button);}
+      card.append(actions);
+    }
+    host.append(card);
+  });
+  $("ownerProviderStatus").textContent=fmt(connected)+" مرتبط • "+fmt(configured)+" مهيأ";
+}
+async function connectOwnerStorage(provider,button){
+  button.disabled=true;const original=button.textContent;button.textContent="جارٍ بدء الربط…";
+  try{
+    const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+    if(!session)throw new Error("انتهت الجلسة؛ سجّل الدخول مجدداً.");
+    const response=await fetch(API+"/api/v1/storage/"+provider+"/connect",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.authorization_url)throw new Error(data.error||"تعذر بدء OAuth لهذا المزود.");
+    location.assign(data.authorization_url);
+  }catch(error){setStatus("تعذر ربط "+provider+": "+(error.message||"خطأ"),true);button.disabled=false;button.textContent=original;}
+}
+async function loadStorageProviders(session){
+  const host=$("ownerStorageProviders");if(!host)return;
+  host.innerHTML='<div class="owner-empty">جارٍ قراءة حالة المزودين من خادم LOVA…</div>';
+  try{
+    if(!session?.access_token)throw new Error("لا توجد جلسة دخول صالحة.");
+    const response=await fetch(API+"/api/v1/storage/status",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"تعذر قراءة حالة التخزين.");
+    renderStorageProviders(data.providers);
+  }catch(error){
+    host.replaceChildren();const note=document.createElement("div");note.className="owner-empty";note.textContent="تعذر تحميل حالة المزودين: "+(error.message||"خطأ اتصال");host.append(note);
+    $("ownerProviderStatus").textContent="تعذر التحقق";
+  }
 }
 function renderDashboard(data){
   lastDashboard=data;
@@ -55,6 +126,7 @@ function renderDashboard(data){
   $("ownerVerified").textContent="● تم التحقق من المالك";
   const plans=$("plans");plans.replaceChildren();
   for(const [name,count] of Object.entries(data.accounts_by_plan||{})){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
+  renderStorageLedger(data);
 }
 async function loadUsers(){
   const body=$("userRows");body.innerHTML='<tr><td colspan="5" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
@@ -145,11 +217,12 @@ async function loadDashboard(){
     if(!response.ok)throw new Error(data.error||"تعذر تحميل مؤشرات المنصة.");
     renderDashboard(data);$("dashboard").hidden=false;setView("overview");
     setStatus("تم التحقق من صلاحية المالك. بيانات المنصة محمّلة.");
-    await loadUsers();
+    await Promise.all([loadUsers(),loadStorageProviders(session)]);
   }catch(error){setStatus("تعذر تحميل لوحة المالك: "+(error.message||"خطأ اتصال"),true);}
   finally{$("refresh").disabled=false;}
 }
 $("refresh").addEventListener("click",loadDashboard);
+$("refreshCloudStorage")?.addEventListener("click",async()=>{const button=$("refreshCloudStorage");button.disabled=true;try{await loadDashboard();}finally{button.disabled=false;}});
 $("runMonitoring")?.addEventListener("click",runPlatformMonitoring);
 $("userSearch").addEventListener("input",renderUsers);
 $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)setStatus("تعذر تسجيل الخروج: "+error.message,true);else location.href="./account.html";});
