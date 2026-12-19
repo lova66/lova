@@ -505,13 +505,18 @@ async function finishStorageOAuth(provider: "box" | "dropbox", req: Request) {
 function hex(bytes: Uint8Array) {
   return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
 async function digestHex(value: Uint8Array | string) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
-  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", toArrayBuffer(bytes))));
 }
 async function hmac(key: Uint8Array, value: string) {
-  const imported = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return new Uint8Array(await crypto.subtle.sign("HMAC", imported, new TextEncoder().encode(value)));
+  const imported = await crypto.subtle.importKey("raw", toArrayBuffer(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", imported, toArrayBuffer(new TextEncoder().encode(value))));
 }
 async function s3SigningKey(secret: string, date: string, region: string) {
   const kDate = await hmac(new TextEncoder().encode("AWS4" + secret), date);
@@ -560,7 +565,7 @@ async function signedS3Request(provider: "tigris" | "yeap", method: "PUT" | "GET
     Authorization: authorization
   });
   if (method === "PUT") headers.set("Content-Type", "text/plain; charset=utf-8");
-  return await fetch(url, { method, headers, body: method === "PUT" ? payload : undefined, signal: AbortSignal.timeout(15000) });
+  return await fetch(url, { method, headers, body: method === "PUT" ? toArrayBuffer(payload) : undefined, signal: AbortSignal.timeout(15000) });
 }
 async function smokeTestS3(provider: "tigris" | "yeap", userId: string) {
   const enabled = provider === "yeap" ? Deno.env.get("YEAP_SMOKE_TEST_ENABLED") : Deno.env.get("TIGRIS_SMOKE_TEST_ENABLED");
