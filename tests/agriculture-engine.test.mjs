@@ -40,6 +40,6 @@ test("irrigation schedule handles a partial final day and rejects invalid capaci
  const r=calculateIrrigationSchedule({grossVolumeM3:1001,flowRateM3PerHour:25,availableHoursPerDay:8});
  assert.equal(r.operatingDays,6);
  assert.ok(Math.abs(r.lastDayRuntimeHours-0.04)<1e-9);
- assert.throws(()=>calculateIrrigationSchedule({grossVolumeM3:100,flowRateM3PerHour:0,availableHoursPerDay:8}),/flowRate/);
+ assert.throws(()=>calculateIrrigationSchedule({grossVolumeM3:100,flowRateM3PerHour:0,availableHoursPerDay:8}),/flow rate/i);
  assert.throws(()=>calculateIrrigationSchedule({grossVolumeM3:100,flowRateM3PerHour:10,availableHoursPerDay:25}),/24/);
 });
