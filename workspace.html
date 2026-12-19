@@ -24,8 +24,8 @@
 <div class="lova-program-view-switch"><button id="specialtyViewOne" type="button" class="active" aria-pressed="true">تخصص واحد</button><button id="specialtyViewAll" type="button" aria-pressed="false">كل التخصصات</button></div>
 <span id="specialtyToolsCount" aria-live="polite"></span>
 </div></div>
-<p id="specialtyToolsStatus" class="lova-programs-status" role="status">جارٍ تجهيز كتالوج البرامج المدمجة…</p>
-<div id="specialtyToolsGrid" class="specialty-tools-grid"></div>
+<button id="loadSpecialtyPrograms" class="lova-load-programs" type="button">تحميل برامج التخصصات وفتح المحررات</button><p id="specialtyToolsStatus" class="lova-programs-status" role="status">حمّل البرامج عند الحاجة لتجنب تحميل جميع محركات التخصصات عند فتح مساحة العمل.</p>
+<div id="specialtyToolsGrid" class="specialty-tools-grid" hidden></div>
 <div id="integratedEditorStage" class="integrated-editor-stage" hidden></div>
 </section>
 <main class="layout app-editor-layout">
@@ -52,6 +52,6 @@
 <div class="notice">تختلف الأدوات والأنماط حسب البرنامج. لا تُعرض أداة على أنها محرك متقدم ما لم يكن محركها موصولاً ومختبراً.</div>
 </aside></main>
 <input id="fileInput" type="file" accept=".svg,image/svg+xml" hidden>
-<script src="./storage.js"></script><script type="module" src="./owner-preview-guard.js"></script><script type="module" src="./workspace.js"></script><script type="module" src="./workspace-assistant.mjs"></script><script type="module" src="./specialty-tools.js"></script><script type="module" src="./workspace-layout.mjs"></script>
+<script src="./storage.js"></script><script type="module" src="./owner-preview-guard.js"></script><script type="module" src="./workspace.js"></script><script type="module" src="./workspace-assistant.mjs"></script><script type="module" src="./workspace-program-loader.mjs"></script><script type="module" src="./workspace-layout.mjs"></script>
 <script src="./preferences.js"></script>
 </body></html>
