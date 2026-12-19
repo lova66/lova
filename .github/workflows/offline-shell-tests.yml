@@ -10,6 +10,13 @@ on:
       - "storage.js"
       - "app.js"
       - "create.js"
+      - "embedded-assistant.mjs"
+      - "embedded-assistant.css"
+      - "workspace-assistant.mjs"
+      - "workspace.html"
+      - "workspace.js"
+      - "workspace-studio.css"
+      - "tests/embedded-assistant.test.mjs"
       - "catalog-service.mjs"
       - "offline-catalog.mjs"
       - "backup-utils.mjs"
@@ -54,8 +61,10 @@ jobs:
           node --check pwa.js
           node --check app.js
           node --check create.js
+          node --input-type=module --check < embedded-assistant.mjs
+          node --input-type=module --check < workspace-assistant.mjs
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
           node --input-type=module --check < backup-utils.mjs
       - name: Test offline fallback and local-first shell
-        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs
+        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs
