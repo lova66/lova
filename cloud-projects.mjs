@@ -16,14 +16,14 @@ function messageFor(error) {
   if (/project limit|quota|limit reached/i.test(text))
     return "وصلت إلى حد المشاريع المسموح به في خطتك.";
   if (/network|fetch|timeout|load failed/i.test(text))
-    return "تعذر الاتصال بالسحابة. بقيت النسخة المحلية محفوظة.";
+    return "تعذر الاتصال بالسحابة؛ لم يتم تأكيد الحفظ. أعد المحاولة بعد عودة الاتصال.";
   return "تعذر تنفيذ الحفظ السحابي: " + text.slice(0, 180);
 }
 
 async function currentSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
-  if (!data?.session?.user?.id) throw new Error("سجّل الدخول أولاً لحفظ المشروع سحابياً.");
+  if (!data?.session?.user?.id) throw new Error("سجّل الدخول أولاً؛ لا يمكن حفظ المشاريع دون حساب واتصال سحابي.");
   return data.session;
 }
 
