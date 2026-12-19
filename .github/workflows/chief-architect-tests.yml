@@ -30,6 +30,7 @@ on:
       - 'embedded-assistant.css'
       - 'tests/embedded-assistant.test.mjs'
       - 'workspace-assistant.mjs'
+      - 'workspace-program-loader.mjs'
       - 'workspace.html'
       - 'workspace.js'
       - 'workspace-studio.css'
