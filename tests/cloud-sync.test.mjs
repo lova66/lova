@@ -212,3 +212,15 @@ test("allows existing cloud projects to update when the plan limit is reached",a
   assert.equal(calls.inserts,0);
   assert.equal(calls.updates,1);
 });
+
+test("respects the configured project limit when downloading cloud-only projects",async()=>{
+  const secondId="eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  const makeRemote=(id,name)=>({id,specialization_slug:"architecture",name,description:"وصف",status:"active",created_at:"2026-01-01T00:00:00.000Z",updated_at:"2026-01-02T00:00:00.000Z",workspace_state:{version:2,project:{id,name,specialty:"الهندسة المعمارية",description:"وصف",updatedAt:"2026-01-02T00:00:00.000Z"}}});
+  const {supabase}=mockSupabase([makeRemote(projectId,"الأول"),makeRemote(secondId,"الثاني")]);
+  const storage=mockStorage([]);
+  const result=await syncProjectsBidirectional({supabase,storage,userId:uid,specialtySlugs,maxProjects:1,onProgress:()=>{}});
+  assert.equal(result.downloaded,1);
+  assert.equal(result.skipped,1);
+  assert.equal(storage.snapshot().length,1);
+  assert.equal(storage.snapshot()[0].name,"الأول");
+});
