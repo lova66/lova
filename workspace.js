@@ -163,7 +163,7 @@ $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({
     $("projectName").value=found.name||"";
     $("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);
     if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}
-    const data=found.drawing||JSON.parse(localStorage.getItem("lova.workspace."+projectId)||"null");
+    const data=found.drawing||null;
     if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من السحابة"}
    }
   }
