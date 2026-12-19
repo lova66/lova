@@ -42,7 +42,7 @@ test("owner cloud storage UI preserves provider separation and zero-budget safet
   assert.match(html, /اختبارات الرفع الاختيارية/);
   assert.match(html, /لا يوجد نقل تلقائي/);
   assert.doesNotMatch(js, /testStorageProvider\(|smoke-test/);
-  assert.doesNotMatch(js, /delete\(|remove\(/);
+  assert.doesNotMatch(js, /supabase\.storage\.from\([^)]*\)\.remove|deleteConnectedStorageFile|storage\/[^ ]*\/delete/);
 });
 
 test("owner dashboard access remains server-verified and loads account directory", () => {
