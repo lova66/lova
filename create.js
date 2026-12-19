@@ -1,4 +1,5 @@
 import { listSpecializations } from "./catalog-service.mjs";
+import { listCloudProjects, saveCloudProject } from "./cloud-projects.mjs";
 
 const fallbackSpecialties=[
  {slug:"architecture",name_ar:"العمارة والتصميم المعماري",name_en:"Architecture"},
@@ -47,7 +48,7 @@ async function loadSpecialties(){
   try{
     const rows=await listSpecializations();
     if(Array.isArray(rows)&&rows.length===24)specialties=rows;
-  }catch(error){console.warn("LOVA specialty catalog fallback:",error)}
+  }catch(error){message.textContent="تعذر الاتصال بكتالوج LOVA السحابي. تحقق من الإنترنت ثم أعد المحاولة.";select.disabled=true;throw error}
   select.replaceChildren();
   const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="اختر التخصص";select.appendChild(placeholder);
   const english=document.documentElement.lang==="en";
@@ -109,25 +110,24 @@ if(assistantMode){
 }
 
 (async()=>{
+  const countNotice=document.createElement("p");
+  countNotice.className="prototype-note";
+  form.insertBefore(countNotice,form.querySelector(".button"));
   try{
-    await LOVAStorage.init();
-    const savedDraft=await LOVAStorage.getMeta("ideaDraft");
-    if(savedDraft?.description)document.getElementById("projectDescription").value=savedDraft.description;
-    const countNotice=document.createElement("p");
-    countNotice.className="prototype-note";
-    countNotice.textContent="الخطة المجانية: "+(await LOVAStorage.getProjects()).length+" من "+FREE_PROJECT_LIMIT+" مشروعين مستخدمين على هذا الجهاز.";
-    form.insertBefore(countNotice,form.querySelector(".button"));
-  }catch(error){message.textContent="تعذر تهيئة التخزين المحلي؛ لا تتابع قبل تصدير نسخك الاحتياطية."}
+    const projects=await listCloudProjects();
+    countNotice.textContent="الخطة المجانية: "+projects.length+" من "+FREE_PROJECT_LIMIT+" مشروعين محفوظين سحابياً.";
+  }catch(error){
+    countNotice.textContent="يلزم تسجيل الدخول والاتصال بالسحابة لإنشاء مشروع وحفظه.";
+  }
 })();
 
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
     await specialtiesReady;
-    await LOVAStorage.init();
-    const projects=await LOVAStorage.getProjects();
+    const projects=await listCloudProjects();
     if(projects.length>=FREE_PROJECT_LIMIT){
-      message.textContent="وصلت إلى حد المشروعين في الخطة المجانية على هذا الجهاز. صدّر نسخة JSON واحتفظ بها قبل حذف مشروع محلي.";
+      message.textContent="وصلت إلى حد المشروعين في الخطة المجانية على حسابك السحابي.";
       message.style.color="#b65d36";return;
     }
     const name=document.getElementById("projectName").value.trim();
@@ -139,10 +139,9 @@ form.addEventListener("submit",async event=>{
       id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
       name,specialty:specialty.name_ar,specialtySlug,
       description:document.getElementById("projectDescription").value.trim(),
-      createdAt:now,updatedAt:now,notes:"",drawing:null
+      createdAt:now,updatedAt:now,notes:"",drawing:{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}
     };
-    await LOVAStorage.saveProject(project);
-    await LOVAStorage.saveMeta("ideaDraft",null);
+    await saveCloudProject(project);
     location.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(specialtySlug);
   }catch(error){
     message.textContent=error.message||"تعذّر حفظ المشروع. صدّر أعمالك القديمة أو أفرغ مساحة ثم حاول مجدداً.";
