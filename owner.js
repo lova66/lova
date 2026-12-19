@@ -77,7 +77,7 @@ function renderStorageProviders(providers){
     card.append(title,detail,state);
     if(provider.id==="box"||provider.id==="dropbox"){
       const actions=document.createElement("div");actions.className="owner-actions";actions.style.marginTop="10px";
-      if(provider.connected){const link=document.createElement("a");link.className="owner-btn";link.href="./account.html";link.textContent="إدارة الملفات";actions.append(link);}
+      if(provider.connected){const link=document.createElement("a");link.className="owner-btn";link.href="./account.html#cloudStorage";link.textContent="إدارة الملفات";actions.append(link);}
       else if(provider.configured){const button=document.createElement("button");button.type="button";button.className="owner-btn primary";button.textContent="ربط "+(provider.label||provider.id);button.addEventListener("click",()=>connectOwnerStorage(provider.id,button));actions.append(button);}
       else{const button=document.createElement("button");button.type="button";button.className="owner-btn";button.disabled=true;button.textContent="إعداد OAuth مطلوب";actions.append(button);}
       card.append(actions);
