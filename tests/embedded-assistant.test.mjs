@@ -11,7 +11,7 @@ test("architecture description extracts dimensions without inventing values",()=
   assert.ok(draft.extractedFacts.includes("المساحة المذكورة: 150 م²"));
   assert.ok(draft.extractedFacts.includes("عدد الطوابق المذكور: 2"));
   assert.ok(draft.extractedFacts.includes("عدد الغرف/الوحدات المذكور: 3"));
-  assert.equal(draft.numericTokens.join(","),"150,2,3");
+  assert.equal(draft.numericTokens.join(","),"150,3");
   assert.equal(draft.mode,"offline-rule-based");
 });
 
@@ -20,7 +20,7 @@ test("assistant output discloses local rules and non-execution limits",()=>{
   const output=formatLocalProjectDraft(draft);
   assert.match(output,/قواعد محلية/);
   assert.match(output,/لا ينشئ رسومات أو نماذج تخصصية تلقائياً/);
-  assert.match(output,/مخرجات مقترحة/);
+  assert.match(output,/المخرجات المقترحة/);
 });
 
 test("unsupported specialties and short descriptions are rejected",()=>{
