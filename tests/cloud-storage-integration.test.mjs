@@ -8,6 +8,8 @@ const sync = await readFile(new URL("../cloud-sync.mjs", import.meta.url), "utf8
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+const workspaceHtml = await readFile(new URL("../workspace.html", import.meta.url), "utf8");
+const owner = await readFile(new URL("../owner.js", import.meta.url), "utf8");
 const api = await readFile(new URL("../supabase/functions/lova-api/index.ts", import.meta.url), "utf8");
 const account = await readFile(new URL("../account.js", import.meta.url), "utf8");
 const accountHtml = await readFile(new URL("../account.html", import.meta.url), "utf8");
@@ -147,4 +149,11 @@ test("account settings expose an embedded Box and Dropbox file browser without e
   assert.match(accountHtml, /id="storageFiles"/);
   assert.match(accountHtml, /id="loadStorageFiles"/);
   assert.match(accountHtml, /id="uploadStorageFile"/);
+});
+
+
+test("workspace and owner storage controls open the in-platform cloud storage center", () => {
+  assert.match(workspaceHtml, /id="openCloudStorage"[^>]+href="\.\/account\.html#cloudStorage"/);
+  assert.match(accountHtml, /id="cloudStorage"/);
+  assert.match(owner, /link\.href="\.\/account\.html#cloudStorage"/);
 });
