@@ -1,5 +1,3 @@
-import { createClient } from "./vendor/supabase.js";
-
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
 let clientPromise;
