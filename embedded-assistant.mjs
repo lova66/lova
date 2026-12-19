@@ -36,7 +36,7 @@ export function buildLocalProjectDraft({idea,specialtySlug,specialtyName=""}={})
   if(!profile) throw new Error("هذا التخصص غير موجود في محرك التخطيط المحلي حالياً.");
   const numbers=[...description.matchAll(/\d+(?:[.,]\d+)?/g)].map(match=>match[0].replace(",","."));
   const areaMatch=description.match(/(\d+(?:[.,]\d+)?)\s*(متر\s*مربع|م²|م2|m2|sqm)/i);
-  const floorMatch=description.match(/(\d+)\s*(?:طابق|طوابق|أدوار|دور)/);
+  const floorMatch=description.match(/(\d+)\s*(?:طابق|طوابق|أدوار|دور)/)||(/(?:طابقين|دورين)/.test(description)?[null,"2"]:null);
   const roomMatch=description.match(/(\d+)\s*(?:غرف|غرفة|مكاتب|صفوف)/);
   const extracted=[];
   if(areaMatch) extracted.push("المساحة المذكورة: "+areaMatch[1]+" م²");
