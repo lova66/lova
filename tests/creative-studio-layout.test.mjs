@@ -16,8 +16,8 @@ test("Creative Studio B loads its independent layout layer without replacing the
 
 test("dockable panels, split preview and resize controls are implemented",()=>{
  const js=read("workspace-layout.mjs"),css=read("workspace-studio.css");
- for(const token of ["studio-floating-panel","studio-dock-zones","pointermove","dragstart","studio-split-active","studioPersonalLayouts","studioSaveLayout","toolPrefs"]) assert.ok(js.includes(token),"missing "+token);
- for(const token of [".studio-floating-panel",".studio-resize-handle",".studio-split-preview","@media(max-width:820px)"]) assert.ok(css.includes(token),"missing "+token);
+ for(const token of ["studio-floating-panel","studio-dock-zones","pointermove","dragstart","studio-split-active","studioPersonalLayouts","studioSaveLayout","studioToggleLeft","studioToggleRight","toolPrefs","syncPreview"]) assert.ok(js.includes(token),"missing "+token);
+ for(const token of [".studio-floating-panel",".studio-resize-handle",".studio-split-preview","grid-template-areas:\"mobile\"","@media(max-width:820px)"]) assert.ok(css.includes(token),"missing "+token);
 });
 
 test("workspace layout preferences are separate from project storage",()=>{
