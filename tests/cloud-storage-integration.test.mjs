@@ -8,6 +8,7 @@ const sync = await readFile(new URL("../cloud-sync.mjs", import.meta.url), "utf8
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+const api = await readFile(new URL("../supabase/functions/lova-api/index.ts", import.meta.url), "utf8");
 
 test("large workspace assets use the private LOVA Supabase bucket and quota lifecycle", () => {
   assert.match(sync, /begin_lova_project_upload/);
@@ -51,4 +52,15 @@ test("project library does not advertise cloud deletion before safe deletion is 
 test("cloud deletion remains fail-closed until quota-aware deletion is implemented", () => {
   assert.match(media, /export async function deleteMedia\(\)[\s\S]*throw new Error/);
   assert.match(projects, /const deleted = await deleteMedia\(file\)/);
+});
+
+
+test("ImageKit is reported as an optional media provider without claiming a live connection", () => {
+  assert.match(api, /id: "imagekit"/);
+  assert.match(api, /IMAGEKIT_PRIVATE_KEY/);
+  assert.match(api, /IMAGEKIT_PUBLIC_KEY/);
+  assert.match(api, /IMAGEKIT_URL_ENDPOINT/);
+  assert.match(api, /optional_media_optimization_and_delivery_only/);
+  assert.match(api, /credentials_present_upload_and_delivery_test_pending/);
+  assert.match(api, /tested: false/);
 });
