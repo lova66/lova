@@ -198,6 +198,14 @@
   }
   const observer=new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches?.(".tool")||node.querySelector?.(".tool"))&&node.dataset?.studioBound!=="1")))refreshTools()});if(tools)observer.observe(tools,{childList:true});
   if(specialty)specialty.addEventListener("change",()=>{saveCurrent();queueMicrotask(()=>{loadSpecialty();refreshPersonal();refreshTools()})});
+  document.querySelectorAll("[data-workspace-panel]").forEach(button=>button.addEventListener("click",()=>{
+    const panel=document.getElementById(button.dataset.workspacePanel);
+    if(panel?.classList.contains("studio-panel-collapsed")){
+      panel.classList.remove("studio-panel-collapsed");
+      if(panel===left)config.leftVisible=true;else config.rightVisible=true;
+      saveCurrent();
+    }
+  }));
   addPanelControls(left,"الأدوات");addPanelControls(right,"الخصائص");
   loadSpecialty();refreshPersonal();refreshTools();syncPreview();
   window.LOVAStudioLayout={save:saveCurrent,reset:()=>{applyConfig(defaultConfig());saveCurrent()},getConfig:()=>clone(config)};
