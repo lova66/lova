@@ -2329,35 +2329,8 @@ function showReferences(){
  const s=saved("references"),items=Array.isArray(s.items)?s.items:[],MAX=12,MAX_BYTES=4*1024*1024;
  header("مكتبة المراجع والملفات البصرية","ارفع صور الإلهام والمراجع إلى المشروع، أضف ملاحظات لكل صورة، ونزّلها عند الحاجة. التخزين محلي داخل المشروع.");
  const toolbar=node("div",{class:"integrated-editor-controls"}),upload=node("input",{type:"file",accept:"image/png,image/jpeg,image/webp,image/gif",multiple:"multiple","aria-label":"رفع صور مرجعية"}),hint=node("span",{},"حتى 12 صورة، بحد أقصى 4 ميغابايت للصورة.");
- const aiPrompt=node("input",{type:"text",maxlength:"1200",placeholder:"اكتب وصف الصورة لتوليد مسودة مجانية"});
- const aiButton=btn("توليد صورة بالذكاء الاصطناعي",generateAIImage),aiStatus=node("span",{class:"integrated-data-summary","aria-live":"polite"},"AI Horde مجاني عبر متطوعين؛ المفتاح المجهول مشترك وأولوية الانتظار منخفضة.");
- toolbar.append(upload,hint,aiPrompt,aiButton);stage.append(toolbar,aiStatus);
- async function generateAIImage(){
-  const prompt=aiPrompt.value.trim();if(!prompt){aiStatus.textContent="اكتب وصف الصورة أولاً.";aiPrompt.focus();return}
-  if(items.length>=MAX){aiStatus.textContent="وصلت إلى الحد الأقصى للمراجع ("+MAX+"). احذف مرجعاً أولاً.";return}
-  aiButton.disabled=true;aiStatus.textContent="جارٍ إرسال الطلب إلى شبكة AI Horde المجانية…";
-  try{
-   const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"LOVA:1.0:contact"};
-   const submitted=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers,body:JSON.stringify({prompt,params:{width:512,height:512,steps:25,n:1,cfg_scale:7,denoising_strength:0.7},models:["stable_diffusion"],r2:true,nsfw:false,censor_nsfw:true})});
-   if(!submitted.ok)throw new Error("تعذر إرسال الطلب إلى AI Horde ("+submitted.status+").");
-   const job=await submitted.json();if(!job.id)throw new Error("لم يرجع مزود الصور رقم مهمة صالحاً.");
-   let result=null;
-   for(let attempt=0;attempt<120;attempt++){
-    await new Promise(resolve=>setTimeout(resolve,3000));
-    const check=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(job.id),{headers});
-    if(!check.ok)throw new Error("تعذر متابعة طلب الصورة ("+check.status+").");
-    const state=await check.json();aiStatus.textContent="الصورة في قائمة الانتظار؛ المتبقي تقريباً: "+(state.wait_time||0)+" ثانية.";
-    if(state.faulted)throw new Error("تعذر تنفيذ الطلب لدى العمال المتطوعين؛ جرّب وصفاً آخر لاحقاً.");
-    if(state.done){const response=await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(job.id),{headers});if(!response.ok)throw new Error("تعذر استلام نتيجة التوليد.");result=await response.json();break}
-   }
-   const imageUrl=result?.generations?.[0]?.img;if(!imageUrl)throw new Error("انتهت مهلة الانتظار أو لم تتوفر صورة.");
-   const imageResponse=await fetch(imageUrl);if(!imageResponse.ok)throw new Error("تعذر تنزيل الصورة الناتجة.");
-   const blob=await imageResponse.blob();if(blob.size>MAX_BYTES)throw new Error("الصورة الناتجة أكبر من 4 ميغابايت.");
-   const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
-   items.push({name:prompt.slice(0,70),notes:"صورة مولدة عبر AI Horde — "+new Date().toLocaleString(),data});render();aiStatus.textContent="اكتمل التوليد وحُفظت الصورة داخل مراجع هذا المشروع.";
-  }catch(error){aiStatus.textContent="لم يكتمل التوليد: "+(error.message||"خطأ غير معروف")+" الخدمة تعتمد على توفر متطوعين وقد تتأخر أو تتوقف."}
-  finally{aiButton.disabled=false}
- }
+ const localNotice=node("p",{class:"integrated-data-summary","aria-live":"polite"},"تعمل مكتبة المراجع محلياً: ارفع صورك وأضف ملاحظاتك. لا يوجد توليد صور خارجي أو اتصال بمساعد ذكاء اصطناعي.");
+ toolbar.append(upload,hint);stage.append(toolbar,localNotice);
  const grid=node("div",{class:"integrated-reference-grid"}),statusLine=node("p",{class:"integrated-data-summary"});stage.append(statusLine,grid);
  function render(){grid.replaceChildren();items.forEach((item,index)=>{const card=node("article",{class:"integrated-reference-card","data-reference-card":"1"}),img=node("img",{src:item.data,alt:item.name||"مرجع بصري"}),name=node("input",{type:"text","data-reference-name":"1",value:item.name||"",placeholder:"اسم المرجع"}),notes=node("textarea",{rows:"3","data-reference-notes":"1",placeholder:"ملاحظاتك على المرجع"});card.append(img,name,notes,btn("تنزيل الصورة",()=>{const a=node("a",{href:item.data,download:(item.name||"lova-reference-"+(index+1)).replace(/[^\\w\\u0600-\\u06FF-]+/g,"-")+".png"});document.body.append(a);a.click();a.remove()}),btn("حذف المرجع",()=>{items.splice(index,1);render();save()}));name.addEventListener("input",()=>{item.name=name.value;save()});notes.value=item.notes||"";notes.addEventListener("input",()=>{item.notes=notes.value;save()});grid.append(card)});statusLine.textContent=items.length+" / "+MAX+" مراجع محفوظة محلياً";save()}
  upload.addEventListener("change",async()=>{const files=Array.from(upload.files||[]);for(const file of files){if(items.length>=MAX){statusLine.textContent="وصلت إلى الحد الأقصى وهو "+MAX+" مرجعاً.";break}if(!file.type.startsWith("image/")||file.size>MAX_BYTES){statusLine.textContent="تم تخطي "+file.name+"؛ الصيغة غير مدعومة أو الحجم أكبر من 4 ميغابايت.";continue}try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)});items.push({name:file.name.replace(/\\.[^.]+$/,""),notes:"",data})}catch(e){statusLine.textContent="تعذر قراءة الملف: "+file.name}}render();upload.value=""});
