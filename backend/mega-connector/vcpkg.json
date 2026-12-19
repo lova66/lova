@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "lova-mega-connector",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "cryptopp",
+    {
+      "name": "curl",
+      "features": ["websockets", "zstd"]
+    },
+    "icu",
+    "libsodium",
+    "sqlite3"
+  ],
+  "builtin-baseline": "9e593bb18ea69cc5095e012465dcd675a822ed0d",
+  "overrides": [
+    {
+      "name": "icu",
+      "version": "74.2#4"
+    }
+  ]
+}
