@@ -68,6 +68,11 @@ jobs:
           node --test tests/cloud-storage-integration.test.mjs
           node --test tests/workspace-layout.test.mjs
           node --test tests/no-legacy-editor.test.mjs tests/workspace-contract.test.mjs tests/owner-dashboard.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Validate Supabase Edge Function TypeScript
+        run: deno check --no-lock supabase/functions/lova-api/index.ts
       - name: Validate JavaScript syntax
         run: |
           set -e
