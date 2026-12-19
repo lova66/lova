@@ -606,7 +606,7 @@ async function runStorageProviderSmokeTest(provider: string, userId: string, ori
     return respond({ provider, ...result, generated_at: new Date().toISOString() }, 200, origin);
   } catch (error) {
     const message = error instanceof Error ? error.message : "provider_test_failed";
-    const status = message === "provider_not_configured" ? 409 : 502;
+    const status = ["provider_not_configured", "provider_test_requires_explicit_enable"].includes(message) ? 409 : 502;
     return respond({ provider, configured: message !== "provider_not_configured", tested: false, error: message, generated_at: new Date().toISOString() }, status, origin);
   }
 }
