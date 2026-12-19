@@ -52,3 +52,11 @@ test("workspace exposes the specialty program hub through an on-demand loader",a
   assert.match(loader,/import\("\.\/specialty-tools\.js"\)/);
   assert.doesNotMatch(html,/src="\.\/specialty-tools\.js"/);
 });
+
+test("specialty editors mount the local assistant within each program",async()=>{
+  const toolsSource=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+  assert.match(toolsSource,/mountEmbeddedAssistant\(stage,editor\)/);
+  assert.match(toolsSource,/assistantPlans\[selectedSlug\]/);
+  assert.match(toolsSource,/buildLocalProjectDraft/);
+  assert.doesNotMatch(toolsSource,/aihorde\.net/);
+});
