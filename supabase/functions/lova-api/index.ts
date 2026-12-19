@@ -157,6 +157,17 @@ function respond(data: unknown, status = 200, origin = "") {
   });
   return new Response(JSON.stringify(data), { status, headers });
 }
+function hasAal2(req: Request) {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  const part = token.split(".")[1];
+  if (!part) return false;
+  try {
+    const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
+    return payload.aal === "aal2";
+  } catch { return false; }
+}
+
 async function getUser(req: Request) {
   const header = req.headers.get("Authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
@@ -651,6 +662,7 @@ Deno.serve(async (req: Request) => {
     try {
       const owner = await ownerMembership(req);
       if (!owner) return respond({ error: "owner_only" }, 403, origin);
+      if (!hasAal2(req)) return respond({ error: "mfa_required" }, 403, origin);
     } catch (error) {
       const unauthorized = error instanceof Error && error.message === "unauthorized";
       return respond({ error: unauthorized ? "unauthorized" : "owner_check_unavailable" }, unauthorized ? 401 : 503, origin);
