@@ -223,6 +223,7 @@ function showScienceStudio(){
  const toolbar=node("div",{class:"integrated-editor-controls science-studio-controls"}),calculator=node("select",{id:"scienceCalculator","aria-label":"أداة المختبر العلمي"});
  [["convert","تحويل الوحدات"],["molarity","حساب المولارية"],["dilution","تخفيف المحاليل"],["gas","قانون الغاز المثالي"],["regression","الانحدار الخطي للبيانات"]].forEach(([v,label])=>calculator.append(node("option",{value:v},label)));
  const fields=node("div",{class:"lova-studio-fields science-studio-fields"}),results=node("div",{class:"lova-studio-results science-studio-results","aria-live":"polite"}),status=node("p",{class:"science-studio-status","aria-live":"polite"});
+ const unitOptions={length:["m","cm","mm","km"],mass:["kg","g","mg"],volume:["m3","L","mL"],pressure:["Pa","kPa","bar","atm"],energy:["J","kJ","Wh","kWh"],temperature:["C","K"]};
  const definitions={
   convert:[["value","القيمة",100,"number"],["category","فئة الوحدة","length","select",["length","mass","volume","pressure","energy","temperature"]],["from","من","cm","select",["m","cm","mm","km","kg","g","mg","m3","L","mL","Pa","kPa","bar","atm","J","kJ","Wh","kWh","C","K"]],["to","إلى","m","select",["m","cm","mm","km","kg","g","mg","m3","L","mL","Pa","kPa","bar","atm","J","kJ","Wh","kWh","C","K"]]],
   molarity:[["moles","كمية المادة (mol)",0.5,"number"],["volumeLiters","حجم المحلول (L)",2,"number"]],
@@ -238,7 +239,7 @@ function showScienceStudio(){
   for(const [name,label,initial,type,options] of definitions[calculator.value]){
    const row=node("label",{class:"science-studio-field"},label);
    let input;
-   if(type==="select"){input=node("select",{name,"data-science-field":"true","aria-label":label});for(const option of options)input.append(node("option",{value:option},option));input.value=values[name]??initial}
+   if(type==="select"){input=node("select",{name,"data-science-field":"true","aria-label":label});const choices=(calculator.value==="convert"&&(name==="from"||name==="to"))?unitOptions[values.category||"length"]:options;for(const option of choices)input.append(node("option",{value:option},option));input.value=choices.includes(values[name])?values[name]:(choices.includes(initial)?initial:choices[0]);if(name==="category")input.addEventListener("change",()=>{priorInputs.convert={...readValues(),category:input.value,from:undefined,to:undefined};renderFields()})}
    else{input=node("input",{type:type==="text"?"text":"number",name,...(type==="number"?{step:"any"}:{}),value:String(values[name]??initial),"data-science-field":"true","aria-label":label})}
    row.append(input);fields.append(row);
   }
