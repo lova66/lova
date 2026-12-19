@@ -77,6 +77,7 @@ table.owner-table td{border-color:#f0ece4}
 <button class="active" type="button" data-view-target="overview">◫ نظرة عامة</button>
 <button type="button" data-view-target="users">♙ الحسابات</button>
 <button type="button" data-view-target="projects">▦ المشاريع</button>
+<button type="button" data-view-target="storage">☁ التخزين السحابي</button>
 <button type="button" data-view-target="settings">⚙ الإعدادات</button>
 <button type="button" data-view-target="monitoring">◉ برج المراقبة</button>
 <button type="button" data-view-target="security">◇ الأمان والمراجعة</button>
@@ -106,6 +107,19 @@ table.owner-table td{border-color:#f0ece4}
 <div class="owner-heading"><div><div class="owner-eyebrow">PROJECTS</div><h1>المشاريع</h1><p>ملخص المشاريع المسجلة في LOVA.</p></div></div>
 <div class="owner-grid"><article class="owner-card"><small>إجمالي المشاريع</small><strong id="projectTotal">—</strong><span>مشاريع غير محذوفة</span></article><article class="owner-card"><small>عدد الحسابات</small><strong id="projectUsers">—</strong><span>حسابات Auth</span></article><article class="owner-card"><small>جلسات البرامج</small><strong id="projectSessions">—</strong><span>سجلات الجلسات</span></article></div>
 <div class="owner-panel"><h2>سياسة المشاريع الحالية</h2><p class="owner-muted">كل مستخدم يختار طريقة حفظ ملفاته ومكان الاحتفاظ بنسخته.</p></div>
+</section>
+<section class="owner-view" data-view="storage" hidden>
+<div class="owner-heading"><div><div class="owner-eyebrow">CLOUD STORAGE CONTROL</div><h1>مركز التخزين السحابي</h1><p>مراقبة مخزن LOVA الأساسي وحالة مزودي التخزين المرتبطين، دون جمع حصص غير متكافئة أو نقل الملفات تلقائياً.</p></div><button class="owner-btn primary" id="refreshCloudStorage" type="button">تحديث حالة التخزين</button></div>
+<div class="owner-grid">
+<article class="owner-card"><small>المستخدم من حصة LOVA</small><strong id="ownerStorageUsed">—</strong><span>سجل الحصة المحاسبي</span></article>
+<article class="owner-card orange"><small>الحجوزات المفتوحة</small><strong id="ownerStorageReserved">—</strong><span>تُحتسب ضمن المساحة المتاحة</span></article>
+<article class="owner-card"><small>المتاح من حصة LOVA</small><strong id="ownerStorageAvailable">—</strong><span>بعد الاستخدام والحجوزات</span></article>
+<article class="owner-card"><small>حجم ملفات Supabase الفعلي</small><strong id="ownerStorageActual">—</strong><span id="ownerStorageObjectCount">—</span></article>
+</div>
+<div class="owner-panel"><div class="owner-panel-head"><h2>حصة التخزين الأساسية</h2><span class="owner-chip" id="ownerStorageCapacity">السعة غير متاحة</span></div><div class="owner-meter"><span id="ownerStorageMeter"></span></div><div class="owner-metric-line"><span id="ownerStorageUsageLabel">—</span><strong id="ownerStoragePercent">—</strong></div><div class="owner-muted" id="ownerStorageLedgerNote">يتم فصل سجل الحصة عن الحجم الفعلي للملفات داخل Storage.</div></div>
+<div class="owner-panel"><div class="owner-panel-head"><h2>حاويات Supabase Storage</h2><span class="owner-chip">قياس من الملفات الفعلية</span></div><div id="ownerStorageBuckets"><div class="owner-empty">جارٍ تحميل قياسات الحاويات…</div></div></div>
+<div class="owner-panel"><div class="owner-panel-head"><h2>المخازن ومزودو الخدمة</h2><span class="owner-chip" id="ownerProviderStatus">جارٍ التحقق</span></div><p class="owner-muted">Supabase هو المصدر الأساسي لمشاريع LOVA. Box وDropbox مساحات منفصلة لحساب المالك، وImageKit لتحسين وتسليم الوسائط، وTigris وYeap خيارات تخزين كائني اختيارية. ظهور الإعداد لا يعني نجاح اختبار رفع وقراءة، ولا تُجمع السعات في رقم واحد.</p><div class="monitor-grid" id="ownerStorageProviders"><div class="owner-empty">جارٍ قراءة حالة المزودين…</div></div><div class="owner-warning" style="margin-top:12px">لم يتم تشغيل اختبارات الرفع الاختيارية لـImageKit أو Tigris أو Yeap؛ فهي معطلة افتراضياً لحماية ميزانية صفر. لا يوجد نقل تلقائي لمشاريع Supabase إلى Box أو Dropbox أو غيرهما.</div></div>
+<div class="owner-panel"><div class="owner-panel-head"><h2>مراجعة الحجوزات القديمة</h2><span class="owner-chip">بدون حذف تلقائي</span></div><p class="owner-muted" id="ownerStaleUploads">—</p></div>
 </section>
 <section class="owner-view" data-view="settings" hidden>
 <div class="owner-heading"><div><div class="owner-eyebrow">PLATFORM SETTINGS</div><h1>إعدادات المنصة</h1><p>إعدادات عامة لتجربة LOVA ومساحات العمل.</p></div></div><div class="owner-panel"><h2>مساحة عمل المالك</h2><p class="owner-muted">تغيير التخصص ونمط العمل الافتراضي يتم من مساحة عمل المالك.</p><div class="owner-actions"><a class="owner-btn" href="./workspace.html?owner=1">فتح مساحة العمل</a></div></div>
