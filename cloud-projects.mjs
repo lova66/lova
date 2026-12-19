@@ -32,12 +32,13 @@ async function currentSession() {
 function safeFile(row, userId, projectId = row?.id) {
   const file = row?.workspace_state?.file;
   if (!file || typeof file.fileId !== "string" || typeof file.filePath !== "string" ||
-      file.filePath.includes("..") || file.filePath.startsWith("/"))
+      file.filePath.includes(".."))
     throw new Error("مرجع ملف المشروع غير صالح؛ أُلغي الوصول حمايةً للبيانات.");
 
   if (row.workspace_state?.format === FORMAT) {
     const prefix = "tenant/lova/user/" + userId + "/project/" + projectId + "/object/";
-    if (file.storage !== "supabase" || file.bucket !== BUCKET || !file.filePath.startsWith(prefix))
+    if (file.filePath.startsWith("/") || file.storage !== "supabase" ||
+        file.bucket !== BUCKET || !file.filePath.startsWith(prefix))
       throw new Error("مسار الملف السحابي لا يطابق ملكية حسابك؛ أُلغي الوصول حمايةً للبيانات.");
     return file;
   }
