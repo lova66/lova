@@ -65,28 +65,36 @@ async function externalizeAssets(value,context,path="project"){
     return result;
   }
   if(value&&typeof value==="object"){
-    if(isAssetMarker(value))return value;
+    if(isAssetMarker(value)){
+      const prefix="tenant/lova/user/"+context.userId+"/";
+      if(!context.userId||!value.key.startsWith(prefix)||value.key.includes(".."))
+        throw new Error("مرجع ملف المشروع لا يطابق ملكية الحساب؛ أُلغي الحفظ حمايةً للبيانات.");
+      return value;
+    }
     const result={};
     for(const [key,item] of Object.entries(value))result[key]=await externalizeAssets(item,context,path+"."+key);
     return result;
   }
   return value;
 }
-async function restoreAssets(value,supabase){
+async function restoreAssets(value,supabase,userId){
   if(isAssetMarker(value)){
+    const prefix="tenant/lova/user/"+userId+"/";
+    if(!userId||!value.key.startsWith(prefix)||value.key.includes(".."))
+      throw new Error("مرجع أحد ملفات المشروع لا يطابق ملكية الحساب؛ أُلغي الوصول حمايةً للبيانات.");
     const {data,error}=await supabase.storage.from("lova-cloud").download(value.key);
     if(error)throw new Error("تعذر تنزيل ملف محفوظ في السحابة: "+error.message);
     return await blobToDataUrl(data);
   }
   if(Array.isArray(value)){
     const result=[];
-    for(const item of value)result.push(await restoreAssets(item,supabase));
+    for(const item of value)result.push(await restoreAssets(item,supabase,userId));
     return result;
   }
   if(value&&typeof value==="object"){
     const result={};
     for(const [key,item] of Object.entries(value)){
-      result[key]=key==="cloudAssetCache"?item:await restoreAssets(item,supabase);
+      result[key]=key==="cloudAssetCache"?item:await restoreAssets(item,supabase,userId);
     }
     return result;
   }
@@ -124,11 +132,11 @@ async function pullLegacyProject(remote,localId,supabase,map){
   }
   return project;
 }
-async function pullProject(remote,local,supabase,map){
+async function pullProject(remote,local,supabase,map,userId){
   const state=remote.workspace_state||{};
   let project;
   if(state.version===2&&state.project&&typeof state.project==="object"){
-    project=await restoreAssets(state.project,supabase);
+    project=await restoreAssets(state.project,supabase,userId);
     project.id=local?.id||project.id||state.local_project_id||remote.id;
     project.remoteDrawingKey=project.remoteDrawingKey||null;
   }else{
@@ -166,7 +174,7 @@ async function pushProject(local,remote,userId,supabase,storage,map,onProgress){
   }
   const localCopy=JSON.parse(JSON.stringify({...local,remoteId}));
   const cache=localCopy.cloudAssetCache&&typeof localCopy.cloudAssetCache==="object"?localCopy.cloudAssetCache:{};
-  const context={supabase,remoteId,cache,uploaded:0,sequence:0,onProgress};
+  const context={supabase,remoteId,userId,cache,uploaded:0,sequence:0,onProgress};
   const cloudProject=await externalizeAssets(localCopy,context);
   cloudProject.cloudAssetCache=cache;
   const payload={
@@ -232,7 +240,7 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
       if(localChanged&&remoteChanged){summary.conflicts++;continue}
       if(remoteChanged){
         onProgress("استعادة تحديث سحابي للمشروع "+(index+1)+"…");
-        const restored=await pullProject(remote,local,supabase,specialtySlugs);
+        const restored=await pullProject(remote,local,supabase,specialtySlugs,userId);
         await storage.saveProject(restored);summary.downloaded++;
       }else if(localChanged){
         onProgress("رفع تحديث محلي للمشروع "+(index+1)+"…");
@@ -249,7 +257,7 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
     if(latestLocal.length>=2){summary.skipped++;continue}
     try{
       onProgress("تنزيل مشروع محفوظ في حسابك…");
-      const restored=await pullProject(remote,null,supabase,specialtySlugs);
+      const restored=await pullProject(remote,null,supabase,specialtySlugs,userId);
       await storage.saveProject(restored);latestLocal.push(restored);summary.downloaded++;
     }catch(error){summary.failed++;onProgress("تعذر تنزيل مشروع سحابي: "+(error.message||"خطأ غير معروف"))}
   }
@@ -274,7 +282,11 @@ export async function restoreProjectVersion({supabase,storage,remoteId,localId,v
   if(versionError)throw versionError;
   const state=version?.workspace_state;
   if(!state||state.version!==2||!state.project||typeof state.project!=="object")throw new Error("صيغة النسخة غير مدعومة؛ لم نغيّر المشروع.");
-  const restored=await restoreAssets(state.project,supabase);
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  const userId=sessionData?.session?.user?.id;
+  if(!userId)throw new Error("يجب تسجيل الدخول لاستعادة نسخة المشروع.");
+  const restored=await restoreAssets(state.project,supabase,userId);
   const localRows=await storage.getProjects();
   const current=localRows.find(item=>item.id===localId||item.remoteId===remoteId);
   if(!current)throw new Error("لم نعثر على النسخة المحلية المقابلة؛ لم نغيّر المشروع.");
