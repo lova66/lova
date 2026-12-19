@@ -35,7 +35,7 @@ test("audit center requires owner authorization and second factor when configure
   assert.match(script, /owner_only/);
 });
 
-test("service worker pre-caches the owner-only audit center and its script", () => {
-  assert.match(worker, /\.\/audit\.html/);
-  assert.match(worker, /\.\/audit\.js/);
+test("legacy service worker is retired and does not cache offline pages", () => {
+  assert.match(worker, /registration\.unregister/);
+  assert.doesNotMatch(worker, /addEventListener\("fetch"/);
 });
