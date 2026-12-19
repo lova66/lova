@@ -54,3 +54,13 @@
  .studio-floating-panel{inset-inline:10px!important;left:10px!important;right:10px!important;width:auto!important;max-height:65dvh}
  .studio-dock-zones{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
 }
+
+
+/* Embedded LOVA assistant — local rule engine and real workspace insert commands */
+.lova-workspace-assistant{display:grid;gap:9px;margin:12px 0 16px;padding:13px;border:1px solid rgba(89,103,68,.24);border-radius:14px;background:linear-gradient(145deg,#faf7ee,#eee6d4)}
+.assistant-mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#343c30}.assistant-mini-head span{font-size:10px;color:#687747}
+.lova-workspace-assistant label{font-size:12px;font-weight:700;color:#48523b}
+.lova-workspace-assistant textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #d5cfbd;border-radius:9px;padding:9px;background:#fffdf8;color:#343c30;font:inherit;font-size:12px;line-height:1.6}
+.lova-workspace-assistant button{border:0;border-radius:9px;padding:10px;background:#596744;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.lova-workspace-assistant p{margin:0;color:#60694f;font-size:11px;line-height:1.6}
+.lova-workspace-assistant pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin:0;color:#343c30;font:11px/1.7 inherit}
