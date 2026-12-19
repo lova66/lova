@@ -1,7 +1,7 @@
 import { createClient } from "./vendor/supabase.js";
 import { syncProjectsBidirectional } from "./cloud-sync.mjs";
 import { verifyApiSession } from "./api-client.mjs";
-import { getStorageProviderStatus, beginStorageOAuth, testStorageProvider } from "./api-client.mjs";
+import { getStorageProviderStatus, beginStorageOAuth, testStorageProvider, listConnectedStorageFiles, uploadConnectedStorageFile, downloadConnectedStorageFile } from "./api-client.mjs";
 
 let serverSessionVerified = false;
 let activeUserId = null;
@@ -183,6 +183,71 @@ async function runProviderTest(provider) {
   }
 }
 
+
+async function verifiedStorageSession() {
+  const { data, error } = await supabase.auth.getSession();
+  const session = data?.session;
+  if (error || !session?.access_token || !serverSessionVerified) throw new Error("سجّل الدخول وتحقق من جلسة الحساب أولاً.");
+  const verified = await verifyApiSession(session.access_token);
+  if (verified?.user?.id !== session.user.id) throw new Error("تعذر التحقق من هوية الحساب.");
+  return session;
+}
+function renderStorageFiles(provider, items) {
+  const list = $("storageFiles");
+  if (!list) return;
+  list.replaceChildren();
+  const files = (Array.isArray(items) ? items : []).filter(item => provider === "box" ? item.type === "file" : item[".tag"] === "file");
+  if (!files.length) {
+    const empty = document.createElement("p"); empty.className = "account-muted"; empty.textContent = "لا توجد ملفات في المجلد الرئيسي لهذا المزود.";
+    list.append(empty); return;
+  }
+  for (const item of files) {
+    const row = document.createElement("div"); row.className = "storage-file-row";
+    const name = document.createElement("span"); name.textContent = item.name || "ملف دون اسم";
+    const download = document.createElement("button"); download.type = "button"; download.className = "button button-outline"; download.textContent = "تنزيل";
+    download.addEventListener("click", async () => {
+      download.disabled = true;
+      try {
+        const session = await verifiedStorageSession();
+        const id = provider === "box" ? String(item.id) : String(item.id || item.path_lower || item.path_display || "");
+        const blob = await downloadConnectedStorageFile(session.access_token, provider, id);
+        const url = URL.createObjectURL(blob), anchor = document.createElement("a");
+        anchor.href = url; anchor.download = item.name || "lova-file"; anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (error) { $("storageStatus").textContent = "تعذر تنزيل الملف: " + (error.message || "خطأ اتصال"); }
+      finally { download.disabled = false; }
+    });
+    row.append(name, download); list.append(row);
+  }
+}
+async function refreshProviderFiles() {
+  const button = $("loadStorageFiles"), provider = $("storageProvider")?.value || "box";
+  if (button) button.disabled = true;
+  $("storageStatus").textContent = "جارٍ تحميل ملفات " + (provider === "box" ? "Box" : "Dropbox") + "…";
+  try {
+    const session = await verifiedStorageSession();
+    const result = await listConnectedStorageFiles(session.access_token, provider);
+    renderStorageFiles(provider, result.items);
+    $("storageStatus").textContent = "تم تحميل " + (result.items?.length || 0) + " عنصراً من " + (provider === "box" ? "Box" : "Dropbox") + ".";
+  } catch (error) { $("storageStatus").textContent = "تعذر عرض الملفات: " + (error.message || "خطأ اتصال"); }
+  finally { if (button) button.disabled = false; }
+}
+async function uploadProviderFile() {
+  const provider = $("storageProvider")?.value || "box";
+  const file = $("storageUploadFile")?.files?.[0];
+  if (!file) { $("storageStatus").textContent = "اختر ملفاً أولاً."; return; }
+  const button = $("uploadStorageFile"); button.disabled = true;
+  $("storageStatus").textContent = "جارٍ رفع الملف إلى " + (provider === "box" ? "Box" : "Dropbox") + "…";
+  try {
+    const session = await verifiedStorageSession();
+    const result = await uploadConnectedStorageFile(session.access_token, provider, file);
+    $("storageStatus").textContent = "تم رفع الملف إلى " + (provider === "box" ? "Box" : "Dropbox") + ": " + (result.item?.name || file.name);
+    $("storageUploadFile").value = "";
+    await refreshProviderFiles();
+  } catch (error) { $("storageStatus").textContent = "تعذر رفع الملف: " + (error.message || "خطأ اتصال"); }
+  finally { button.disabled = false; }
+}
+
 async function refreshSession(session) {
   $("authForm").hidden = !!session;
   $("signedInPanel").hidden = !session;
@@ -298,6 +363,9 @@ $("testImagekit")?.addEventListener("click", () => runProviderTest("imagekit"));
 $("testTigris")?.addEventListener("click", () => runProviderTest("tigris"));
 $("testYeap")?.addEventListener("click", () => runProviderTest("yeap"));
 $("refreshStorage")?.addEventListener("click", async () => { const { data } = await supabase.auth.getSession(); await refreshCloudStorage(data?.session); });
+$("loadStorageFiles")?.addEventListener("click", refreshProviderFiles);
+$("uploadStorageFile")?.addEventListener("click", uploadProviderFile);
+$("storageProvider")?.addEventListener("change", () => $("storageFiles")?.replaceChildren());
 $("signOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   if (error) status("تعذر تسجيل الخروج: " + error.message);
