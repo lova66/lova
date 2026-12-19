@@ -532,6 +532,8 @@ async function signedS3Request(provider: "tigris" | "yeap", method: "PUT" | "GET
   return await fetch(url, { method, headers, body: method === "PUT" ? payload : undefined, signal: AbortSignal.timeout(15000) });
 }
 async function smokeTestS3(provider: "tigris" | "yeap", userId: string) {
+  if (provider === "yeap" && Deno.env.get("YEAP_SMOKE_TEST_ENABLED") !== "true")
+    throw new Error("provider_test_requires_explicit_enable");
   const body = new TextEncoder().encode("LOVA provider verification " + crypto.randomUUID());
   const key = "lova-smoke/" + userId + "/" + crypto.randomUUID() + ".txt";
   let uploaded = false;
@@ -646,6 +648,13 @@ Deno.serve(async (req: Request) => {
   if (smokeMatch && req.method === "POST") {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
+    try {
+      const owner = await ownerMembership(req);
+      if (!owner) return respond({ error: "owner_only" }, 403, origin);
+    } catch (error) {
+      const unauthorized = error instanceof Error && error.message === "unauthorized";
+      return respond({ error: unauthorized ? "unauthorized" : "owner_check_unavailable" }, unauthorized ? 401 : 503, origin);
+    }
     return await runStorageProviderSmokeTest(smokeMatch[1], user.id, origin);
   }
   const oauthMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/(connect|callback)$/);
