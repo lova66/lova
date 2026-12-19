@@ -4,6 +4,12 @@ const ASSET_TAG="__lova_cloud_asset__";
 
 function isDataUrl(value){return typeof value==="string"&&/^data:[^,]*,/i.test(value)}
 function isAssetMarker(value){return !!value&&typeof value==="object"&&value[ASSET_TAG]===true&&typeof value.key==="string"}
+function assertAssetOwner(marker,userId){
+  const prefix="tenant/lova/user/"+userId+"/";
+  if(!userId||!marker.key.startsWith(prefix)||marker.key.includes(".."))
+    throw new Error("مرجع ملف المشروع لا يطابق ملكية الحساب؛ أُلغي الوصول حمايةً للبيانات.");
+  return marker;
+}
 function bytesToHex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("")}
 async function hashBlob(blob){
   if(!globalThis.crypto?.subtle)return null;
@@ -50,7 +56,7 @@ async function externalizeAssets(value,context,path="project"){
     const blob=await dataUrlBlob(value);
     if(blob.size<=ASSET_THRESHOLD)return value;
     const hash=await hashBlob(blob);
-    if(hash&&context.cache[hash])return context.cache[hash];
+    if(hash&&context.cache[hash])return assertAssetOwner(context.cache[hash],context.userId);
     const type=blob.type||"application/octet-stream";
     const name="lova-"+(hash?hash.slice(0,16):String(++context.sequence))+"."+extensionFor(type);
     const marker=await uploadAsset({supabase:context.supabase,remoteId:context.remoteId,blob,name,contentType:type});
@@ -66,10 +72,7 @@ async function externalizeAssets(value,context,path="project"){
   }
   if(value&&typeof value==="object"){
     if(isAssetMarker(value)){
-      const prefix="tenant/lova/user/"+context.userId+"/";
-      if(!context.userId||!value.key.startsWith(prefix)||value.key.includes(".."))
-        throw new Error("مرجع ملف المشروع لا يطابق ملكية الحساب؛ أُلغي الحفظ حمايةً للبيانات.");
-      return value;
+      return assertAssetOwner(value,context.userId);
     }
     const result={};
     for(const [key,item] of Object.entries(value))result[key]=await externalizeAssets(item,context,path+"."+key);
@@ -79,9 +82,7 @@ async function externalizeAssets(value,context,path="project"){
 }
 async function restoreAssets(value,supabase,userId){
   if(isAssetMarker(value)){
-    const prefix="tenant/lova/user/"+userId+"/";
-    if(!userId||!value.key.startsWith(prefix)||value.key.includes(".."))
-      throw new Error("مرجع أحد ملفات المشروع لا يطابق ملكية الحساب؛ أُلغي الوصول حمايةً للبيانات.");
+    assertAssetOwner(value,userId);
     const {data,error}=await supabase.storage.from("lova-cloud").download(value.key);
     if(error)throw new Error("تعذر تنزيل ملف محفوظ في السحابة: "+error.message);
     return await blobToDataUrl(data);
