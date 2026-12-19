@@ -91,6 +91,8 @@ test("ImageKit, Tigris, and Yeap have authenticated upload/readback/integrity/de
   assert.match(api, /smoke-test/);
   assert.match(api, /getUser\(req\)/);
   assert.match(api, /ownerMembership\(req\)/);
+  assert.match(api, /hasAal2\(req\)/);
+  assert.match(api, /mfa_required/);
   assert.match(api, /YEAP_SMOKE_TEST_ENABLED/);
   assert.match(api, /provider_test_requires_explicit_enable/);
 });
