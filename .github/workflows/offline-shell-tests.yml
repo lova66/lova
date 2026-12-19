@@ -16,6 +16,7 @@ on:
       - "workspace.html"
       - "workspace.js"
       - "workspace-studio.css"
+      - "specialty-tools.js"
       - "tests/embedded-assistant.test.mjs"
       - "catalog-service.mjs"
       - "offline-catalog.mjs"
