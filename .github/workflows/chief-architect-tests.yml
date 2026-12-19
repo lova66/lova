@@ -14,6 +14,19 @@ on:
       - 'pwa.js'
       - 'manifest.webmanifest'
       - 'tests/offline-shell.test.mjs'
+      - 'workspace-layout.mjs'
+      - 'workspace-studio.css'
+      - 'workspace.html'
+      - 'workspace.js'
+      - 'specialties.html'
+      - 'projects.html'
+      - 'account.html'
+      - 'owner.html'
+      - 'lova-interface-system.css'
+      - 'tests/creative-studio-layout.test.mjs'
+      - 'tests/interface-system.test.mjs'
+      - 'tests/workspace-layout.test.mjs'
+      - 'tests/workspace-contract.test.mjs'
   push:
     branches: [main]
     paths:
@@ -39,7 +52,9 @@ jobs:
       - name: Validate offline-first shell
         run: |
           node --check sw.js
+          node --check workspace-layout.mjs
           node --check pwa.js
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
           node --test tests/offline-shell.test.mjs
+          node --test tests/creative-studio-layout.test.mjs tests/interface-system.test.mjs tests/workspace-layout.test.mjs tests/workspace-contract.test.mjs
