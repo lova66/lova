@@ -91,6 +91,18 @@ test("restores cloud files and preserves the asset cache metadata",async()=>{
   assert.equal(calls.downloads,1);
 });
 
+test("rejects foreign tenant asset references before upload or download",async()=>{
+  const {supabase}=mockSupabase();
+  const context={supabase,remoteId:projectId,userId:uid,cache:{},uploaded:0,sequence:0,onProgress:()=>{}};
+  const foreign={__lova_cloud_asset__:true,key:"tenant/lova/user/another-user/object"};
+  await assert.rejects(()=>cloudSyncInternals.externalizeAssets(foreign,context),/ملكية الحساب/);
+  await assert.rejects(()=>cloudSyncInternals.restoreAssets(foreign,supabase,uid),/ملكية الحساب/);
+  context.cache.hash=foreign;
+  const dataUrl="data:image/png;base64,"+Buffer.alloc(160*1024,9).toString("base64");
+  context.cache[await cloudSyncInternals.hashBlob(await (await fetch(dataUrl)).blob())]=foreign;
+  await assert.rejects(()=>cloudSyncInternals.externalizeAssets(dataUrl,context),/ملكية الحساب/);
+});
+
 test("uploads a new local project as a complete version-2 project state",async()=>{
   const {supabase,rows,calls}=mockSupabase();
   const storage=mockStorage([{id:projectId,name:"مشروع",specialty:"الهندسة المعمارية",description:"وصف",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-02T00:00:00.000Z",notes:"ملاحظات",drawing:null}]);
