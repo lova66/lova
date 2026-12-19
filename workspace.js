@@ -1,3 +1,4 @@
+import { getCloudProject, saveCloudProject } from "./cloud-projects.mjs";
 const $=id=>document.getElementById(id);
 const workspacePanelButtons=[...document.querySelectorAll("[data-workspace-panel]")];
 function closeWorkspaceMobilePanels(){
@@ -43,11 +44,12 @@ const specialties=[
 ["geography-urban-planning","الجغرافيا والتخطيط الحضري","تخطيط حضري","متر / كم","طبقات خرائط / استعمالات / شبكة",["تحديد","منطقة","طريق","مبنى","نقطة","قياس","نص","طبقة"],["خريطة استعمالات","شبكة طرق","تحليل موقع"],["طرق","مبانٍ","حدود","طبقات خرائط"]]
 ];
 const programsBySpecialty={"architecture":["AutoCAD — رسم معماري","Revit — نمذجة معلومات البناء","SketchUp — نمذجة الكتل","Archicad — تصميم معماري"],"interior-design":["AutoCAD — مخططات الديكور","SketchUp — تصميم الفراغات","Blender — النمذجة والتصور","مواد وأثاث — محرر داخلي"],"civil-structural":["AutoCAD — رسم مدني","Civil 3D — الطرق والمناسيب","ETABS — التحليل الإنشائي","SAP2000 — النمذجة الإنشائية"],"landscape":["AutoCAD — مخطط الموقع","SketchUp — تشكيل الموقع","مخطط الزراعة والري"],"graphic-design":["Inkscape — التصميم المتجهي","GIMP — تحرير الصور","محرر الملصقات والتكوين"],"brand-identity":["Inkscape — تصميم الشعارات","محرر الهوية البصرية","دليل العلامة التجارية"],"software-development":["محرر الشيفرة","مخطط الأنظمة وواجهات API","بيئة الاختبار"],"agriculture":["مخطط الحقول","تخطيط الري","إدارة المحاصيل"],"health-sciences":["المخططات الطبية التعليمية","محرر السجلات التعليمية","تصميم سير العمل"],"natural-sciences":["مخطط التجارب","تحليل البيانات والرسوم","تخطيط المختبر"],"mechanical-engineering":["FreeCAD — التصميم الميكانيكي","محرر التجميعات","الرسم الهندسي والقياس"],"electrical-electronics":["KiCad — تصميم الدوائر","مخطط كهربائي","محرر لوحات PCB"],"industrial-engineering":["مخطط العمليات","تخطيط المصنع","تحليل سير العمل"],"environment-energy":["تصميم أنظمة الطاقة","مخطط الاستدامة","تحليل تدفق الموارد"],"product-design":["FreeCAD — تصميم المنتج","Blender — تشكيل المنتج","لوحة المواصفات والتجميع"],"fashion-design":["محرر الباترون","تصميم الأزياء","لوحة الأقمشة والخامات"],"photography":["GIMP — تحرير الصور","تصحيح الألوان","إدارة الطبقات والأقنعة"],"arts-drawing":["Krita — الرسم الرقمي","Inkscape — الرسم المتجهي","لوحة الرسم والتلوين"],"film-production":["Storyboard — تخطيط المشاهد","محرر التسلسل","لوحة اللقطات والعناوين"],"education":["محرر الدروس","مصمم العروض التعليمية","بناء الاختبارات"],"game-development":["مخطط مستويات اللعبة","محرر الأصول","مخطط منطق اللعب"],"business-marketing":["مخطط خطة العمل","محرر الحملات","لوحة مؤشرات الأداء"],"transport-automotive":["مخطط المركبات","محرر التجميعات","تخطيط المسارات"],"geography-urban-planning":["محرر الخرائط والطبقات","مخطط استعمالات الأراضي","تحليل الشبكات الحضرية"]};
-const svgNS="http://www.w3.org/2000/svg";const ownerPrefs=(()=>{try{return JSON.parse(localStorage.getItem("lova.owner.workspace.settings")||"{}")}catch{return {}}})();let current=specialties[0],activeProgram="",items=[],selected=-1,activeTool="تحديد",history=[],future=[],gridOn=ownerPrefs.gridOn!==false,zoom=1,projectId=new URLSearchParams(location.search).get("id"),project=null;
+const svgNS="http://www.w3.org/2000/svg";const ownerPrefs=(()=>{try{return JSON.parse(localStorage.getItem("lova.owner.workspace.settings")||"{}")}catch{return {}}})();let current=specialties[0],activeProgram="",items=[],selected=-1,activeTool="تحديد",history=[],future=[],activityEntries=[],gridOn=ownerPrefs.gridOn!==false,zoom=1,projectId=new URLSearchParams(location.search).get("id"),project=null;
 function svgEl(tag,attrs={}){const e=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}
 function snapshot(){history.push(JSON.stringify(items));if(history.length>60)history.shift();future=[]}
 function setDirty(){ $("saveState").textContent="تغييرات غير محفوظة";$("count").textContent=items.length+" عنصر";$("treeItems").textContent=items.length?items.map((x,i)=>"• "+x.type+" "+(i+1)).join(" / "):"لا توجد عناصر بعد";render()}
 function addItem(type){snapshot();const x={type,x:280+(items.length%5)*35,y:170+(items.length%5)*30,w:type==="text"?240:180,h:type==="text"?46:110,text:type==="text"?"نص قابل للتحرير":type,stroke:$("stroke").value,fill:"none",width:+$("lineWidth").value||3};items.push(x);selected=items.length-1;setDirty();showInspector()}
+window.addEventListener("lova:assistant:add-item",event=>{const type=event.detail?.type;if(["شكل","دائرة","خط","نص"].includes(type))addItem(type)});
 function render(){const svg=$("canvas");svg.replaceChildren();if(gridOn){const defs=svgEl("defs"),pattern=svgEl("pattern",{id:"grid",width:24,height:24,patternUnits:"userSpaceOnUse"});pattern.append(svgEl("path",{d:"M 24 0 L 0 0 0 24",fill:"none",stroke:"#dfe0d5","stroke-width":1}));defs.append(pattern);svg.append(defs,svgEl("rect",{width:1200,height:760,fill:"url(#grid)","pointer-events":"none"}))}
 items.forEach((it,i)=>{let el;if(it.type==="خط"||it.type==="مسار"||it.type==="سلك"||it.type==="سهم")el=svgEl("path",{d:`M ${it.x} ${it.y} L ${it.x+it.w} ${it.y+it.h}`,fill:"none",stroke:it.stroke,"stroke-width":it.width});else if(it.type==="دائرة"||it.type==="نقطة"||it.type==="مقاومة")el=svgEl("ellipse",{cx:it.x+it.w/2,cy:it.y+it.h/2,rx:it.w/2,ry:it.h/2,fill:it.fill==="none"?"#ffffff00":it.fill,stroke:it.stroke,"stroke-width":it.width});else if(it.type==="نص"||it.type==="تسمية") {el=svgEl("text",{x:it.x,y:it.y+28,fill:it.stroke,"font-size":24,"font-family":"sans-serif"});el.textContent=it.text}else el=svgEl("rect",{x:it.x,y:it.y,width:it.w,height:it.h,rx:it.type==="منطقة زراعة"?30:2,fill:it.fill==="none"?"#ffffff00":it.fill,stroke:it.stroke,"stroke-width":it.width});el.classList.add("object");if(i===selected)el.classList.add("selected");el.addEventListener("click",ev=>{ev.stopPropagation();selected=i;render();showInspector()});svg.append(el)});$("selection").textContent=selected>=0?"عنصر محدد: "+items[selected].type:"لم يتم تحديد عنصر"}
 function showInspector(){const box=$("inspector");box.replaceChildren();if(selected<0||!items[selected]){box.innerHTML='<p class="muted">اختر أداة أو عنصرًا لعرض خصائصه.</p>';return}const it=items[selected];for(const [key,label] of [["x","الموضع X"],["y","الموضع Y"],["w","العرض"],["h","الارتفاع"],["text","النص"]]){const wrap=document.createElement("label");wrap.className="prop-row";wrap.textContent=label;const input=document.createElement("input");input.value=it[key]??"";input.addEventListener("change",()=>{snapshot();it[key]=key==="text"?input.value:Number(input.value);setDirty()});wrap.append(input);box.append(wrap)}}
@@ -126,8 +128,8 @@ async function exportProjectFile({quiet=false}={}){
 async function save(){
  const currentProject=projectSnapshot();
  try{
-  if(!window.LOVAStorage?.saveProject)throw new Error("تعذر الوصول إلى مساحة حفظ العمل في المتصفح.");
-  await window.LOVAStorage.saveProject(currentProject);
+  const saved=await saveCloudProject(currentProject);
+  if(!saved?.isCloud)throw new Error("لم يؤكد الخادم حفظ المشروع سحابياً.");
   await exportProjectFile({quiet:true});
   const profile=getProjectFormatProfile();
   $("saveState").textContent="حُفظت نسخة العمل وصُدّرت بصيغة "+profile.extension.toUpperCase()+" ✓";
@@ -138,9 +140,9 @@ async function save(){
  }
 }
 function exportSvg(){return exportProjectFile()}
-function recordActivity(message){try{const key="lova.workspace.activity";const entries=JSON.parse(localStorage.getItem(key)||"[]");entries.unshift({message,at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(entries.slice(0,30)));renderActivity()}catch{}}
-function renderActivity(){const list=$("activityList");if(!list)return;list.replaceChildren();let entries=[];try{entries=JSON.parse(localStorage.getItem("lova.workspace.activity")||"[]")}catch{}if(!entries.length){const p=document.createElement("p");p.textContent="لا يوجد نشاط مسجل بعد.";list.append(p);return}entries.forEach(entry=>{const row=document.createElement("p");row.className="activity-entry";row.textContent=entry.message+" • "+new Date(entry.at).toLocaleString("ar");list.append(row)})}
-$("activityToggle").addEventListener("click",()=>{$("activityPanel").hidden=!$("activityPanel").hidden;renderActivity()});$("activityClose").addEventListener("click",()=>$("activityPanel").hidden=true);$("clearActivity").addEventListener("click",()=>{localStorage.removeItem("lova.workspace.activity");renderActivity()});
+function recordActivity(message){activityEntries.unshift({message,at:new Date().toISOString()});activityEntries=activityEntries.slice(0,30);renderActivity()}
+function renderActivity(){const list=$("activityList");if(!list)return;list.replaceChildren();if(!activityEntries.length){const p=document.createElement("p");p.textContent="لا يوجد نشاط في هذه الجلسة بعد.";list.append(p);return}activityEntries.forEach(entry=>{const row=document.createElement("p");row.className="activity-entry";row.textContent=entry.message+" • "+new Date(entry.at).toLocaleString("ar");list.append(row)})}
+$("activityToggle").addEventListener("click",()=>{$("activityPanel").hidden=!$("activityPanel").hidden;renderActivity()});$("activityClose").addEventListener("click",()=>$("activityPanel").hidden=true);$("clearActivity").addEventListener("click",()=>{activityEntries=[];renderActivity()});
 function download(blob,name){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $("specialty").replaceChildren(...specialties.map(s=>new Option(s[1],s[0])));$("specialty").value=new URLSearchParams(location.search).get("specialty")||"architecture";setupSpecialty($("specialty").value);renderActivity();if(new URLSearchParams(location.search).get("owner")==="1"&&ownerPrefs.defaultMode==="technical")$("mode").selectedIndex=Math.min(1,$("mode").options.length-1);$("gridToggle").textContent="الشبكة: "+(gridOn?"تشغيل":"إيقاف");render();$("specialty").addEventListener("change",()=>{const previous=current[1];activeProgram="";setupSpecialty($("specialty").value);if(project){project.specialty=current[1];project.specialtySlug=current[0];project.program=activeProgram}recordActivity("تم تغيير التخصص من "+previous+" إلى "+current[1]);});
 $("switchProgram").addEventListener("click",()=>{$("program").focus();$("program").click();});
@@ -151,20 +153,19 @@ $("save").addEventListener("click",save);$("export").addEventListener("click",()
 $("sheetName").addEventListener("input",()=>$("sheetLabel").textContent=$("sheetName").value);
 $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({title:$("projectName").value,specialty:current[0],program:activeProgram,units:current[3],items,mode:$("mode").value},null,2)],{type:"application/json"}),safeFileBase($("projectName").value)+".json"));$("importSvg").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const text=await file.text();if(!text.includes("<svg")){alert("ملف SVG غير صالح");return}snapshot();const parsed=new DOMParser().parseFromString(text,"image/svg+xml");const nodes=[...parsed.querySelectorAll("rect,circle,ellipse,line,path,text")];items=nodes.slice(0,500).map(n=>({type:n.tagName==="text"?"نص":n.tagName==="path"||n.tagName==="line"?"خط":"شكل",x:+n.getAttribute("x")||+n.getAttribute("cx")||0,y:+n.getAttribute("y")||+n.getAttribute("cy")||0,w:+n.getAttribute("width")||(+n.getAttribute("r")||30)*2,h:+n.getAttribute("height")||(+n.getAttribute("r")||30)*2,text:n.textContent||"",stroke:n.getAttribute("stroke")||"#687747",fill:n.getAttribute("fill")||"none",width:+n.getAttribute("stroke-width")||2}));selected=-1;setDirty();alert("تم استيراد "+items.length+" عنصر SVG قابل للتحرير الأساسي.");e.target.value=""});
 (async()=>{
- if(!window.LOVAStorage)return;
  try{
-  await LOVAStorage.init();
   if(projectId){
-   const local=(await LOVAStorage.getProjects()).find(p=>p.id===projectId)||null;
-   const found=local;
+   const found=await getCloudProject(projectId);
    if(found){
     project=found;
+    window.LOVA_CURRENT_PROJECT=project;
+    window.dispatchEvent(new CustomEvent("lova:project-ready"));
     $("projectName").value=found.name||"";
     $("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);
     if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}
-    const data=found.drawing||JSON.parse(localStorage.getItem("lova.workspace."+projectId)||"null");
-    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من هذا الجهاز"}
+    const data=found.drawing||null;
+    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من السحابة"}
    }
   }
- }catch(e){$("saveState").textContent="تعذر تحميل بيانات المشروع"}
+ }catch(e){$("saveState").textContent="تعذر تحميل المشروع من السحابة: "+(e.message||"تحقق من الاتصال وتسجيل الدخول") }
 })();

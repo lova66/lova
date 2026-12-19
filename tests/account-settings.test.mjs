@@ -19,6 +19,7 @@ test("name and mobile number persist to the authenticated Supabase user profile"
   assert.match(js, /supabase\.auth\.updateUser\(\{data:\{display_name:prefs\.displayName,phone_number:prefs\.phoneNumber\}\}\)/);
   assert.match(js, /metadata\.phone_number/);
   assert.match(js, /lova\.user\.preferences\./);
+  assert.match(js, /Supabase Storage: الحاوية الخاصة مهيأة/);
 });
 
 test("email and password changes use Supabase Auth without storing plaintext passwords", () => {

@@ -7,30 +7,30 @@
   document.body.append(status);
 
   const update = () => {
-    const offline = !navigator.onLine;
-    status.textContent = offline
-      ? "أنت غير متصل حالياً. يمكنك متابعة المشاريع المحفوظة على هذا الجهاز؛ المزامنة السحابية متوقفة حتى عودة الاتصال."
-      : "الحفظ المحلي على هذا الجهاز متاح دائماً. اتصال المزامنة السحابية يُفحص عند طلبه.";
-    status.style.display = offline ? "block" : "none";
+    const online = navigator.onLine;
+    status.textContent = online
+      ? "متصل بالإنترنت — تتطلب LOVA اتصالاً نشطاً للوصول إلى المشاريع والخدمات السحابية."
+      : "انقطع الاتصال بالإنترنت. توقفت وظائف LOVA حتى عودة الاتصال؛ لا يوجد وضع عمل دون اتصال.";
+    status.style.display = "block";
+    status.style.borderColor = online ? "#d9dfc8" : "#c77b55";
   };
   window.addEventListener("online", update);
   window.addEventListener("offline", update);
   update();
 
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    let refreshingAfterUpdate = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshingAfterUpdate) return;
-      refreshingAfterUpdate = true;
-      window.location.reload();
-    });
-
+  // LOVA is an online-only platform. Remove legacy offline workers and their
+  // static caches; this does not touch IndexedDB project records or user files.
+  if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
       try {
-        const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
-        await registration.update();
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map(registration => registration.unregister()));
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter(key => key.startsWith("lova-")).map(key => caches.delete(key)));
+        }
       } catch (error) {
-        console.warn("LOVA offline cache could not be updated:", error);
+        console.warn("LOVA legacy offline cache cleanup could not complete:", error);
       }
     }, { once: true });
   }

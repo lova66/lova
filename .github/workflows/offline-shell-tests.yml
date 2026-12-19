@@ -1,4 +1,4 @@
-name: LOVA offline shell tests
+name: LOVA online platform tests
 
 on:
   pull_request:
@@ -10,7 +10,25 @@ on:
       - "storage.js"
       - "app.js"
       - "create.js"
+      - "embedded-assistant.mjs"
+      - "embedded-assistant.css"
+      - "workspace-assistant.mjs"
+      - "workspace-program-loader.mjs"
+      - "workspace.html"
+      - "workspace.js"
+      - "workspace-studio.css"
+      - "specialty-tools.js"
+      - "tests/embedded-assistant.test.mjs"
       - "catalog-service.mjs"
+      - "cloud-projects.mjs"
+      - "cloud-sync.mjs"
+      - "tests/cloud-sync.test.mjs"
+      - "media-client.mjs"
+      - "account.js"
+      - "api-client.mjs"
+      - "account.html"
+      - "tests/cloud-storage-integration.test.mjs"
+      - "tests/account-settings.test.mjs"
       - "offline-catalog.mjs"
       - "backup-utils.mjs"
       - "tests/backup-utils.test.mjs"
@@ -18,6 +36,12 @@ on:
       - "pwa.js"
       - "manifest.webmanifest"
       - "tests/offline-shell.test.mjs"
+      - "audit.html"
+      - "audit.js"
+      - "tests/platform-audit.test.mjs"
+      - "projects.html"
+      - "create.html"
+      - "workspace.html"
       - ".github/workflows/offline-shell-tests.yml"
   push:
     branches: [main]
@@ -30,6 +54,8 @@ on:
       - "app.js"
       - "create.js"
       - "catalog-service.mjs"
+      - "cloud-sync.mjs"
+      - "tests/cloud-sync.test.mjs"
       - "offline-catalog.mjs"
       - "sw.js"
       - "pwa.js"
@@ -41,21 +67,28 @@ permissions:
   contents: read
 
 jobs:
-  offline-shell:
+  online-platform:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate offline shell scripts
+      - name: Validate online platform scripts
         run: |
           node --check sw.js
           node --check pwa.js
           node --check app.js
           node --check create.js
+          node --input-type=module --check < embedded-assistant.mjs
+          node --input-type=module --check < workspace-assistant.mjs
+          node --input-type=module --check < workspace-program-loader.mjs
+          node --input-type=module --check < specialty-tools.js
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
           node --input-type=module --check < backup-utils.mjs
-      - name: Test offline fallback and local-first shell
-        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs
+          node --input-type=module --check < media-client.mjs
+          node --input-type=module --check < cloud-projects.mjs
+          node --input-type=module --check < cloud-sync.mjs
+      - name: Test online-only platform and cloud-first projects
+        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs tests/cloud-storage-integration.test.mjs tests/cloud-sync.test.mjs tests/account-settings.test.mjs
