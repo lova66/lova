@@ -20,6 +20,7 @@ function mockSupabase(initial=[]){
   const rows=new Map(initial.map(row=>[row.id,{...row}]));
   const calls={uploads:0,downloads:0,inserts:0,updates:0};
   const supabase={
+    auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},
     from(table){
       assert.equal(table,"lova_projects");
       const builder={action:null,payload:null,id:null,
@@ -64,7 +65,7 @@ test("recognizes data URLs and cloud asset references",()=>{
 
 test("keeps small data URLs inline without uploading",async()=>{
   const {supabase,calls}=mockSupabase();
-  const context={supabase,remoteId:projectId,cache:{},uploaded:0,sequence:0,onProgress:()=>{}};
+  const context={supabase,remoteId:projectId,userId:uid,cache:{},uploaded:0,sequence:0,onProgress:()=>{}};
   const value="data:image/png;base64,AA==";
   assert.equal(await cloudSyncInternals.externalizeAssets(value,context),value);
   assert.equal(calls.uploads,0);
@@ -73,7 +74,7 @@ test("keeps small data URLs inline without uploading",async()=>{
 test("uploads large data URLs once and reuses their private reference",async()=>{
   const {supabase,calls}=mockSupabase();
   const dataUrl="data:image/png;base64,"+Buffer.alloc(160*1024,7).toString("base64");
-  const context={supabase,remoteId:projectId,cache:{},uploaded:0,sequence:0,onProgress:()=>{}};
+  const context={supabase,remoteId:projectId,userId:uid,cache:{},uploaded:0,sequence:0,onProgress:()=>{}};
   const first=await cloudSyncInternals.externalizeAssets(dataUrl,context);
   const second=await cloudSyncInternals.externalizeAssets(dataUrl,context);
   assert.equal(cloudSyncInternals.isAssetMarker(first),true);
@@ -83,7 +84,7 @@ test("uploads large data URLs once and reuses their private reference",async()=>
 
 test("restores cloud files and preserves the asset cache metadata",async()=>{
   const {supabase,calls}=mockSupabase();
-  const marker={__lova_cloud_asset__:true,key:"private/object",contentType:"image/png",size:5};
+  const marker={__lova_cloud_asset__:true,key:"tenant/lova/user/"+uid+"/object",contentType:"image/png",size:5};
   const restored=await cloudSyncInternals.restoreAssets({image:marker,cloudAssetCache:{hash:marker}},supabase);
   assert.match(restored.image,/^data:image\/png;base64,/);
   assert.deepEqual(restored.cloudAssetCache.hash,marker);
@@ -145,7 +146,7 @@ test("restores a private project version and refreshes sync watermarks",async()=
   const versionId="cccccccc-cccc-4ccc-8ccc-cccccccccccc";
   const version={id:versionId,project_id:projectId,project_name:"نسخة سابقة",workspace_state:{version:2,project:{id:"local-1",name:"نسخة سابقة",specialty:"الهندسة المعمارية",specialtySlug:"architecture",description:"وصف محفوظ",updatedAt:"2026-01-01T00:00:00.000Z"}}};
   let remoteUpdate=null;
-  const supabase={from(table){
+  const supabase={auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},from(table){
     if(table==="lova_project_versions")return{select(){return this},eq(){return this},single:async()=>({data:version,error:null})};
     assert.equal(table,"lova_projects");
     return{update(payload){remoteUpdate=payload;return this},eq(){return this},select(){return this},single:async()=>({data:{updated_at:"2026-01-05T00:00:00.000Z"},error:null})};
