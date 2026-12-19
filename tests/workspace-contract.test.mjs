@@ -18,7 +18,8 @@ test("one unified workspace shell exists and references its own assets", () => {
   for (const id of ["specialty","program","switchProgram","activityToggle","tools","mode","canvas","save","export"]) {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
-  assert.doesNotMatch(html, /id="saveMethod"|assetUpload|ImageKit|Cloud|سحابي/);
+  assert.doesNotMatch(html, /id="saveMethod"|assetUpload/);
+  assert.match(html, /التخزين السحابي/);
   assert.equal(existsSync(new URL("../studio-preview.html", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.js", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.css", import.meta.url)), false);
@@ -39,10 +40,10 @@ test("specialty switching updates tools, modes, units and resources", () => {
 
 test("workspace provides specialty-specific open-format export, undo/redo and SVG import/export", () => {
   const js = read("workspace.js");
-  for (const token of ["async function save()", "LOVAStorage.saveProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
+  for (const token of ["async function save()", "saveCloudProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
-  assert.doesNotMatch(js, /saveCloudProject|getCloudProject|uploadMedia|deleteMedia|ImageKit|supabase/);
+  assert.match(js, /saveCloudProject|getCloudProject/);
 });
 
 test("new projects and project cards route to the unified workspace", () => {
@@ -50,9 +51,11 @@ test("new projects and project cards route to the unified workspace", () => {
   assert.match(read("app.js"), /workspace\.html\?id=/);
 });
 
-test("offline shell caches the workspace assets", () => {
-  const sw = read("sw.js");
-  for (const path of ["workspace.html","workspace.css","workspace.js"]) assert.ok(sw.includes(path));
+test("workspace loads projects from the cloud and does not rely on an offline shell", () => {
+  const sw = read("sw.js"), js = read("workspace.js");
+  assert.match(js, /getCloudProject\(projectId\)/);
+  assert.match(js, /saveCloudProject\(currentProject\)/);
+  assert.doesNotMatch(sw, /addEventListener\("fetch"/);
 });
 
 test("program switcher offers specialty-specific choices and resets on specialty change", () => {
@@ -75,10 +78,10 @@ test("projects retain an editable recovery copy and export a discipline-appropri
   const saveStart = workspace.indexOf("async function save()");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
-  assert.ok(saveBlock.includes("await window.LOVAStorage.saveProject(currentProject)"));
+  assert.ok(saveBlock.includes("await saveCloudProject(currentProject)"));
   assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
   assert.ok(workspace.includes("async function exportProjectFile"));
-  assert.doesNotMatch(saveBlock, /saveCloudProject|fetch\(|supabase|ImageKit|Tigris|Yeap|saveMethod/);
+  assert.match(saveBlock, /saveCloudProject/);
 });
 
 
