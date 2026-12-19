@@ -25,3 +25,18 @@ test("online catalog client connects to Supabase and keeps no offline catalog fa
   assert.match(source, /leagipruoiurxmmfjnli\.supabase\.co/);
   assert.match(source, /createClient/);
 });
+
+test("project creation, workspace editing, and project library use cloud storage as the source of truth", async () => {
+  const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
+  const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
+  const library = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(create, /saveCloudProject\(project\)/);
+  assert.match(create, /listCloudProjects\(\)/);
+  assert.doesNotMatch(create, /LOVAStorage\.saveProject/);
+  assert.match(workspace, /getCloudProject\(projectId\)/);
+  assert.match(workspace, /saveCloudProject\(currentProject\)/);
+  assert.doesNotMatch(workspace, /LOVAStorage\.saveProject/);
+  assert.match(library, /listCloudProjects\(\)/);
+  assert.match(library, /saveCloudProject\(/);
+  assert.doesNotMatch(library, /LOVAStorage\.getProjects/);
+});
