@@ -33,3 +33,23 @@ export function calculateCropWaterRequirement({areaHa,referenceEt0MmPerDay,cropC
   seasonalGrossVolumeM3:grossVolumeM3PerDay*seasonDays
  };
 }
+
+
+/**
+ * Converts a gross irrigation water volume into pump operating time and a
+ * practical number of operating days. Flow and available hours are supplied
+ * by the user; this does not model pressure losses, pump curves or field zones.
+ */
+export function calculateIrrigationSchedule({grossVolumeM3,flowRateM3PerHour,availableHoursPerDay=24}={}){
+ positive(grossVolumeM3,"Gross irrigation volume");
+ positive(flowRateM3PerHour,"Pump flow rate");
+ if(!finite(availableHoursPerDay)||availableHoursPerDay<=0||availableHoursPerDay>24)throw new RangeError("Available hours per day must be greater than 0 and at most 24.");
+ const requiredRuntimeHours=grossVolumeM3/flowRateM3PerHour;
+ const operatingDays=Math.ceil(requiredRuntimeHours/availableHoursPerDay);
+ const lastDayRuntimeHours=requiredRuntimeHours-(operatingDays-1)*availableHoursPerDay;
+ return {
+  grossVolumeM3,flowRateM3PerHour,availableHoursPerDay,
+  requiredRuntimeHours,operatingDays,lastDayRuntimeHours,
+  dailyCapacityM3:flowRateM3PerHour*availableHoursPerDay
+ };
+}

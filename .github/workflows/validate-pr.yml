@@ -1,7 +1,7 @@
 name: Validate LOVA pull requests
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'feature/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -59,12 +59,20 @@ jobs:
           node --test tests/interior-render-engine.test.mjs tests/interior-render-ui.test.mjs
           node --test tests/civil-engine.test.mjs tests/civil-structural-engine.test.mjs tests/civil-studio-truss-ui.test.mjs
           node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs tests/agriculture-studio-ui.test.mjs
+          node --test tests/science-engine.test.mjs
+          node --test tests/environment-energy-engine.test.mjs
           node --test tests/photo-layers-ui.test.mjs
           node --test tests/photo-layers-ui.test.mjs
           node --test tests/program-switcher.test.mjs tests/specialty-software-labels.test.mjs
           node --test tests/account-settings.test.mjs
+          node --test tests/cloud-storage-integration.test.mjs
           node --test tests/workspace-layout.test.mjs
           node --test tests/no-legacy-editor.test.mjs tests/workspace-contract.test.mjs tests/owner-dashboard.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Validate Supabase Edge Function TypeScript
+        run: deno check --no-lock supabase/functions/lova-api/index.ts
       - name: Validate JavaScript syntax
         run: |
           set -e

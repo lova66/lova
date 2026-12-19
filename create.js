@@ -1,31 +1,6 @@
 import { listSpecializations } from "./catalog-service.mjs";
+import { listCloudProjects, saveCloudProject } from "./cloud-projects.mjs";
 
-const fallbackSpecialties=[
- {slug:"architecture",name_ar:"العمارة والتصميم المعماري",name_en:"Architecture"},
- {slug:"interior-design",name_ar:"التصميم الداخلي والديكور",name_en:"Interior Design"},
- {slug:"civil-structural",name_ar:"الهندسة المدنية والإنشائية",name_en:"Civil & Structural Engineering"},
- {slug:"landscape",name_ar:"تنسيق الحدائق والمناظر الطبيعية",name_en:"Landscape Design"},
- {slug:"graphic-design",name_ar:"التصميم الجرافيكي",name_en:"Graphic Design"},
- {slug:"brand-identity",name_ar:"الشعارات والهوية البصرية",name_en:"Brand Identity"},
- {slug:"software-development",name_ar:"البرمجة وتطوير البرمجيات",name_en:"Software Development"},
- {slug:"agriculture",name_ar:"الزراعة والعلوم الزراعية",name_en:"Agriculture"},
- {slug:"health-sciences",name_ar:"العلوم الصحية والطبية",name_en:"Health Sciences"},
- {slug:"natural-sciences",name_ar:"العلوم الطبيعية والمخبرية",name_en:"Natural Sciences"},
- {slug:"mechanical-engineering",name_ar:"الهندسة الميكانيكية",name_en:"Mechanical Engineering"},
- {slug:"electrical-electronics",name_ar:"الهندسة الكهربائية والإلكترونية",name_en:"Electrical & Electronics"},
- {slug:"industrial-engineering",name_ar:"الهندسة الصناعية",name_en:"Industrial Engineering"},
- {slug:"environment-energy",name_ar:"البيئة والطاقة المتجددة",name_en:"Environment & Energy"},
- {slug:"product-design",name_ar:"التصميم الصناعي وتصميم المنتجات",name_en:"Product Design"},
- {slug:"fashion-design",name_ar:"الأزياء وتصميم الملابس",name_en:"Fashion Design"},
- {slug:"photography",name_ar:"التصوير الفوتوغرافي",name_en:"Photography"},
- {slug:"arts-drawing",name_ar:"الفنون والرسم",name_en:"Arts & Drawing"},
- {slug:"film-production",name_ar:"السينما والإنتاج المرئي",name_en:"Film Production"},
- {slug:"education",name_ar:"التعليم والتصميم التعليمي",name_en:"Education"},
- {slug:"game-development",name_ar:"تطوير الألعاب",name_en:"Game Development"},
- {slug:"business-marketing",name_ar:"إدارة الأعمال والتسويق",name_en:"Business & Marketing"},
- {slug:"transport-automotive",name_ar:"النقل والسيارات",name_en:"Transport & Automotive"},
- {slug:"geography-urban-planning",name_ar:"الجغرافيا والتخطيط الحضري",name_en:"Geography & Urban Planning"}
-];
 const legacyAliases=new Map([
  ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],["الهندسة المدنية والإنشائية","civil-structural"],
  ["الحدائق والمناظر الطبيعية","landscape"],["التصميم الجرافيكي","graphic-design"],["الشعارات والهوية البصرية","brand-identity"],
@@ -41,13 +16,13 @@ const FREE_PROJECT_LIMIT=2;
 const select=document.getElementById("projectSpecialty");
 const form=document.getElementById("projectForm");
 const message=document.getElementById("formMessage");
-let specialties=fallbackSpecialties;
+let specialties=[];
 
 async function loadSpecialties(){
   try{
     const rows=await listSpecializations();
     if(Array.isArray(rows)&&rows.length===24)specialties=rows;
-  }catch(error){console.warn("LOVA specialty catalog fallback:",error)}
+  }catch(error){message.textContent="تعذر الاتصال بكتالوج LOVA السحابي. تحقق من الإنترنت ثم أعد المحاولة.";select.disabled=true;return false}
   select.replaceChildren();
   const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="اختر التخصص";select.appendChild(placeholder);
   const english=document.documentElement.lang==="en";
@@ -62,83 +37,72 @@ async function loadSpecialties(){
   const requestedName=params.get("specialtyName")||sessionStorage.getItem("lova.selectedSpecialty");
   const slug=requestedSlug||legacyAliases.get(requestedName)||"";
   if(specialties.some(item=>item.slug===slug))select.value=slug;
+  return true;
   sessionStorage.removeItem("lova.selectedSpecialtySlug");
   sessionStorage.removeItem("lova.selectedSpecialty");
 }
 const specialtiesReady=loadSpecialties();
 
-if(new URLSearchParams(location.search).get("mode")==="ai"){
+const assistantMode=["assistant","ai"].includes(new URLSearchParams(location.search).get("mode"));
+if(assistantMode){
+  const { buildLocalProjectDraft, formatLocalProjectDraft } = await import("./embedded-assistant.mjs");
   const note=document.querySelector(".mode-note");
-  note.innerHTML="<strong>إنشاء بمساعدة الذكاء الاصطناعي</strong><p>اكتب فكرتك في الوصف، ثم اطلب مسودة تطوير أولية. ستبقى أنت صاحب القرار قبل حفظ المشروع.</p>";
-  const aiPanel=document.createElement("section");
-  aiPanel.className="prototype-note";
-  aiPanel.style.marginTop="14px";
-  const aiButton=document.createElement("button");
-  aiButton.type="button";aiButton.className="button button-outline";aiButton.textContent="إنشاء مسودة للفكرة بالذكاء الاصطناعي";
-  const aiStatus=document.createElement("p");aiStatus.setAttribute("role","status");aiStatus.textContent="يستخدم AI Horde المفتوح ومفتاحه المجهول المشترك؛ قد يتأخر الرد أو لا يتوفر عامل مناسب.";
-  const aiOutput=document.createElement("textarea");aiOutput.rows=8;aiOutput.maxLength=8000;aiOutput.placeholder="ستظهر هنا مسودة المشروع بعد التوليد…";aiOutput.setAttribute("aria-label","مسودة المشروع المولدة");
-  const applyButton=document.createElement("button");applyButton.type="button";applyButton.className="button button-primary";applyButton.textContent="اعتماد المسودة في وصف المشروع";
-  applyButton.disabled=true;
-  aiPanel.append(aiButton,aiStatus,aiOutput,applyButton);note.after(aiPanel);
-  aiButton.addEventListener("click",async()=>{
+  note.innerHTML="<strong>مساعد LOVA المدمج — يعمل محلياً</strong><p>حوّل وصفك إلى خطة مشروع منظمة باستخدام محرك LOVA الداخلي وقواعد التخصص. لا يتصل بأي مساعد أو خدمة ذكاء اصطناعي خارجية.</p>";
+  const panel=document.createElement("section");
+  panel.className="lova-assistant-panel";
+  panel.setAttribute("aria-label","مساعد تخطيط المشاريع الداخلي");
+  const heading=document.createElement("div");
+  heading.className="lova-assistant-heading";
+  heading.innerHTML="<span>LOVA / SMART WORKBENCH</span><strong>من وصفك إلى خطة قابلة للتنفيذ</strong>";
+  const run=document.createElement("button");
+  run.type="button";run.className="button button-outline";run.textContent="حلّل الفكرة وأنشئ خطة";
+  const status=document.createElement("p");status.className="lova-assistant-status";status.setAttribute("role","status");status.textContent="المعالجة محلية بقواعد LOVA. لا يتم إرسال الوصف إلى أي جهة خارجية.";
+  const output=document.createElement("textarea");output.rows=13;output.maxLength=10000;output.placeholder="ستظهر هنا خطة المشروع لتراجعها وتعدلها…";output.setAttribute("aria-label","خطة المشروع المقترحة");
+  const apply=document.createElement("button");apply.type="button";apply.className="button button-primary";apply.textContent="إضافة الخطة إلى وصف المشروع";apply.disabled=true;
+  panel.append(heading,run,status,output,apply);note.after(panel);
+  let latestDraft=null;
+  run.addEventListener("click",()=>{
     const idea=document.getElementById("projectDescription").value.trim();
-    if(!idea){aiStatus.textContent="اكتب وصف فكرتك في حقل الوصف أولاً.";document.getElementById("projectDescription").focus();return}
-    aiButton.disabled=true;applyButton.disabled=true;aiStatus.textContent="جارٍ البحث عن نموذج نصي متاح ثم إرسال طلبك…";
+    const specialty=specialties.find(item=>item.slug===select.value);
+    if(!idea){status.textContent="اكتب وصف الفكرة أولاً حتى يتمكن المساعد من تحليلها.";document.getElementById("projectDescription").focus();return}
+    if(!specialty){status.textContent="اختر التخصص أولاً ليستخدم المساعد قواعد المجال المناسبة.";select.focus();return}
     try{
-      const modelResponse=await fetch("https://oai.aihorde.net/v1/models");
-      if(!modelResponse.ok)throw new Error("تعذر جلب النماذج المتاحة ("+modelResponse.status+").");
-      const modelData=await modelResponse.json();
-      const model=Array.isArray(modelData.data)?modelData.data.find(item=>item&&item.id)?.id:"";
-      if(!model)throw new Error("لا يوجد نموذج نصي متاح حالياً على الشبكة.");
-      const response=await fetch("https://oai.aihorde.net/v1/chat/completions",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer 0000000000"},
-        body:JSON.stringify({
-          model,
-          messages:[
-            {role:"system",content:"أنت مساعد تخطيط مشاريع لمنصة LOVA. اكتب بالعربية وبشكل عملي ومحدد. أخرج مسودة منظمة تتضمن: اسم مقترح للمشروع، الهدف، الفئة المستهدفة، المتطلبات، مراحل التنفيذ، الأدوات والملفات المطلوبة، ومخرجات قابلة للتحرير. لا تدّع تنفيذ أي شيء ولا تخترع تكاملات أو قدرات غير متاحة."},
-            {role:"user",content:"حوّل هذه الفكرة إلى مسودة مشروع عملية قابلة للتنفيذ، مع مراعاة التخصص المختار: "+(select.value||"غير محدد")+"\nالفكرة: "+idea}
-          ],
-          max_tokens:600,
-          temperature:0.65
-        })
-      });
-      if(!response.ok)throw new Error("تعذر توليد المسودة ("+response.status+"). قد تكون الخدمة مزدحمة أو لا تقبل الطلب المجهول.");
-      const data=await response.json();
-      const draft=data.choices?.[0]?.message?.content?.trim();
-      if(!draft)throw new Error("لم يرجع النموذج نصاً صالحاً.");
-      aiOutput.value=draft;applyButton.disabled=false;aiStatus.textContent="وصلت المسودة. راجعها ثم اضغط اعتماد المسودة لإضافتها إلى وصف المشروع.";
+      latestDraft=buildLocalProjectDraft({idea,specialtySlug:specialty.slug,specialtyName:specialty.name_ar});
+      output.value=formatLocalProjectDraft(latestDraft);
+      apply.disabled=false;
+      status.textContent="أُنشئت مسودة أولية محلياً. راجع المقترحات والأرقام قبل اعتمادها؛ المساعد لا ينفذ التصميم الهندسي أو الفني تلقائياً في هذه المرحلة.";
     }catch(error){
-      aiStatus.textContent="لم يكتمل التوليد: "+(error.message||"خطأ غير معروف")+" — يمكنك متابعة الإنشاء اليدوي دون فقدان وصفك.";
-    }finally{aiButton.disabled=false}
+      latestDraft=null;apply.disabled=true;
+      status.textContent="تعذر تحليل الوصف: "+(error.message||"تحقق من النص وحاول مجدداً.");
+    }
   });
-  applyButton.addEventListener("click",()=>{
-    document.getElementById("projectDescription").value=aiOutput.value;
-    aiStatus.textContent="تم وضع المسودة في وصف المشروع. راجع الاسم والتخصص ثم احفظ المشروع.";
+  apply.addEventListener("click",()=>{
+    if(!latestDraft)return;
+    document.getElementById("projectDescription").value=output.value;
+    status.textContent="أُضيفت الخطة إلى وصف المشروع. يمكنك تعديلها قبل حفظ المشروع.";
     document.getElementById("projectDescription").focus();
   });
 }
 
 (async()=>{
+  const countNotice=document.createElement("p");
+  countNotice.className="prototype-note";
+  form.insertBefore(countNotice,form.querySelector(".button"));
   try{
-    await LOVAStorage.init();
-    const savedDraft=await LOVAStorage.getMeta("ideaDraft");
-    if(savedDraft?.description)document.getElementById("projectDescription").value=savedDraft.description;
-    const countNotice=document.createElement("p");
-    countNotice.className="prototype-note";
-    countNotice.textContent="الخطة المجانية: "+(await LOVAStorage.getProjects()).length+" من "+FREE_PROJECT_LIMIT+" مشروعين مستخدمين على هذا الجهاز.";
-    form.insertBefore(countNotice,form.querySelector(".button"));
-  }catch(error){message.textContent="تعذر تهيئة التخزين المحلي؛ لا تتابع قبل تصدير نسخك الاحتياطية."}
+    const projects=await listCloudProjects();
+    countNotice.textContent="الخطة المجانية: "+projects.length+" من "+FREE_PROJECT_LIMIT+" مشروعين محفوظين سحابياً.";
+  }catch(error){
+    countNotice.textContent="يلزم تسجيل الدخول والاتصال بالسحابة لإنشاء مشروع وحفظه.";
+  }
 })();
 
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
-    await specialtiesReady;
-    await LOVAStorage.init();
-    const projects=await LOVAStorage.getProjects();
+    if(!await specialtiesReady)throw new Error("تعذر تحميل التخصصات من الخادم. أعد تحميل الصفحة بعد التحقق من الاتصال.");
+    const projects=await listCloudProjects();
     if(projects.length>=FREE_PROJECT_LIMIT){
-      message.textContent="وصلت إلى حد المشروعين في الخطة المجانية على هذا الجهاز. صدّر نسخة JSON واحتفظ بها قبل حذف مشروع محلي.";
+      message.textContent="وصلت إلى حد المشروعين في الخطة المجانية على حسابك السحابي.";
       message.style.color="#b65d36";return;
     }
     const name=document.getElementById("projectName").value.trim();
@@ -147,13 +111,12 @@ form.addEventListener("submit",async event=>{
     if(!name||!specialty){message.textContent="أدخل اسم المشروع واختر تخصصه.";return}
     const now=new Date().toISOString();
     const project={
-      id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+      id:crypto.randomUUID(),
       name,specialty:specialty.name_ar,specialtySlug,
       description:document.getElementById("projectDescription").value.trim(),
-      createdAt:now,updatedAt:now,notes:"",drawing:null
+      createdAt:now,updatedAt:now,notes:"",drawing:{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}
     };
-    await LOVAStorage.saveProject(project);
-    await LOVAStorage.saveMeta("ideaDraft",null);
+    await saveCloudProject(project);
     location.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(specialtySlug);
   }catch(error){
     message.textContent=error.message||"تعذّر حفظ المشروع. صدّر أعمالك القديمة أو أفرغ مساحة ثم حاول مجدداً.";

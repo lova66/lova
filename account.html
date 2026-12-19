@@ -6,10 +6,13 @@
 <link rel="stylesheet" href="./styles.css">
 <style>
 .account-wrap{width:min(760px,calc(100% - 32px));margin:55px auto 90px}.account-wrap h1{font-size:clamp(30px,5vw,46px);line-height:1.4;margin:12px 0}.account-wrap>p{color:var(--muted);line-height:1.9}.account-card{background:#fff;border:1px solid #e6e1d5;border-radius:12px;padding:clamp(20px,4vw,34px);margin-top:22px;box-shadow:0 12px 36px #2b2b1a0b}.account-card h2{font-size:19px;margin:0 0 18px}.account-card label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}.account-card input,.account-card select{width:100%;border:1px solid #ddd8cb;border-radius:8px;padding:13px;background:#fff;font:inherit;color:var(--ink)}.account-card input:focus,.account-card select:focus{outline:2px solid #aeb995;outline-offset:1px}.account-card button:disabled{opacity:.55;cursor:wait}.account-section-title{display:flex;align-items:center;gap:10px}.account-section-title:before{content:"";width:5px;height:22px;border-radius:5px;background:var(--orange)}.account-email{direction:ltr;text-align:right;font-size:13px;color:var(--olive-dark);font-weight:700}.account-note{padding:10px 12px;border-radius:8px;background:#f7f4ed;color:#77796e;font-size:11px;line-height:1.8}.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.account-status{padding:12px 14px;border-radius:7px;background:#f4f1e9;color:#4f5d37;font-size:12px;line-height:1.8;margin-top:16px;min-height:44px}.account-muted{font-size:11px;color:var(--muted);line-height:1.8}.sync-panel{margin-top:20px;padding-top:20px;border-top:1px solid #e9e4d8}.sync-panel .button{margin-top:12px}.sync-warning{font-size:11px;color:#865c36;line-height:1.8}.account-user{font-size:13px;font-weight:700;color:var(--olive-dark)}#cloudStorage .account-actions{align-items:center}#cloudStorage .account-status{white-space:pre-line}@media(max-width:600px){.account-wrap{margin-top:35px}.account-actions .button{flex:1;justify-content:center}}
+
+.storage-browser{margin-top:1rem;padding:1rem;border:1px solid var(--border,#d8d2bf);border-radius:14px}.storage-files{display:grid;gap:.55rem;margin-top:.75rem}.storage-file-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem .75rem;border:1px solid var(--border,#d8d2bf);border-radius:10px}.storage-file-row span{min-width:0;overflow-wrap:anywhere}.storage-browser input[type=file],.storage-browser select{max-width:100%;padding:.55rem;border:1px solid var(--border,#d8d2bf);border-radius:8px;background:var(--surface,#fff);color:inherit}
 </style>
 <link rel="stylesheet" href="./account-create-redesign.css">
-  <link rel="stylesheet" href="./design-system.css">
-<link rel="stylesheet" href="./hybrid-professional-v2.css">
+  
+<link rel="stylesheet" href="./hybrid-professional-v2.css"><link rel="stylesheet" href="./lova-interface-system.css">
+<link rel="stylesheet" href="./design-system.css">
 </head>
 <body class="app-page lv-account">
 <header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark">L</span><span>LOVA</span></a><div style="display:flex;gap:12px;align-items:center"><a class="text-link" href="./index.html">العودة للرئيسية ←</a></div></header>
@@ -59,7 +62,26 @@
 <button class="button button-outline" id="connectDropbox" type="button">ربط Dropbox</button>
 <button class="button button-primary" id="refreshStorage" type="button">تحديث الحالة</button>
 </div>
+<p class="account-muted">اختبار مزودي الوسائط والتخزين الاختياري (يتطلب إعداد أسرار الخادم أولاً):</p>
+<div class="account-actions">
+<button class="button button-outline" id="testImagekit" type="button">اختبار ImageKit</button>
+<button class="button button-outline" id="testTigris" type="button">اختبار Tigris</button>
+<button class="button button-outline" id="testYeap" type="button">اختبار Yeap</button>
+</div>
 <div class="account-status" id="storageStatus" role="status">لم يتم فحص حالة التخزين بعد.</div>
+<div class="storage-browser">
+  <h3 class="account-section-title">ملفات التخزين المرتبط</h3>
+  <p class="account-muted">بعد تفويض Box أو Dropbox يمكنك عرض الملفات ورفع ملفات حتى 50 ميغابايت وتنزيلها. تُرفع الملفات إلى حساب المزود الذي فوّضته.</p>
+  <div class="account-actions">
+    <select id="storageProvider" aria-label="مزود التخزين"><option value="box">Box</option><option value="dropbox">Dropbox</option></select>
+    <button class="button button-outline" id="loadStorageFiles" type="button">عرض الملفات</button>
+  </div>
+  <div class="account-actions">
+    <input id="storageUploadFile" type="file" aria-label="اختر ملفاً للرفع">
+    <button class="button button-primary" id="uploadStorageFile" type="button">رفع إلى التخزين</button>
+  </div>
+  <div id="storageFiles" class="storage-files" aria-live="polite"></div>
+</div>
 <p class="account-muted">حالة «متصل» تعني اكتمال تفويض OAuth وحفظ الرموز. لن نعرض الخدمة على أنها مجرّبة للتخزين قبل نجاح اختبار رفع وتنزيل ملف.</p>
 </div></div></div></div>
 </section>

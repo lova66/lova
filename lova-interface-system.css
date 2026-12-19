@@ -1,0 +1,126 @@
+/* LOVA interface system — shared polish for non-workspace pages.
+   The cinematic home hero is intentionally excluded and remains untouched. */
+:root{--lova-ui-olive:#596744;--lova-ui-deep:#343c30;--lova-ui-orange:#d98a43;--lova-ui-beige:#e9dfc9;--lova-ui-paper:#fbf9f4;--lova-ui-line:#e4ddcf;--lova-ui-shadow:0 14px 38px rgba(43,52,36,.075)}
+.lv-site{background:var(--lova-ui-paper);color:#283027}
+.lv-site .lv-top{position:sticky;top:0;z-index:40;min-height:74px;border-bottom:1px solid var(--lova-ui-line);box-shadow:0 5px 22px #343c3009;background:rgba(251,249,244,.96);backdrop-filter:blur(16px)}
+.lv-site .lv-brand{font-weight:900;letter-spacing:.08em}
+.lv-site .lv-mark{box-shadow:0 5px 13px #59674422}
+.lv-site .lv-nav{align-items:center;gap:clamp(12px,2vw,26px)}
+.lv-site .lv-nav a{position:relative;padding:9px 2px;color:#666b5c;transition:color .18s ease}
+.lv-site .lv-nav a:hover,.lv-site .lv-nav a[aria-current="page"]{color:var(--lova-ui-deep)}
+.lv-site .lv-nav a[aria-current="page"]:after{content:"";position:absolute;inset:auto 0 0;height:2px;border-radius:4px;background:var(--lova-ui-orange)}
+.lv-site .lv-btn{font-weight:700;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.lv-site .lv-btn:hover{transform:translateY(-1px)}
+.lv-site .lv-btn-primary{box-shadow:0 7px 17px #59674420}
+.lv-site .lv-btn-ghost{border:1px solid #dfe2d7;background:#fffefa}
+.lv-site .lv-footer{border-top:1px solid var(--lova-ui-line);background:#f7f4ec;padding-block:24px}
+.lv-site .lv-home-path{padding-top:64px}
+.lv-home .lv-entry-grid{gap:14px}
+.lv-home .lv-entry{position:relative;border:1px solid var(--lova-ui-line);box-shadow:0 8px 24px #343c3007;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.lv-home .lv-entry:hover{transform:translateY(-3px);border-color:#b9c3a9;box-shadow:var(--lova-ui-shadow)}
+.lv-home .lv-entry .lv-arrow{color:var(--lova-ui-orange)}
+.lv-home .lv-home-note{border-top:1px solid var(--lova-ui-line);border-bottom:1px solid var(--lova-ui-line)}
+.lv-directory .lv-page-head,.lv-projects .lv-page-head{padding-block:clamp(36px,6vw,72px) 32px}
+.lv-directory .lv-page-head h1,.lv-projects .lv-page-head h1{color:var(--lova-ui-deep);letter-spacing:-.035em}
+.lv-directory .lv-page-head p,.lv-projects .lv-page-head p{max-width:680px;line-height:2;color:#73786b}
+.lv-directory-count{display:inline-flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid var(--lova-ui-line);border-radius:12px;background:#fffefa}
+.lv-directory-count strong{font-size:28px;color:var(--lova-ui-olive)}
+.lv-directory-body,.lv-project-management{margin-bottom:64px;border:1px solid var(--lova-ui-line);border-radius:17px;background:#fffefa;box-shadow:var(--lova-ui-shadow);overflow:hidden}
+.lv-directory-label{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--lova-ui-line);background:#f7f5ee}
+.lv-directory-label>span:first-child{font-weight:800;color:var(--lova-ui-deep)}
+.lv-directory-search{flex:1;min-width:190px}
+.lv-directory-search input,.lv-project-filters input,.lv-project-filters select{width:100%;min-height:42px;border:1px solid #dedccd;border-radius:9px;background:#fff;padding:9px 12px;color:#283027;font:inherit}
+.lv-specialty-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:18px}
+.lv-directory .specialty-item{display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:hidden;padding:0;min-height:0;border:1px solid var(--lova-ui-line);border-radius:12px;background:#fff;box-shadow:0 4px 14px #343c3007;text-align:right;transition:transform .18s,border-color .18s,box-shadow .18s}
+.lv-directory .specialty-item:hover{transform:translateY(-3px);border-color:#aab797;box-shadow:0 13px 28px #343c3012}
+.lv-directory .specialty-photo{height:132px;overflow:hidden;background:#ece9de}
+.lv-directory .specialty-photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.lv-directory .specialty-item:hover .specialty-photo img{transform:scale(1.035)}
+.lv-directory .specialty-photo.photo-fallback{background:linear-gradient(135deg,#e9e5d8,#dce2d2)}
+.lv-directory .specialty-info{display:flex;align-items:center;gap:10px;padding:13px 14px;min-height:60px}
+.lv-directory .specialty-number{color:var(--lova-ui-orange);font-weight:800}
+.lv-directory .specialty-name{flex:1;color:#343c30;font-size:12px;font-weight:800;line-height:1.7}
+.lv-directory .specialty-go{color:var(--lova-ui-orange);font-size:17px}
+.lv-project-management{padding:18px}
+.lv-project-tools{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--lova-ui-line)}
+.lv-project-library-heading{display:grid;gap:7px;min-width:min(100%,260px);flex:1}
+.lv-project-library-heading>strong{font-size:16px;color:var(--lova-ui-deep)}
+.lv-project-library-heading>span,.projects-footnote{font-size:11px;color:#858879}
+.lv-project-filters{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+.lv-project-filters input{flex:1;min-width:210px}
+.lv-project-filters select{width:auto;min-width:145px}
+.lv-project-tool-actions{display:flex;gap:8px;flex-wrap:wrap}
+.lv-project-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:13px;padding-top:18px}
+.lv-projects .project-card,.lv-projects .projects-empty{border:1px solid var(--lova-ui-line);border-radius:13px;background:#fff;box-shadow:0 6px 18px #343c3008;padding:18px;transition:border-color .18s,box-shadow .18s}
+.lv-projects .project-card:hover{border-color:#b7c1a8;box-shadow:0 12px 26px #343c3010}
+.lv-projects .project-card h3{color:var(--lova-ui-deep);font-size:16px}
+.lv-projects .project-card-actions{gap:7px}
+.lv-projects .project-card-actions .button{border-radius:8px}
+.lv-projects .lv-status{margin:14px 0 0;color:#586744;font-size:12px}
+.lv-projects .projects-footnote{margin-top:16px}
+.lv-create-page .site-header,.lv-account .site-header{position:sticky;top:0;z-index:40;box-shadow:0 5px 22px #343c3008;backdrop-filter:blur(14px)}
+.lv-create-page .setup-wrap{width:min(820px,calc(100% - 32px));margin:clamp(36px,6vw,76px) auto 90px}
+.lv-create-page .setup-wrap h1{color:var(--lova-ui-deep);letter-spacing:-.04em}
+.lv-create-page .setup-intro{max-width:680px}
+.lv-create-page .setup-card{border:1px solid var(--lova-ui-line);border-radius:17px;background:#fffefa;box-shadow:var(--lova-ui-shadow);padding:clamp(20px,4vw,36px);gap:12px}
+.lv-create-page .setup-card label{color:#4d583d}
+.lv-create-page .setup-card input,.lv-create-page .setup-card select,.lv-create-page .setup-card textarea{min-height:46px;border:1px solid #dedccd;border-radius:9px;background:#fff;padding:12px 14px;transition:border-color .18s,box-shadow .18s}
+.lv-create-page .setup-card textarea{min-height:112px;resize:vertical}
+.lv-create-page .setup-card input:focus,.lv-create-page .setup-card select:focus,.lv-create-page .setup-card textarea:focus{outline:0;border-color:#84936b;box-shadow:0 0 0 3px #84936b20}
+.lv-create-page .setup-card .button{min-height:46px;border-radius:9px;padding-inline:22px}
+.lv-create-page .mode-note{border:1px solid #e8dfcc;border-inline-start:4px solid var(--lova-ui-orange);border-radius:10px;background:#f8f4e9;padding:14px}
+.lv-account .account-wrap{width:min(1120px,calc(100% - 32px));margin:clamp(28px,5vw,62px) auto 90px}
+.lv-account .account-wrap h1{color:var(--lova-ui-deep);letter-spacing:-.035em}
+.lv-account .account-wrap>p{max-width:720px}
+.lv-account .account-card{border:1px solid var(--lova-ui-line);border-radius:17px;background:#fffefa;box-shadow:var(--lova-ui-shadow)}
+.lv-account .account-card input,.lv-account .account-card select{min-height:44px;border-radius:9px}
+.lv-account .account-settings-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;margin-top:20px}
+.lv-account .account-settings-nav{position:sticky;top:100px;align-self:start;display:grid;gap:6px;padding:9px;border:1px solid var(--lova-ui-line);border-radius:12px;background:#f7f5ee}
+.lv-account .account-settings-nav a{padding:10px 12px;border-radius:8px;color:#626957;font-size:12px}
+.lv-account .account-settings-nav a:hover,.lv-account .account-settings-nav a:focus-visible{background:#e9eddf;color:#3f4c2d}
+.lv-account .account-settings-content{min-width:0}
+.lv-account .sync-panel{padding-top:20px}
+.lv-account .account-actions .button{min-height:42px;border-radius:9px}
+.lv-account .account-status{border:1px solid #e3e5d9;border-radius:10px}
+.owner-page .owner-header{box-shadow:0 5px 22px #343c3009}
+.owner-page .owner-shell{gap:18px}
+.owner-page .owner-sidebar{border-radius:16px}
+.owner-page .owner-card,.owner-page .owner-panel{border-radius:14px;box-shadow:0 8px 24px #343c3008}
+.owner-page .owner-panel{padding:clamp(14px,2vw,22px)}
+.owner-page .owner-table-wrap{max-width:100%}
+.owner-page .owner-heading h1{letter-spacing:-.035em}
+.owner-page .owner-nav button{min-height:42px}
+.owner-page .owner-input:focus,.owner-page .owner-search:focus,.owner-page .owner-field input:focus,.owner-page .owner-field select:focus{outline:2px solid #9aaa82;outline-offset:1px}
+@media(max-width:900px){
+ .lv-site .lv-top{height:auto;min-height:68px;flex-wrap:wrap;padding-block:9px;gap:8px}
+ .lv-site .lv-nav{order:3;flex:1 1 100%;overflow-x:auto;justify-content:flex-start;gap:18px;padding:4px 0 1px;scrollbar-width:none}
+ .lv-site .lv-nav::-webkit-scrollbar{display:none}
+ .lv-site .lv-actions{margin-inline-start:auto}
+ .lv-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lv-account .account-settings-layout{grid-template-columns:1fr}
+ .lv-account .account-settings-nav{position:static;display:flex;overflow-x:auto;white-space:nowrap}
+}
+@media(max-width:560px){
+ .lv-site .lv-top{padding-inline:13px}
+ .lv-site .lv-nav{gap:15px;font-size:11px}
+ .lv-site .lv-actions{gap:6px}
+ .lv-site .lv-actions .lv-btn{min-height:38px;padding:8px 10px;font-size:10px}
+ .lv-directory .lv-page-head,.lv-projects .lv-page-head{padding-block:30px 22px}
+ .lv-directory-label{padding:12px;gap:9px}
+ .lv-specialty-grid{gap:8px;padding:10px}
+ .lv-directory .specialty-photo{height:104px}
+ .lv-directory .specialty-info{padding:10px;gap:7px}
+ .lv-directory .specialty-name{font-size:10px}
+ .lv-project-management{padding:12px}
+ .lv-project-filters{display:grid;grid-template-columns:1fr}
+ .lv-project-filters input,.lv-project-filters select{width:100%;min-width:0}
+ .lv-project-tool-actions{width:100%}
+ .lv-project-tool-actions .lv-btn{flex:1;justify-content:center;padding:9px 8px;font-size:10px}
+ .lv-project-list{grid-template-columns:1fr}
+ .lv-create-page .setup-wrap{margin:30px auto 60px}
+ .lv-create-page .setup-card{padding:18px}
+ .lv-account .account-card{padding:17px}
+ .lv-account .account-actions{gap:7px}
+ .lv-account .account-actions .button{flex:1}
+ .owner-page .owner-shell{padding:9px}
+}

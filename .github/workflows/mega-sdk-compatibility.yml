@@ -1,0 +1,53 @@
+name: LOVA MEGA SDK compatibility
+on:
+  pull_request:
+    paths:
+      - "backend/mega-connector/**"
+      - ".github/workflows/mega-sdk-compatibility.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mega-sdk-compatibility-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  build-official-sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout LOVA
+        uses: actions/checkout@v4
+      - name: Checkout official MEGA SDK
+        uses: actions/checkout@v4
+        with:
+          repository: meganz/sdk
+          ref: 6b382d59be1034037ff7db03b0f3b75633af1c05
+          path: third_party/mega-sdk
+      - name: Checkout pinned vcpkg
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: 9e593bb18ea69cc5095e012465dcd675a822ed0d
+          fetch-depth: 0
+          path: vcpkg
+      - name: Install Linux build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl zip unzip tar pkg-config autoconf autoconf-archive automake nasm libtool libtool-bin libcurl4-openssl-dev libc-ares-dev zlib1g-dev libsqlite3-dev libsodium-dev libssl-dev
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+      - name: Configure SDK and LOVA link smoke target
+        run: >-
+          cmake
+          -DVCPKG_ROOT="$GITHUB_WORKSPACE/vcpkg"
+          -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake"
+          -DMEGA_SDK_SOURCE_DIR="$GITHUB_WORKSPACE/third_party/mega-sdk"
+          -DCMAKE_BUILD_TYPE=Release
+          -DUSE_FREEIMAGE=OFF
+          -DUSE_FFMPEG=OFF
+          -DUSE_PDFIUM=OFF
+          -DUSE_READLINE=OFF
+          -S backend/mega-connector
+          -B build/mega-connector
+      - name: Build official SDK and LOVA link smoke target
+        run: cmake --build build/mega-connector --target lova-mega-sdk-smoke --parallel 2

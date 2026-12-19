@@ -1,0 +1,5 @@
+.lova-assistant-panel{margin-top:16px;padding:20px;border:1px solid rgba(89,103,68,.22);border-radius:18px;background:linear-gradient(145deg,#fbf8ef,#f1eadb);display:grid;gap:12px;box-shadow:0 12px 32px rgba(52,60,48,.07)}
+.lova-assistant-heading{display:grid;gap:6px}.lova-assistant-heading span{font-size:.72rem;letter-spacing:.12em;color:#687747;font-weight:800}.lova-assistant-heading strong{font-size:1.08rem;color:#343c30}
+.lova-assistant-status{margin:0;color:#586149;font-size:.9rem;line-height:1.7}.lova-assistant-panel textarea{width:100%;min-height:240px;padding:14px;border:1px solid #d8d0bc;border-radius:12px;background:#fffdf8;color:#343c30;line-height:1.8;resize:vertical;font:inherit}
+.lova-assistant-panel button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.lova-assistant-panel{padding:14px;border-radius:14px}.lova-assistant-panel textarea{min-height:210px}}
