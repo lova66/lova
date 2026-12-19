@@ -40,6 +40,10 @@ jobs:
           -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake"
           -DMEGA_SDK_SOURCE_DIR="$GITHUB_WORKSPACE/third_party/mega-sdk"
           -DCMAKE_BUILD_TYPE=Release
+          -DUSE_FREEIMAGE=OFF
+          -DUSE_FFMPEG=OFF
+          -DUSE_PDFIUM=OFF
+          -DUSE_READLINE=OFF
           -S backend/mega-connector
           -B build/mega-connector
       - name: Build official SDK and LOVA link smoke target
