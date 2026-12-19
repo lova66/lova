@@ -1,7 +1,7 @@
 name: Validate LOVA pull requests
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'feature/**']
   workflow_dispatch:
 permissions:
   contents: read
