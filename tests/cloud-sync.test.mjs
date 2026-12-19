@@ -97,9 +97,9 @@ test("rejects foreign tenant asset references before upload or download",async()
   const foreign={__lova_cloud_asset__:true,key:"tenant/lova/user/another-user/object"};
   await assert.rejects(()=>cloudSyncInternals.externalizeAssets(foreign,context),/ملكية الحساب/);
   await assert.rejects(()=>cloudSyncInternals.restoreAssets(foreign,supabase,uid),/ملكية الحساب/);
-  context.cache.hash=foreign;
-  const dataUrl="data:image/png;base64,"+Buffer.alloc(160*1024,9).toString("base64");
-  context.cache[await cloudSyncInternals.hashBlob(await (await fetch(dataUrl)).blob())]=foreign;
+  const bytes=Buffer.alloc(160*1024,9);
+  const dataUrl="data:image/png;base64,"+bytes.toString("base64");
+  context.cache[await cloudSyncInternals.hashBlob(new Blob([bytes],{type:"image/png"}))]=foreign;
   await assert.rejects(()=>cloudSyncInternals.externalizeAssets(dataUrl,context),/ملكية الحساب/);
 });
 
