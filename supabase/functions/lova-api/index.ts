@@ -716,13 +716,12 @@ Deno.serve(async (req: Request) => {
       const contentLength = Number(req.headers.get("Content-Length") || 0);
       if (!Number.isFinite(contentLength) || contentLength < 1) return respond({ error: "content_length_required" }, 411, origin);
       if (contentLength > 55 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
-      if (contentLength > 55 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
       let form: FormData;
       try { form = await req.formData(); } catch { return respond({ error: "multipart_form_required" }, 400, origin); }
       const file = form.get("file");
       if (!(file instanceof File) || file.size < 1) return respond({ error: "file_required" }, 400, origin);
       if (file.size > 50 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
-      const cleanName = Array.from(file.name.normalize("NFKC")).filter(char => { const code = char.charCodeAt(0); return code >= 32 && code !== 127 && char !== "/" && char !== "\\\\"; }).join("").replaceAll("..", "_").slice(0, 150) || "upload.bin";
+      const cleanName = Array.from(file.name.normalize("NFKC")).filter(char => { const code = char.charCodeAt(0); return code >= 32 && code !== 127 && char !== "/" && char !== "\\"; }).join("").replaceAll("..", "_").slice(0, 150) || "upload.bin";
       const name = "LOVA_" + user.id.slice(0, 8) + "_" + crypto.randomUUID().slice(0, 8) + "_" + cleanName;
       let upstream: Response;
       if (provider === "box") {
