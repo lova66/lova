@@ -21,6 +21,11 @@ on:
       - "tests/embedded-assistant.test.mjs"
       - "catalog-service.mjs"
       - "cloud-projects.mjs"
+      - "media-client.mjs"
+      - "account.js"
+      - "account.html"
+      - "tests/cloud-storage-integration.test.mjs"
+      - "tests/account-settings.test.mjs"
       - "offline-catalog.mjs"
       - "backup-utils.mjs"
       - "tests/backup-utils.test.mjs"
@@ -77,5 +82,7 @@ jobs:
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
           node --input-type=module --check < backup-utils.mjs
+          node --input-type=module --check < media-client.mjs
+          node --input-type=module --check < cloud-projects.mjs
       - name: Test online-only platform and cloud-first projects
-        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs
+        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs tests/cloud-storage-integration.test.mjs tests/account-settings.test.mjs
