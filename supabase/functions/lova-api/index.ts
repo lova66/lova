@@ -280,6 +280,14 @@ async function storageProviderReport(req: Request, origin: string) {
   if (!user) return respond({ error: "unauthorized" }, 401, origin);
   const checks = [
     {
+      id: "supabase",
+      label: "Supabase Storage",
+      configured: true,
+      required: [],
+      status: "private_bucket_and_owner_policies_present_upload_readback_pending",
+      tested: false
+    },
+    {
       id: "tigris",
       label: "Tigris",
       configured: Boolean(Deno.env.get("TIGRIS_ACCESS_KEY_ID") && Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") && Deno.env.get("TIGRIS_ENDPOINT") && Deno.env.get("TIGRIS_BUCKET")),
@@ -293,12 +301,13 @@ async function storageProviderReport(req: Request, origin: string) {
     }
   ].map(item => ({
     ...item,
-    status: item.configured ? "credentials_present_connection_not_yet_verified" : "not_configured",
-    tested: false
+    status: item.id === "supabase" ? item.status :
+      (item.configured ? "credentials_present_connection_not_yet_verified" : "not_configured"),
+    tested: item.tested === true
   }));
   return respond({
     generated_at: new Date().toISOString(),
-    policy: "ImageKit uploads disabled; local-first remains active. Existing ImageKit project files are preserved for legacy reads.",
+    policy: "New workspace project files use the private Supabase lova-cloud bucket with quota reservation and completion checks. Existing ImageKit references remain readable for legacy projects.",
     providers: checks,
     note: "A provider is not reported as working until a real authenticated write/read/delete test succeeds."
   }, 200, origin);
