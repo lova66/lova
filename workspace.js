@@ -160,6 +160,8 @@ $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({
    const found=local;
    if(found){
     project=found;
+    window.LOVA_CURRENT_PROJECT=project;
+    window.dispatchEvent(new CustomEvent("lova:project-ready"));
     $("projectName").value=found.name||"";
     $("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);
     if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}
