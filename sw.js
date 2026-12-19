@@ -1,4 +1,4 @@
-const CACHE_NAME = "lova-offline-shell-v13";
+const CACHE_NAME = "lova-offline-shell-v14";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const CORE_SHELL = [
   "./create.html",
   "./workspace.html",
   "./workspace.css",
+  "./workspace-studio.css",
+  "./workspace-layout.mjs",
   "./design-system.css",
   "./hybrid-professional-v2.css",
   "./brand-refresh.css",
