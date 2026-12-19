@@ -61,11 +61,14 @@ test("owner console does not display provider counters or cloud storage activity
   assert.doesNotMatch(js, /renderImageKitCounter|lova:imagekit-storage-change|refreshLiveStorage/);
 });
 
-test("new media uploads are blocked until a storage provider is verified", () => {
+test("new project media uploads use private Supabase Storage while deletion stays fail-closed", () => {
  const client=read("media-client.mjs"), edge=read("supabase/functions/lova-api/index.ts");
  assert.match(client,/getStorageProviderReport/);
  assert.match(client,/storage\/status/);
- assert.match(client,/الحفظ السحابي متوقف مؤقتاً/);
+ assert.match(client,/const BUCKET = "lova-cloud"/);
+ assert.match(client,/begin_lova_project_upload/);
+ assert.match(client,/complete_upload/);
+ assert.match(client,/الحذف السحابي مؤجل/);
  assert.doesNotMatch(edge,/\/api\/v1\/media\/(auth|delete)/);
 });
 
