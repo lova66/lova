@@ -8,3 +8,11 @@ test("OEE multiplies availability, performance and quality rates",()=>{const r=c
 test("EOQ returns optimal order size and annual cycle metrics",()=>{const r=calculateEconomicOrderQuantity({annualDemandUnits:10000,orderingCostPerOrder:50,holdingCostPerUnitYear:2});assert.equal(r.economicOrderQuantity,Math.sqrt(500000));assert.ok(r.ordersPerYear>0);assert.equal(r.averageCycleStock,r.economicOrderQuantity/2)});
 test("reorder point adds lead-time demand and safety stock",()=>{const r=calculateReorderPoint({averageDailyDemand:40,leadTimeDays:5,safetyStockUnits:30});assert.equal(r.reorderPointUnits,230)});
 test("industrial calculators reject invalid inputs",()=>{assert.throws(()=>calculateTaktTime({availableTimeMinutes:0,customerDemand:2}),/Available time/);assert.throws(()=>calculateOee({availabilityPercent:101,performancePercent:90,qualityPercent:90}),/Availability/);assert.throws(()=>calculateEconomicOrderQuantity({annualDemandUnits:10,orderingCostPerOrder:0,holdingCostPerUnitYear:2}),/Ordering cost/);assert.throws(()=>calculateReorderPoint({averageDailyDemand:1,leadTimeDays:0}),/Lead time/)});
+
+test("industrial specialty is connected to its native LOVA workbench",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
+ assert.match(source,/id:"industrial"[\s\S]*?kind:"industrial"[\s\S]*?specialties:\["industrial-engineering"\]/);
+ assert.match(source,/function showIndustrialStudio\(/);
+ assert.match(source,/editor\.kind==="industrial"\)showIndustrialStudio\(\)/);
+});
