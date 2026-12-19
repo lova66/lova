@@ -59,3 +59,11 @@ export async function getAccountOverview(accessToken) {
 }
 
 export { API_BASE };
+
+export async function testStorageProvider(accessToken, provider) {
+  if (!accessToken) throw new Error("لا توجد جلسة دخول.");
+  if (!["imagekit", "tigris", "yeap"].includes(provider)) throw new Error("مزود تخزين غير مدعوم.");
+  return request("/api/v1/storage/providers/" + provider + "/smoke-test", {
+    token: accessToken, method: "POST", body: {}, timeout: 60000
+  });
+}
