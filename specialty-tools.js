@@ -1840,8 +1840,6 @@ function show3dsMaxStudio(editorId="max3d",profileName="3ds Max"){
  objects.addEventListener("change",()=>{loadSelected();saveScene()});refresh(prior.selectedId);
  lightType.value=scene.lighting?.type||"directional";lightIntensity.value=String(scene.lighting?.intensity??1);lightColor.value=scene.lighting?.color||"#fff2d6";projection.value=scene.camera?.projection||"orthographic";cx.value=String(scene.camera?.x??6);cy.value=String(scene.camera?.y??-8);cz.value=String(scene.camera?.z??6);zoom.value=String(scene.camera?.zoom??1);modeling3dScene=scene;draw();
 }
->{modeling3dSelectedId=objects.value;loadSelected();saveScene()});refresh(prior.selectedId);modeling3dScene=scene;modeling3dSelectedId=objects.value;draw();
-}
 
 function showModel3DStudio(){
  const prior=saved("architecture").model;
