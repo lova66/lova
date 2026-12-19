@@ -20,7 +20,7 @@ test("project uploads are tied to an existing owned project and a matching sessi
   assert.match(projects, /uploadMedia\(file, session, project\.id\)/);
 });
 
-test("new project records only contain private Supabase object references", () => {
+test("new project records use private Supabase object references and retain legacy read support", () => {
   assert.match(projects, /storage: uploaded\.storage/);
   assert.match(projects, /bucket: uploaded\.bucket/);
   assert.match(projects, /filePath: uploaded\.filePath/);
