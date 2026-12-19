@@ -27,12 +27,20 @@
 <div class="viewport" id="viewport"><div class="sheet" id="sheet"><div class="sheet-meta"><b>LOVA / WORKSPACE</b><span id="sheetNameLabel">لوحة العمل</span></div><svg id="canvas" viewBox="0 0 1200 760" role="application" aria-label="لوحة تحرير المشروع"></svg><div class="sheet-foot"><span>مساحة عمل LOVA</span><span id="count">0 عنصر</span><span>ملف المشروع</span></div></div></div>
 <section class="command-console" aria-label="سجل الأوامر"><div class="console-title"><b>سجل الأوامر / COMMAND CONSOLE</b><span>LOVA CAD</span></div><div class="console-lines"><p>LOVA CAD Workspace — Connected to local project storage</p><p>وضع الرسم: جاهز لاستقبال أوامر وأدوات التخصص</p><p class="console-prompt">Command: <span>اختر أداة من الشريط أو ابدأ العمل على اللوحة</span></p></div></section><div class="statusbar"><span id="coords">X: —　Y: —</span><span id="selection">لم يتم تحديد عنصر</span><span id="zoom">100%</span></div>
 </section>
-<aside id="workspaceRightPanel" class="panel right" aria-label="الخصائص وإعدادات البرنامج"><div class="panel-head"><b>أنماط العمل</b><span>حسب البرنامج</span></div><div class="mode-card"><small>نمط العمل الحالي</small><select id="mode"></select><p id="modeDescription"></p></div>
+<aside id="workspaceRightPanel" class="panel right" aria-label="الخصائص وإعدادات البرنامج"><section class="lova-workspace-assistant" aria-label="مساعد LOVA المحلي">
+<div class="assistant-mini-head"><b>مساعد LOVA</b><span>محلي · دون اتصال خارجي</span></div>
+<label for="lovaAssistantPrompt">اكتب أمراً أو وصف المشروع</label>
+<textarea id="lovaAssistantPrompt" rows="3" maxlength="1200" placeholder="مثال: أضف مستطيلاً، أو صف المشروع الذي تريد تخطيطه"></textarea>
+<button id="lovaAssistantRun" type="button">تنفيذ الأمر / إعداد خطة</button>
+<p id="lovaAssistantStatus" role="status">المساعد يستخدم قواعد LOVA المحلية وأوامر مساحة العمل الحالية.</p>
+<pre id="lovaAssistantOutput" aria-live="polite"></pre>
+</section>
+<div class="panel-head"><b>أنماط العمل</b><span>حسب البرنامج</span></div><div class="mode-card"><small>نمط العمل الحالي</small><select id="mode"></select><p id="modeDescription"></p></div>
 <div class="panel-head inspector-head"><b>خصائص العنصر وإعدادات الأداة</b><span>INSPECTOR</span></div><div id="inspector" class="inspector"><p class="muted">اختر أداة أو عنصرًا لعرض خصائصه.</p></div>
 <div class="panel-head"><b>إعدادات المستند</b></div><label class="field">اسم اللوحة<input id="sheetName" value="لوحة المشروع"></label><label class="field">لون الرسم<input id="stroke" type="color" value="#687747"></label><label class="field">سماكة الخط<input id="lineWidth" type="number" min="1" max="24" value="3"></label>
 <div class="notice">تختلف الأدوات والأنماط حسب البرنامج. لا تُعرض أداة على أنها محرك متقدم ما لم يكن محركها موصولاً ومختبراً.</div>
 </aside></main>
 <input id="fileInput" type="file" accept=".svg,image/svg+xml" hidden>
-<script src="./storage.js"></script><script type="module" src="./owner-preview-guard.js"></script><script type="module" src="./workspace.js"></script><script type="module" src="./workspace-layout.mjs"></script>
+<script src="./storage.js"></script><script type="module" src="./owner-preview-guard.js"></script><script type="module" src="./workspace.js"></script><script type="module" src="./workspace-assistant.mjs"></script><script type="module" src="./workspace-layout.mjs"></script>
 <script src="./preferences.js"></script>
 </body></html>
