@@ -65,6 +65,8 @@ jobs:
           node --check create.js
           node --input-type=module --check < embedded-assistant.mjs
           node --input-type=module --check < workspace-assistant.mjs
+          node --input-type=module --check < workspace-program-loader.mjs
+          node --input-type=module --check < specialty-tools.js
           node --check catalog-service.mjs
           node --input-type=module --check < offline-catalog.mjs
           node --input-type=module --check < backup-utils.mjs
