@@ -61,13 +61,13 @@ test("owner console does not display provider counters or cloud storage activity
   assert.doesNotMatch(js, /renderImageKitCounter|lova:imagekit-storage-change|refreshLiveStorage/);
 });
 
-test("new project media uploads use private Supabase Storage while deletion stays fail-closed", () => {
- const client=read("media-client.mjs"), edge=read("supabase/functions/lova-api/index.ts");
+test("new project assets use private Supabase Storage while deletion stays fail-closed", () => {
+ const client=read("media-client.mjs"), sync=read("cloud-sync.mjs"), edge=read("supabase/functions/lova-api/index.ts");
  assert.match(client,/getStorageProviderReport/);
  assert.match(client,/storage\/status/);
- assert.match(client,/const BUCKET = "lova-cloud"/);
- assert.match(client,/begin_lova_project_upload/);
- assert.match(client,/complete_upload/);
+ assert.match(sync,/supabase\.storage\.from\("lova-cloud"\)\.upload/);
+ assert.match(sync,/begin_lova_project_upload/);
+ assert.match(sync,/complete_upload/);
  assert.match(client,/الحذف السحابي مؤجل/);
  assert.doesNotMatch(edge,/\/api\/v1\/media\/(auth|delete)/);
 });
