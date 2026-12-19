@@ -1,4 +1,4 @@
-const CACHE_NAME = "lova-offline-shell-v15";
+const CACHE_NAME = "lova-offline-shell-v16";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -32,6 +32,8 @@ const CORE_SHELL = [
   "./storage.js",
   "./app.js",
   "./create.js",
+  "./embedded-assistant.mjs",
+  "./embedded-assistant.css",
   "./catalog-service.mjs",
   "./offline-catalog.mjs",
   "./manifest.webmanifest",
