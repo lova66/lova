@@ -52,7 +52,7 @@ test("offline shell keeps optional services from blocking installation and serve
   for (const asset of ["./specialties.html","./projects.html","./brand-refresh.css","./site-redesign.css","./design-system.css","./account-create-redesign.css","./owner-redesign.css","./workspace-studio.css","./workspace-layout.mjs","./specialty-tools.js","./lova-interface-system.css"]) {
     assert.ok(core.includes(asset), "missing offline design/page asset: " + asset);
   }
-  assert.match(source, /lova-offline-shell-v18/);
+  assert.match(source, /lova-offline-shell-v19/);
   assert.ok(core.includes("./backup-utils.mjs"), "backup module must be cached because app.js imports it");
   assert.match(source, /OPTIONAL_SHELL/);
   assert.match(source, /Promise\.allSettled\(OPTIONAL_SHELL/);
