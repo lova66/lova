@@ -746,9 +746,13 @@ Deno.serve(async (req: Request) => {
         ? await fetch("https://api.box.com/2.0/files/" + encodeURIComponent(rawId) + "/content", { headers: { Authorization: "Bearer " + accessToken }, redirect: "follow", signal: AbortSignal.timeout(30000) })
         : await fetch("https://content.dropboxapi.com/2/files/download", { method: "POST", headers: { Authorization: "Bearer " + accessToken, "Dropbox-API-Arg": JSON.stringify({ path: rawId }) }, signal: AbortSignal.timeout(30000) });
       if (!upstream.ok) return respond({ error: "storage_provider_download_failed", provider }, 502, origin);
+      const downloadLength = Number(upstream.headers.get("Content-Length") || 0);
+      if (downloadLength > 50 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
+      const downloadBody = await upstream.arrayBuffer();
+      if (downloadBody.byteLength > 50 * 1024 * 1024) return respond({ error: "file_too_large", max_bytes: 50 * 1024 * 1024 }, 413, origin);
       const contentType = upstream.headers.get("Content-Type") || "application/octet-stream";
       const disposition = upstream.headers.get("Content-Disposition") || "attachment";
-      return new Response(await upstream.arrayBuffer(), { status: 200, headers: {
+      return new Response(downloadBody, { status: 200, headers: {
         "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://lova66.github.io",
         "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Cache-Control": "no-store",
