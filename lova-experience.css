@@ -1,0 +1,165 @@
+/* LOVA Experience Layer — responsive visual refinement. Keeps existing page structure and behavior. */
+:root{
+  --lova-olive:#53633d;--lova-olive-deep:#303b2b;--lova-olive-soft:#edf0e7;
+  --lova-orange:#df8740;--lova-orange-deep:#c96e2e;--lova-beige:#e9dfcd;
+  --lova-paper:#faf8f2;--lova-surface:#fffefa;--lova-ink:#283027;--lova-muted:#74796d;
+  --lova-line:#e4ddcf;--lova-shadow:0 16px 44px rgba(48,58,37,.09);
+  --olive:var(--lova-olive);--olive-dark:var(--lova-olive-deep);--olive-soft:var(--lova-olive-soft);
+  --orange:var(--lova-orange);--beige:var(--lova-beige);--paper:var(--lova-paper);--ink:var(--lova-ink);--muted:var(--lova-muted);--line:var(--lova-line);--panel:var(--lova-surface);
+  color-scheme:light;
+}
+html{scroll-padding-top:90px}
+body.lv-site,body.app-page,body.owner-page,body:has(.app-editor-layout){background:var(--lova-paper);color:var(--lova-ink)}
+.lv-site, .app-page, .owner-page, body:has(.app-editor-layout){font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+.lv-site a,.app-page a,.owner-page a{transition:color .18s ease,background-color .18s ease,border-color .18s ease,transform .18s ease}
+.lv-site :where(button,a),.app-page :where(button,a),.owner-page :where(button,a){-webkit-tap-highlight-color:transparent}
+.lv-site :where(a,button):focus-visible,.app-page :where(a,button,input,select,textarea):focus-visible,.owner-page :where(a,button,input,select,textarea):focus-visible{outline:3px solid color-mix(in srgb,var(--lova-orange) 75%,white);outline-offset:3px}
+.lv-site .lv-top{position:sticky;top:0;z-index:50;min-height:76px;height:auto;padding:10px clamp(16px,4vw,56px);gap:20px;backdrop-filter:blur(18px);border-bottom:1px solid var(--lova-line);box-shadow:0 5px 24px rgba(35,44,28,.045)}
+.lv-site .lv-brand{gap:11px;font-weight:850;letter-spacing:1.5px;color:var(--lova-olive-deep)}
+.lv-site .lv-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#748653,#3f5030);box-shadow:0 7px 18px rgba(63,80,48,.2);font-weight:900}
+.lv-site .lv-nav{gap:clamp(12px,2vw,26px);align-items:center}
+.lv-site .lv-nav a{min-height:42px;display:inline-flex;align-items:center;white-space:nowrap}
+.lv-site .lv-actions{gap:9px;align-items:center}
+.lv-site .lv-btn{min-height:44px;border-radius:11px;padding:11px 18px;font-weight:750;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.lv-site .lv-btn-primary{background:var(--lova-olive);color:#fff;box-shadow:0 7px 18px rgba(83,99,61,.16)}
+.lv-site .lv-btn-primary:hover{background:var(--lova-olive-deep);transform:translateY(-2px);box-shadow:0 11px 24px rgba(48,59,43,.2)}
+.lv-site .lv-btn-ghost{background:var(--lova-surface);border:1px solid var(--lova-line);color:var(--lova-olive-deep)}
+.lv-site .lv-btn-ghost:hover{background:var(--lova-olive-soft);border-color:#c8d0bb}
+.lv-site .lv-wrap{width:min(1360px,calc(100% - 48px));margin-inline:auto}
+.lv-site .lv-page-head{padding-block:clamp(38px,6vw,76px) 34px}
+.lv-site .lv-kicker{color:var(--lova-olive);font-weight:800;letter-spacing:1.2px}
+.lv-site .lv-page-head h1,.lv-site .lv-home-copy h1{letter-spacing:-.035em}
+.lv-site .lv-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-inline:clamp(20px,5vw,70px)}
+.lv-site .lv-footer .lv-brand{margin-inline-end:auto}
+.lv-site .lv-entry,.lv-site .specialty-item,.lv-site .project-card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.lv-site .lv-entry:hover,.lv-site .specialty-item:hover,.lv-site .project-card:hover{transform:translateY(-3px);box-shadow:var(--lova-shadow)}
+.lv-site .lv-entry{background:var(--lova-surface)}
+.lv-site .lv-directory-body,.lv-site .lv-project-management{background:#f3efe5;border:1px solid var(--lova-line);border-radius:20px}
+.lv-site .lv-specialty-grid{align-items:stretch}
+.lv-site .specialty-item{background:var(--lova-surface);border:1px solid var(--lova-line);min-width:0}
+.lv-site .specialty-photo{overflow:hidden;background:var(--lova-beige)}
+.lv-site .specialty-photo img{transition:transform .45s ease}
+.lv-site .specialty-item:hover .specialty-photo img{transform:scale(1.035)}
+.lv-site .specialty-info{display:grid;gap:6px}
+.lv-site .lv-project-tools{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}
+.lv-site .lv-project-tool-actions{display:flex;gap:9px;flex-wrap:wrap}
+.lv-site .project-card{background:var(--lova-surface);border:1px solid var(--lova-line)}
+.lv-site .lv-status{min-height:22px}
+.app-page .site-header{min-height:72px;height:auto;padding:12px clamp(16px,4vw,56px);background:var(--lova-surface);border-bottom:1px solid var(--lova-line)}
+.app-page .brand{color:var(--lova-olive-deep)}
+.app-page .brand-mark{background:linear-gradient(145deg,#748653,#3f5030);border-radius:12px}
+.app-page .button,.app-page button{border-radius:10px;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.app-page .button-primary{background:var(--lova-olive);border-color:var(--lova-olive);box-shadow:0 7px 18px rgba(83,99,61,.13)}
+.app-page .button-primary:hover{background:var(--lova-olive-deep);transform:translateY(-1px)}
+.app-page .setup-wrap{width:min(760px,calc(100% - 32px));margin:clamp(28px,6vw,64px) auto 88px}
+.app-page .setup-card,.app-page .account-card{background:var(--lova-surface);border:1px solid var(--lova-line);border-radius:18px;box-shadow:var(--lova-shadow)}
+.app-page .setup-card{padding:clamp(20px,4vw,38px)}
+.app-page :where(input,select,textarea){border-radius:10px}
+.app-page :where(input,select,textarea):focus{border-color:var(--lova-olive);box-shadow:0 0 0 3px rgba(83,99,61,.1)}
+.app-page .account-card{padding:clamp(20px,4vw,36px)}
+.app-page .account-settings-nav a{border-radius:9px}
+.app-page .account-settings-nav a:hover{background:var(--lova-olive-soft)}
+/* Workspace: preserve editor controls; refine the frame and mobile affordances. */
+body:has(.app-editor-layout) .app-editor-top{position:sticky;top:0;z-index:40;gap:12px;padding-inline:clamp(10px,2vw,22px)}
+body:has(.app-editor-layout) .app-editor-layout{min-height:560px}
+body:has(.app-editor-layout) .app-editor-layout .panel,body:has(.app-editor-layout) .app-editor-layout .center{border-radius:15px}
+body:has(.app-editor-layout) .app-editor-layout .tool{min-height:66px;transition:background .16s,border-color .16s,transform .16s}
+body:has(.app-editor-layout) .app-editor-layout .tool:hover{transform:translateY(-1px)}
+body:has(.app-editor-layout) .app-editor-layout .sheet{box-shadow:0 22px 60px rgba(36,43,29,.18)}
+body:has(.app-editor-layout) .workspace-mobile-toolbar button{min-height:42px;border-radius:10px}
+body:has(.app-editor-layout) .app-editor-ribbon{position:sticky;top:76px;z-index:30}
+body:has(.app-editor-layout) .save-state{font-weight:700}
+/* Owner console */
+.owner-page .owner-header{background:var(--lova-surface);border-color:var(--lova-line);box-shadow:0 5px 20px rgba(35,44,28,.04)}
+.owner-page .owner-brand-mark{background:linear-gradient(145deg,#748653,#3f5030);border-radius:12px}
+.owner-page .owner-shell{width:min(1640px,100%);gap:22px}
+.owner-page .owner-sidebar,.owner-page .owner-card,.owner-page .owner-panel{background:var(--lova-surface);border-color:var(--lova-line);box-shadow:0 9px 28px rgba(35,44,28,.055)}
+.owner-page .owner-sidebar{border-radius:17px}
+.owner-page .owner-nav button{min-height:44px;border-radius:10px}
+.owner-page .owner-nav button.active{background:var(--lova-olive-soft);border-inline-start:3px solid var(--lova-orange);border-right:0}
+.owner-page .owner-card,.owner-page .owner-panel{border-radius:16px}
+.owner-page .owner-table-wrap{border-color:var(--lova-line)}
+.owner-page .owner-table th{background:#f3f0e7}
+.owner-page .owner-header-actions button{border-radius:10px;min-height:40px}
+/* A theme control is injected by theme.js on all main application screens. */
+.lv-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:40px;padding:8px 11px;border:1px solid var(--lova-line);border-radius:10px;background:var(--lova-surface);color:var(--lova-olive-deep);font:700 12px/1 inherit;cursor:pointer}
+.lv-theme-toggle:hover{border-color:var(--lova-orange);background:var(--lova-orange-soft)}
+.lv-theme-toggle .theme-glyph{font-size:17px;line-height:1}
+@media(max-width:900px){
+ .lv-site .lv-top{gap:10px}
+ .lv-site .lv-nav{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+ .lv-site .lv-nav::-webkit-scrollbar{display:none}
+ .lv-site .lv-nav a{flex:none}
+ .lv-site .lv-actions{margin-inline-start:auto}
+ .lv-site .lv-directory .lv-specialty-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body:has(.app-editor-layout) .app-editor-top{flex-wrap:wrap}
+ body:has(.app-editor-layout) .app-editor-top .top-project{order:3;flex:1 0 100%;overflow-x:auto}
+ body:has(.app-editor-layout) .app-editor-ribbon{top:118px}
+}
+@media(max-width:700px){
+ .lv-site .lv-wrap{width:min(100% - 28px,1360px)}
+ .lv-site .lv-home .lv-home-hero{min-height:0;padding-block:38px 44px;grid-template-columns:1fr;gap:24px}
+ .lv-site .hy-hero-visual{min-height:300px}
+ .lv-site .lv-home-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .lv-site .lv-home-meta span{padding-inline:8px;font-size:10px}
+ .lv-site .lv-entry-grid{grid-template-columns:1fr;gap:12px}
+ .lv-site .lv-home-note .lv-wrap{grid-template-columns:1fr;gap:12px}
+ .lv-site .lv-home-note p{grid-column:auto}
+ .lv-site .lv-directory .lv-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .lv-site .lv-directory .specialty-photo{height:150px}
+ .lv-site .lv-project-management{padding:12px}
+ .lv-site .lv-project-tools{align-items:stretch}
+ .lv-site .lv-project-tool-actions>*{flex:1 1 145px}
+ .lv-site .lv-footer{justify-content:flex-start}
+ .app-page .site-header{flex-wrap:wrap}
+ .app-page .setup-wrap{margin-top:30px}
+ .owner-page .owner-shell{grid-template-columns:1fr;padding:12px}
+ .owner-page .owner-sidebar{position:static;min-height:0}
+ .owner-page .owner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:has(.app-editor-layout) .app-editor-top{position:relative}
+ body:has(.app-editor-layout) .app-editor-top .top-actions{flex-wrap:wrap;margin-inline-start:auto}
+ body:has(.app-editor-layout) .app-editor-ribbon{position:relative;top:auto}
+ body:has(.app-editor-layout) .app-editor-layout{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);padding:8px}
+ body:has(.app-editor-layout) .app-editor-layout .center{min-height:62vh;order:1}
+ body:has(.app-editor-layout) .app-editor-layout .panel.left,body:has(.app-editor-layout) .app-editor-layout .panel.right{display:none}
+ body:has(.app-editor-layout) .app-editor-layout .panel.left.is-open,body:has(.app-editor-layout) .app-editor-layout .panel.right.is-open{display:block;max-height:55vh;order:2}
+ body:has(.app-editor-layout) .workspace-mobile-toolbar{display:flex;gap:8px;padding:8px 10px}
+}
+@media(max-width:430px){
+ .lv-site .lv-actions .lv-btn{padding:9px 11px;font-size:11px}
+ .lv-site .lv-home-copy h1{font-size:clamp(34px,10vw,46px);letter-spacing:-1.2px}
+ .lv-site .lv-home-meta{grid-template-columns:1fr}
+ .lv-site .lv-home-meta span{border:0;border-top:1px solid var(--lova-line);padding:9px 0}
+ .lv-site .lv-directory .lv-specialty-grid{grid-template-columns:1fr}
+ .owner-page .owner-grid{grid-template-columns:1fr 1fr}
+ .owner-page .owner-card{padding:13px}
+ .owner-page .owner-card strong{font-size:23px}
+ body:has(.app-editor-layout) .top-project{gap:8px}
+ body:has(.app-editor-layout) .project input{width:125px}
+ body:has(.app-editor-layout) .program select{min-width:130px}
+}
+/* Dark theme — activated by explicit user choice and remembered on this device. */
+html[data-lova-theme="dark"]{
+ color-scheme:dark;
+ --lova-olive:#a5b88a;--lova-olive-deep:#d5e0c8;--lova-olive-soft:#303a2b;
+ --lova-orange:#f0a064;--lova-orange-deep:#e58b48;--lova-beige:#34382e;
+ --lova-paper:#171b16;--lova-surface:#222820;--lova-ink:#edf0e7;--lova-muted:#a8af9e;
+ --lova-line:#3b4435;--lova-shadow:0 18px 48px rgba(0,0,0,.26);
+ --olive:var(--lova-olive);--olive-dark:var(--lova-olive-deep);--olive-soft:var(--lova-olive-soft);
+ --orange:var(--lova-orange);--beige:var(--lova-beige);--paper:var(--lova-paper);--ink:var(--lova-ink);--muted:var(--lova-muted);--line:var(--lova-line);--panel:var(--lova-surface);
+}
+html[data-lova-theme="dark"] body.lv-site,html[data-lova-theme="dark"] body.app-page,html[data-lova-theme="dark"] body.owner-page,html[data-lova-theme="dark"] body:has(.app-editor-layout){background:var(--lova-paper);color:var(--lova-ink)}
+html[data-lova-theme="dark"] .lv-site .lv-top,html[data-lova-theme="dark"] .app-page .site-header,html[data-lova-theme="dark"] .owner-page .owner-header{background:rgba(34,40,32,.96);border-color:var(--lova-line)}
+html[data-lova-theme="dark"] .lv-site .lv-brand,html[data-lova-theme="dark"] .lv-site .lv-nav,html[data-lova-theme="dark"] .app-page .brand,html[data-lova-theme="dark"] .owner-page .owner-brand{color:var(--lova-ink)}
+html[data-lova-theme="dark"] .lv-site .lv-btn-ghost,html[data-lova-theme="dark"] .lv-site .lv-entry,html[data-lova-theme="dark"] .lv-site .specialty-item,html[data-lova-theme="dark"] .lv-site .project-card,html[data-lova-theme="dark"] .app-page .setup-card,html[data-lova-theme="dark"] .app-page .account-card,html[data-lova-theme="dark"] .owner-page .owner-sidebar,html[data-lova-theme="dark"] .owner-page .owner-card,html[data-lova-theme="dark"] .owner-page .owner-panel{background:var(--lova-surface);color:var(--lova-ink);border-color:var(--lova-line)}
+html[data-lova-theme="dark"] .lv-site .lv-directory-body,html[data-lova-theme="dark"] .lv-site .lv-project-management,html[data-lova-theme="dark"] .lv-site .lv-project-tools,html[data-lova-theme="dark"] .lv-site .lv-home-note{background:#252d22;border-color:var(--lova-line)}
+html[data-lova-theme="dark"] .lv-site .lv-home-copy h1,html[data-lova-theme="dark"] .lv-site .lv-home-note h2,html[data-lova-theme="dark"] .lv-site .lv-directory-head h1,html[data-lova-theme="dark"] .lv-site .lv-project-head h1,html[data-lova-theme="dark"] .owner-page .owner-heading h1,html[data-lova-theme="dark"] .owner-page .owner-panel h2{color:var(--lova-ink)}
+html[data-lova-theme="dark"] .lv-site :where(p,small,.lv-footer),html[data-lova-theme="dark"] .app-page :where(p,label),html[data-lova-theme="dark"] .owner-page :where(p,small){color:var(--lova-muted)}
+html[data-lova-theme="dark"] .lv-site :where(input,select),html[data-lova-theme="dark"] .app-page :where(input,select,textarea),html[data-lova-theme="dark"] .owner-page :where(input,select,textarea){background:#1b211a;color:var(--lova-ink);border-color:var(--lova-line)}
+html[data-lova-theme="dark"] .app-editor-top,html[data-lova-theme="dark"] .app-editor-ribbon,html[data-lova-theme="dark"] .app-editor-layout .panel,html[data-lova-theme="dark"] .app-editor-layout .center,html[data-lova-theme="dark"] .app-editor-layout .context,html[data-lova-theme="dark"] .app-editor-layout .ribbon-group{background:#222820;color:var(--lova-ink);border-color:var(--lova-line)}
+html[data-lova-theme="dark"] .app-editor-layout .panel-head,html[data-lova-theme="dark"] .app-editor-layout .tool,html[data-lova-theme="dark"] .app-editor-layout .ribbon button{background:#2b3328;color:var(--lova-ink);border-color:var(--lova-line)}
+html[data-lova-theme="dark"] .app-editor-layout .viewport{background-color:#1b211a;background-image:radial-gradient(#414b3a 1px,transparent 1px)}
+html[data-lova-theme="dark"] .app-editor-layout .sheet{background:#f8f6ef;color:#30352b}
+html[data-lova-theme="dark"] .owner-page .owner-table th{background:#2b3328;color:#dce4d1}
+html[data-lova-theme="dark"] .owner-page .owner-table td{border-color:var(--lova-line);color:var(--lova-ink)}
+@media(prefers-reduced-motion:reduce){.lv-site *,body:has(.app-editor-layout) *, .owner-page *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
