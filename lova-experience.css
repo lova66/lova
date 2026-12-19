@@ -28,7 +28,7 @@ body.lv-site,body.app-page,body.owner-page,body:has(.app-editor-layout){backgrou
 .lv-site .lv-wrap{width:min(1360px,calc(100% - 48px));margin-inline:auto}
 .lv-site .lv-page-head{padding-block:clamp(38px,6vw,76px) 34px}
 .lv-site .lv-kicker{color:var(--lova-olive);font-weight:800;letter-spacing:1.2px}
-.lv-site .lv-page-head h1,.lv-site .lv-home-copy h1{letter-spacing:-.035em}
+.lv-site .lv-page-head h1,.lv-home .lv-home-copy h1{letter-spacing:-.035em}
 .lv-site .lv-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-inline:clamp(20px,5vw,70px)}
 .lv-site .lv-footer .lv-brand{margin-inline-end:auto}
 .lv-site .lv-entry,.lv-site .specialty-item,.lv-site .project-card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
@@ -82,7 +82,7 @@ body:has(.app-editor-layout) .save-state{font-weight:700}
 .owner-page .owner-table th{background:#f3f0e7}
 .owner-page .owner-header-actions button{border-radius:10px;min-height:40px}
 /* A theme control is injected by theme.js on all main application screens. */
-.lv-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:40px;padding:8px 11px;border:1px solid var(--lova-line);border-radius:10px;background:var(--lova-surface);color:var(--lova-olive-deep);font:700 12px/1 inherit;cursor:pointer}
+.lv-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:40px;padding:8px 11px;border:1px solid var(--lova-line);border-radius:10px;background:var(--lova-surface);color:var(--lova-olive-deep);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .lv-theme-toggle:hover{border-color:var(--lova-orange);background:var(--lova-orange-soft)}
 .lv-theme-toggle .theme-glyph{font-size:17px;line-height:1}
 @media(max-width:900px){
@@ -91,22 +91,22 @@ body:has(.app-editor-layout) .save-state{font-weight:700}
  .lv-site .lv-nav::-webkit-scrollbar{display:none}
  .lv-site .lv-nav a{flex:none}
  .lv-site .lv-actions{margin-inline-start:auto}
- .lv-site .lv-directory .lv-specialty-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lv-directory .lv-specialty-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  body:has(.app-editor-layout) .app-editor-top{flex-wrap:wrap}
  body:has(.app-editor-layout) .app-editor-top .top-project{order:3;flex:1 0 100%;overflow-x:auto}
  body:has(.app-editor-layout) .app-editor-ribbon{top:118px}
 }
 @media(max-width:700px){
  .lv-site .lv-wrap{width:min(100% - 28px,1360px)}
- .lv-site .lv-home .lv-home-hero{min-height:0;padding-block:38px 44px;grid-template-columns:1fr;gap:24px}
+ .lv-home .lv-home-hero{min-height:0;padding-block:38px 44px;grid-template-columns:1fr;gap:24px}
  .lv-site .hy-hero-visual{min-height:300px}
  .lv-site .lv-home-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .lv-site .lv-home-meta span{padding-inline:8px;font-size:10px}
  .lv-site .lv-entry-grid{grid-template-columns:1fr;gap:12px}
  .lv-site .lv-home-note .lv-wrap{grid-template-columns:1fr;gap:12px}
  .lv-site .lv-home-note p{grid-column:auto}
- .lv-site .lv-directory .lv-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
- .lv-site .lv-directory .specialty-photo{height:150px}
+ .lv-directory .lv-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .lv-directory .specialty-photo{height:150px}
  .lv-site .lv-project-management{padding:12px}
  .lv-site .lv-project-tools{align-items:stretch}
  .lv-site .lv-project-tool-actions>*{flex:1 1 145px}
@@ -127,10 +127,10 @@ body:has(.app-editor-layout) .save-state{font-weight:700}
 }
 @media(max-width:430px){
  .lv-site .lv-actions .lv-btn{padding:9px 11px;font-size:11px}
- .lv-site .lv-home-copy h1{font-size:clamp(34px,10vw,46px);letter-spacing:-1.2px}
+ .lv-home .lv-home-copy h1{font-size:clamp(34px,10vw,46px);letter-spacing:-1.2px}
  .lv-site .lv-home-meta{grid-template-columns:1fr}
  .lv-site .lv-home-meta span{border:0;border-top:1px solid var(--lova-line);padding:9px 0}
- .lv-site .lv-directory .lv-specialty-grid{grid-template-columns:1fr}
+ .lv-directory .lv-specialty-grid{grid-template-columns:1fr}
  .owner-page .owner-grid{grid-template-columns:1fr 1fr}
  .owner-page .owner-card{padding:13px}
  .owner-page .owner-card strong{font-size:23px}
@@ -153,7 +153,7 @@ html[data-lova-theme="dark"] .lv-site .lv-top,html[data-lova-theme="dark"] .app-
 html[data-lova-theme="dark"] .lv-site .lv-brand,html[data-lova-theme="dark"] .lv-site .lv-nav,html[data-lova-theme="dark"] .app-page .brand,html[data-lova-theme="dark"] .owner-page .owner-brand{color:var(--lova-ink)}
 html[data-lova-theme="dark"] .lv-site .lv-btn-ghost,html[data-lova-theme="dark"] .lv-site .lv-entry,html[data-lova-theme="dark"] .lv-site .specialty-item,html[data-lova-theme="dark"] .lv-site .project-card,html[data-lova-theme="dark"] .app-page .setup-card,html[data-lova-theme="dark"] .app-page .account-card,html[data-lova-theme="dark"] .owner-page .owner-sidebar,html[data-lova-theme="dark"] .owner-page .owner-card,html[data-lova-theme="dark"] .owner-page .owner-panel{background:var(--lova-surface);color:var(--lova-ink);border-color:var(--lova-line)}
 html[data-lova-theme="dark"] .lv-site .lv-directory-body,html[data-lova-theme="dark"] .lv-site .lv-project-management,html[data-lova-theme="dark"] .lv-site .lv-project-tools,html[data-lova-theme="dark"] .lv-site .lv-home-note{background:#252d22;border-color:var(--lova-line)}
-html[data-lova-theme="dark"] .lv-site .lv-home-copy h1,html[data-lova-theme="dark"] .lv-site .lv-home-note h2,html[data-lova-theme="dark"] .lv-site .lv-directory-head h1,html[data-lova-theme="dark"] .lv-site .lv-project-head h1,html[data-lova-theme="dark"] .owner-page .owner-heading h1,html[data-lova-theme="dark"] .owner-page .owner-panel h2{color:var(--lova-ink)}
+html[data-lova-theme="dark"] .lv-home .lv-home-copy h1,html[data-lova-theme="dark"] .lv-site .lv-home-note h2,html[data-lova-theme="dark"] .lv-site .lv-directory-head h1,html[data-lova-theme="dark"] .lv-site .lv-project-head h1,html[data-lova-theme="dark"] .owner-page .owner-heading h1,html[data-lova-theme="dark"] .owner-page .owner-panel h2{color:var(--lova-ink)}
 html[data-lova-theme="dark"] .lv-site :where(p,small,.lv-footer),html[data-lova-theme="dark"] .app-page :where(p,label),html[data-lova-theme="dark"] .owner-page :where(p,small){color:var(--lova-muted)}
 html[data-lova-theme="dark"] .lv-site :where(input,select),html[data-lova-theme="dark"] .app-page :where(input,select,textarea),html[data-lova-theme="dark"] .owner-page :where(input,select,textarea){background:#1b211a;color:var(--lova-ink);border-color:var(--lova-line)}
 html[data-lova-theme="dark"] .app-editor-top,html[data-lova-theme="dark"] .app-editor-ribbon,html[data-lova-theme="dark"] .app-editor-layout .panel,html[data-lova-theme="dark"] .app-editor-layout .center,html[data-lova-theme="dark"] .app-editor-layout .context,html[data-lova-theme="dark"] .app-editor-layout .ribbon-group{background:#222820;color:var(--lova-ink);border-color:var(--lova-line)}
