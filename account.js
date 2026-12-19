@@ -118,7 +118,11 @@ async function refreshCloudStorage(session) {
       if (item.configured) return label + ": جاهز لبدء التفويض.";
       return label + ": بيانات التطبيق غير مكتملة في إعدادات الخادم.";
     };
-    target.textContent = line("box", "Box") + "\n" + line("dropbox", "Dropbox");
+    const primary = providers.find(p => p.id === "supabase");
+    const primaryLine = primary?.configured
+      ? "Supabase Storage: الحاوية الخاصة مهيأة؛ اختبار رفع وتنزيل حي ما زال مطلوباً."
+      : "Supabase Storage: تعذر التحقق من إعداد الحاوية.";
+    target.textContent = primaryLine + "\n" + line("box", "Box") + "\n" + line("dropbox", "Dropbox");
     const params = new URLSearchParams(location.search);
     if (params.get("storage_connected") === "1") {
       target.textContent = "نجح تفويض " + (params.get("storage_provider") === "box" ? "Box" : "Dropbox") + ".\n" + target.textContent;
