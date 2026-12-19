@@ -6,3 +6,26 @@ export function calculateLineBalance({taskTimesMinutes,stationCount,cycleTimeMin
 export function calculateOee({availabilityPercent,performancePercent,qualityPercent}={}){for(const [v,n] of [[availabilityPercent,"Availability"],[performancePercent,"Performance"],[qualityPercent,"Quality"]])percent(v,n);return{availabilityPercent,performancePercent,qualityPercent,oeePercent:availabilityPercent*performancePercent*qualityPercent/10000}}
 export function calculateEconomicOrderQuantity({annualDemandUnits,orderingCostPerOrder,holdingCostPerUnitYear}={}){positive(annualDemandUnits,"Annual demand");positive(orderingCostPerOrder,"Ordering cost");positive(holdingCostPerUnitYear,"Holding cost");const quantity=Math.sqrt(2*annualDemandUnits*orderingCostPerOrder/holdingCostPerUnitYear);return{economicOrderQuantity:quantity,ordersPerYear:annualDemandUnits/quantity,averageCycleStock:quantity/2,annualOrderingAndHoldingCost:Math.sqrt(2*annualDemandUnits*orderingCostPerOrder*holdingCostPerUnitYear)}}
 export function calculateReorderPoint({averageDailyDemand,leadTimeDays,safetyStockUnits=0}={}){positive(averageDailyDemand,"Average daily demand",{zero:true});positive(leadTimeDays,"Lead time");positive(safetyStockUnits,"Safety stock",{zero:true});return{leadTimeDemand:averageDailyDemand*leadTimeDays,safetyStockUnits,reorderPointUnits:averageDailyDemand*leadTimeDays+safetyStockUnits}}
+
+export function calculateProductionCapacity({availableTimeMinutes,cycleTimeMinutes,plannedUnits}={}){
+ positive(availableTimeMinutes,"Available production time");
+ positive(cycleTimeMinutes,"Cycle time");
+ if(plannedUnits!==undefined)positive(plannedUnits,"Planned units",{zero:true});
+ const theoreticalCapacityUnits=availableTimeMinutes/cycleTimeMinutes;
+ const utilizationPercent=plannedUnits===undefined?null:plannedUnits/theoreticalCapacityUnits*100;
+ return{availableTimeMinutes,cycleTimeMinutes,theoreticalCapacityUnits,wholeUnitCapacity:Math.floor(theoreticalCapacityUnits),plannedUnits:plannedUnits??null,utilizationPercent};
+}
+export function calculateBreakEven({fixedCosts,variableCostPerUnit,sellingPricePerUnit,plannedUnits}={}){
+ positive(fixedCosts,"Fixed costs",{zero:true});
+ positive(variableCostPerUnit,"Variable cost per unit",{zero:true});
+ positive(sellingPricePerUnit,"Selling price per unit");
+ if(sellingPricePerUnit<=variableCostPerUnit)throw new RangeError("Selling price must exceed variable cost per unit.");
+ if(plannedUnits!==undefined)positive(plannedUnits,"Planned units",{zero:true});
+ const contributionMarginPerUnit=sellingPricePerUnit-variableCostPerUnit;
+ const breakEvenUnits=fixedCosts===0?0:fixedCosts/contributionMarginPerUnit;
+ const breakEvenWholeUnits=Math.ceil(breakEvenUnits);
+ const breakEvenRevenue=breakEvenUnits*sellingPricePerUnit;
+ const plannedOperatingProfit=plannedUnits===undefined?null:plannedUnits*contributionMarginPerUnit-fixedCosts;
+ const marginOfSafetyUnits=plannedUnits===undefined?null:plannedUnits-breakEvenUnits;
+ return{fixedCosts,variableCostPerUnit,sellingPricePerUnit,contributionMarginPerUnit,breakEvenUnits,breakEvenWholeUnits,breakEvenRevenue,plannedUnits:plannedUnits??null,plannedOperatingProfit,marginOfSafetyUnits};
+}
