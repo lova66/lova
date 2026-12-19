@@ -272,6 +272,14 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
 
 export async function listProjectVersions({supabase,remoteId,limit=20}){
   if(!UUID.test(String(remoteId||"")))throw new Error("معرّف المشروع السحابي غير صالح.");
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  const userId=sessionData?.session?.user?.id;
+  if(!userId)throw new Error("يجب تسجيل الدخول لعرض سجل نسخ المشروع.");
+  const {data:ownedProject,error:ownerError}=await supabase.from("lova_projects")
+    .select("id").eq("id",remoteId).eq("user_id",userId).maybeSingle();
+  if(ownerError)throw ownerError;
+  if(!ownedProject)throw new Error("لا تملك صلاحية الوصول إلى سجل نسخ هذا المشروع.");
   const safeLimit=Math.max(1,Math.min(20,Number(limit)||20));
   const {data,error}=await supabase.from("lova_project_versions")
     .select("id,version_no,project_name,source_updated_at,created_at")
@@ -282,16 +290,20 @@ export async function listProjectVersions({supabase,remoteId,limit=20}){
 
 export async function restoreProjectVersion({supabase,storage,remoteId,localId,versionId}){
   if(!UUID.test(String(remoteId||""))||!UUID.test(String(versionId||"")))throw new Error("معرّف النسخة أو المشروع غير صالح.");
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  const userId=sessionData?.session?.user?.id;
+  if(!userId)throw new Error("يجب تسجيل الدخول لاستعادة نسخة المشروع.");
+  const {data:ownedProject,error:ownerError}=await supabase.from("lova_projects")
+    .select("id").eq("id",remoteId).eq("user_id",userId).maybeSingle();
+  if(ownerError)throw ownerError;
+  if(!ownedProject)throw new Error("لا تملك صلاحية استعادة نسخ هذا المشروع.");
   const {data:version,error:versionError}=await supabase.from("lova_project_versions")
     .select("id,project_id,project_name,workspace_state")
     .eq("id",versionId).eq("project_id",remoteId).single();
   if(versionError)throw versionError;
   const state=version?.workspace_state;
   if(!state||state.version!==2||!state.project||typeof state.project!=="object")throw new Error("صيغة النسخة غير مدعومة؛ لم نغيّر المشروع.");
-  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-  if(sessionError)throw sessionError;
-  const userId=sessionData?.session?.user?.id;
-  if(!userId)throw new Error("يجب تسجيل الدخول لاستعادة نسخة المشروع.");
   const restored=await restoreAssets(state.project,supabase,userId);
   const localRows=await storage.getProjects();
   const current=localRows.find(item=>item.id===localId||item.remoteId===remoteId);
