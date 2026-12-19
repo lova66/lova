@@ -60,6 +60,7 @@ jobs:
           node --test tests/civil-engine.test.mjs tests/civil-structural-engine.test.mjs tests/civil-studio-truss-ui.test.mjs
           node --test tests/brand-identity-engine.test.mjs tests/photo-engine.test.mjs tests/photo-history.test.mjs tests/photo-ui-contract.test.mjs tests/graphic-studio-history.test.mjs tests/mechanical-engine.test.mjs tests/electrical-engine.test.mjs tests/agriculture-engine.test.mjs tests/agriculture-studio-ui.test.mjs
           node --test tests/science-engine.test.mjs
+          node --test tests/environment-energy-engine.test.mjs
           node --test tests/photo-layers-ui.test.mjs
           node --test tests/photo-layers-ui.test.mjs
           node --test tests/program-switcher.test.mjs tests/specialty-software-labels.test.mjs
