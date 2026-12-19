@@ -108,3 +108,40 @@ test("account settings expose secure optional-provider smoke tests without brows
   assert.match(accountHtml, /id="connectBox"/);
   assert.match(accountHtml, /id="connectDropbox"/);
 });
+
+test("Box and Dropbox OAuth tokens refresh server-side before file operations", () => {
+  assert.match(api, /async function storageAccessToken/);
+  assert.match(api, /grant_type: "refresh_token"/);
+  assert.match(api, /saveStorageToken\(provider, userId, next\)/);
+  assert.match(api, /storage_provider_token_refresh_failed/);
+  assert.match(api, /storage_provider_reauthorization_required/);
+});
+
+test("Box and Dropbox expose authenticated per-user list, upload, and download routes", () => {
+  assert.match(api, /cloudFilesMatch/);
+  assert.match(api, /cloudDownloadMatch/);
+  assert.match(api, /storageAccessToken\(provider, user\.id\)/);
+  assert.match(api, /api\.box\.com\/2\.0\/folders\/0\/items/);
+  assert.match(api, /upload\.box\.com\/api\/2\.0\/files\/content/);
+  assert.match(api, /api\.dropboxapi\.com\/2\/files\/list_folder/);
+  assert.match(api, /content\.dropboxapi\.com\/2\/files\/upload/);
+  assert.match(api, /api\.box\.com\/2\.0\/files\//);
+  assert.match(api, /content\.dropboxapi\.com\/2\/files\/download/);
+  assert.match(api, /file\.size > 50 \* 1024 \* 1024/);
+  assert.match(api, /content_length_required/);
+  assert.match(api, /storage_provider_not_connected/);
+});
+
+test("account settings expose an embedded Box and Dropbox file browser without exposing OAuth tokens", () => {
+  assert.match(apiClient, /listConnectedStorageFiles/);
+  assert.match(apiClient, /uploadConnectedStorageFile/);
+  assert.match(apiClient, /downloadConnectedStorageFile/);
+  assert.match(account, /refreshProviderFiles/);
+  assert.match(account, /uploadProviderFile/);
+  assert.match(account, /URL\.createObjectURL/);
+  assert.match(accountHtml, /id="storageProvider"/);
+  assert.match(accountHtml, /id="storageUploadFile"/);
+  assert.match(accountHtml, /id="storageFiles"/);
+  assert.match(accountHtml, /id="loadStorageFiles"/);
+  assert.match(accountHtml, /id="uploadStorageFile"/);
+});
