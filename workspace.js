@@ -1,3 +1,4 @@
+import { getCloudProject, saveCloudProject } from "./cloud-projects.mjs";
 const $=id=>document.getElementById(id);
 const workspacePanelButtons=[...document.querySelectorAll("[data-workspace-panel]")];
 function closeWorkspaceMobilePanels(){
@@ -127,8 +128,8 @@ async function exportProjectFile({quiet=false}={}){
 async function save(){
  const currentProject=projectSnapshot();
  try{
-  if(!window.LOVAStorage?.saveProject)throw new Error("تعذر الوصول إلى مساحة حفظ العمل في المتصفح.");
-  await window.LOVAStorage.saveProject(currentProject);
+  const saved=await saveCloudProject(currentProject);
+  if(!saved?.isCloud)throw new Error("لم يؤكد الخادم حفظ المشروع سحابياً.");
   await exportProjectFile({quiet:true});
   const profile=getProjectFormatProfile();
   $("saveState").textContent="حُفظت نسخة العمل وصُدّرت بصيغة "+profile.extension.toUpperCase()+" ✓";
@@ -152,12 +153,9 @@ $("save").addEventListener("click",save);$("export").addEventListener("click",()
 $("sheetName").addEventListener("input",()=>$("sheetLabel").textContent=$("sheetName").value);
 $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({title:$("projectName").value,specialty:current[0],program:activeProgram,units:current[3],items,mode:$("mode").value},null,2)],{type:"application/json"}),safeFileBase($("projectName").value)+".json"));$("importSvg").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const text=await file.text();if(!text.includes("<svg")){alert("ملف SVG غير صالح");return}snapshot();const parsed=new DOMParser().parseFromString(text,"image/svg+xml");const nodes=[...parsed.querySelectorAll("rect,circle,ellipse,line,path,text")];items=nodes.slice(0,500).map(n=>({type:n.tagName==="text"?"نص":n.tagName==="path"||n.tagName==="line"?"خط":"شكل",x:+n.getAttribute("x")||+n.getAttribute("cx")||0,y:+n.getAttribute("y")||+n.getAttribute("cy")||0,w:+n.getAttribute("width")||(+n.getAttribute("r")||30)*2,h:+n.getAttribute("height")||(+n.getAttribute("r")||30)*2,text:n.textContent||"",stroke:n.getAttribute("stroke")||"#687747",fill:n.getAttribute("fill")||"none",width:+n.getAttribute("stroke-width")||2}));selected=-1;setDirty();alert("تم استيراد "+items.length+" عنصر SVG قابل للتحرير الأساسي.");e.target.value=""});
 (async()=>{
- if(!window.LOVAStorage)return;
  try{
-  await LOVAStorage.init();
   if(projectId){
-   const local=(await LOVAStorage.getProjects()).find(p=>p.id===projectId)||null;
-   const found=local;
+   const found=await getCloudProject(projectId);
    if(found){
     project=found;
     window.LOVA_CURRENT_PROJECT=project;
@@ -166,8 +164,8 @@ $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({
     $("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);
     if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}
     const data=found.drawing||JSON.parse(localStorage.getItem("lova.workspace."+projectId)||"null");
-    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من هذا الجهاز"}
+    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من السحابة"}
    }
   }
- }catch(e){$("saveState").textContent="تعذر تحميل بيانات المشروع"}
+ }catch(e){$("saveState").textContent="تعذر تحميل المشروع من السحابة: "+(e.message||"تحقق من الاتصال وتسجيل الدخول") }
 })();
