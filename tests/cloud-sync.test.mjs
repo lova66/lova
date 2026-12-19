@@ -178,7 +178,7 @@ test("restores a private project version and refreshes sync watermarks",async()=
   const supabase={auth:{async getSession(){return{data:{session:{user:{id:uid}}},error:null}}},from(table){
     if(table==="lova_project_versions")return{select(){return this},eq(){return this},single:async()=>({data:version,error:null})};
     assert.equal(table,"lova_projects");
-    return{update(payload){remoteUpdate=payload;return this},eq(){return this},select(){return this},single:async()=>({data:{updated_at:"2026-01-05T00:00:00.000Z"},error:null})};
+    return{update(payload){remoteUpdate=payload;return this},eq(key,value){if(key==="id")assert.equal(value,projectId);else if(key==="user_id")assert.equal(value,uid);else assert.fail("Unexpected restore filter: "+key);return this},select(){return this},single:async()=>({data:{updated_at:"2026-01-05T00:00:00.000Z"},error:null})};
   }};
   const saved=[];
   const storage={async getProjects(){return[{id:"local-1",remoteId:projectId,name:"الحالي",createdAt:"2026-01-01T00:00:00.000Z"}]},async saveProject(project){saved.push(project)}};
