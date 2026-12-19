@@ -21,6 +21,8 @@ on:
       - "tests/embedded-assistant.test.mjs"
       - "catalog-service.mjs"
       - "cloud-projects.mjs"
+      - "cloud-sync.mjs"
+      - "tests/cloud-sync.test.mjs"
       - "media-client.mjs"
       - "account.js"
       - "account.html"
@@ -51,6 +53,8 @@ on:
       - "app.js"
       - "create.js"
       - "catalog-service.mjs"
+      - "cloud-sync.mjs"
+      - "tests/cloud-sync.test.mjs"
       - "offline-catalog.mjs"
       - "sw.js"
       - "pwa.js"
@@ -84,5 +88,6 @@ jobs:
           node --input-type=module --check < backup-utils.mjs
           node --input-type=module --check < media-client.mjs
           node --input-type=module --check < cloud-projects.mjs
+          node --input-type=module --check < cloud-sync.mjs
       - name: Test online-only platform and cloud-first projects
-        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs tests/cloud-storage-integration.test.mjs tests/account-settings.test.mjs
+        run: node --test tests/offline-shell.test.mjs tests/backup-utils.test.mjs tests/embedded-assistant.test.mjs tests/cloud-storage-integration.test.mjs tests/cloud-sync.test.mjs tests/account-settings.test.mjs
