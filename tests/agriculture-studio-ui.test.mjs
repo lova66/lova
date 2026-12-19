@@ -10,3 +10,10 @@ test("agriculture workbench exposes crop water balance and saves its inputs",()=
  assert.match(source,/seasonalGrossVolumeM3/);
  assert.match(source,/activeEditorId==="agriculture"\)return\{calculator:/);
 });
+
+test("agriculture workbench exposes pump scheduling inputs and results",()=>{
+ assert.match(source,/\["schedule","جدولة تشغيل المضخة"\]/);
+ assert.match(source,/calculateIrrigationSchedule/);
+ assert.match(source,/requiredRuntimeHours/);
+ assert.match(source,/lastDayRuntimeHours/);
+});
