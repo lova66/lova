@@ -88,6 +88,9 @@ test("ImageKit, Tigris, and Yeap have authenticated upload/readback/integrity/de
   assert.match(api, /provider_delete_failed/);
   assert.match(api, /storage\/providers\/(imagekit|tigris|yeap)\/smoke-test/);
   assert.match(api, /getUser\(req\)/);
+  assert.match(api, /ownerMembership\(req\)/);
+  assert.match(api, /YEAP_SMOKE_TEST_ENABLED/);
+  assert.match(api, /provider_test_requires_explicit_enable/);
 });
 
 test("account settings expose secure optional-provider smoke tests without browser secrets", () => {
