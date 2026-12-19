@@ -305,7 +305,7 @@ export async function restoreProjectVersion({supabase,storage,remoteId,localId,v
     updated_at:now
   };
   const {data:updated,error:updateError}=await supabase.from("lova_projects")
-    .update(payload).eq("id",remoteId).select("updated_at").single();
+    .update(payload).eq("id",remoteId).eq("user_id",userId).select("updated_at").single();
   if(updateError)throw updateError;
   const project={
     ...current,...restored,id:current.id,remoteId,name:payload.name,
