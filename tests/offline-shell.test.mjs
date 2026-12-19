@@ -24,6 +24,7 @@ test("online catalog client connects to Supabase and keeps no offline catalog fa
   const source = await readFile(new URL("../catalog-service.mjs", import.meta.url), "utf8");
   assert.match(source, /leagipruoiurxmmfjnli\.supabase\.co/);
   assert.match(source, /createClient/);
+  assert.doesNotMatch(source, /FALLBACK_SPECIALTIES|offline-catalog/);
 });
 
 test("project creation, workspace editing, and project library use cloud storage as the source of truth", async () => {
