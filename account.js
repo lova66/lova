@@ -114,7 +114,11 @@ async function refreshCloudStorage(session) {
     const line = (id, label) => {
       const item = providers.find(p => p.id === id);
       if (!item) return label + ": تعذر قراءة الحالة.";
-      if (item.connected) return label + ": مفوّض ومتصل بحساب LOVA (اختبار الملفات لم يُجرَ بعد).";
+      if (item.connected) return label + ": مفوّض بحساب LOVA؛ اختبار الملفات لم يُجرَ بعد.";
+      if (["imagekit", "tigris", "yeap"].includes(id)) {
+        if (item.tested) return label + ": اجتاز اختبار الرفع والقراءة.";
+        return item.configured ? label + ": المفاتيح موجودة؛ شغّل اختبار الرفع والقراءة." : label + ": مفاتيح الخادم غير مهيأة.";
+      }
       if (item.configured) return label + ": جاهز لبدء التفويض.";
       return label + ": بيانات التطبيق غير مكتملة في إعدادات الخادم.";
     };
