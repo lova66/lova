@@ -1,32 +1,6 @@
 import { listSpecializations } from "./catalog-service.mjs";
 import { listCloudProjects, saveCloudProject } from "./cloud-projects.mjs";
 
-const fallbackSpecialties=[
- {slug:"architecture",name_ar:"العمارة والتصميم المعماري",name_en:"Architecture"},
- {slug:"interior-design",name_ar:"التصميم الداخلي والديكور",name_en:"Interior Design"},
- {slug:"civil-structural",name_ar:"الهندسة المدنية والإنشائية",name_en:"Civil & Structural Engineering"},
- {slug:"landscape",name_ar:"تنسيق الحدائق والمناظر الطبيعية",name_en:"Landscape Design"},
- {slug:"graphic-design",name_ar:"التصميم الجرافيكي",name_en:"Graphic Design"},
- {slug:"brand-identity",name_ar:"الشعارات والهوية البصرية",name_en:"Brand Identity"},
- {slug:"software-development",name_ar:"البرمجة وتطوير البرمجيات",name_en:"Software Development"},
- {slug:"agriculture",name_ar:"الزراعة والعلوم الزراعية",name_en:"Agriculture"},
- {slug:"health-sciences",name_ar:"العلوم الصحية والطبية",name_en:"Health Sciences"},
- {slug:"natural-sciences",name_ar:"العلوم الطبيعية والمخبرية",name_en:"Natural Sciences"},
- {slug:"mechanical-engineering",name_ar:"الهندسة الميكانيكية",name_en:"Mechanical Engineering"},
- {slug:"electrical-electronics",name_ar:"الهندسة الكهربائية والإلكترونية",name_en:"Electrical & Electronics"},
- {slug:"industrial-engineering",name_ar:"الهندسة الصناعية",name_en:"Industrial Engineering"},
- {slug:"environment-energy",name_ar:"البيئة والطاقة المتجددة",name_en:"Environment & Energy"},
- {slug:"product-design",name_ar:"التصميم الصناعي وتصميم المنتجات",name_en:"Product Design"},
- {slug:"fashion-design",name_ar:"الأزياء وتصميم الملابس",name_en:"Fashion Design"},
- {slug:"photography",name_ar:"التصوير الفوتوغرافي",name_en:"Photography"},
- {slug:"arts-drawing",name_ar:"الفنون والرسم",name_en:"Arts & Drawing"},
- {slug:"film-production",name_ar:"السينما والإنتاج المرئي",name_en:"Film Production"},
- {slug:"education",name_ar:"التعليم والتصميم التعليمي",name_en:"Education"},
- {slug:"game-development",name_ar:"تطوير الألعاب",name_en:"Game Development"},
- {slug:"business-marketing",name_ar:"إدارة الأعمال والتسويق",name_en:"Business & Marketing"},
- {slug:"transport-automotive",name_ar:"النقل والسيارات",name_en:"Transport & Automotive"},
- {slug:"geography-urban-planning",name_ar:"الجغرافيا والتخطيط الحضري",name_en:"Geography & Urban Planning"}
-];
 const legacyAliases=new Map([
  ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],["الهندسة المدنية والإنشائية","civil-structural"],
  ["الحدائق والمناظر الطبيعية","landscape"],["التصميم الجرافيكي","graphic-design"],["الشعارات والهوية البصرية","brand-identity"],
