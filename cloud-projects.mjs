@@ -62,7 +62,7 @@ function projectSummary(row) {
     id: row.id,
     name: row.name,
     description: row.description || "",
-    specialty: row.specialization_slug || "بدون تخصص",
+    specialty: row.workspace_state?.project?.specialty || row.specialization_slug || "بدون تخصص",
     specialtySlug: row.specialization_slug || "architecture",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
