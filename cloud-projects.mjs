@@ -1,5 +1,5 @@
 import { createClient } from "./vendor/supabase.js";
-import { uploadMedia, deleteMedia } from "./media-client.mjs";
+import { deleteMedia } from "./media-client.mjs";
 import { cloudSyncInternals } from "./cloud-sync.mjs";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
@@ -133,67 +133,76 @@ export async function saveCloudProject(project) {
     .maybeSingle();
   if (previousError) throw new Error(messageFor(previousError));
 
-  // The quota reservation RPC requires the project row to exist first.
+  // The quota reservation RPC requires the owning project row to exist first.
   if (!previous) {
     const { error: insertError } = await supabase.from("lova_projects").insert({
       id: project.id,
       user_id: session.user.id,
       specialization_slug: project.specialtySlug || "architecture",
       name: String(project.name || "مشروع جديد").slice(0, 120),
-      description: String(project.description || "").slice(0, 4000),
+      description: String(project.description || "").slice(0, 12000),
       creation_mode: "professional",
       status: "active",
-      workspace_state: { format: FORMAT, pending: true }
+      workspace_state: { version: 2, pending: true, local_project_id: project.id }
     });
     if (insertError) throw new Error(messageFor(insertError));
   }
 
-  const cloudProject = await cloudSyncInternals.externalizeAssets(
-    { ...project, isCloud: false },
-    { supabase, remoteId: project.id, cache: {}, uploaded: 0, sequence: 0, onProgress: () => {} }
-  );
-  const payload = JSON.stringify(cloudProject);
-  const file = new File([payload], "project-" + project.id + ".json", {
-    type: "application/json"
-  });
-  const uploaded = await uploadMedia(file, session, project.id);
-  const row = {
-    id: project.id,
-    user_id: session.user.id,
-    specialization_slug: project.specialtySlug || "architecture",
-    name: String(project.name || "مشروع جديد").slice(0, 120),
-    description: String(project.description || "").slice(0, 4000),
-    creation_mode: "professional",
-    status: "active",
-    workspace_state: {
-      format: FORMAT,
-      file: {
-        storage: uploaded.storage,
-        bucket: uploaded.bucket,
-        fileId: uploaded.fileId,
-        filePath: uploaded.filePath,
-        name: uploaded.name,
-        size: uploaded.size,
-        mimeType: uploaded.mimeType,
-        createdAt: uploaded.createdAt
-      }
-    }
+  const previousProject = previous?.workspace_state?.version === 2
+    ? previous.workspace_state.project
+    : null;
+  const cache = previousProject?.cloudAssetCache &&
+    typeof previousProject.cloudAssetCache === "object"
+      ? previousProject.cloudAssetCache
+      : {};
+  const localCopy = JSON.parse(JSON.stringify({
+    ...project,
+    remoteId: project.id,
+    isCloud: false,
+    cloudAssetCache: cache
+  }));
+  const context = {
+    supabase,
+    remoteId: project.id,
+    cache,
+    uploaded: 0,
+    sequence: 0,
+    onProgress: () => {}
   };
+  const cloudProject = await cloudSyncInternals.externalizeAssets(localCopy, context);
+  cloudProject.cloudAssetCache = cache;
 
   const { data, error } = await supabase
     .from("lova_projects")
-    .upsert(row, { onConflict: "id" })
+    .update({
+      specialization_slug: project.specialtySlug || "architecture",
+      name: String(project.name || "مشروع جديد").slice(0, 120),
+      description: String(project.description || "").slice(0, 12000),
+      creation_mode: "professional",
+      status: "active",
+      workspace_state: {
+        version: 2,
+        project: cloudProject,
+        local_project_id: project.id
+      },
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", project.id)
+    .eq("user_id", session.user.id)
     .select("id,updated_at")
     .single();
 
   if (error) {
-    console.error("LOVA cloud upload completed but project pointer update failed:", uploaded.fileId, error);
-    throw new Error(messageFor(error) + " رُفع الملف، لكن تعذر تحديث سجل المشروع؛ لم نحذف الملف أو النسخة السابقة.");
+    console.error("LOVA cloud project record update failed:", project.id, error);
+    throw new Error(messageFor(error) + " لم نحذف النسخة السابقة أو أي ملف محفوظ.");
   }
 
-  // Old versions are intentionally retained until a quota-aware, owner-scoped
-  // deletion RPC is deployed. This prevents a failed update from destroying a project.
-  return { id: data.id, updatedAt: data.updated_at, isCloud: true, fileId: uploaded.fileId };
+  return {
+    id: data.id,
+    updatedAt: data.updated_at,
+    isCloud: true,
+    uploadedAssets: context.uploaded
+  };
 }
 
 export async function getCloudProject(id) {
