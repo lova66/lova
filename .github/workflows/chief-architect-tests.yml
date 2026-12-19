@@ -16,6 +16,7 @@ on:
       - 'tests/offline-shell.test.mjs'
       - 'workspace-layout.mjs'
       - 'workspace-studio.css'
+      - 'specialty-tools.js'
       - 'workspace.html'
       - 'workspace.js'
       - 'specialties.html'
