@@ -2596,7 +2596,7 @@ function showSelected(editorId){
  }
 }
 function populate(){if(activeEditorId&&!editors.some(e=>e.id===activeEditorId))activeEditorId="";}
-function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"أداة أصلية من LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
+function card(editor){const c=node("article",{class:"specialty-tool-card specialty-tool-card-embedded"});c.append(node("h3",{},editor.name),node("p",{},editor.description));const meta=node("div",{class:"specialty-tool-meta"});meta.append(node("span",{},"محرر مدمج داخل LOVA"));c.append(meta,btn("فتح مساحة العمل",()=>showSelected(editor.id)));return c}
 const interiorProgramRoutes=[
  {name:"3ds Max + V-Ray",editor:"model3d",workflow:"تحرير شبكات المجسمات الداخلية؛ لا يتضمن محرك V-Ray الأصلي"},
  {name:"AutoCAD",editor:"cad",workflow:"رسم CAD ثنائي الأبعاد داخل LOVA"},
@@ -2641,7 +2641,7 @@ function architectureProgramCard(editor){
  });
  label.append(picker);suite.append(label,note);
  const ids=["drafting","cad","plan","bim","quantities","render","model3d","modelmaking","sheets","environment","site","decor3d","decor"];
- ids.forEach(id=>{const child=editors.find(item=>item.id===id);if(!child)return;const action=btn(child.name,()=>showSelected(child.id));action.classList.add("specialty-subprogram-action");suite.append(action)});
+ ids.forEach(id=>{const child=editors.find(item=>item.id===id);if(!child?.kind)return;const action=btn(child.name,()=>showSelected(child.id));action.classList.add("specialty-subprogram-action");suite.append(action)});
  c.append(suite);return c;
 }
 function render(){
@@ -2651,7 +2651,7 @@ function render(){
  let total=0;
  const groups=specialtyView==="all"?specialties:[specialties.find(s=>s.slug===selectedSlug)].filter(Boolean);
  groups.forEach(s=>{
-  let list=editors.filter(e=>e.specialties.includes(s.slug)&&matches(e));
+  let list=editors.filter(e=>e.kind&&e.specialties.includes(s.slug)&&matches(e));
   if(s.slug==="architecture"){
    const main=editors.find(e=>e.id==="architecture");
    list=main&&matches(main)?[main]:[];
