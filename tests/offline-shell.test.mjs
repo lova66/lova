@@ -25,7 +25,7 @@ test("catalog falls back safely when Supabase endpoints are unreachable", async 
 
 test("offline service worker precaches the first-visit app shell and never caches cross-origin API responses", async () => {
   const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  for (const asset of ["./index.html", "./create.html", "./storage.js", "./app.js", "./create.js", "./offline-catalog.mjs", "./backup-utils.mjs", "./embedded-assistant.mjs", "./embedded-assistant.css", "./workspace-assistant.mjs"]) {
+  for (const asset of ["./index.html", "./create.html", "./storage.js", "./app.js", "./create.js", "./offline-catalog.mjs", "./backup-utils.mjs", "./embedded-assistant.mjs", "./embedded-assistant.css", "./workspace-assistant.mjs", "./specialty-tools.js"]) {
     assert.ok(source.includes(asset), "missing offline shell asset: " + asset);
   }
   assert.match(source, /url\.origin !== self\.location\.origin/);
@@ -49,10 +49,10 @@ test("offline shell keeps optional services from blocking installation and serve
   assert.match(source, /CORE_SHELL/);
   const core = source.split("const CORE_SHELL = [")[1]?.split("];")[0] || "";
   assert.ok(core.includes("./account.html"), "account page must be cached for offline navigation");
-  for (const asset of ["./specialties.html","./projects.html","./brand-refresh.css","./site-redesign.css","./design-system.css","./account-create-redesign.css","./owner-redesign.css","./workspace-studio.css","./workspace-layout.mjs","./lova-interface-system.css"]) {
+  for (const asset of ["./specialties.html","./projects.html","./brand-refresh.css","./site-redesign.css","./design-system.css","./account-create-redesign.css","./owner-redesign.css","./workspace-studio.css","./workspace-layout.mjs","./specialty-tools.js","./lova-interface-system.css"]) {
     assert.ok(core.includes(asset), "missing offline design/page asset: " + asset);
   }
-  assert.match(source, /lova-offline-shell-v16/);
+  assert.match(source, /lova-offline-shell-v17/);
   assert.ok(core.includes("./backup-utils.mjs"), "backup module must be cached because app.js imports it");
   assert.match(source, /OPTIONAL_SHELL/);
   assert.match(source, /Promise\.allSettled\(OPTIONAL_SHELL/);
