@@ -200,7 +200,7 @@ export async function syncProjectsBidirectional({supabase,storage,userId,special
   if(!userId)throw new Error("يجب تسجيل الدخول قبل المزامنة.");
   const {data:remoteRows,error:remoteError}=await supabase.from("lova_projects")
     .select("id,specialization_slug,name,description,workspace_state,created_at,updated_at,status")
-    .neq("status","deleted").order("updated_at",{ascending:false});
+    .eq("user_id",userId).neq("status","deleted").order("updated_at",{ascending:false});
   if(remoteError)throw remoteError;
   const localRows=await storage.getProjects();
   const remoteById=new Map((remoteRows||[]).map(row=>[row.id,row]));
