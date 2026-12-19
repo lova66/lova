@@ -82,6 +82,23 @@ test("uploads large data URLs once and reuses their private reference",async()=>
   assert.equal(calls.uploads,1);
 });
 
+test("cancels a reservation whose storage path belongs to another account",async()=>{
+  const {supabase,calls}=mockSupabase();
+  const originalRpc=supabase.rpc.bind(supabase);
+  let cancelled=0;
+  supabase.rpc=async(name,args)=>{
+    if(name==="begin_lova_project_upload")return{data:[{out_object_id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",out_storage_key:"tenant/lova/user/foreign/project/object"}],error:null};
+    if(name==="cancel_lova_project_upload"){cancelled++;return{data:true,error:null}}
+    return originalRpc(name,args);
+  };
+  const bytes=Buffer.alloc(160*1024,3);
+  const context={supabase,remoteId:projectId,userId:uid,cache:{},uploaded:0,sequence:0,onProgress:()=>{}};
+  const dataUrl="data:image/png;base64,"+bytes.toString("base64");
+  await assert.rejects(()=>cloudSyncInternals.externalizeAssets(dataUrl,context),/مسار الملف المحجوز/);
+  assert.equal(cancelled,1);
+  assert.equal(calls.uploads,0);
+});
+
 test("restores cloud files and preserves the asset cache metadata",async()=>{
   const {supabase,calls}=mockSupabase();
   const marker={__lova_cloud_asset__:true,key:"tenant/lova/user/"+uid+"/object",contentType:"image/png",size:5};
