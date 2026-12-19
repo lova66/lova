@@ -29,7 +29,7 @@ function mockSupabase(initial=[]){
         order(){return Promise.resolve({data:Array.from(rows.values()).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))),error:null})},
         insert(payload){calls.inserts++;rows.set(payload.id,{...payload,updated_at:new Date().toISOString()});return Promise.resolve({error:null})},
         update(payload){this.action="update";this.payload=payload;return this},
-        eq(key,value){assert.equal(key,"id");this.id=value;return this},
+        eq(key,value){if(key==="id")this.id=value;else if(key==="user_id")assert.equal(value,uid);else assert.fail("Unexpected project filter: "+key);return this},
         single(){calls.updates++;const row=rows.get(this.id);if(!row)return Promise.resolve({data:null,error:new Error("missing")});Object.assign(row,this.payload,{updated_at:new Date().toISOString()});return Promise.resolve({data:{updated_at:row.updated_at},error:null})}
       };
       return builder;
