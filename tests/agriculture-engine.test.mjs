@@ -28,3 +28,18 @@ test("crop water calculator rejects invalid ET, coefficient, rainfall, efficienc
  assert.throws(()=>calculateCropWaterRequirement({areaHa:1,referenceEt0MmPerDay:4,cropCoefficient:1,efficiencyPercent:0}),/efficiency/);
  assert.throws(()=>calculateCropWaterRequirement({areaHa:1,referenceEt0MmPerDay:4,cropCoefficient:1,seasonDays:1.5}),/Season days/);
 });
+
+test("irrigation schedule converts required gross water volume into pump runtime and operating days",()=>{
+ const r=calculateIrrigationSchedule({grossVolumeM3:1000,flowRateM3PerHour:25,availableHoursPerDay:8});
+ assert.equal(r.requiredRuntimeHours,40);
+ assert.equal(r.operatingDays,5);
+ assert.equal(r.lastDayRuntimeHours,8);
+ assert.equal(r.dailyCapacityM3,200);
+});
+test("irrigation schedule handles a partial final day and rejects invalid capacity",()=>{
+ const r=calculateIrrigationSchedule({grossVolumeM3:1001,flowRateM3PerHour:25,availableHoursPerDay:8});
+ assert.equal(r.operatingDays,6);
+ assert.ok(Math.abs(r.lastDayRuntimeHours-0.04)<1e-9);
+ assert.throws(()=>calculateIrrigationSchedule({grossVolumeM3:100,flowRateM3PerHour:0,availableHoursPerDay:8}),/flowRate/);
+ assert.throws(()=>calculateIrrigationSchedule({grossVolumeM3:100,flowRateM3PerHour:10,availableHoursPerDay:25}),/24/);
+});
