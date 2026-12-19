@@ -1770,6 +1770,7 @@ function showModelMakingStudio(){
  const prior=saved("modelmaking");modelMakingDocument=prior.document||createModelMakingDocument({name:(currentProject?.name||"مشروع معماري")+" — مجسم"});
  header("LOVA Model Making Studio","صمّم أجزاء المجسم المعماري بمقاسات قابلة للتحرير، حدّد المقياس والخامات، أنشئ قائمة القص، واختبر توزيع القطع على لوح التصنيع.");
  const controls=node("div",{class:"integrated-editor-controls model-making-controls"});
+ const field=(label,input)=>{const wrap=node("label",{class:"model-making-field"},label);wrap.append(input);return wrap};
  const num=(id,label,value)=>{const wrap=node("label",{class:"model-making-field"},label),input=node("input",{id,type:"number",min:"0.1",step:"0.1","aria-label":label});input.value=String(value);wrap.append(input);return input};
  const scale=num("modelMakingScale","مقياس الرسم (1 :)",modelMakingDocument.scale),thickness=num("modelMakingThickness","سماكة المادة",modelMakingDocument.defaultThickness);
  const unit=node("select",{id:"modelMakingUnit","aria-label":"وحدة الأبعاد"});[["mm","ملليمتر"],["cm","سنتيمتر"],["m","متر"]].forEach(([v,t])=>unit.append(node("option",{value:v},t)));unit.value=modelMakingDocument.unit;
@@ -1782,7 +1783,11 @@ function showModelMakingStudio(){
  const apply=btn("تحديث إعدادات المجسم",()=>{try{modelMakingDocument.scale=Number(scale.value);modelMakingDocument.unit=unit.value;modelMakingDocument.defaultMaterial=material.value;modelMakingDocument.defaultThickness=Number(thickness.value);if(modelMakingDocument.scale<=0||modelMakingDocument.defaultThickness<=0)throw new Error("يجب أن تكون القيم أكبر من صفر");save();refresh()}catch(e){setStatus("تحقق من الإعدادات: "+e.message)}});
  const add=btn("إضافة الجزء إلى المجسم",()=>{try{addModelPart(modelMakingDocument,{name:name.value,width:Number(width.value),height:Number(height.value),quantity:Number(quantity.value),foldAllowance:Number(allowance.value),material:material.value,thickness:Number(thickness.value)});save();refresh();setStatus("أُضيف الجزء إلى نموذج التصنيع.")}catch(e){setStatus("تعذر إضافة الجزء: "+e.message)}});
  const exportCut=btn("تصدير قائمة القص CSV",()=>{const rows=createModelCutList(modelMakingDocument),csv=["id,name,material,thickness,width,height,cutWidth,cutHeight,quantity",...rows.map(p=>[p.id,p.name,p.material,p.thickness,p.width,p.height,p.cutWidth,p.cutHeight,p.quantity].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(","))].join("\n");download("lova-model-cut-list.csv","\uFEFF"+csv,"text/csv;charset=utf-8")});
- controls.append(field("مقياس الرسم",scale),field("الوحدة",unit),field("المادة",material),field("السماكة",thickness),apply,node("h3",{},"إضافة جزء"),field("اسم الجزء",name),field("العرض",width),field("الارتفاع",height),field("الكمية",quantity),field("سماحة الطي",allowance),add,node("h3",{},"لوح القص"),field("عرض اللوح",sheetWidth),field("ارتفاع اللوح",sheetHeight),field("الهامش",margin),field("الفاصل",g
+ controls.append(field("مقياس الرسم",scale),field("الوحدة",unit),field("المادة",material),field("السماكة",thickness),apply,node("h3",{},"إضافة جزء"),field("اسم الجزء",name),field("العرض",width),field("الارتفاع",height),field("الكمية",quantity),field("سماحة الطي",allowance),add,node("h3",{},"لوح القص"),field("عرض اللوح",sheetWidth),field("ارتفاع اللوح",sheetHeight),field("الهامش",margin),field("الفاصل",gap),exportCut);
+ stage.append(controls,parts,result);
+ refresh();
+}
+
 function show3dsMaxStudio(editorId="max3d",profileName="3ds Max"){
  const prior=saved(editorId);let scene=prior.scene&&validateModelingScene(prior.scene).valid?prior.scene:createModelingScene({id:(currentProject?.id||"lova-"+editorId)+"-"+editorId,name:(currentProject?.name||"مشروع جديد")+" — "+profileName});
  header("LOVA "+profileName+" Studio",profileName==="Blender"?"بيئة نمذجة ثلاثية الأبعاد داخل LOVA: مجسمات وشبكات وتحويلات ومعدّلات ومواد وإضاءة وكاميرات وإطارات زمنية واستيراد وتصدير OBJ.":"نمذجة ثلاثية الأبعاد ومعدّلات ومواد وإضاءة وكاميرا وتحريك وتصدير داخل LOVA.");
