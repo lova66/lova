@@ -1,5 +1,6 @@
 import { createClient } from "./vendor/supabase.js";
 import { uploadMedia, deleteMedia } from "./media-client.mjs";
+import { cloudSyncInternals } from "./cloud-sync.mjs";
 
 const SUPABASE_URL = "https://leagipruoiurxmmfjnli.supabase.co";
 const SUPABASE_KEY = "sb_publishable_M0-tdWe6Th1PTwKafueZIw_5DIZBBsG";
@@ -147,7 +148,11 @@ export async function saveCloudProject(project) {
     if (insertError) throw new Error(messageFor(insertError));
   }
 
-  const payload = JSON.stringify({ ...project, isCloud: false });
+  const cloudProject = await cloudSyncInternals.externalizeAssets(
+    { ...project, isCloud: false },
+    { supabase, remoteId: project.id, cache: {}, uploaded: 0, sequence: 0, onProgress: () => {} }
+  );
+  const payload = JSON.stringify(cloudProject);
   const file = new File([payload], "project-" + project.id + ".json", {
     type: "application/json"
   });
