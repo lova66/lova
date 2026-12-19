@@ -41,6 +41,7 @@ test("LOVA project and reference tools do not call an external AI provider",asyn
   const toolsSource=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
   assert.doesNotMatch(createSource,/aihorde\.net|aihorde\.net/);
   assert.doesNotMatch(toolsSource,/aihorde\.net|AI Horde/);
+  assert.match(toolsSource,/const cameraDefaults=/);
 });
 
 test("workspace exposes the specialty program hub through an on-demand loader",async()=>{
