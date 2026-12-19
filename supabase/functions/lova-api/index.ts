@@ -288,6 +288,14 @@ async function storageProviderReport(req: Request, origin: string) {
       tested: false
     },
     {
+      id: "imagekit",
+      label: "ImageKit Media CDN",
+      configured: Boolean(Deno.env.get("IMAGEKIT_PRIVATE_KEY") && Deno.env.get("IMAGEKIT_PUBLIC_KEY") && Deno.env.get("IMAGEKIT_URL_ENDPOINT")),
+      required: ["IMAGEKIT_PRIVATE_KEY", "IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_URL_ENDPOINT"],
+      role: "optional_media_optimization_and_delivery_only",
+      tested: false
+    },
+    {
       id: "tigris",
       label: "Tigris",
       configured: Boolean(Deno.env.get("TIGRIS_ACCESS_KEY_ID") && Deno.env.get("TIGRIS_SECRET_ACCESS_KEY") && Deno.env.get("TIGRIS_ENDPOINT") && Deno.env.get("TIGRIS_BUCKET")),
@@ -302,12 +310,14 @@ async function storageProviderReport(req: Request, origin: string) {
   ].map(item => ({
     ...item,
     status: item.id === "supabase" ? item.status :
-      (item.configured ? "credentials_present_connection_not_yet_verified" : "not_configured"),
+      (item.id === "imagekit"
+        ? (item.configured ? "credentials_present_upload_and_delivery_test_pending" : "not_configured")
+        : (item.configured ? "credentials_present_connection_not_yet_verified" : "not_configured")),
     tested: item.tested === true
   }));
   return respond({
     generated_at: new Date().toISOString(),
-    policy: "Project state is stored in Supabase Postgres; large assets are externalized to the private lova-cloud bucket with quota reservation and completion checks. Existing ImageKit references remain readable for legacy projects.",
+    policy: "Project state and canonical project assets remain in Supabase Postgres/private Storage with quota reservation and completion checks. ImageKit is an optional media optimization/delivery provider; legacy ImageKit references remain readable. Provider configuration is not proof of a successful upload or readback.",
     providers: checks,
     note: "A provider is not reported as working until a real authenticated write/read/delete test succeeds."
   }, 200, origin);
